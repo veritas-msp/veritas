@@ -5,7 +5,7 @@ import {
   mapViewAssignments,
   userCanAccessAssignedView,
 } from "./ticketViewAssignments.js";
-export { getUserTeamIds, hasAssignmentTargets, userCanAccessAssignedView };
+export { getUserTeamIds, hasAssignmentTargets };
 function emptyAssignments() {
   return {
     profileNames: [],

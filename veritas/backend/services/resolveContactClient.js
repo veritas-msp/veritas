@@ -12,5 +12,3 @@ export async function resolveClientIdForTicket({ clientId, requesterContactId } 
   if (!requesterContactId) return null;
   return resolveClientIdForContact(requesterContactId, null);
 }
-
-export { resolveClientIdForContact };

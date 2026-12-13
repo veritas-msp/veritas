@@ -5,7 +5,7 @@ import { upsertUserSetting } from "../utils/userSettingsStore.js";
 import { getTestNotificationSample } from "../utils/inAppNotificationI18n.js";
 import { listTicketSubscriberUserIds } from "./entitySubscriptionService.js";
 const IN_APP_USER_SETTINGS_KEY = "in_app_notification_settings";
-export const DEFAULT_IN_APP_SETTINGS = {
+const DEFAULT_IN_APP_SETTINGS = {
   enabled: false,
   events: {
     ticket_commented: {

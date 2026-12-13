@@ -110,5 +110,4 @@ export default function AdminPlatformShell({
 }
 
 export { platform as adminPlatformStyles };
-export { default as AdminPlatformLoading } from "./AdminGeneralSettingsLoading";
 export { AdminShellTab };

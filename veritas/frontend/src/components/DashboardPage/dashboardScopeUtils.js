@@ -28,7 +28,7 @@ export function isScopeFilterReady(value) {
   if (parsed.type === "contact") return Boolean(parsed.contactId);
   return false;
 }
-export function normalizeScopeFilter(value) {
+function normalizeScopeFilter(value) {
   const parsed = parseScopeFilter(value);
   if (parsed.type === "all")
     return {

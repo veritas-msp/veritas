@@ -54,7 +54,7 @@ export const PAGE_SIZE_OPTIONS = [
   },
 ];
 export const LOCALE_STORAGE_KEY = "veritas-app-locale";
-export const LOCALE_USER_CHOICE_KEY = "veritas-app-locale-user-choice";
+const LOCALE_USER_CHOICE_KEY = "veritas-app-locale-user-choice";
 function hasUserLocaleChoice() {
   try {
     return localStorage.getItem(LOCALE_USER_CHOICE_KEY) === "1";

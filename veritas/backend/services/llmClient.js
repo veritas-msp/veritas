@@ -254,7 +254,6 @@ async function completeAiJson(opts) {
     model: config.model,
   };
 }
-export { truncate };
 const TICKET_ENRICH_MODES = {
   enrich: {
     temperature: 0.35,

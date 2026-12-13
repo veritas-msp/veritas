@@ -16,12 +16,6 @@ import {
 import { buildBorneWifiSsidFormState, collectEquipmentAssignedSsids } from "./wifiApSsidUtils";
 import { repairRmmTextEncoding } from "../../utils/rmmTextEncoding";
 import { buildSharedEquipmentFormData } from "./sharedEquipmentFields";
-export {
-  OS_OPTION_GROUPS,
-  OS_OPTIONS,
-  RAID_OPTIONS,
-  SERVER_HYPERVISOR_OPTIONS,
-} from "./equipmentFormSelectConstants";
 export const ALIMENTATION_TYPE_OPTIONS = [
   {
     value: "Onduleur",

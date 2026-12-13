@@ -308,7 +308,7 @@ function getWindowsMsiPath() {
   return pkg.path;
 }
 
-export function agentMsiAvailable() {
+function agentMsiAvailable() {
   return Boolean(getAgentPackage("windows", "x64"));
 }
 

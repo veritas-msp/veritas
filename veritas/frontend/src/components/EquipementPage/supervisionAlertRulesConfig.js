@@ -465,47 +465,6 @@ export function buildDefaultMonitoringAlertRules() {
   return normalizeRulesTree(null);
 }
 
-function isMonitoringCriterionEnabled(familyKey, criterionKey, rules) {
-  const family = String(familyKey || "").toLowerCase();
-  const criterion = String(criterionKey || "");
-  const familyRules = rules?.[family];
-  if (familyRules && familyRules[criterion] !== undefined) {
-    return isRuleEnabled(familyRules[criterion]);
-  }
-  const meta = criteriaByKey.get(criterion);
-  if (!meta) return true;
-  return Boolean(meta.defaultEnabled);
-}
-
-function resolveCriterionFromMonitorStatus(monitorStatus, source = "checkmk") {
-  const status = String(monitorStatus || "").toLowerCase();
-  if (status === "critical") return "monitor_critical";
-  if (status === "warning") return "monitor_warning";
-  if (status === "offline") return source === "rmm" ? "agent_offline" : "monitor_critical";
-  if (status === "unmapped") return "unmapped";
-  if (status === "no_data") return "no_data";
-  return null;
-}
-
 export function resolveEquipmentFamilyKey(type) {
   return resolveEquipmentFamilyForAlerts(type);
-}
-
-export function isMonitorStatusAlertEnabled(equipment, monitorStatus, rules) {
-  const family = resolveEquipmentFamilyKey(equipment?.type === "NAS" ? "Storage" : equipment?.type);
-  if (!family) return true;
-  const source =
-    equipment?.type === "Ordinateurs" &&
-    (equipment?.agentManaged || equipment?.rawData?.source === "rmm")
-      ? "rmm"
-      : "checkmk";
-  const criterionKey = resolveCriterionFromMonitorStatus(monitorStatus, source);
-  if (!criterionKey) return true;
-  return isMonitoringCriterionEnabled(family, criterionKey, rules);
-}
-
-export function filterMonitoringIssues(issues, equipmentType, rules) {
-  const family = resolveEquipmentFamilyKey(equipmentType === "NAS" ? "Storage" : equipmentType);
-  if (!family || !Array.isArray(issues)) return issues || [];
-  return issues.filter((issue) => isMonitoringCriterionEnabled(family, issue.key, rules));
 }

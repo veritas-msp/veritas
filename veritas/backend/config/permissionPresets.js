@@ -145,7 +145,7 @@ const PRESET_BUILDERS = {
   readonly: readerKeys,
 };
 
-export function normalizeProfileName(name) {
+function normalizeProfileName(name) {
   return String(name || "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")

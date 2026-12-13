@@ -118,33 +118,3 @@ const FIELD_LABELS = Object.fromEntries(
 const OPERATOR_LABELS = Object.fromEntries(
   MAIL_CRITERION_OPERATOR_OPTIONS.map((o) => [o.value, o.label]),
 );
-function describeMailCriterionBrief(criterion = {}) {
-  const field = FIELD_LABELS[criterion.field] || criterion.field;
-  const operator = OPERATOR_LABELS[criterion.operator] || criterion.operator;
-  if (criterion.operator === "is_empty" || criterion.operator === "is_not_empty") {
-    return `${field} ${operator}`;
-  }
-  const value = String(criterion.value || "").trim();
-  return value ? `${field} ${operator} « ${value} »` : `${field} ${operator}…`;
-}
-export function describeExclusionRuleFilters(rule = {}) {
-  const root = normalizeExclusionFilterRoot(rule);
-  if (!root.children?.length) return "All emails (no criteria)";
-  const parts = [];
-  const walk = (group, depth = 0) => {
-    (group.children || []).forEach((child, index) => {
-      if (index > 0 && child.connector) {
-        parts.push(child.connector === "or" ? " OU " : " ET ");
-      }
-      if (child.type === "group") {
-        parts.push("(");
-        walk(child, depth + 1);
-        parts.push(")");
-      } else {
-        parts.push(describeMailCriterionBrief(child));
-      }
-    });
-  };
-  walk(root);
-  return parts.join("") || "All emails";
-}

@@ -1,30 +1,21 @@
 import { EQUIPMENT_REMOTE_ACTION_ICON } from "../equipmentRemoteAccessUtils";
 import {
-  SERVER_REMOTE_ACCESS_LABEL,
   SERVER_REMOTE_ACCESS_SOLUTIONS,
   normalizeRemoteAccessSolution,
-  normalizeRemoteAccessId,
   getServerRemoteAccessSolutionDef,
   readServerRemoteAccess,
   readServerRemoteAccessFromForm,
   hasServerRemoteAccessConfigured,
   buildServerRemoteAccessLaunchTargets,
-  buildServerRemoteAccessApiFields,
-  getServerRemoteAccessTooltip,
 } from "./serverRemoteAccessCore";
 
 export {
-  SERVER_REMOTE_ACCESS_LABEL,
   SERVER_REMOTE_ACCESS_SOLUTIONS,
   normalizeRemoteAccessSolution,
-  normalizeRemoteAccessId,
   getServerRemoteAccessSolutionDef,
   readServerRemoteAccess,
   readServerRemoteAccessFromForm,
   hasServerRemoteAccessConfigured,
-  buildServerRemoteAccessLaunchTargets,
-  buildServerRemoteAccessApiFields,
-  getServerRemoteAccessTooltip,
 };
 
 function logRemoteAccessAttempt(equipment, payload) {

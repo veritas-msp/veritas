@@ -4,7 +4,7 @@ import { createLocaleGetter } from "../../i18n/translate";
 // Tout ce qui touche aux e-mails (envoi SMTP, collecte, notifications) est regroupé
 // dans « Messagerie & notifications ». Les clés (= routes /admin/<clé>) restent stables :
 // déplacer un menu ne change pas son URL.
-export const ADMIN_NAV_STRUCTURE = [
+const ADMIN_NAV_STRUCTURE = [
   {
     id: "general",
     icon: "mdi:cog-outline",

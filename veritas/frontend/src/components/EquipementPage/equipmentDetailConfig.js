@@ -1104,4 +1104,3 @@ export function buildEquipmentDetailSections(equipment, formData, locale, option
   }
   return sections.filter((section) => section.fields.length > 0);
 }
-export { EMPTY as DETAIL_EMPTY_VALUE };

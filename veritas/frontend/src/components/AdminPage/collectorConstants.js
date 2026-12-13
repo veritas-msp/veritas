@@ -240,26 +240,6 @@ export const COLLECTOR_PROVIDER_PRESETS = [
     },
   },
 ];
-export const COLLECTOR_FORM_SECTIONS = [
-  {
-    id: "provider",
-    label: "Mailbox type",
-    description: "Choose your email provider",
-    icon: "mdi:email-multiple-outline",
-  },
-  {
-    id: "connection",
-    label: "Connection",
-    description: "Credentials and server",
-    icon: "mdi:server-network",
-  },
-  {
-    id: "ingestion",
-    label: "Ingestion",
-    description: "Folders and frequency",
-    icon: "mdi:inbox-arrow-down-outline",
-  },
-];
 export function findCollectorProviderPreset(collector = {}) {
   const type = collectorType(collector);
   if (type !== "imap") {

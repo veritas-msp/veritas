@@ -1,7 +1,6 @@
 import {
   buildEmptyFilterRoot,
   countRulesInTree,
-  legacyRulesToFilterRoot,
   normalizeFilterRoot,
 } from "./ticketViewFilterTree.js";
 import { getTicketViewConstantsCopy } from "../i18n/ticketViewConstantsI18n.js";
@@ -420,4 +419,3 @@ export function applyBuiltinViewOverrides(baseViews = [], apiViews = []) {
     };
   });
 }
-export { countRulesInTree, legacyRulesToFilterRoot, normalizeFilterRoot };

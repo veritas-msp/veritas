@@ -35,5 +35,3 @@ export function getClientOnboardingInfo(client, contratDebut) {
     remainingDays: Math.max(1, ONBOARDING_WINDOW_DAYS - ageDays),
   };
 }
-
-export { ONBOARDING_WINDOW_DAYS };

@@ -5,12 +5,8 @@ export { default as UiKitEmptyState } from "./components/UiKitEmptyState";
 export { default as UiKitAlert } from "./components/UiKitAlert";
 export { default as UiKitPageHero } from "./components/UiKitPageHero";
 export { default as UiKitKpiStrip } from "./components/UiKitKpiStrip";
-export { default as UiKitEventsWeek, buildEventsWeekStrip } from "./components/UiKitEventsWeek";
-export {
-  default as UiKitNewsPanel,
-  UiKitNewsItem,
-  NEWS_CATEGORY_ICON,
-} from "./components/UiKitNewsPanel";
+export { default as UiKitEventsWeek } from "./components/UiKitEventsWeek";
+export { default as UiKitNewsPanel, UiKitNewsItem } from "./components/UiKitNewsPanel";
 export { default as UiKitPanel } from "./components/UiKitPanel";
 export { default as UiKitTable, uiKitTableStyles } from "./components/UiKitTable";
 export { default as UiKitScrollFadeShell } from "./components/UiKitScrollFadeShell";
@@ -23,8 +19,6 @@ export { default as UiKitArticleModal } from "./components/UiKitArticleModal";
 export { default as UiKitCrmListToolbar } from "./components/UiKitCrmListToolbar";
 
 export { default as uiKitHomeStyles } from "./uiKitHome.module.css";
-export { default as uiKitPrimitivesStyles } from "./uiKitPrimitives.module.css";
-export { default as uiKitTableModuleStyles } from "./uiKitTable.module.css";
 export { default as uiKitLayoutsStyles } from "./uiKitLayouts.module.css";
 
 export { default as UiKitAdminShell } from "./components/UiKitAdminShell";

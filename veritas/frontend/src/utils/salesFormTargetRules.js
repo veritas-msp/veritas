@@ -1,10 +1,4 @@
-import {
-  conditionsMatch,
-  evaluateCondition,
-  fieldIsVisible,
-  filterVisibleFields,
-  normalizeVisibilityRules,
-} from "./salesFormConditions.js";
+import { conditionsMatch } from "./salesFormConditions.js";
 function isLegacyFlatTargets(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return false;
   if (Array.isArray(raw.rules)) return false;
@@ -83,4 +77,3 @@ export function describeMatchingRulesSummary(matchingRules = []) {
   if (matchingRules.length === 1) return `1 ticket : ${matchingRules[0].label}`;
   return `${matchingRules.length} tickets : ${matchingRules.map((rule) => rule.label).join(", ")}`;
 }
-export { evaluateCondition, fieldIsVisible, filterVisibleFields, normalizeVisibilityRules };

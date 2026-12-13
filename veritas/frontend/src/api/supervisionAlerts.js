@@ -81,19 +81,6 @@ async function postAction(queueItemId, action, payload) {
   return handleResponse(response);
 }
 
-export async function linkSupervisionAlert(item, link = {}) {
-  const qid = item.queueItemId || item.id;
-  // Seul le lien est envoyé : l'alerte elle-même appartient à l'outil de supervision.
-  const { linkedTicketId, linkedTicketKind, linkedEventId, note, meta } = link || {};
-  return postAction(qid, "link", {
-    linkedTicketId: linkedTicketId ?? null,
-    linkedTicketKind: linkedTicketKind ?? null,
-    linkedEventId: linkedEventId ?? null,
-    note: note ?? null,
-    linkedTicketNumber: meta?.linkedTicketNumber ?? null,
-  });
-}
-
 export async function fetchSupervisionExclusions(params = {}) {
   const { signal, ...query } = params || {};
   const response = await authFetch(

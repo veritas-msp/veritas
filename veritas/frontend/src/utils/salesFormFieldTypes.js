@@ -6,7 +6,7 @@ import { getSiteDisplayName, getSiteId, normalizeClientSites } from "./clientSit
 export const OPTION_BASED_FIELD_TYPES = new Set(["select", "radio", "multiselect"]);
 
 /** Layout markers (no user input value). */
-export const LAYOUT_FIELD_TYPES = new Set(["section"]);
+const LAYOUT_FIELD_TYPES = new Set(["section"]);
 
 /** Input-like types that use the ticket field shell chrome. */
 export const SHELL_FIELD_TYPES = new Set([
@@ -725,7 +725,7 @@ export function findFormContactFieldKeysScopedByClient(fields = []) {
     .map((item) => item.fieldKey);
 }
 
-export const FIELD_TYPE_OPTIONS = PALETTE_FIELD_TYPES.map(({ type, label }) => ({
+const FIELD_TYPE_OPTIONS = PALETTE_FIELD_TYPES.map(({ type, label }) => ({
   value: type,
   label,
 }));

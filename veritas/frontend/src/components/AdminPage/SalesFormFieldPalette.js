@@ -22,19 +22,7 @@ import {
   UsersIcon,
 } from "../Misc/Sidebar/lucideAnimated";
 
-export {
-  PALETTE_FIELD_TYPES,
-  FIELD_TYPE_OPTIONS,
-  OPTION_BASED_FIELD_TYPES,
-  SHELL_FIELD_TYPES,
-  LAYOUT_FIELD_TYPES,
-  isLayoutField,
-  isFileField,
-  groupFieldsBySection,
-  cloneSalesFormField,
-  getDuplicableFieldBlock,
-  getFileFieldConfig,
-} from "../../utils/salesFormFieldTypes";
+export { PALETTE_FIELD_TYPES } from "../../utils/salesFormFieldTypes";
 
 const PALETTE_ANIMATED_ICONS = {
   section: FileTextIcon,

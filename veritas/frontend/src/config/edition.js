@@ -4,7 +4,7 @@ const envEdition = String(import.meta.env.REACT_APP_VERITAS_EDITION || "")
 export function getEnvEdition() {
   return envEdition === "pro" ? "pro" : "community";
 }
-export const COMMUNITY_SIDEBAR_KEYS = new Set([
+const COMMUNITY_SIDEBAR_KEYS = new Set([
   "Contrat",
   "Contact",
   "Ticket",
@@ -16,7 +16,7 @@ export const COMMUNITY_SIDEBAR_KEYS = new Set([
   "KnowledgeBase",
 ]);
 /** Page keys that remain profile-gated in Community (not zeroed as Pro-only). */
-export const COMMUNITY_PRESERVED_ACCESS_KEYS = new Set(["Admin"]);
+const COMMUNITY_PRESERVED_ACCESS_KEYS = new Set(["Admin"]);
 export const COMMUNITY_ADMIN_KEYS = new Set([
   "general",
   "users",
@@ -39,11 +39,11 @@ export const COMMUNITY_ADMIN_KEYS = new Set([
 export function isCommunityEdition(edition) {
   return String(edition || getEnvEdition()).toLowerCase() !== "pro";
 }
-export const COMMUNITY_SITES_PER_CLIENT = 3;
-export const COMMUNITY_TICKET_TEMPLATES_LIMIT = 3;
-export const COMMUNITY_TICKET_MACROS_LIMIT = 3;
-export const COMMUNITY_MSP_AGENTS_LIMIT = 5;
-export const COMMUNITY_CLIENT_PORTAL_LIMIT = 3;
+const COMMUNITY_SITES_PER_CLIENT = 3;
+const COMMUNITY_TICKET_TEMPLATES_LIMIT = 3;
+const COMMUNITY_TICKET_MACROS_LIMIT = 3;
+const COMMUNITY_MSP_AGENTS_LIMIT = 5;
+const COMMUNITY_CLIENT_PORTAL_LIMIT = 3;
 export function getCommunityMspAgentsLimit(limits) {
   const fromApi = limits?.mspAgents;
   if (Number.isFinite(Number(fromApi)) && Number(fromApi) > 0) {
@@ -79,7 +79,7 @@ export function getCommunityTicketMacrosLimit(limits) {
   }
   return COMMUNITY_TICKET_MACROS_LIMIT;
 }
-export const PRO_ONLY_DOC_TYPES = new Set([
+const PRO_ONLY_DOC_TYPES = new Set([
   "Campaigns",
   "CampaignDetail",
   "Planning",
@@ -91,9 +91,6 @@ export const PRO_ONLY_DOC_TYPES = new Set([
   "Report",
   "DocumentsHub",
 ]);
-export function isCampaignFeatureLocked(edition) {
-  return isCommunityEdition(edition);
-}
 export function isProOnlyDocType(docType) {
   return PRO_ONLY_DOC_TYPES.has(String(docType || ""));
 }

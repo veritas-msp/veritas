@@ -1,10 +1,5 @@
 import { Icon } from "@iconify/react";
-import {
-  buildDistributionItems,
-  CHART_COLORS,
-  DashboardDistributionBars,
-  DashboardPieChart,
-} from "./DashboardCharts";
+import { CHART_COLORS, DashboardDistributionBars, DashboardPieChart } from "./DashboardCharts";
 import SmartTooltip from "../SmartTooltip";
 import styles from "./DashboardPage.module.css";
 
@@ -235,4 +230,3 @@ export function PiePanel({ title, icon, items, emptyLabel }) {
     </Panel>
   );
 }
-export { buildDistributionItems };

@@ -32,17 +32,6 @@ const OPERATOR_KEYS = [
 const MATCH_MODE_KEYS = ["all", "any"];
 const VISIBILITY_KEYS = ["private", "public", "assigned"];
 const FORM_SECTION_IDS = ["general", "visibility", "filters"];
-const BUILTIN_VIEW_IDS = [
-  "__builtin_mine__",
-  "__builtin_new__",
-  "__builtin_unassigned__",
-  "__builtin_in_progress__",
-  "__builtin_pending__",
-  "__builtin_critical__",
-  "__builtin_sla_overdue__",
-  "__builtin_to_plan__",
-  "__builtin_all__",
-];
 const TICKET_VIEW_COPY = {
   fr: {
     fields: {
@@ -720,4 +709,3 @@ export function getTicketViewConstantsCopy(locale) {
       }),
   };
 }
-export { BUILTIN_VIEW_IDS as TICKET_VIEW_BUILTIN_IDS };

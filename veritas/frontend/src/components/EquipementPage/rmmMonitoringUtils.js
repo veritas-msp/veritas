@@ -1,7 +1,6 @@
 import { repairRmmInventoryTextFields, repairRmmTextEncoding } from "../../utils/rmmTextEncoding";
 const DEFAULT_OFFLINE_THRESHOLD_MINUTES = 15;
 const DEFAULT_OFFLINE_ALERT_THRESHOLD_HOURS = 48;
-export { repairRmmTextEncoding };
 export function getRmmInventoryFromEquipment(equipment) {
   const raw = equipment?.rawData;
   if (!raw || typeof raw !== "object") return {};

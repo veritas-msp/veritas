@@ -25,7 +25,6 @@ const router = express.Router();
 router.use(verifyJWT);
 const MANAGE_SUPPORT_FORMS_PERMISSION = "admin_panel.tickets";
 const requireSupportFormsAdmin = requirePermission(MANAGE_SUPPORT_FORMS_PERMISSION);
-const SUPPORT_KINDS = new Set(["incident", "demande", "probleme", "changement"]);
 const FIELD_TYPES = new Set([
   "section",
   "text",
@@ -980,5 +979,4 @@ router.delete(
     }
   },
 );
-export { loadFormsWithFields, mapFormRow, slugifyCategory, SUPPORT_KINDS, FIELD_TYPES };
 export default router;

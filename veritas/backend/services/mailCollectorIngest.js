@@ -60,11 +60,6 @@ import {
   PUSH_COLLECTOR_TYPES,
 } from "./mailCollectorSources.js";
 import { reopenTicketOnClientReply, senderBelongsToTicket } from "./ticketEmailReply.js";
-export {
-  findMatchingExclusionRule,
-  getAllMatchingExclusionRules,
-  normalizeExclusionRule,
-} from "./mailIngestionRules.js";
 const TICKET_UPLOAD_DIR = path.resolve(process.cwd(), "uploads", "tickets");
 fs.mkdirSync(TICKET_UPLOAD_DIR, { recursive: true });
 function normalizeCollectorStats(stats) {

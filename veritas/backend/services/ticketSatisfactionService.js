@@ -333,7 +333,6 @@ export async function updatePortalTicketSatisfaction({
   }).catch(() => {});
   return satisfaction;
 }
-export { TICKET_SATISFACTION_CRITERIA };
 let assigneesTableExistsCache = null;
 async function hasAssigneesTable() {
   if (assigneesTableExistsCache !== null) return assigneesTableExistsCache;

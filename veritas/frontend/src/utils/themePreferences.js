@@ -3,7 +3,7 @@ export const THEME_STORAGE_KEY = "theme";
 export const THEME_SKIN_KEY = "theme_skin";
 const THEME_USER_CHOICE_KEY = "theme_user_choice";
 export const APP_UI_THEME_KEY = "app_ui_theme";
-export function resolveEffectiveTheme(themeSetting = "light") {
+function resolveEffectiveTheme(themeSetting = "light") {
   if (themeSetting === "system") {
     return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }

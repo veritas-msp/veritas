@@ -71,7 +71,7 @@ export function findFormDescriptionField(fields = []) {
   );
 }
 
-export function stringifyFormValue(raw) {
+function stringifyFormValue(raw) {
   if (raw == null) return "";
   if (Array.isArray(raw)) {
     return raw

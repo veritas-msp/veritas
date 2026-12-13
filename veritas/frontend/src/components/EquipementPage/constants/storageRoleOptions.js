@@ -38,7 +38,7 @@ const STORAGE_ROLE_VALUE_ALIASES = {
   Other: "Autre",
 };
 
-export function canonicalizeStorageRole(role) {
+function canonicalizeStorageRole(role) {
   const raw = String(role || "").trim();
   if (!raw) return "";
   return STORAGE_ROLE_VALUE_ALIASES[raw] || raw;

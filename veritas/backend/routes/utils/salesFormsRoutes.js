@@ -18,7 +18,6 @@ import { normalizeVisibilityRules } from "../../services/salesFormConditions.js"
 import { isAdminLevelProfile } from "../../config/permissionPresets.js";
 const router = express.Router();
 router.use(verifyJWT);
-const SALES_KINDS = new Set(["prestation", "installation"]);
 const FIELD_TYPES = new Set([
   "section",
   "text",
@@ -798,5 +797,4 @@ router.delete(
     }
   },
 );
-export { loadFormsWithFields, mapFormRow, slugifyCategory, SALES_KINDS, FIELD_TYPES };
 export default router;

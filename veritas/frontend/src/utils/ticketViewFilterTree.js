@@ -258,29 +258,6 @@ export function moveNodeInGroup(filterRoot, parentId, activeId, overId) {
   parentLocated.node.children = normalizeGroupFirstConnectors(children);
   return next;
 }
-function evaluateFilterChain(children, ticket, context, evaluateCriterion) {
-  const nodes = (children || []).filter(Boolean);
-  if (nodes.length === 0) return true;
-  const evalNode = (node) => {
-    if (node.type === "group") {
-      return evaluateFilterChain(node.children, ticket, context, evaluateCriterion);
-    }
-    return evaluateCriterion(node, ticket, context);
-  };
-  let acc = evalNode(nodes[0]);
-  for (let i = 1; i < nodes.length; i += 1) {
-    const node = nodes[i];
-    const next = evalNode(node);
-    const connector = normalizeConnector(node.connector);
-    acc = connector === "or" ? acc || next : acc && next;
-  }
-  return acc;
-}
-export function ticketMatchesFilterRoot(filterRoot, ticket, context, evaluateCriterion) {
-  const root = normalizeFilterRoot(filterRoot);
-  if (!root.children?.length) return true;
-  return evaluateFilterChain(root.children, ticket, context, evaluateCriterion);
-}
 function validateFilterNode(node) {
   if (!node) return null;
   if (node.type === "group") {

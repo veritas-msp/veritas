@@ -72,10 +72,6 @@ export function parseSslTarget(raw, fallbackPort = 443) {
   };
 }
 
-function normalizeHost(raw) {
-  return parseSslTarget(raw).hostname;
-}
-
 export function checkSslCertificate(host, port = 443, timeoutMs = 12000) {
   const parsed = parseSslTarget(host, port);
   const hostname = parsed.hostname;
@@ -158,5 +154,3 @@ export function isSslCheckStale(data) {
   const intervalMs = resolveSslCheckIntervalHours(data) * 3600000;
   return Date.now() - last.getTime() >= intervalMs;
 }
-
-export { normalizeHost };

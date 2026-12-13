@@ -1477,7 +1477,7 @@ const FORM_MODALS = {
   },
 };
 const getFormModalsRoot = createLocaleGetter(FORM_MODALS);
-export function getAdminFormModalCopy(locale, modalKey) {
+function getAdminFormModalCopy(locale, modalKey) {
   const root = getFormModalsRoot(locale);
   return root[modalKey] || {};
 }
@@ -1543,13 +1543,6 @@ export function getEquipmentFieldTypes(locale) {
   return ["text", "textarea", "date", "number", "boolean", "select", "section"].map((value) => ({
     value,
     label: types[value] || value,
-  }));
-}
-export function getEquipmentDisplayModes(locale) {
-  const modes = getAdminFormModalCopy(locale, "equipmentFamilyForm").displayModes || {};
-  return ["hexagon", "brick"].map((value) => ({
-    value,
-    label: modes[value] || value,
   }));
 }
 export { interpolate, getFormModalsRoot };
