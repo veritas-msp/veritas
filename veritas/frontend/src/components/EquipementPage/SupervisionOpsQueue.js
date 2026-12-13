@@ -1,4 +1,5 @@
 import { Icon } from "@iconify/react";
+import { usePersistedUiState } from "../../utils/persistedUiState";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { UiKitCrmListToolbar, UiKitEmptyState, UiKitScrollFadeShell } from "../UiKit";
@@ -264,6 +265,9 @@ function QueueSkeletonRows({ count = 8 }) {
   ));
 }
 
+/** Même clé que le centre de supervision : un seul état d'écran par utilisateur. */
+const UI_SCOPE = "supervision_center";
+
 export default function SupervisionOpsQueue({
   items = [],
   /** File complète (hors filtre) : une ligne n'« arrive » que si elle est nouvelle dans toute la file. */
@@ -314,9 +318,23 @@ export default function SupervisionOpsQueue({
   const mergeCopy = copy.merge || {};
   const common = useCommonCopy();
   const locale = useAppLocale();
-  const [sortKey, setSortKey] = useState(null);
-  const [sortDir, setSortDir] = useState("asc");
-  const [currentPage, setCurrentPage] = useState(1);
+  // Tri et page conservés par utilisateur : retour sur le centre au même endroit.
+  const [sortKey, setSortKey] = usePersistedUiState(UI_SCOPE, currentUserId, "queueSortKey", null);
+  const [sortDir, setSortDir] = usePersistedUiState(
+    UI_SCOPE,
+    currentUserId,
+    "queueSortDir",
+    "asc",
+    (v) => v === "asc" || v === "desc",
+  );
+  const [currentPage, setCurrentPage] = usePersistedUiState(
+    UI_SCOPE,
+    currentUserId,
+    "queuePage",
+    1,
+    (v) => Number.isInteger(v) && v >= 1,
+  );
+  const filtersKeyRef = useRef(null);
   const [pageSize, setPageSize] = useDefaultPageSize();
   const knownIdsRef = useRef(new Set());
   const primedRef = useRef(false);
@@ -567,11 +585,18 @@ export default function SupervisionOpsQueue({
     return rows;
   }, [displayRows, groupKeyById, expandedGroups, selectedId]);
   useEffect(() => {
+    // Premier rendu : on garde la page retrouvée ; ensuite, tout changement de filtre y revient.
+    const key = JSON.stringify([searchQuery, severityFilter, view, sortKey, sortDir, pageSize]);
+    const previous = filtersKeyRef.current;
+    filtersKeyRef.current = key;
+    if (previous == null || previous === key) return;
     setCurrentPage(1);
-  }, [searchQuery, severityFilter, view, sortKey, sortDir, pageSize]);
+  }, [searchQuery, severityFilter, view, sortKey, sortDir, pageSize, setCurrentPage]);
   useEffect(() => {
+    // File pas encore chargée : la page retrouvée attend les lignes avant d'être bornée.
+    if (loading) return;
     if (currentPage > totalPages) setCurrentPage(totalPages);
-  }, [currentPage, totalPages]);
+  }, [loading, currentPage, totalPages, setCurrentPage]);
   const sortAriaFor = (label) =>
     interpolate(copy.sortBy || "Trier par {label}", {
       label,

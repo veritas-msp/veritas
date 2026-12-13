@@ -355,6 +355,31 @@
 .adminNavItemProBadge {
   flex-shrink: 0;
 }
+/* Pastille « à voir » sur une entrée (ex. Mise à jour disponible), comme sur le bouton compte. */
+.adminNavItemDot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  animation: adminNavItemDotPulse 2s ease-out infinite;
+}
+@keyframes adminNavItemDotPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adminNavItemDot {
+    animation: none;
+  }
+}
 
 /* —— Shell layout —— */
 .adminShell {

@@ -53,6 +53,7 @@ import styles from "./SupervisionCenterPage.module.css";
 import SupervisionFleetSyncModal from "./SupervisionFleetSyncModal";
 import { useCheckmkFleetSync } from "./useCheckmkFleetSync";
 import { consumeSupervisionFocus } from "../EnterprisesPage/supervisionFocus";
+import { usePersistedUiState } from "../../utils/persistedUiState";
 import SupervisionAlertDetailPanel from "./SupervisionAlertDetailPanel";
 import { getSupervisionN2Copy } from "./supervisionN2I18n";
 import {
@@ -95,6 +96,9 @@ const QUEUE_REFRESH_MS = 30000;
 /** Avec le flux temps réel branché, le rechargement complet de la file s'espace. */
 const QUEUE_REFRESH_LIVE_MS = 120000;
 
+/** Clé de l'état d'écran conservé par utilisateur (onglet, filtres, alerte ouverte…). */
+const UI_SCOPE = "supervision_center";
+
 export default function MonitoringCenterPage({
   loading: parentLoading = false,
   error: parentError = null,
@@ -105,22 +109,65 @@ export default function MonitoringCenterPage({
   checkmkIntegrationEnabled: checkmkProp,
   isMkMapped = () => false,
 }) {
-  const [activeTab, setActiveTab] = useState("operations");
+  const { user } = useAuthContext();
+  // Onglet, filtres, recherche et alerte ouverte survivent au départ vers une autre page.
+  const uiUserId = user?.id ?? null;
+  // Arrivée depuis une fiche (« Voir dans la supervision ») : la recherche demandée l'emporte.
+  const [focus] = useState(() => consumeSupervisionFocus());
+  const [activeTab, setActiveTab] = usePersistedUiState(
+    UI_SCOPE,
+    uiUserId,
+    "activeTab",
+    "operations",
+    (v) => ["operations", "history"].includes(v),
+  );
   const [activeAlerts, setActiveAlerts] = useState([]);
   const [alertsLoading, setAlertsLoading] = useState(true);
   const [alertsError, setAlertsError] = useState(null);
-  const [opsSeverityFilter, setOpsSeverityFilter] = useState("all");
-  const [opsSearchQuery, setOpsSearchQuery] = useState(
-    () => consumeSupervisionFocus()?.query || "",
+  const [opsSeverityFilter, setOpsSeverityFilter] = usePersistedUiState(
+    UI_SCOPE,
+    uiUserId,
+    "severityFilter",
+    "all",
+    (v) => typeof v === "string",
   );
+  const [opsSearchQuery, setOpsSearchQuery] = usePersistedUiState(
+    UI_SCOPE,
+    uiUserId,
+    "searchQuery",
+    "",
+    (v) => typeof v === "string",
+  );
+  useEffect(() => {
+    if (!focus?.query) return;
+    setOpsSearchQuery(focus.query);
+    setActiveTab("operations");
+  }, [focus, setOpsSearchQuery, setActiveTab]);
   // Une seule liste (les alertes à prendre en tête) ; « Les miennes » la restreint.
-  const [mineOnly, setMineOnly] = useState(false);
+  const [mineOnly, setMineOnly] = usePersistedUiState(
+    UI_SCOPE,
+    uiUserId,
+    "mineOnly",
+    false,
+    (v) => typeof v === "boolean",
+  );
   const triageView = mineOnly ? "mine" : "all";
   // Fenêtre « Suivi » ouverte (notes et actions d'une alerte), hors du panneau de l'alerte.
   const [follow, setFollow] = useState(null);
   const [rulesOpen, setRulesOpen] = useState(false);
-  const [selectedItemId, setSelectedItemId] = useState(null);
-  const [maintenanceOpen, setMaintenanceOpen] = useState(false);
+  const [selectedItemId, setSelectedItemId] = usePersistedUiState(
+    UI_SCOPE,
+    uiUserId,
+    "selectedItemId",
+    null,
+  );
+  const [maintenanceOpen, setMaintenanceOpen] = usePersistedUiState(
+    UI_SCOPE,
+    uiUserId,
+    "maintenanceOpen",
+    false,
+    (v) => typeof v === "boolean",
+  );
   // Onglet Historique ouvert depuis « Historique de cette alerte » : recherche pré-remplie.
   const [historyQuery, setHistoryQuery] = useState("");
   // Interventions et suites modifiées (flux temps réel) : les vues concernées se rechargent.
@@ -158,7 +205,6 @@ export default function MonitoringCenterPage({
   const visibleQueueRef = useRef([]);
   const openPageGuide = useCallback(() => setPageGuideOpen(true), []);
   useRegisterPageGuide(openPageGuide);
-  const { user } = useAuthContext();
   const { isAdmin, realIsAdmin, can } = usePermissions();
   const canManageAlertRules =
     Boolean(realIsAdmin) ||
@@ -182,7 +228,7 @@ export default function MonitoringCenterPage({
         },
         locale,
       ),
-    [locale],
+    [locale, setActiveTab],
   );
   const { enabled: checkmkFromHook } = useCheckMKIntegrationEnabled();
   const checkmkIntegrationEnabled = checkmkProp ?? checkmkFromHook;
@@ -394,7 +440,7 @@ export default function MonitoringCenterPage({
   }, [loadActiveAlerts, loadExclusions]);
 
   const refreshHistory = useCallback(() => setHistoryVersion((v) => v + 1), []);
-  const showOperationsTab = useCallback(() => setActiveTab("operations"), []);
+  const showOperationsTab = useCallback(() => setActiveTab("operations"), [setActiveTab]);
   const refreshAfterFleetSync = useCallback(() => {
     refreshLiveQueue();
     refreshHistory();
@@ -717,11 +763,14 @@ export default function MonitoringCenterPage({
     [onNavigate],
   );
   /** « Historique de cette alerte » : l'onglet Historique, filtré sur l'alerte. */
-  const openHistoryDrawer = useCallback((query) => {
-    setHistoryQuery(typeof query === "string" ? query : "");
-    // Le volet reste ouvert : en revenant sur les alertes, on retrouve l'alerte consultée.
-    setActiveTab("history");
-  }, []);
+  const openHistoryDrawer = useCallback(
+    (query) => {
+      setHistoryQuery(typeof query === "string" ? query : "");
+      // Le volet reste ouvert : en revenant sur les alertes, on retrouve l'alerte consultée.
+      setActiveTab("history");
+    },
+    [setHistoryQuery, setActiveTab],
+  );
   const handleOpenLinkedTicket = useCallback(
     (item, payload = {}) => {
       const ticketId = payload.ticketId || item?.linkedTicketId || item?.alertState?.linkedTicketId;
@@ -803,7 +852,8 @@ export default function MonitoringCenterPage({
   const detailHandlers = {
     onAck: canActOnAlerts ? handleAckAlert : undefined,
     onOpenTicket: (item) => handleOpenLinkedTicket(item),
-    onOpenDevice: (item) => handleOpenQueueItem(item),
+    onOpenDevice: (item, options = {}) => handleOpenQueueItem(item, options),
+    onOpenClient: handleOpenClient,
     onOpenHistory: openHistoryDrawer,
     onMaintenance: canActOnAlerts ? (item) => setMaintenanceItem(item) : undefined,
     onOpenFollow: (item) => openFollow(item),

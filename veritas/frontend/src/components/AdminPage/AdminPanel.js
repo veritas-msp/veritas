@@ -27,6 +27,7 @@ import AdminSmtpSettings from "./AdminSmtpSettings";
 import AdminClientPortal from "./AdminClientPortal";
 import AdminLicense from "./AdminLicense";
 import UpdatePage from "../UpdatePage/UpdatePage";
+import { useUpdateAvailable } from "../../hooks/useUpdateAvailable";
 import AdminTeams from "./AdminTeams";
 import AdminSlaSettings from "./AdminSlaSettings";
 import AdminSupervisionAlertRules from "./AdminSupervisionAlertRules";
@@ -267,7 +268,13 @@ export default function AdminPanel({
     return () => disableAdminToastPosition();
   }, []);
   useEffect(() => () => onInjectionRunningChange?.(false), [onInjectionRunningChange]);
+  // Même détection que la pastille du bouton compte : on la retrouve sur « Mise à jour ».
+  const updateAvailable = useUpdateAvailable(canAccessAdminNavKey(can, "updates", isAdmin));
   const navSections = useMemo(() => {
+    const markUpdate = (item) =>
+      item.key === "updates" && updateAvailable
+        ? { ...item, badgeLabel: panelCopy.updateAvailable || "Mise à jour disponible" }
+        : item;
     const applyProOnly = (item) => {
       if (item.children) {
         return {
@@ -314,10 +321,15 @@ export default function AdminPanel({
     return base
       .map((section) => ({
         ...section,
-        items: section.items.map(filterByPermission).filter(Boolean),
+        items: section.items
+          .map(filterByPermission)
+          .filter(Boolean)
+          .map((item) =>
+            item.children ? { ...item, children: item.children.map(markUpdate) } : markUpdate(item),
+          ),
       }))
       .filter((section) => section.items.length > 0);
-  }, [isCommunity, locale, can, isAdmin]);
+  }, [isCommunity, locale, can, isAdmin, updateAvailable, panelCopy.updateAvailable]);
   const visibleItems = useMemo(
     () => navSections.flatMap((section) => flattenNavItems(section.items)),
     [navSections],

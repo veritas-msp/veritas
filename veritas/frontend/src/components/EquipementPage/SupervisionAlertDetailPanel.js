@@ -43,6 +43,16 @@ function severityClass(severity) {
  * Détail d'une alerte, ouvert au clic sur une ligne : ce que dit l'outil (où, quoi, depuis
  * quand), puis l'intervention (journal, suites) ou « Je prends » si personne n'intervient.
  */
+/** Clic du milieu : ouvre la fiche dans un onglet en arrière-plan, sans quitter le centre. */
+function inBackground(open) {
+  return (e) => {
+    if (e.button !== 1) return;
+    e.preventDefault();
+    e.stopPropagation();
+    open();
+  };
+}
+
 export default function SupervisionAlertDetailPanel({
   item,
   n2,
@@ -206,6 +216,7 @@ export default function SupervisionAlertDetailPanel({
                 type="button"
                 className={styles.link}
                 onClick={() => handlers.onOpenDevice?.(item)}
+                onAuxClick={inBackground(() => handlers.onOpenDevice?.(item, { background: true }))}
               >
                 {deviceName}
               </button>
@@ -214,7 +225,20 @@ export default function SupervisionAlertDetailPanel({
             )
           ) : null}
         </Fact>
-        <Fact label={d.company}>{item.clientName}</Fact>
+        <Fact label={d.company}>
+          {item.clientName && item.clientId && handlers.onOpenClient ? (
+            <button
+              type="button"
+              className={styles.link}
+              onClick={() => handlers.onOpenClient(item)}
+              onAuxClick={inBackground(() => handlers.onOpenClient(item, { background: true }))}
+            >
+              {item.clientName}
+            </button>
+          ) : (
+            item.clientName
+          )}
+        </Fact>
         <Fact label={d.service}>{item.serviceName}</Fact>
         <Fact label={d.host}>{item.hostName !== deviceName ? item.hostName : null}</Fact>
         <Fact label={d.ip}>{item.ip}</Fact>

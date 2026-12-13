@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 
 import { fetchSupervisionAlertsHistoryPage } from "../../api/supervisionAlerts";
@@ -7,6 +7,7 @@ import { formatPageInfo } from "../../i18n/commonI18n";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { useDefaultPageSize } from "../../hooks/useDefaultPageSize";
+import { usePersistedUiState } from "../../utils/persistedUiState";
 import { ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import SupervisionInterventionSection, { formatMinutes } from "./SupervisionInterventionSection";
@@ -75,21 +76,53 @@ export function SupervisionHistoryTab({
   onOpenClient = null,
 }) {
   const h = copy.history || {};
-  const [search, setSearch] = useState(initialQuery);
+  // Recherche, page et ligne dépliée conservées par utilisateur (même état que le centre).
+  const [search, setSearch] = usePersistedUiState(
+    "supervision_center",
+    currentUserId,
+    "historySearch",
+    initialQuery,
+    (v) => typeof v === "string",
+  );
   const [alerts, setAlerts] = useState([]);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = usePersistedUiState(
+    "supervision_center",
+    currentUserId,
+    "historyPage",
+    1,
+    (v) => Number.isInteger(v) && v >= 1,
+  );
   const [pageSize, setPageSize] = useDefaultPageSize();
   const common = useCommonCopy();
   const locale = useAppLocale();
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const [loading, setLoading] = useState(true);
-  const [openId, setOpenId] = useState(null);
+  const [openId, setOpenId] = usePersistedUiState(
+    "supervision_center",
+    currentUserId,
+    "historyOpenId",
+    null,
+  );
+  const initialQueryRef = useRef(null);
+  const filtersKeyRef = useRef(null);
   const query = useDebounced(search);
 
-  useEffect(() => setSearch(initialQuery), [initialQuery]);
+  // « Historique de cette alerte » impose sa recherche ; un retour simple garde la précédente.
+  useEffect(() => {
+    const previous = initialQueryRef.current;
+    initialQueryRef.current = initialQuery;
+    if (previous == null ? !initialQuery : previous === initialQuery) return;
+    setSearch(initialQuery);
+  }, [initialQuery, setSearch]);
   // Nouvelle recherche ou autre taille de page : retour à la première page.
-  useEffect(() => setPage(1), [query, pageSize]);
+  useEffect(() => {
+    const key = JSON.stringify([query, pageSize]);
+    const previous = filtersKeyRef.current;
+    filtersKeyRef.current = key;
+    if (previous == null || previous === key) return;
+    setPage(1);
+  }, [query, pageSize, setPage]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -105,7 +138,8 @@ export function SupervisionHistoryTab({
         if (controller.signal.aborted) return;
         setAlerts(result.alerts);
         setTotal(result.total);
-        setOpenId(null);
+        // La ligne dépliée reste ouverte si elle est encore sur la page.
+        setOpenId((prev) => (result.alerts.some((a) => a.id === prev) ? prev : null));
         // La page a disparu (alertes supprimées entre-temps) : on revient à la dernière.
         if (!result.alerts.length && page > 1) {
           setPage(Math.max(1, Math.ceil(result.total / pageSize)));
@@ -118,7 +152,7 @@ export function SupervisionHistoryTab({
     };
     run();
     return () => controller.abort();
-  }, [query, page, pageSize, refreshKey, copy.toasts?.error]);
+  }, [query, page, pageSize, refreshKey, copy.toasts?.error, setOpenId, setPage]);
 
   return (
     <div className={`${className} ${styles.board}`}>

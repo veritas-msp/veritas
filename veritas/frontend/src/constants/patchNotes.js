@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.22",
+    date: "2026-12-13",
+    highlights: [
+      "Centre de supervision : il garde son état quand on part et qu’on revient (onglet, filtres, recherche, alerte ouverte, tri et page), pour chaque utilisateur.",
+      "Volet d’une alerte : un clic molette sur l’entreprise ou le périphérique l’ouvre dans un nouvel onglet, sans quitter le centre. L’entreprise y est désormais cliquable.",
+      "Administration : une pastille rouge signale « Mise à jour » quand une nouvelle version est disponible, comme sur le bouton compte.",
+    ],
+  },
+  {
     version: "2.1.21",
     date: "2026-12-13",
     highlights: [
