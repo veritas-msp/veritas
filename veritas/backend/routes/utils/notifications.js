@@ -6,7 +6,20 @@ import { fileURLToPath } from "url";
 import { body, param, query, validationResult } from "express-validator";
 import verifyJWT from "../../middleware/auth.js";
 import { sendMail } from "../../utils/sendMail.js";
-import { renderSystemTemplate } from "../../services/systemNotificationCatalog.js";
+import { requirePermission } from "../../middleware/permissions.js";
+import { veritasTemplate } from "./mailer.js";
+import {
+  getEmailAppearance,
+  readEmailAppearanceSettings,
+  resolveEmailAppearance,
+  normalizeEmailAppearance,
+  saveEmailAppearance,
+  defaultEmailFooter,
+} from "../../utils/emailAppearance.js";
+import {
+  getSystemNotificationCatalogPayload,
+  renderSystemTemplate,
+} from "../../services/systemNotificationCatalog.js";
 import {
   createTestUserNotification,
   getUnreadNotificationCount,
@@ -58,6 +71,25 @@ const EMAIL_PREVIEW_SAMPLE_CONTEXT = {
   agent: {
     username: "a.tech",
   },
+  inviter: {
+    username: "a.tech",
+  },
+  subscription: {
+    typeLabel: "le périphérique",
+    name: "SRV-FICHIERS-01",
+  },
+  reply: {
+    content:
+      "<p>Bonjour Marie,</p><p>Le serveur a été redémarré, tout est rentré dans l'ordre.</p>",
+    author: "Alex Tech",
+  },
+  report: {
+    period: "novembre 2026",
+    scope: "Toutes les entreprises",
+  },
+  organisation: {
+    nom: "Votre MSP",
+  },
   ticket: {
     ticket_number: "1042",
     title: "Impossible de se connecter au VPN",
@@ -82,6 +114,7 @@ const EMAIL_PREVIEW_SAMPLE_CONTEXT = {
     decision: "approuvé",
   },
   event: {
+    label: "Nouvel élément ajouté au ticket",
     title: "Intervention sur site",
     type: "Intervention",
     start: "15/04/2026 09:00",
@@ -371,6 +404,77 @@ router.post("/email-assets", (req, res) => {
     }
   });
 });
+
+/* —— Apparence commune des e-mails (Administration › E-mails › Apparence) —— */
+const requireEmailAdmin = requirePermission("admin_panel.notifications");
+
+/** Modèles par défaut, thèmes et variables : la page d'administration ne les duplique plus. */
+router.get("/system-catalog", requireEmailAdmin, (_req, res) => {
+  res.json(getSystemNotificationCatalogPayload());
+});
+
+router.get("/email-appearance", requireEmailAdmin, async (_req, res) => {
+  try {
+    const { stored, organizationName, locale } = await readEmailAppearanceSettings();
+    res.json({
+      settings: stored,
+      defaults: { brandName: organizationName, footer: defaultEmailFooter(locale), locale },
+    });
+  } catch (err) {
+    console.error("GET /notifications/email-appearance:", err);
+    res.status(500).json({ error: "Impossible de charger l'apparence des e-mails." });
+  }
+});
+
+router.put("/email-appearance", requireEmailAdmin, async (req, res) => {
+  try {
+    const settings = await saveEmailAppearance(req.body?.settings || req.body || {});
+    res.json({ success: true, settings });
+  } catch (err) {
+    console.error("PUT /notifications/email-appearance:", err);
+    res.status(500).json({ error: "Impossible d'enregistrer l'apparence des e-mails." });
+  }
+});
+
+/**
+ * Rendu HTML complet d'un e-mail, tel qu'il partira : modèle rendu avec les données
+ * d'exemple, dans le gabarit commun. `appearance` (brouillon non enregistré) est optionnel.
+ */
+router.post(
+  "/email-render-preview",
+  requireEmailAdmin,
+  [
+    body("subject").optional().isString(),
+    body("title").optional().isString(),
+    body("htmlContent").optional().isString(),
+    body("appearance").optional().isObject(),
+  ],
+  async (req, res) => {
+    const validationResponse = validationErrorOrNull(req, res);
+    if (validationResponse) return;
+    try {
+      let appearance = await getEmailAppearance();
+      if (req.body?.appearance) {
+        const current = await readEmailAppearanceSettings();
+        appearance = resolveEmailAppearance({
+          ...current,
+          stored: normalizeEmailAppearance({ ...current.stored, ...req.body.appearance }),
+        });
+      }
+      const context = EMAIL_PREVIEW_SAMPLE_CONTEXT;
+      const subject = renderSystemTemplate(String(req.body?.subject || ""), context);
+      const title = renderSystemTemplate(
+        String(req.body?.title || req.body?.subject || ""),
+        context,
+      );
+      const htmlContent = renderSystemTemplate(String(req.body?.htmlContent || ""), context);
+      res.json({ subject, html: veritasTemplate({ title, content: htmlContent, appearance }) });
+    } catch (err) {
+      console.error("POST /notifications/email-render-preview:", err);
+      res.status(500).json({ error: "Aperçu indisponible." });
+    }
+  },
+);
 
 router.post(
   "/email-preview-test",

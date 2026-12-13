@@ -1,6 +1,8 @@
 import express from "express";
 import fetch from "node-fetch";
 import nodemailer from "nodemailer";
+import { veritasTemplate } from "./mailer.js";
+import { getEmailAppearance } from "../../utils/emailAppearance.js";
 import { pool } from "../../database/db.js";
 import { getSettingsMap, restoreMaskedSecrets } from "../../utils/settingsHelper.js";
 import { unmaskSecretValue } from "../../utils/settingsSecrets.js";
@@ -463,6 +465,12 @@ router.post("/github-test", async (req, res) => {
     });
   }
 });
+function escapeTestHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
 router.post("/email-test", async (req, res) => {
   try {
     const { BUG_REPORT_EMAIL, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = req.body;
@@ -499,15 +507,16 @@ router.post("/email-test", async (req, res) => {
     const testEmail = {
       from: fromAddress,
       to: BUG_REPORT_EMAIL,
-      subject: "Test de configuration email - Veritas",
-      text: "This is a test email to verify SMTP configuration.",
-      html: `
- <h2>Email configuration test</h2>
- <p>This is a tis email to verify SMTP configuration de Veritas.</p>
- <p><strong>SMTP server:</strong> ${SMTP_HOST}:${SMTP_PORT}</p>
- <p><strong>Destination email:</strong> ${BUG_REPORT_EMAIL}</p>
- <p>If yor receive this email, the configuration is correct !</p>
- `,
+      subject: "Test de configuration des e-mails",
+      text: "Cet e-mail de test confirme que l'envoi des e-mails fonctionne.",
+      // Même habillage que les vrais e-mails (Administration › E-mails › Apparence).
+      html: veritasTemplate({
+        title: "L'envoi des e-mails fonctionne",
+        content: `<p>Si vous lisez ce message, la configuration est correcte.</p>
+          <p><strong>Serveur SMTP :</strong> ${escapeTestHtml(`${SMTP_HOST}:${SMTP_PORT}`)}<br />
+          <strong>Adresse expéditeur :</strong> ${escapeTestHtml(fromAddress)}</p>`,
+        appearance: await getEmailAppearance(),
+      }),
     };
     const info = await transporter.sendMail(testEmail);
     res.json({

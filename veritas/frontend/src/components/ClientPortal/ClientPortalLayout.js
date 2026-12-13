@@ -140,6 +140,16 @@ export default function ClientPortalLayout() {
   }
 
   const client = data?.client;
+  const branding = client?.portal || null;
+  // Couleur propre à l'entreprise : surcharge les variables d'accent du portail.
+  const brandingStyle = branding?.accentColor
+    ? {
+        "--portal-accent": branding.accentColor,
+        "--portal-accent-text": branding.accentColor,
+        "--msp-accent": branding.accentColor,
+      }
+    : undefined;
+  const announcement = branding?.announcement || null;
   const stats = scopedDashboard?.stats ||
     data?.stats || {
       totalEquipment: 0,
@@ -186,8 +196,9 @@ export default function ClientPortalLayout() {
   };
 
   return (
-    <div className={styles.layout}>
+    <div className={styles.layout} style={brandingStyle}>
       <ClientPortalSidebar
+        brandLogo={branding?.logo || null}
         copy={copy}
         user={user}
         clientName={client?.name}
@@ -223,6 +234,28 @@ export default function ClientPortalLayout() {
               <Icon icon="mdi:exit-run" aria-hidden />
               {t.stopImpersonation}
             </button>
+          </div>
+        ) : null}
+        {announcement ? (
+          <div
+            className={`${styles.portalAnnouncement} ${styles[`portalAnnouncement_${announcement.level}`] || ""}`.trim()}
+            role={announcement.level === "critical" ? "alert" : "status"}
+          >
+            <Icon
+              icon={
+                announcement.level === "critical"
+                  ? "mdi:alert-octagon-outline"
+                  : announcement.level === "warning"
+                    ? "mdi:alert-outline"
+                    : announcement.level === "success"
+                      ? "mdi:check-circle-outline"
+                      : "mdi:bullhorn-outline"
+              }
+              width={20}
+              height={20}
+              aria-hidden
+            />
+            <p className={styles.portalAnnouncementText}>{announcement.text}</p>
           </div>
         ) : null}
         <div className={styles.mainScroll}>

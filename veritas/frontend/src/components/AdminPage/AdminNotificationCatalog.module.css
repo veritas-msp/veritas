@@ -160,6 +160,15 @@
   display: contents;
 }
 
+/* Ce que fait l'e-mail, sous son nom (Administration › E-mails › Modèles). */
+.rowHint {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--msp-muted);
+}
+
 .chip {
   display: inline-flex;
   align-items: center;

@@ -59,6 +59,7 @@ import { attachOrphanTicketsToContact } from "../../services/ticketEmailThread.j
 import { normalizePortalTicketRole } from "../../utils/portalTicketRole.js";
 import { SUPPORT_TICKET_SQL } from "../../utils/ticketEditionGuard.js";
 import { listPortalLoginEventsForContact } from "../../utils/portalLoginEvents.js";
+import { invitePortalUser, PortalSignupError } from "../../utils/portalSignup.js";
 const PORTAL_PASSWORD_ERROR = `Password too weak: at least ${PORTAL_PASSWORD_MIN_LENGTH} characters, with at least one letter and one digit.`;
 const router = express.Router();
 router.use(verifyJWT);
@@ -369,6 +370,49 @@ router.get("/portal/usage", verifyJWT, requireAgent, async (_req, res) => {
     });
   }
 });
+/**
+ * Invitation de bienvenue au portail depuis la fiche entreprise : un contact existant
+ * (activation) ou une nouvelle personne (inscription, elle crée sa fiche elle-même).
+ * Le lien est toujours renvoyé : l'agent peut le transmettre si l'email n'est pas parti.
+ */
+router.post(
+  "/portal-invitations",
+  verifyJWT,
+  requireAgent,
+  requirePermission("contacts_detail.portal"),
+  async (req, res) => {
+    const clientId = Number(req.body?.clientId);
+    if (!Number.isInteger(clientId) || clientId <= 0) {
+      return res.status(400).json({ error: "clientId required.", code: "CLIENT_NOT_FOUND" });
+    }
+    try {
+      const agentRow = req.user?.id
+        ? await pool
+            .query("SELECT username FROM v_b_users WHERE id = $1", [req.user.id])
+            .then((r) => r.rows[0])
+            .catch(() => null)
+        : null;
+      const result = await invitePortalUser({
+        clientId,
+        contactId: req.body?.contactId ? Number(req.body.contactId) : null,
+        email: req.body?.email || null,
+        firstName: req.body?.firstName || "",
+        portalRole: req.body?.portalRole || "user",
+        agent: { id: req.user?.id || null, username: agentRow?.username || "" },
+      });
+      invalidateContactsListCache(clientId);
+      invalidateContactsListCache(null);
+      res.status(201).json(result);
+    } catch (err) {
+      if (err?.code?.startsWith("COMMUNITY_")) return sendCommunityLimitError(res, err);
+      if (err instanceof PortalSignupError) {
+        return res.status(err.status).json({ error: err.message, code: err.code });
+      }
+      console.error("POST /contacts/portal-invitations:", err);
+      res.status(400).json({ error: err.message || "Unable to send invitation." });
+    }
+  },
+);
 router.get("/:id/portal", verifyJWT, requireAgent, async (req, res) => {
   const contactId = parseContactId(req.params.id);
   if (!contactId)

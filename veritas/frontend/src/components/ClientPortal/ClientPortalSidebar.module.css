@@ -418,3 +418,18 @@
     overflow: hidden;
   }
 }
+
+/* Logo de l'entreprise (portail personnalisé) à la place de la marque Veritas. */
+.brandLogo {
+  display: block;
+  max-width: 168px;
+  max-height: 40px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.brandLogoCollapsed {
+  max-width: 36px;
+  max-height: 36px;
+}

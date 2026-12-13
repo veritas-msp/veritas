@@ -1,7 +1,9 @@
 ﻿import express from "express";
 import { pool } from "../../database/db.js";
 import bcrypt from "bcrypt";
-import { randomUUID } from "crypto";
+import { createHash, randomBytes, randomUUID } from "crypto";
+import { sendSystemNotification } from "../../services/systemNotificationService.js";
+import { getPrimaryFrontendBaseUrl } from "../../utils/envFile.js";
 import { body, param, validationResult } from "express-validator";
 import multer from "multer";
 import path from "path";
@@ -41,6 +43,43 @@ import {
 const router = express.Router();
 router.use(verifyJWT);
 const DEFAULT_USER_PROFILE = "Agent";
+
+/** Même empreinte que /auth/reset-password : le lien ne sert qu'une fois. */
+function passwordFingerprint(passwordHash) {
+  return createHash("sha256")
+    .update(String(passwordHash || ""))
+    .digest("hex")
+    .slice(0, 16);
+}
+
+/**
+ * E-mail « Invitation agent » : lien pour choisir son mot de passe (valable 72 h).
+ * Un échec d'envoi n'annule pas la création du compte : il est signalé à l'admin.
+ */
+async function sendAgentInvite(req, { id, email, hash, usernameValue }) {
+  const token = signSessionToken(
+    { id, email, purpose: "password_reset", fp: passwordFingerprint(hash) },
+    "72h",
+  );
+  const activateLink = `${getPrimaryFrontendBaseUrl(req)}/reset-password#token=${token}`;
+  const result = { inviteSent: false };
+  try {
+    const sent = await sendSystemNotification("auth.agent_invite", {
+      emails: [email],
+      requireSend: true,
+      context: {
+        activateLink,
+        user: { id, email, username: usernameValue || email },
+        inviter: { username: req.user?.username || req.user?.email || "" },
+      },
+    });
+    result.inviteSent = !sent?.skipped;
+  } catch (err) {
+    result.inviteError = err?.message || "Invitation non envoyée";
+  }
+  if (process.env.NODE_ENV !== "production") result.devInviteLink = activateLink;
+  return result;
+}
 const OPTIONAL_BODY = {
   values: "falsy",
 };
@@ -625,9 +664,18 @@ router.post(
       min: 2,
       max: 255,
     }),
-    body("password").isString().isLength({
+    // Avec « Envoyer une invitation », le mot de passe est facultatif : l'agent le choisit
+    // lui-même depuis le lien reçu par e-mail.
+    body("password")
+      .if((_value, { req }) => req.body?.sendInvite !== true)
+      .isString()
+      .isLength({
+        min: 6,
+      }),
+    body("password").optional(OPTIONAL_BODY).isString().isLength({
       min: 6,
     }),
+    body("sendInvite").optional().isBoolean(),
     body("username").optional(OPTIONAL_BODY).isString().trim().isLength({
       min: 2,
       max: 50,
@@ -640,7 +688,9 @@ router.post(
       return res.status(400).json({
         errors: errors.array(),
       });
-    const { email, password, username, is_active, profile, profiles } = req.body;
+    const { email, username, is_active, profile, profiles } = req.body;
+    const sendInvite = req.body?.sendInvite === true;
+    const password = req.body?.password || randomBytes(24).toString("base64url");
     let profileList = normalizeProfileList(
       Array.isArray(profiles) && profiles.length ? profiles : null,
       profile && String(profile).trim() ? String(profile).trim() : DEFAULT_USER_PROFILE,
@@ -696,9 +746,16 @@ router.post(
         console.warn("POST /users assign profiles:", assignErr?.message || assignErr);
         await ensureUserHasProfile(result.rows[0].id, activeProfile);
       }
-      res.status(201).json({
+      const payload = {
         id: result.rows[0].id,
-      });
+      };
+      if (sendInvite) {
+        Object.assign(
+          payload,
+          await sendAgentInvite(req, { id: userId, email, hash, usernameValue }),
+        );
+      }
+      res.status(201).json(payload);
     } catch (err) {
       if (err?.code?.startsWith("COMMUNITY_") || err?.code === "PRO_AGENT_LIMIT") {
         return sendCommunityLimitError(res, err);

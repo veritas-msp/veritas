@@ -557,6 +557,10 @@ export default {
     photoSectionDesc: "Il tuo avatar appare nelle conversazioni di supporto con il team Veritas.",
     identityTitle: "Identità",
     identityDesc: "Aggiorna le informazioni di accesso e di visualizzazione.",
+    fieldFirstName: "Nome",
+    fieldLastName: "Cognome",
+    fieldJobTitle: "Ruolo",
+    nameRequired: "Il cognome è obbligatorio.",
     coordinatesTitle: "Recapiti",
     coordinatesDesc:
       "Email e numeri di telefono condivisi con il team Veritas. L'email preferita viene usata anche per l'accesso.",

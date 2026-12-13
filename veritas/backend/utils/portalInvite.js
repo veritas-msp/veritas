@@ -26,7 +26,7 @@ export async function sendPortalInviteEmail({ userId, email, contactName, passwo
   const [prenom, ...nomParts] = String(contactName || "")
     .trim()
     .split(/\s+/);
-  await sendSystemNotification("auth.portal_invite", {
+  const result = await sendSystemNotification("auth.portal_invite", {
     emails: [email],
     requireSend: true,
     context: {
@@ -38,4 +38,6 @@ export async function sendPortalInviteEmail({ userId, email, contactName, passwo
       },
     },
   });
+  // L'email peut être désactivé dans l'administration : l'agent reçoit alors le lien à transmettre.
+  return { activateLink, emailSent: Number(result?.sent || 0) > 0 };
 }

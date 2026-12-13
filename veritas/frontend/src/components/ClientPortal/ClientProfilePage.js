@@ -78,6 +78,7 @@ export default function ClientProfilePage() {
   const [saving, setSaving] = useState(false);
   const [editingContact, setEditingContact] = useState(false);
   const [draftCommunications, setDraftCommunications] = useState([]);
+  const [draftIdentity, setDraftIdentity] = useState({ prenom: "", nom: "", poste: "" });
   const [portalEmailConfirm, setPortalEmailConfirm] = useState(null);
   const [mfaModal, setMfaModal] = useState(false);
   const [mfaSetup, setMfaSetup] = useState(null);
@@ -130,6 +131,11 @@ export default function ClientProfilePage() {
   };
   const startEditContact = () => {
     setDraftCommunications(normalizeContactCommunications(contact || {}));
+    setDraftIdentity({
+      prenom: contact?.prenom || "",
+      nom: contact?.nom || "",
+      poste: contact?.poste || "",
+    });
     setEditingContact(true);
   };
   const cancelEditContact = () => {
@@ -213,7 +219,11 @@ export default function ClientProfilePage() {
   const performSaveContact = async (communications) => {
     setSaving(true);
     try {
-      const payload = await updatePortalContact(communications);
+      const payload = await updatePortalContact(communications, {
+        prenom: draftIdentity.prenom.trim(),
+        nom: draftIdentity.nom.trim(),
+        poste: draftIdentity.poste.trim(),
+      });
       const updated = payload.contact;
       setContact(updated);
       setEditingContact(false);
@@ -237,6 +247,10 @@ export default function ClientProfilePage() {
     }
   };
   const handleSaveContact = async () => {
+    if (!draftIdentity.nom.trim()) {
+      toast.error(t.nameRequired);
+      return;
+    }
     if (hasIncompleteCommunications(draftCommunications)) {
       toast.error(t.toast.contactIncomplete);
       return;
@@ -333,9 +347,28 @@ export default function ClientProfilePage() {
 
                       {editingContact ? (
                         <>
+                          <div className={pageStyles.profileIdentityGrid}>
+                            {[
+                              ["prenom", "mdi:account-outline", t.fieldFirstName, 60],
+                              ["nom", "mdi:account", t.fieldLastName, 80],
+                              ["poste", "mdi:briefcase-outline", t.fieldJobTitle, 120],
+                            ].map(([key, icon, label, max]) => (
+                              <IconField key={key} icon={icon} label={label}>
+                                <Input
+                                  value={draftIdentity[key]}
+                                  maxLength={max}
+                                  disabled={saving}
+                                  onChange={(e) =>
+                                    setDraftIdentity((prev) => ({ ...prev, [key]: e.target.value }))
+                                  }
+                                />
+                              </IconField>
+                            ))}
+                          </div>
                           <ContactCommunicationsEditor
                             communications={draftCommunications}
                             onChange={setDraftCommunications}
+                            fitContent
                           />
                           <div className={pageStyles.profileContactActions}>
                             <Btn variant="ghost" onClick={cancelEditContact} disabled={saving}>
@@ -350,7 +383,16 @@ export default function ClientProfilePage() {
                             </Btn>
                           </div>
                         </>
-                      ) : displayCommunications.length > 0 ? (
+                      ) : null}
+                      {!editingContact && (contact?.nom || contact?.prenom || contact?.poste) ? (
+                        <p className={pageStyles.profileIdentityLine}>
+                          <strong>
+                            {[contact?.prenom, contact?.nom].filter(Boolean).join(" ")}
+                          </strong>
+                          {contact?.poste ? <span> · {contact.poste}</span> : null}
+                        </p>
+                      ) : null}
+                      {editingContact ? null : displayCommunications.length > 0 ? (
                         <div className={contactStyles.coordGrid}>
                           {displayCommunications.map((entry) => {
                             const typeDef = getCommunicationTypeDefLocalized(entry.type, locale);

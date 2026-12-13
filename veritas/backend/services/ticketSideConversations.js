@@ -55,8 +55,8 @@ function makeThreadToken() {
 }
 
 function buildSideConversationSubject({ subject, ticketNumber, threadToken, isReply = false }) {
-  const base = String(subject || "Side conversation").trim() || "Side conversation";
-  const withoutRe = base.replace(/^(re|fw|fwd)\s*:\s*/i, "").trim() || "Side conversation";
+  const base = String(subject || "Conversation annexe").trim() || "Conversation annexe";
+  const withoutRe = base.replace(/^(re|fw|fwd)\s*:\s*/i, "").trim() || "Conversation annexe";
   const ticketTag = ticketNumber ? `[#${ticketNumber}]` : "";
   const scTag = `[SC:${threadToken}]`;
   const core = [withoutRe, ticketTag, scTag].filter(Boolean).join(" ");
@@ -332,12 +332,12 @@ async function sendSideConversationMail({
   });
   const htmlContent = `
     <p style="margin:0 0 12px;color:#5c6b82;font-size:13px;">
-      Side conversation · Ticket #${escapeHtml(String(ticket.ticket_number || ""))}
+      Conversation annexe · Ticket #${escapeHtml(String(ticket.ticket_number || ""))}
       ${conversation.recipient_label ? ` · ${escapeHtml(conversation.recipient_label)}` : ""}
     </p>
     <div style="font-size:14px;line-height:1.5;color:#0a1422;">${bodyToHtml(body)}</div>
     <p style="margin:16px 0 0;color:#8a97ab;font-size:12px;">
-      Répondez à cet e-mail pour alimenter la side conversation (ne modifiez pas le sujet).
+      Répondez simplement à cet e-mail pour poursuivre l'échange (sans modifier l'objet).
     </p>
   `;
 

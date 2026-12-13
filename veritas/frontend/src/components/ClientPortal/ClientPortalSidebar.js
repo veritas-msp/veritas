@@ -168,6 +168,7 @@ export default function ClientPortalSidebar({
   copy,
   user,
   clientName,
+  brandLogo = null,
   companies = [],
   activeClientId,
   sites = [],
@@ -592,10 +593,20 @@ export default function ClientPortalSidebar({
                       className={sidebarStyles.logoWrapper}
                       onClick={closeMobileMenu}
                     >
-                      <div className={sidebarStyles.brandMark}>V</div>
-                      {!isCollapsed ? (
-                        <span className={sidebarStyles.logoText}>Veritas</span>
-                      ) : null}
+                      {brandLogo ? (
+                        <img
+                          src={brandLogo}
+                          alt={clientName || ""}
+                          className={`${portalStyles.brandLogo} ${isCollapsed ? portalStyles.brandLogoCollapsed : ""}`.trim()}
+                        />
+                      ) : (
+                        <>
+                          <div className={sidebarStyles.brandMark}>V</div>
+                          {!isCollapsed ? (
+                            <span className={sidebarStyles.logoText}>Veritas</span>
+                          ) : null}
+                        </>
+                      )}
                     </NavLink>
                   </SidebarTooltip>
                 ) : (
@@ -605,8 +616,20 @@ export default function ClientPortalSidebar({
                     className={sidebarStyles.logoWrapper}
                     onClick={closeMobileMenu}
                   >
-                    <div className={sidebarStyles.brandMark}>V</div>
-                    {!isCollapsed ? <span className={sidebarStyles.logoText}>Veritas</span> : null}
+                    {brandLogo ? (
+                      <img
+                        src={brandLogo}
+                        alt={clientName || ""}
+                        className={`${portalStyles.brandLogo} ${isCollapsed ? portalStyles.brandLogoCollapsed : ""}`.trim()}
+                      />
+                    ) : (
+                      <>
+                        <div className={sidebarStyles.brandMark}>V</div>
+                        {!isCollapsed ? (
+                          <span className={sidebarStyles.logoText}>Veritas</span>
+                        ) : null}
+                      </>
+                    )}
                   </NavLink>
                 )}
               </div>

@@ -7,9 +7,9 @@ import { getSettingsMap } from "../../utils/settingsHelper.js";
 const router = express.Router();
 const REQUEST_TYPES = new Set(["bug", "improvement", "question"]);
 const TYPE_LABELS = {
-  bug: "Bug / malfunction",
-  improvement: "Improvement",
-  question: "Question / help",
+  bug: "Bug / dysfonctionnement",
+  improvement: "Amélioration",
+  question: "Question / aide",
 };
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -86,8 +86,15 @@ router.post(
           error: "Invalid request type.",
         });
       }
-      const settings = await getSettingsMap(["BUG_REPORT_EMAIL", "SUPPORT_EMAIL"]);
+      // « E-mail du support » des paramètres généraux (app_support_email) ; SUPPORT_EMAIL est
+      // l'ancienne clé, jamais enregistrée par l'administration actuelle.
+      const settings = await getSettingsMap([
+        "app_support_email",
+        "SUPPORT_EMAIL",
+        "BUG_REPORT_EMAIL",
+      ]);
       const destination =
+        settings.app_support_email?.trim() ||
         settings.SUPPORT_EMAIL?.trim() ||
         settings.BUG_REPORT_EMAIL?.trim() ||
         process.env.BUG_REPORT_EMAIL?.trim();
@@ -107,30 +114,30 @@ router.post(
       const files = Array.isArray(req.files) ? req.files : [];
       const contextHtml = context
         ? `
-        <h3 style="margin:20px 0 8px;font-size:14px;">Technical context</h3>
+        <h3 style="margin:20px 0 8px;font-size:14px;">Contexte technique</h3>
         <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.6;">
-          ${context.page ? `<li><strong>Page:</strong> ${escapeHtml(context.page)}</li>` : ""}
-          ${context.userAgent ? `<li><strong>Browser:</strong> ${escapeHtml(context.userAgent)}</li>` : ""}
-          ${context.screen ? `<li><strong>Screen:</strong> ${escapeHtml(context.screen)}</li>` : ""}
-          ${context.appVersion ? `<li><strong>Version:</strong> ${escapeHtml(context.appVersion)}</li>` : ""}
+          ${context.page ? `<li><strong>Page :</strong> ${escapeHtml(context.page)}</li>` : ""}
+          ${context.userAgent ? `<li><strong>Navigateur :</strong> ${escapeHtml(context.userAgent)}</li>` : ""}
+          ${context.screen ? `<li><strong>Écran :</strong> ${escapeHtml(context.screen)}</li>` : ""}
+          ${context.appVersion ? `<li><strong>Version :</strong> ${escapeHtml(context.appVersion)}</li>` : ""}
         </ul>`
         : "";
       const htmlContent = `
       <p style="margin:0 0 12px;font-size:14px;">
-        New Veritas support request — <strong>${escapeHtml(reference)}</strong>
+        Nouvelle demande au support — <strong>${escapeHtml(reference)}</strong>
       </p>
       <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;">
         <tr><td style="padding:6px 0;color:#64748b;width:140px;">Type</td><td><strong>${escapeHtml(typeLabel)}</strong></td></tr>
-        <tr><td style="padding:6px 0;color:#64748b;">User</td><td>${escapeHtml(user.username || "—")} (${escapeHtml(user.email || req.user.email || "—")})</td></tr>
-        <tr><td style="padding:6px 0;color:#64748b;">Role / profile</td><td>${escapeHtml(user.role || "—")} — ${escapeHtml(user.profile || "—")}</td></tr>
-        <tr><td style="padding:6px 0;color:#64748b;">Reference</td><td>${escapeHtml(reference)}</td></tr>
+        <tr><td style="padding:6px 0;color:#64748b;">Utilisateur</td><td>${escapeHtml(user.username || "—")} (${escapeHtml(user.email || req.user.email || "—")})</td></tr>
+        <tr><td style="padding:6px 0;color:#64748b;">Rôle / profil</td><td>${escapeHtml(user.role || "—")} — ${escapeHtml(user.profile || "—")}</td></tr>
+        <tr><td style="padding:6px 0;color:#64748b;">Référence</td><td>${escapeHtml(reference)}</td></tr>
       </table>
       <h3 style="margin:0 0 8px;font-size:14px;">${escapeHtml(title)}</h3>
       <div style="white-space:pre-wrap;font-size:13px;line-height:1.6;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;">
         ${escapeHtml(description)}
       </div>
       ${contextHtml}
-      ${files.length > 0 ? `<p style="margin:16px 0 0;font-size:13px;color:#64748b;">${files.length} attached screenshot(s).</p>` : ""}
+      ${files.length > 0 ? `<p style="margin:16px 0 0;font-size:13px;color:#64748b;">${files.length} capture(s) d'écran jointe(s).</p>` : ""}
     `;
       const attachments = files.map((file, index) => ({
         filename: file.originalname || `screenshot-${index + 1}.png`,
@@ -139,8 +146,8 @@ router.post(
       }));
       await sendMail({
         to: destination,
-        subject: `[Veritas Support] ${typeLabel} — ${title}`,
-        title: "Veritas support request",
+        subject: `[Support] ${typeLabel} — ${title}`,
+        title: "Demande au support",
         htmlContent,
         attachments,
       });

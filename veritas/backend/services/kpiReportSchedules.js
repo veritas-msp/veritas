@@ -11,6 +11,7 @@ import {
   isValidEmail,
 } from "./kpiReportLabels.js";
 import { ensureKpiReportSchedulesSchema } from "./ensureKpiReportSchedulesSchema.js";
+import { renderSystemEmail } from "./systemNotificationService.js";
 import { sendMail } from "../utils/sendMail.js";
 import { getSettingsMap } from "../utils/settingsHelper.js";
 
@@ -144,15 +145,23 @@ export async function sendKpiReportEmail({
     locale,
     scopeLabel,
   });
-  const subject = String(bundle.labels.mailSubject || "KPI").replace(
-    "{period}",
-    bundle.periodLabel,
-  );
+  // Modèle « Rapport KPI » (Administration › E-mails) ; tant qu'il n'est pas personnalisé,
+  // un rapport demandé dans une autre langue garde ses libellés traduits.
+  const rendered = await renderSystemEmail("reports.kpi", {
+    report: { period: bundle.periodLabel, scope: scopeLabel || "" },
+    organisation: { nom: bundle.organizationName },
+  }).catch(() => null);
+  const useTemplate = rendered && (!rendered.isDefault || String(locale).startsWith("fr"));
+  const subject = useTemplate
+    ? rendered.subject
+    : String(bundle.labels.mailSubject || "KPI").replace("{period}", bundle.periodLabel);
   await sendMail({
     to: emails.join(", "),
     subject,
-    title: bundle.labels.mailTitle,
-    htmlContent: `<p style="margin:0 0 12px;font-size:14px;">${bundle.labels.mailIntro}</p>
+    title: useTemplate ? rendered.title : bundle.labels.mailTitle,
+    htmlContent: useTemplate
+      ? rendered.htmlContent
+      : `<p style="margin:0 0 12px;font-size:14px;">${bundle.labels.mailIntro}</p>
       <p style="margin:0;font-size:13px;color:#5c6b82;">${bundle.organizationName} · ${bundle.periodLabel}</p>`,
     attachments: [
       {

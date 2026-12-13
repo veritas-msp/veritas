@@ -10,14 +10,17 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
       logs: "Journal",
     },
     system: {
-      title: "Notifications de l'application",
+      title: "Modèles d'e-mails et de notifications",
       description:
-        "Activez, pour chaque action, l'email et/ou le centre de notifications (cloche), puis éditez le template.",
+        "Chaque e-mail envoyé par Veritas, rangé par thème. Activez-le, puis personnalisez son objet et son contenu ; l'habillage (logo, couleurs, signature) se règle dans l'onglet Apparence.",
       groups: {
         auth: "Compte et accès",
         tickets: "Tickets",
         planning: "Planning",
         documents: "Documents et coffre-fort",
+        subscriptions: "Abonnements",
+        exchanges: "Échanges avec les demandeurs",
+        reports: "Rapports",
       },
       items: {
         "auth.password_reset": {
@@ -29,6 +32,11 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
           label: "Mot de passe modifié",
           hint: "Confirmation après un changement de mot de passe.",
           recipients: "L'utilisateur",
+        },
+        "auth.portal_welcome": {
+          label: "Bienvenue sur le portail client",
+          hint: "Email de bienvenue avec un lien d'inscription, pour une personne qui n'a pas encore de fiche contact (fiche entreprise → Inviter sur le portail).",
+          recipients: "La personne invitée",
         },
         "auth.portal_invite": {
           label: "Invitation portail client",
@@ -100,6 +108,26 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
           hint: "Prévenir le contact lorsqu'un secret / accès est partagé depuis sa fiche.",
           recipients: "Le contact destinataire",
         },
+        "auth.agent_invite": {
+          label: "Invitation d'un agent",
+          hint: "E-mail envoyé à un nouvel agent créé avec « Envoyer une invitation » : il y choisit son mot de passe.",
+          recipients: "Le nouvel agent",
+        },
+        "subscriptions.ticket_activity": {
+          label: "Activité sur un abonnement",
+          hint: "Prévient les agents abonnés à une entreprise, un contact ou un périphérique quand un de ses tickets bouge (création, ajout d'un élément, mise à jour, résolution, avis).",
+          recipients: "Les agents abonnés",
+        },
+        "tickets.reply_requester": {
+          label: "Réponse au demandeur",
+          hint: "Réponse publique d'un agent envoyée au demandeur d'un ticket arrivé par e-mail. Activée dans Collecte mail ; l'objet garde toujours « [Ticket #n] ».",
+          recipients: "Le demandeur",
+        },
+        "reports.kpi": {
+          label: "Rapport KPI",
+          hint: "E-mail qui accompagne le PDF du rapport KPI (envoi manuel ou planifié).",
+          recipients: "Les destinataires choisis",
+        },
       },
       sections: {
         channels: {
@@ -123,6 +151,12 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
         },
       },
       fields: {
+        essential: "Toujours envoyé",
+        essentialHint:
+          "Cet e-mail est indispensable au fonctionnement de Veritas : il ne se désactive pas, seul son texte se personnalise.",
+        resetDefault: "Rétablir le texte par défaut",
+        resetDone: "Texte par défaut rétabli : enregistrez pour le garder.",
+        customized: "Personnalisé",
         enabled: "Notification active",
         enabledHint: "Si désactivé, aucun e-mail ni in-app n'est envoyé pour cette action.",
         emailHint: "Envoi SMTP au destinataire de l'action.",
@@ -268,14 +302,17 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
       logs: "Log",
     },
     system: {
-      title: "Application notifications",
+      title: "E-mail and notification templates",
       description:
-        "For each action, enable email and/or the notification center (bell), then edit the template.",
+        "Every e-mail Veritas sends, grouped by theme. Turn it on, then customise its subject and content; the look (logo, colours, signature) is set in the Appearance tab.",
       groups: {
         auth: "Account and access",
         tickets: "Tickets",
         planning: "Planning",
         documents: "Documents and vault",
+        subscriptions: "Subscriptions",
+        exchanges: "Requester conversations",
+        reports: "Reports",
       },
       items: {
         "auth.password_reset": {
@@ -287,6 +324,11 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
           label: "Password changed",
           hint: "Confirmation after a password change.",
           recipients: "The user",
+        },
+        "auth.portal_welcome": {
+          label: "Client portal welcome",
+          hint: "Welcome email with a sign-up link, for someone without a contact record yet (company page → Invite to portal).",
+          recipients: "The invited person",
         },
         "auth.portal_invite": {
           label: "Client portal invite",
@@ -358,6 +400,26 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
           hint: "Notify the contact when a secret / access is shared from their contact page.",
           recipients: "The recipient contact",
         },
+        "auth.agent_invite": {
+          label: "Agent invitation",
+          hint: 'Sent to a new agent created with "Send an invitation": they choose their password from it.',
+          recipients: "The new agent",
+        },
+        "subscriptions.ticket_activity": {
+          label: "Subscription activity",
+          hint: "Tells agents subscribed to a company, contact or device when one of its tickets changes (created, item added, updated, resolved, rated).",
+          recipients: "Subscribed agents",
+        },
+        "tickets.reply_requester": {
+          label: "Reply to the requester",
+          hint: 'An agent\'s public reply sent to the requester of a ticket that came in by e-mail. Enabled in Mail collection; the subject always keeps "[Ticket #n]".',
+          recipients: "The requester",
+        },
+        "reports.kpi": {
+          label: "KPI report",
+          hint: "E-mail sent with the KPI report PDF (manual or scheduled).",
+          recipients: "Chosen recipients",
+        },
       },
       sections: {
         channels: {
@@ -381,6 +443,12 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
         },
       },
       fields: {
+        essential: "Always sent",
+        essentialHint:
+          "Veritas needs this e-mail to work: it cannot be turned off, only its text can be customised.",
+        resetDefault: "Restore default text",
+        resetDone: "Default text restored: save to keep it.",
+        customized: "Customised",
         enabled: "Notification on",
         enabledHint: "If off, no email or in-app is sent for this action.",
         emailHint: "SMTP send to the action recipient.",
@@ -525,14 +593,17 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
       logs: "Protokoll",
     },
     system: {
-      title: "Anwendungsbenachrichtigungen",
+      title: "E-Mail- und Benachrichtigungsvorlagen",
       description:
-        "Aktivieren Sie für jede Aktion E-Mail und/oder das Benachrichtigungscenter (Glocke) und bearbeiten Sie dann die Vorlage.",
+        "Jede von Veritas gesendete E-Mail, nach Thema geordnet. Aktivieren Sie sie und passen Sie Betreff und Inhalt an; das Erscheinungsbild wird im Tab Erscheinungsbild festgelegt.",
       groups: {
         auth: "Konto und Zugriff",
         tickets: "Tickets",
         planning: "Planung",
         documents: "Dokumente und Tresor",
+        subscriptions: "Abonnements",
+        exchanges: "Austausch mit Anfragenden",
+        reports: "Berichte",
       },
       items: {
         "auth.password_reset": {
@@ -544,6 +615,11 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
           label: "Passwort geändert",
           hint: "Bestätigung nach einer Passwortänderung.",
           recipients: "Der Benutzer",
+        },
+        "auth.portal_welcome": {
+          label: "Willkommen im Kundenportal",
+          hint: "Willkommens-E-Mail mit Registrierungslink für eine Person ohne Kontaktdatensatz (Unternehmensseite → Zum Portal einladen).",
+          recipients: "Die eingeladene Person",
         },
         "auth.portal_invite": {
           label: "Einladung zum Kundenportal",
@@ -615,6 +691,26 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
           hint: "Den Kontakt benachrichtigen, wenn ein Geheimnis / Zugang aus seiner Kontaktseite geteilt wird.",
           recipients: "Der empfangende Kontakt",
         },
+        "auth.agent_invite": {
+          label: "Einladung eines Agenten",
+          hint: "Wird an einen neuen Agenten gesendet, der mit „Einladung senden“ erstellt wurde: Er wählt darin sein Passwort.",
+          recipients: "Der neue Agent",
+        },
+        "subscriptions.ticket_activity": {
+          label: "Aktivität eines Abonnements",
+          hint: "Informiert Agenten, die ein Unternehmen, einen Kontakt oder ein Gerät abonniert haben, über Änderungen an dessen Tickets.",
+          recipients: "Abonnierte Agenten",
+        },
+        "tickets.reply_requester": {
+          label: "Antwort an den Anfragenden",
+          hint: "Öffentliche Antwort eines Agenten an den Anfragenden eines per E-Mail eingegangenen Tickets. Der Betreff behält immer „[Ticket #n]“.",
+          recipients: "Der Anfragende",
+        },
+        "reports.kpi": {
+          label: "KPI-Bericht",
+          hint: "E-Mail mit dem KPI-Bericht als PDF (manuell oder geplant).",
+          recipients: "Gewählte Empfänger",
+        },
       },
       sections: {
         channels: {
@@ -638,6 +734,12 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
         },
       },
       fields: {
+        essential: "Immer gesendet",
+        essentialHint:
+          "Diese E-Mail ist für Veritas unverzichtbar: Sie lässt sich nicht deaktivieren, nur ihr Text ist anpassbar.",
+        resetDefault: "Standardtext wiederherstellen",
+        resetDone: "Standardtext wiederhergestellt: speichern, um ihn zu behalten.",
+        customized: "Angepasst",
         enabled: "Benachrichtigung aktiv",
         enabledHint: "Wenn deaktiviert, wird für diese Aktion weder E-Mail noch In-App gesendet.",
         emailHint: "SMTP-Versand an den Empfänger der Aktion.",
@@ -785,14 +887,17 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
       logs: "Registro",
     },
     system: {
-      title: "Notifiche dell'applicazione",
+      title: "Modelli di e-mail e notifiche",
       description:
-        "Per ogni azione, attiva l'email e/o il centro notifiche (campanella), poi modifica il modello.",
+        "Ogni e-mail inviata da Veritas, ordinata per tema. Attivala e personalizza oggetto e contenuto; l'aspetto si imposta nella scheda Aspetto.",
       groups: {
         auth: "Account e accesso",
         tickets: "Ticket",
         planning: "Pianificazione",
         documents: "Documenti e cassaforte",
+        subscriptions: "Abbonamenti",
+        exchanges: "Scambi con i richiedenti",
+        reports: "Report",
       },
       items: {
         "auth.password_reset": {
@@ -804,6 +909,11 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
           label: "Password modificata",
           hint: "Conferma dopo una modifica della password.",
           recipients: "L'utente",
+        },
+        "auth.portal_welcome": {
+          label: "Benvenuto nel portale clienti",
+          hint: "Email di benvenuto con link di registrazione, per una persona senza scheda contatto (scheda azienda → Invita al portale).",
+          recipients: "La persona invitata",
         },
         "auth.portal_invite": {
           label: "Invito al portale clienti",
@@ -875,6 +985,26 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
           hint: "Avvisare il contatto quando un segreto / accesso viene condiviso dalla sua scheda.",
           recipients: "Il contatto destinatario",
         },
+        "auth.agent_invite": {
+          label: "Invito di un agente",
+          hint: "Inviata a un nuovo agente creato con «Invia un invito»: vi sceglie la propria password.",
+          recipients: "Il nuovo agente",
+        },
+        "subscriptions.ticket_activity": {
+          label: "Attività di un abbonamento",
+          hint: "Avvisa gli agenti abbonati a un'azienda, un contatto o un dispositivo quando uno dei suoi ticket cambia.",
+          recipients: "Agenti abbonati",
+        },
+        "tickets.reply_requester": {
+          label: "Risposta al richiedente",
+          hint: "Risposta pubblica di un agente inviata al richiedente di un ticket arrivato via e-mail. L'oggetto mantiene sempre «[Ticket #n]».",
+          recipients: "Il richiedente",
+        },
+        "reports.kpi": {
+          label: "Report KPI",
+          hint: "E-mail che accompagna il PDF del report KPI (manuale o pianificato).",
+          recipients: "Destinatari scelti",
+        },
       },
       sections: {
         channels: {
@@ -898,6 +1028,12 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
         },
       },
       fields: {
+        essential: "Sempre inviata",
+        essentialHint:
+          "Questa e-mail è indispensabile a Veritas: non si può disattivare, solo il testo è personalizzabile.",
+        resetDefault: "Ripristina il testo predefinito",
+        resetDone: "Testo predefinito ripristinato: salva per mantenerlo.",
+        customized: "Personalizzata",
         enabled: "Notifica attiva",
         enabledHint:
           "Se disattivata, per questa azione non viene inviata né email né notifica in-app.",
@@ -1044,14 +1180,17 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
       logs: "Registro",
     },
     system: {
-      title: "Notificaciones de la aplicación",
+      title: "Plantillas de correo y notificaciones",
       description:
-        "Para cada acción, activa el email y/o el centro de notificaciones (campana) y luego edita la plantilla.",
+        "Cada correo que envía Veritas, ordenado por tema. Actívelo y personalice asunto y contenido; la apariencia se define en la pestaña Apariencia.",
       groups: {
         auth: "Cuenta y acceso",
         tickets: "Tickets",
         planning: "Planificación",
         documents: "Documentos y caja fuerte",
+        subscriptions: "Suscripciones",
+        exchanges: "Intercambios con solicitantes",
+        reports: "Informes",
       },
       items: {
         "auth.password_reset": {
@@ -1063,6 +1202,11 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
           label: "Contraseña modificada",
           hint: "Confirmación tras un cambio de contraseña.",
           recipients: "El usuario",
+        },
+        "auth.portal_welcome": {
+          label: "Bienvenida al portal cliente",
+          hint: "Correo de bienvenida con enlace de registro, para una persona sin ficha de contacto (ficha de empresa → Invitar al portal).",
+          recipients: "La persona invitada",
         },
         "auth.portal_invite": {
           label: "Invitación al portal de clientes",
@@ -1134,6 +1278,26 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
           hint: "Avisar al contacto cuando se comparte un secreto / acceso desde su ficha.",
           recipients: "El contacto destinatario",
         },
+        "auth.agent_invite": {
+          label: "Invitación de un agente",
+          hint: "Enviado a un nuevo agente creado con «Enviar una invitación»: elige allí su contraseña.",
+          recipients: "El nuevo agente",
+        },
+        "subscriptions.ticket_activity": {
+          label: "Actividad de una suscripción",
+          hint: "Avisa a los agentes suscritos a una empresa, un contacto o un dispositivo cuando cambia uno de sus tickets.",
+          recipients: "Agentes suscritos",
+        },
+        "tickets.reply_requester": {
+          label: "Respuesta al solicitante",
+          hint: "Respuesta pública de un agente enviada al solicitante de un ticket llegado por correo. El asunto conserva siempre «[Ticket #n]».",
+          recipients: "El solicitante",
+        },
+        "reports.kpi": {
+          label: "Informe KPI",
+          hint: "Correo que acompaña el PDF del informe KPI (manual o programado).",
+          recipients: "Destinatarios elegidos",
+        },
       },
       sections: {
         channels: {
@@ -1157,6 +1321,12 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
         },
       },
       fields: {
+        essential: "Siempre enviado",
+        essentialHint:
+          "Este correo es imprescindible para Veritas: no se puede desactivar, solo personalizar su texto.",
+        resetDefault: "Restablecer el texto predeterminado",
+        resetDone: "Texto predeterminado restablecido: guarde para conservarlo.",
+        customized: "Personalizado",
         enabled: "Notificación activa",
         enabledHint:
           "Si está desactivada, no se envía ni email ni notificación in-app para esta acción.",

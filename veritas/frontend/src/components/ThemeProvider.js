@@ -21,7 +21,13 @@ export function ThemeProvider({ children }) {
   const [adminThemeSetting, setAdminThemeSetting] = useState("light");
 
   useEffect(() => {
-    const authPaths = ["/login", "/portail", "/portail/activation", "/reset-password"];
+    const authPaths = [
+      "/login",
+      "/portail",
+      "/portail/activation",
+      "/portail/inscription",
+      "/reset-password",
+    ];
     const isAuthRoute = authPaths.includes(window.location.pathname);
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);
@@ -37,6 +43,7 @@ export function ThemeProvider({ children }) {
       "/login",
       "/portail",
       "/portail/activation",
+      "/portail/inscription",
       "/reset-password",
       "/setup",
     ];

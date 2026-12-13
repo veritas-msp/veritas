@@ -1,0 +1,113 @@
+/* Administration › E-mails › Apparence : réglages à gauche, aperçu en direct à droite. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.9fr);
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.footerBar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 0.85rem 1.2rem;
+  margin-top: auto;
+  border-top: 1px solid var(--msp-border-light, #e2e8f0);
+  background: var(--msp-surface, #fff);
+  position: sticky;
+  bottom: 0;
+}
+
+.colorRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.colorSwatch {
+  width: 38px;
+  height: 34px;
+  padding: 2px;
+  border: 1px solid var(--msp-border, #d6dde8);
+  border-radius: 8px;
+  background: var(--msp-surface, #fff);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.logoRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.logoPreview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+.logoPreview img {
+  max-height: 32px;
+  max-width: 160px;
+  display: block;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--msp-border-light, #e2e8f0);
+  background: var(--msp-surface-2, #f4f7fb);
+}
+
+.previewHead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0.85rem 1.1rem;
+  font-size: 0.8rem;
+  color: var(--msp-muted, #64748b);
+  border-bottom: 1px solid var(--msp-border-light, #e2e8f0);
+}
+
+.previewHead strong {
+  font-size: 0.86rem;
+  color: var(--msp-text, #0f172a);
+}
+
+.previewFrame {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+  background: #f4f6fa;
+}
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  .form {
+    overflow: visible;
+  }
+  .preview {
+    border-left: 0;
+    border-top: 1px solid var(--msp-border-light, #e2e8f0);
+    min-height: 560px;
+  }
+}

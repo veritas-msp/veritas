@@ -71,7 +71,15 @@ import {
   signSessionToken,
   sessionAuthTime,
 } from "../../utils/authSession.js";
-import { contactBelongsToClient, pickHomeClientId } from "../../services/contactClientLinks.js";
+import {
+  PORTAL_BRANDING_COLUMNS,
+  mapPortalBrandingForPortal,
+} from "../../utils/clientPortalBranding.js";
+import {
+  contactBelongsToClient,
+  hasContactClientLinksTable,
+  pickHomeClientId,
+} from "../../services/contactClientLinks.js";
 import { listClientCustomEquipment, listEquipmentFamilies } from "../../utils/equipmentFamilies.js";
 import {
   getKnowledgeAsset,
@@ -235,6 +243,7 @@ const CLIENT_DASHBOARD_COLUMNS = [
   "sites",
   "ssids",
   "ssid",
+  ...PORTAL_BRANDING_COLUMNS,
 ];
 function extractLocationFromAddress(address) {
   if (!address) {
@@ -390,6 +399,7 @@ function mapClientForPortal(client) {
     created_at: client.created_at || null,
     sites: mapSitesForPortal(client.sites),
     ssids: mapSsidsForPortal(client.ssids || client.ssid),
+    portal: mapPortalBrandingForPortal(client),
   };
 }
 function getClientId(req, res) {
@@ -2079,14 +2089,40 @@ router.get(
 async function loadPortalContactForUser(contactId, clientId) {
   const ok = await contactBelongsToClient(contactId, clientId).catch(() => false);
   if (!ok) return null;
+  // La fonction peut différer d'une entreprise à l'autre : celle du rattachement prime.
+  const posteSql = (await hasContactClientLinksTable())
+    ? `COALESCE((SELECT l.poste FROM v_b_contact_client_links l
+                 WHERE l.contact_id = c.id AND l.client_id = $2), c.poste)`
+    : "c.poste";
   const { rows } = await pool.query(
-    `SELECT id, nom, prenom, email, telephone,
-            COALESCE(communications, '[]'::jsonb) AS communications
-     FROM v_b_contacts
-     WHERE id = $1`,
-    [contactId],
+    `SELECT c.id, c.nom, c.prenom, c.email, c.telephone, ${posteSql} AS poste,
+            COALESCE(c.communications, '[]'::jsonb) AS communications
+     FROM v_b_contacts c
+     WHERE c.id = $1`,
+    [contactId, clientId],
   );
   return hydratePortalContactRow(rows[0] || null);
+}
+/** Identité modifiable par le contact lui-même : prénom, nom (obligatoire) et fonction. */
+function readPortalIdentityInput(body = {}) {
+  const has = (key) => Object.prototype.hasOwnProperty.call(body, key);
+  if (!has("nom") && !has("prenom") && !has("poste")) return null;
+  const clean = (value, max) =>
+    String(value ?? "")
+      .trim()
+      .replace(/\s+/g, " ")
+      .slice(0, max);
+  const identity = {
+    nom: has("nom") ? clean(body.nom, 80) : undefined,
+    prenom: has("prenom") ? clean(body.prenom, 60) : undefined,
+    poste: has("poste") ? clean(body.poste, 120) : undefined,
+  };
+  if (identity.nom === "") {
+    const err = new Error("Last name is required.");
+    err.status = 400;
+    throw err;
+  }
+  return identity;
 }
 function hydratePortalContactRow(row) {
   if (!row) return null;
@@ -2095,6 +2131,7 @@ function hydratePortalContactRow(row) {
     id: row.id,
     nom: row.nom,
     prenom: row.prenom,
+    poste: row.poste ?? null,
     email: synced.email,
     telephone: synced.telephone,
     communications: synced.communications,
@@ -2141,6 +2178,12 @@ router.patch("/contact", [body("communications").isArray()], async (req, res) =>
       error: commError,
     });
   }
+  let identity;
+  try {
+    identity = readPortalIdentityInput(req.body);
+  } catch (err) {
+    return res.status(400).json({ error: err.message, code: "NAME_REQUIRED" });
+  }
   try {
     const current = await loadPortalContactForUser(ctx.contactId, ctx.clientId);
     if (!current) {
@@ -2149,6 +2192,26 @@ router.patch("/contact", [body("communications").isArray()], async (req, res) =>
       });
     }
     const synced = syncLegacyContactFields(req.body.communications);
+    if (identity) {
+      await pool.query(
+        `UPDATE v_b_contacts
+            SET nom = COALESCE($1, nom), prenom = COALESCE($2, prenom),
+                poste = COALESCE($3, poste), updated_at = CURRENT_TIMESTAMP
+          WHERE id = $4`,
+        [
+          identity.nom ?? null,
+          identity.prenom === undefined ? null : identity.prenom || null,
+          identity.poste === undefined ? null : identity.poste || null,
+          ctx.contactId,
+        ],
+      );
+      if (identity.poste !== undefined && (await hasContactClientLinksTable())) {
+        await pool.query(
+          `UPDATE v_b_contact_client_links SET poste = $1 WHERE contact_id = $2 AND client_id = $3`,
+          [identity.poste || null, ctx.contactId, ctx.clientId],
+        );
+      }
+    }
     const result = await pool.query(
       `UPDATE v_b_contacts
          SET email = $1, telephone = $2, communications = $3::jsonb, updated_at = CURRENT_TIMESTAMP
@@ -2161,7 +2224,9 @@ router.patch("/contact", [body("communications").isArray()], async (req, res) =>
         error: "Contact not found.",
       });
     }
-    const updated = hydratePortalContactRow(result.rows[0]);
+    const updated =
+      (await loadPortalContactForUser(ctx.contactId, ctx.clientId)) ||
+      hydratePortalContactRow(result.rows[0]);
     await syncPortalUserFromContact({
       ...updated,
       id: ctx.contactId,

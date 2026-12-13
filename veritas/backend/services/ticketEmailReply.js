@@ -2,6 +2,7 @@ import path from "path";
 import fs from "fs";
 import { pool } from "../database/db.js";
 import { sendMail } from "../utils/sendMail.js";
+import { renderSystemEmail } from "./systemNotificationService.js";
 import { REPLY_ABOVE_MARKER } from "./emailReplyTrim.js";
 import { normalizeMailCollectSettings } from "./mailCollectSettings.js";
 import {
@@ -43,6 +44,7 @@ async function loadTicketForEmail(ticketId) {
   const result = await pool.query(
     `SELECT t.id, t.ticket_number, t.title, t.channel, t.status, t.client_id,
             c.email AS contact_email, c.communications AS contact_communications,
+            c.prenom AS contact_prenom, c.nom AS contact_nom, cl.name AS client_name,
             u.email AS user_email,
             (
               SELECT m.from_address FROM v_b_ticket_email_messages m
@@ -58,6 +60,7 @@ async function loadTicketForEmail(ticketId) {
             ) AS collector_id
      FROM v_b_tickets t
      LEFT JOIN v_b_contacts c ON c.id = t.requester_contact_id
+     LEFT JOIN v_b_clients cl ON cl.id = t.client_id
      LEFT JOIN v_b_users u ON u.id = t.requester_user_id
      WHERE t.id = $1`,
     [ticketId],
@@ -129,20 +132,34 @@ export function buildTicketReplySubject(ticket) {
   return `Re: ${title} [Ticket #${ticket?.ticket_number ?? ""}]`;
 }
 
-function buildReplyHtml({ ticket, authorName, content }) {
-  const body = String(content || "").includes("<")
+/** Contenu de la réponse en HTML (texte brut : retours à la ligne conservés). */
+function replyContentHtml(content) {
+  return String(content || "").includes("<")
     ? String(content || "")
     : escapeHtml(content).replace(/\n/g, "<br>");
-  return `
-    <p style="margin:0 0 14px;color:#8a97ab;font-size:12px;">-- ${REPLY_ABOVE_MARKER} --</p>
-    <div style="font-size:14px;line-height:1.55;color:#0a1422;">${body}</div>
-    <p style="margin:18px 0 0;color:#5c6b82;font-size:13px;">
-      ${escapeHtml(authorName || "Le support")}<br>
-      Ticket #${escapeHtml(String(ticket.ticket_number ?? ""))} · ${escapeHtml(ticket.title || "")}
-    </p>
-    <p style="margin:12px 0 0;color:#8a97ab;font-size:12px;">
-      Répondez simplement à cet e-mail pour compléter votre demande.
-    </p>`;
+}
+
+/**
+ * Objet et corps d'après le modèle « Réponse au demandeur » (Administration › E-mails).
+ * La ligne « répondez au-dessus » reste toujours en tête : la collecte mail s'en sert pour
+ * couper l'historique cité dans la réponse du client.
+ */
+async function buildReplyEmail({ ticket, authorName, content }) {
+  const context = {
+    ticket: { ticket_number: ticket.ticket_number ?? "", title: ticket.title || "" },
+    entreprise: { nom: ticket.client_name || "" },
+    requester: { prenom: ticket.contact_prenom || "", nom: ticket.contact_nom || "" },
+    reply: { content: replyContentHtml(content), author: authorName || "Le support" },
+  };
+  const rendered = await renderSystemEmail("tickets.reply_requester", context).catch(() => null);
+  const marker = `<p style="margin:0 0 14px;color:#8a97ab;font-size:12px;">-- ${REPLY_ABOVE_MARKER} --</p>`;
+  const tag = `[Ticket #${ticket?.ticket_number ?? ""}]`;
+  let subject = String(rendered?.subject || "").trim() || buildTicketReplySubject(ticket);
+  if (!subject.includes(tag)) subject = `${subject} ${tag}`;
+  const body =
+    rendered?.htmlContent ||
+    `<div>${context.reply.content}</div><p>${escapeHtml(context.reply.author)}</p>`;
+  return { subject, title: rendered?.title || subject, htmlContent: `${marker}${body}` };
 }
 
 function resolveAttachmentPath(filePath) {
@@ -208,16 +225,16 @@ export async function sendTicketReplyEmail({ ticketId, content, attachments = []
   const lastId = threadIds[threadIds.length - 1] || "";
   const references = threadIds.slice(-10);
   const replyTo = await resolveCollectorMailbox(ticket.collector_id);
-  const subject = buildTicketReplySubject(ticket);
   const authorName = await loadAuthorName(authorUserId);
+  const { subject, title, htmlContent } = await buildReplyEmail({ ticket, authorName, content });
   const domain = (replyTo.split("@")[1] || "veritas.local").replace(/[^\w.-]/g, "");
   const messageId = `<ticket-${ticket.id}-${Date.now()}-${Math.random().toString(16).slice(2, 8)}@${domain}>`;
 
   const sendResult = await sendMail({
     to,
     subject,
-    title: subject,
-    htmlContent: buildReplyHtml({ ticket, authorName, content }),
+    title,
+    htmlContent,
     attachments: buildMailAttachments(attachments),
     replyTo: replyTo || undefined,
     messageId,

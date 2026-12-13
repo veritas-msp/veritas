@@ -169,6 +169,11 @@ export const MODULE_GUARDS: Record<string, ModuleGuard> = {
   },
   "/api/notifications/email-preview-test": { read: null, write: ["admin_panel.notifications"] },
   "/api/notifications/email-assets": { read: null, write: ["admin_panel.notifications"] },
+  "/api/notifications/email-appearance": {
+    read: ["admin_panel.notifications"],
+    write: ["admin_panel.notifications"],
+  },
+  "/api/notifications/email-render-preview": { read: null, write: ["admin_panel.notifications"] },
   // Admin connection tests (routes/utils/tests.js): requireSetupOrAdmin accepts any
   // admin_panel key, these need the matching settings right.
   "/api/db-test": { read: SETTINGS_DB, write: SETTINGS_DB },

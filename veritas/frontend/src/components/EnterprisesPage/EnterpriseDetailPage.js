@@ -6,6 +6,8 @@ import { toast } from "react-toastify";
 import useClientAlertMute from "./useClientAlertMute";
 import useClientPriority from "./useClientPriority";
 import ClientPriorityModal from "./ClientPriorityModal";
+import PortalInviteModal from "./PortalInviteModal";
+import ClientPortalBrandingModal from "./ClientPortalBrandingModal";
 import SupervisionMaintenanceModal from "../EquipementPage/SupervisionMaintenanceModal";
 import {
   updateClient,
@@ -682,6 +684,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   const canManageTags = can("clients_detail.tags");
   const canAddCredits = can("clients_detail.credits");
   const canAddContact = can("clients_detail.add_contact") && can("contacts.create");
+  const canInvitePortal = can("contacts_detail.portal");
   const canAddPrestataire =
     can("clients_detail.add_prestataire") && can("prestataires_detail.edit");
   const canScheduleEvent = can("clients_detail.schedule_event") && can("planning.create");
@@ -712,6 +715,8 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   const canMuteClient = canEditClient || can("supervision.manage");
   const clientPriority = useClientPriority(client?.id || resolvedClientId);
   const [priorityModalOpen, setPriorityModalOpen] = useState(false);
+  const [portalInviteOpen, setPortalInviteOpen] = useState(false);
+  const [portalBrandingOpen, setPortalBrandingOpen] = useState(false);
   const [generatingReversibility, setGeneratingReversibility] = useState(false);
   const [deletingClient, setDeletingClient] = useState(false);
   const [deleteClientModalOpen, setDeleteClientModalOpen] = useState(false);
@@ -6989,6 +6994,24 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                       }
                     />
                   ) : null}
+                  {canInvitePortal && client?.id ? (
+                    <EnterpriseQuickActionButton
+                      actionId="portal-invite"
+                      iconify="mdi:account-plus-outline"
+                      className={styles.sidebarActionIconBtn}
+                      onClick={() => setPortalInviteOpen(true)}
+                      aria-label={copy.portalInvite?.action || "Inviter sur le portail"}
+                    />
+                  ) : null}
+                  {canEditClient && client?.id ? (
+                    <EnterpriseQuickActionButton
+                      actionId="portal-branding"
+                      iconify="mdi:palette-outline"
+                      className={styles.sidebarActionIconBtn}
+                      onClick={() => setPortalBrandingOpen(true)}
+                      aria-label={copy.portalBranding?.action || "Personnaliser le portail client"}
+                    />
+                  ) : null}
                   {canReversibility ? (
                     <EnterpriseQuickActionButton
                       actionId="export"
@@ -7988,6 +8011,25 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
         </div>
       </div>
 
+      <ClientPortalBrandingModal
+        open={portalBrandingOpen}
+        clientId={client?.id}
+        clientName={client?.name || client?.nom || ""}
+        copy={copy.portalBranding || {}}
+        onClose={() => setPortalBrandingOpen(false)}
+        onSaved={() => toast.success(copy.portalBranding?.saved || "Portail client mis à jour.")}
+      />
+      <PortalInviteModal
+        open={portalInviteOpen}
+        clientId={client?.id}
+        clientName={client?.name || client?.nom || ""}
+        contacts={contacts}
+        copy={copy.portalInvite || {}}
+        onClose={() => setPortalInviteOpen(false)}
+        onInvited={() => {
+          if (client?.id) loadContacts(client.id, undefined, { keepVisible: true });
+        }}
+      />
       <ClientPriorityModal
         open={priorityModalOpen}
         copy={priorityCopy.modal || {}}

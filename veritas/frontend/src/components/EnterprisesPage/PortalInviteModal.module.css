@@ -1,0 +1,131 @@
+.shell {
+  width: min(580px, calc(100vw - 2rem));
+  /* Fenêtre courte : hauteur au contenu plutôt que la hauteur fixe des formulaires. */
+  height: auto;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  /* La fenêtre suit son contenu : pas de colonne étirée (flex 1 1 0) qui s’écraserait. */
+  flex: 0 0 auto !important;
+  min-height: auto !important;
+  overflow: visible !important;
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.mode {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 0.55rem;
+  row-gap: 0.15rem;
+  align-items: center;
+  padding: 0.7rem 0.8rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--msp-border-light, #dfe5ee);
+  background: var(--msp-surface, #fff);
+  color: var(--msp-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.mode svg {
+  grid-row: span 2;
+  color: var(--msp-muted);
+}
+
+.modeActive {
+  border-color: var(--msp-accent, #2b5fab);
+  box-shadow: 0 0 0 3px var(--msp-accent-soft, rgba(43, 95, 171, 0.16));
+}
+
+.modeActive svg {
+  color: var(--msp-accent, #2b5fab);
+}
+
+.modeLabel {
+  font-weight: 650;
+  font-size: 0.88rem;
+}
+
+.modeHint {
+  font-size: 0.75rem;
+  color: var(--msp-muted);
+  line-height: 1.3;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--msp-muted);
+  line-height: 1.4;
+}
+
+.error {
+  margin: 0;
+  font-size: 0.82rem;
+  color: light-dark(#b42318, #f28b9b);
+}
+
+.result {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.resultOk {
+  color: light-dark(#1a7f4b, #6fd39c);
+  flex: none;
+}
+
+.resultWarn {
+  color: light-dark(#b45309, #f5b971);
+  flex: none;
+}
+
+.resultTitle {
+  margin: 0 0 0.2rem;
+  font-weight: 650;
+}
+
+.resultText {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--msp-muted);
+  line-height: 1.45;
+}
+
+.linkRow {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.linkRow input {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 520px) {
+  .modes {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Corps à la hauteur du contenu ; défile seulement au-delà de la hauteur max de la fenêtre. */
+.body {
+  flex: 0 1 auto;
+}
+
+.content {
+  flex: 0 1 auto !important;
+  min-height: auto;
+  overflow-y: auto;
+}

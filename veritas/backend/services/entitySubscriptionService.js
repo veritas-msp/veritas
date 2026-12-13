@@ -195,6 +195,40 @@ export async function listTicketSubscriberUserIds(ticketOrId, { channel = "inapp
   return [...ids];
 }
 
+/**
+ * Abonnés d'un ticket avec l'abonnement qui les y amène (le plus précis l'emporte :
+ * périphérique, puis contact, puis entreprise), pour l'e-mail « Abonnements ».
+ * Retourne [{ userId, entityType, entityId, label }].
+ */
+export async function listTicketSubscriptionsDetailed(ticketOrId, { channel = "email" } = {}) {
+  await ensureReady();
+  let ticket = ticketOrId;
+  if (!ticket || typeof ticket !== "object") {
+    ticket = await loadTicketSubscriptionContext(ticketOrId);
+  } else if (!ticket.client_id && !ticket.requester_contact_id && ticket.id) {
+    ticket = { ...ticket, ...((await loadTicketSubscriptionContext(ticket.id)) || {}) };
+  }
+  if (!ticket) return [];
+  const byUser = new Map();
+  const add = async (entityType, entityId, resolveLabel) => {
+    if (!entityId) return;
+    const users = await listSubscriberUserIds(entityType, entityId, { channel });
+    if (!users.length) return;
+    const fresh = users.filter((id) => !byUser.has(id));
+    if (!fresh.length) return;
+    const { label } = await resolveLabel(entityId).catch(() => ({ label: String(entityId) }));
+    fresh.forEach((userId) =>
+      byUser.set(userId, { userId, entityType, entityId: String(entityId), label }),
+    );
+  };
+  for (const equipmentId of extractTicketEquipmentIds(ticket)) {
+    await add("equipment", equipmentId, resolveEquipmentLabel);
+  }
+  await add("contact", ticket.requester_contact_id, resolveContactLabel);
+  await add("enterprise", ticket.client_id, resolveEnterpriseLabel);
+  return [...byUser.values()];
+}
+
 async function resolveEnterpriseLabel(entityId) {
   const result = await pool.query(
     `SELECT name, client_number

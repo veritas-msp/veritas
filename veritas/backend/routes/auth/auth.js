@@ -12,6 +12,11 @@ import {
   PORTAL_PASSWORD_MIN_LENGTH,
 } from "../../utils/passwordPolicy.js";
 import { normalizePortal } from "../../utils/authPortal.js";
+import {
+  completePortalSignup,
+  describePortalSignup,
+  PortalSignupError,
+} from "../../utils/portalSignup.js";
 import { attachUserAvatar, USER_AVATAR_SETTING_KEY } from "../../utils/userAvatar.js";
 import {
   loginRateLimit,
@@ -372,6 +377,50 @@ router.post("/activate-portal", resetPasswordRateLimit, async (req, res) => {
     res.status(400).json({
       error: "Invalid or expired link.",
     });
+  }
+});
+/** Inscription au portail par lien de bienvenue : la page affiche d'abord l'entreprise et l'email. */
+router.post("/portal-signup/check", resetPasswordRateLimit, async (req, res) => {
+  try {
+    res.json(await describePortalSignup(req.body?.token));
+  } catch (err) {
+    if (err instanceof PortalSignupError) {
+      return res.status(err.status).json({ error: err.message, code: err.code });
+    }
+    console.error("POST /auth/portal-signup/check:", err);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+router.post("/portal-signup", resetPasswordRateLimit, async (req, res) => {
+  try {
+    const { portal } = await completePortalSignup(req.body?.token, req.body || {});
+    await touchPortalLastLogin(portal.id);
+    await recordPortalLoginEvent({
+      userId: portal.id,
+      contactId: portal.contact_id || null,
+      clientId: portal.client_id || null,
+      email: portal.email,
+      status: PORTAL_LOGIN_STATUS.SUCCESS,
+      failureReason: "signup",
+      req,
+    });
+    setSessionCookie(req, res, signSessionToken(buildSessionPayload(portal)));
+    res.status(201).json({
+      success: true,
+      id: portal.id,
+      email: portal.email,
+      role: portal.role,
+      client_id: portal.client_id ?? null,
+    });
+  } catch (err) {
+    if (err?.code?.startsWith("COMMUNITY_")) {
+      return res.status(403).json({ error: err.message, code: "LIMIT_REACHED" });
+    }
+    if (err instanceof PortalSignupError) {
+      return res.status(err.status).json({ error: err.message, code: err.code });
+    }
+    console.error("POST /auth/portal-signup:", err);
+    res.status(400).json({ error: err.message || "Unable to create the account." });
   }
 });
 router.post("/refresh", verifyJWT, async (req, res) => {

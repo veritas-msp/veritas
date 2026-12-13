@@ -557,6 +557,10 @@ export default {
     photoSectionDesc: "Su avatar aparece en las conversaciones de soporte con el equipo Veritas.",
     identityTitle: "Identidad",
     identityDesc: "Actualice su información de inicio de sesión y visualización.",
+    fieldFirstName: "Nombre",
+    fieldLastName: "Apellidos",
+    fieldJobTitle: "Cargo",
+    nameRequired: "El apellido es obligatorio.",
     coordinatesTitle: "Datos de contacto",
     coordinatesDesc:
       "Correos electrónicos y teléfonos compartidos con su equipo Veritas. El correo favorito también se utiliza para iniciar sesión.",

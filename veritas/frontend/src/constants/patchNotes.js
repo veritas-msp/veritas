@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.23",
+    date: "2026-12-13",
+    highlights: [
+      "Fiche entreprise → Inviter au portail : un contact existant reçoit son accès ; une personne sans fiche reçoit un lien d’inscription (/portail/inscription, valable 7 jours) et crée elle-même sa fiche contact.",
+      "Portail client personnalisé par entreprise : logo, couleur, message d’accueil et communication importante affichée aux contacts.",
+      "Administration → E-mails : apparence commune de tous les e-mails (nom affiché, logo, couleurs, signature, pied de page).",
+      "Centre de notifications : nouveaux modèles d’e-mail (invitation d’un agent, bienvenue sur le portail) ; les e-mails indispensables, comme « Mot de passe oublié », ne peuvent plus être désactivés.",
+    ],
+  },
+  {
     version: "2.1.22",
     date: "2026-12-13",
     highlights: [

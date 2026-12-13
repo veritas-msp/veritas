@@ -12,7 +12,8 @@ export async function fetchPortalContact() {
   });
   return handleJsonResponse(response, "Error fetching contact.");
 }
-export async function updatePortalContact(communications) {
+/** identity (facultatif) : { prenom, nom, poste } modifiables par le contact lui-même. */
+export async function updatePortalContact(communications, identity = null) {
   const response = await fetch(`${API_BASE_URL}/client-portal/contact`, {
     method: "PATCH",
     credentials: "include",
@@ -21,6 +22,7 @@ export async function updatePortalContact(communications) {
     },
     body: JSON.stringify({
       communications,
+      ...(identity || {}),
     }),
   });
   return handleJsonResponse(response, "Error updating contact.");

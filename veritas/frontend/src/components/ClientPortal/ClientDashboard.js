@@ -93,6 +93,21 @@ export default function ClientDashboard() {
         </Link>
       }
     >
+      {data.client?.portal?.welcomeTitle || data.client?.portal?.welcomeMessage ? (
+        <section className={styles.welcomeCard}>
+          {data.client.portal.logo ? (
+            <img src={data.client.portal.logo} alt="" className={styles.welcomeLogo} />
+          ) : null}
+          <div className={styles.welcomeBody}>
+            {data.client.portal.welcomeTitle ? (
+              <h2 className={styles.welcomeTitle}>{data.client.portal.welcomeTitle}</h2>
+            ) : null}
+            {data.client.portal.welcomeMessage ? (
+              <p className={styles.welcomeText}>{data.client.portal.welcomeMessage}</p>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
       <PortalStats
         items={[
           {

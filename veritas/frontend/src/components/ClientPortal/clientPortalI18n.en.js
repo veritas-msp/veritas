@@ -554,6 +554,10 @@ export default {
     photoSectionDesc: "Your avatar appears in support conversations with the Veritas team.",
     identityTitle: "Identity",
     identityDesc: "Update your sign-in and display information.",
+    fieldFirstName: "First name",
+    fieldLastName: "Last name",
+    fieldJobTitle: "Job title",
+    nameRequired: "Last name is required.",
     coordinatesTitle: "Contact details",
     coordinatesDesc:
       "Emails and phone numbers shared with your Veritas team. The favorite email is also used to sign in.",

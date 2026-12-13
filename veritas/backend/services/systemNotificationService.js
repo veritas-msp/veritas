@@ -7,7 +7,7 @@ import {
 } from "./ticketAutomationConfigStore.js";
 import { TICKET_REQUESTER_EMAIL_SQL } from "./ticketEmailThread.js";
 import { getTicketRecipientIds, loadInAppSettings } from "./userNotificationService.js";
-import { listTicketSubscriberUserIds } from "./entitySubscriptionService.js";
+import { listTicketSubscriptionsDetailed } from "./entitySubscriptionService.js";
 import {
   getSystemNotificationDef,
   normalizeSystemNotifications,
@@ -165,6 +165,33 @@ function buildTicketContext(ticket = {}, extra = {}) {
   };
 }
 
+function renderEmailParts(def, config, context) {
+  return {
+    subject: renderSystemTemplate(config.subject, context) || def.defaultSubject,
+    title: renderSystemTemplate(config.title, context, { escapeHtml: true }) || def.defaultTitle,
+    htmlContent: renderSystemTemplate(config.body, context, { escapeHtml: true }),
+  };
+}
+
+/**
+ * Objet, titre et corps d'un modèle (Administration › E-mails › Modèles) rendus avec
+ * `context`, pour les e-mails envoyés hors de sendSystemNotification (réponse au demandeur,
+ * rapport KPI). `isDefault` : le texte n'a pas été personnalisé.
+ */
+export async function renderSystemEmail(key, context = {}) {
+  const loaded = await loadSystemConfig(key);
+  if (!loaded) return null;
+  const { def, config } = loaded;
+  return {
+    ...renderEmailParts(def, config, context),
+    enabled: config.enabled && config.emailEnabled,
+    isDefault:
+      config.subject === def.defaultSubject &&
+      config.title === def.defaultTitle &&
+      config.body === def.defaultBody,
+  };
+}
+
 export async function sendSystemNotification(
   key,
   { emails = [], userIds = [], context = {}, excludeUserId = null, requireSend = false } = {},
@@ -219,9 +246,7 @@ export async function sendSystemNotification(
           username: recipient.user?.username || context.user?.username || recipient.email,
         },
       };
-      const subject = renderSystemTemplate(config.subject, merged) || def.defaultSubject;
-      const title = renderSystemTemplate(config.title, merged) || def.defaultTitle;
-      const htmlContent = renderSystemTemplate(config.body, merged);
+      const { subject, title, htmlContent } = renderEmailParts(def, config, merged);
       try {
         await sendMail({
           to: recipient.email,
@@ -360,21 +385,69 @@ async function notifyTicketRecipients(
       // Assignees/watchers only here; email-channel subscribers merged below.
       notifySubscribers: false,
     });
-    if (includeEmailSubscribers) {
-      const emailSubscribers = await listTicketSubscriberUserIds(ticketId, {
-        channel: "email",
-      }).catch(() => []);
-      ids = [...new Set([...(ids || []).map(String), ...emailSubscribers.map(String)])];
-    }
   }
-  return sendSystemNotification(key, {
+  const context = {
+    ...buildTicketContext(ticket, extraContext),
+    ...extraContext,
+  };
+  const result = await sendSystemNotification(key, {
     userIds: ids,
     excludeUserId,
-    context: {
-      ...buildTicketContext(ticket, extraContext),
-      ...extraContext,
-    },
+    context,
   });
+  // Abonnés (entreprise, contact, périphérique) : leur propre e-mail, qui dit pourquoi ils le
+  // reçoivent. Ceux déjà destinataires (assignés, observateurs) n'en reçoivent pas un second.
+  if (includeEmailSubscribers && !Array.isArray(userIds) && SUBSCRIPTION_EVENT_LABELS[key]) {
+    await notifyTicketSubscribers(key, {
+      ticketId,
+      alreadyNotified: ids || [],
+      excludeUserId,
+      context,
+    }).catch((err) => console.warn("[notifications] abonnés du ticket:", err?.message || err));
+  }
+  return result;
+}
+
+/** Événement de ticket → libellé lu par l'abonné (« Nouveau ticket », « Ticket résolu »…). */
+const SUBSCRIPTION_EVENT_LABELS = {
+  "tickets.created": "Nouveau ticket",
+  "tickets.updated": "Ticket mis à jour",
+  "tickets.resolved": "Ticket résolu",
+  "tickets.commented": "Nouvel élément ajouté au ticket",
+  "tickets.satisfaction": "Avis de satisfaction reçu",
+};
+
+const SUBSCRIPTION_TYPE_LABELS = {
+  enterprise: "l'entreprise",
+  contact: "le contact",
+  equipment: "le périphérique",
+};
+
+async function notifyTicketSubscribers(key, { ticketId, alreadyNotified, excludeUserId, context }) {
+  const skip = new Set([...alreadyNotified, excludeUserId].filter(Boolean).map(String));
+  const subscriptions = (
+    await listTicketSubscriptionsDetailed(ticketId, { channel: "email" })
+  ).filter((item) => !skip.has(String(item.userId)));
+  const groups = new Map();
+  for (const item of subscriptions) {
+    const groupKey = `${item.entityType}:${item.entityId}`;
+    if (!groups.has(groupKey)) groups.set(groupKey, { ...item, userIds: [] });
+    groups.get(groupKey).userIds.push(item.userId);
+  }
+  for (const group of groups.values()) {
+    await sendSystemNotification("subscriptions.ticket_activity", {
+      userIds: group.userIds,
+      context: {
+        ...context,
+        event: { key, label: SUBSCRIPTION_EVENT_LABELS[key] },
+        subscription: {
+          type: group.entityType,
+          typeLabel: SUBSCRIPTION_TYPE_LABELS[group.entityType] || "",
+          name: group.label,
+        },
+      },
+    });
+  }
 }
 
 export async function notifyTicketCreatedAck(ticketId, extraContext = {}) {

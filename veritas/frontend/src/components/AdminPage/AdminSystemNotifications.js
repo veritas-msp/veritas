@@ -18,20 +18,16 @@ import {
   normalizeInAppSettings,
 } from "../../utils/inAppNotificationSettings";
 import {
-  SYSTEM_NOTIFICATION_DEFS,
-  SYSTEM_NOTIFICATION_GROUPS,
-  normalizeSystemNotifications,
-} from "../../utils/systemNotificationCatalog";
+  normalizeSystemNotificationsWithCatalog,
+  renderEmailPreview,
+  useSystemNotificationCatalog,
+} from "../../api/emailSettings";
 import {
   fetchTicketAutomationConfig,
   getTicketAutomationConfig,
   saveTicketAutomationConfig,
 } from "../../utils/ticketAutomationStorage";
-import { toRichPreviewHtml } from "../../utils/sanitizeHtml";
-import {
-  renderNotificationTemplate,
-  wrapVeritasEmailPreview,
-} from "../../utils/notificationEmailPreview";
+import { renderNotificationTemplate } from "../../utils/notificationEmailPreview";
 import { getAdminNotificationCenterCopy, interpolate } from "./adminNotificationCenterI18n";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
 import { askTextInEditor } from "../Misc/PromptDialog/askText";
@@ -83,9 +79,12 @@ export default function AdminSystemNotifications() {
   const [saving, setSaving] = useState(false);
   const editorRef = useRef(null);
   const imageInputRef = useRef(null);
+  // Catalogue (modèles par défaut, thèmes, variables) lu sur le serveur : source unique.
+  const { catalog } = useSystemNotificationCatalog();
+  const defs = useMemo(() => catalog?.items || [], [catalog]);
   const system = useMemo(
-    () => normalizeSystemNotifications(settings?.systemNotifications),
-    [settings],
+    () => normalizeSystemNotificationsWithCatalog(catalog, settings?.systemNotifications),
+    [catalog, settings],
   );
 
   useEffect(() => {
@@ -117,7 +116,7 @@ export default function AdminSystemNotifications() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftKey, activeSection]);
 
-  const def = SYSTEM_NOTIFICATION_DEFS.find((item) => item.key === draftKey);
+  const def = defs.find((item) => item.key === draftKey);
 
   const sections = useMemo(() => {
     if (!def) return [];
@@ -156,7 +155,7 @@ export default function AdminSystemNotifications() {
   }, [sections, activeSection]);
 
   const openEdit = (key) => {
-    const itemDef = SYSTEM_NOTIFICATION_DEFS.find((item) => item.key === key);
+    const itemDef = defs.find((item) => item.key === key);
     const inApp = normalizeInAppSettings(settings?.inAppSettings);
     const event = itemDef?.inAppKey
       ? inApp.events[itemDef.inAppKey] || DEFAULT_IN_APP_SETTINGS.events[itemDef.inAppKey] || {}
@@ -194,7 +193,7 @@ export default function AdminSystemNotifications() {
 
   const saveDraft = async () => {
     if (!draft || !draftKey) return;
-    const itemDef = SYSTEM_NOTIFICATION_DEFS.find((item) => item.key === draftKey);
+    const itemDef = defs.find((item) => item.key === draftKey);
     const body = readEditorBody();
     const nextItem = {
       enabled: draft.enabled !== false,
@@ -263,7 +262,7 @@ export default function AdminSystemNotifications() {
   };
 
   const toggleEnabled = async (key, enabled) => {
-    const itemDef = SYSTEM_NOTIFICATION_DEFS.find((item) => item.key === key);
+    const itemDef = defs.find((item) => item.key === key);
     const nextSystem = {
       ...system,
       [key]: {
@@ -352,17 +351,41 @@ export default function AdminSystemNotifications() {
     setActiveSection(sectionId);
   };
 
-  const previewHtmlDoc = useMemo(() => {
-    if (!draft || !showEmailPreview) return "";
-    const renderedBody = renderNotificationTemplate(String(draft.body || ""));
-    const renderedTitle = renderNotificationTemplate(
-      String(draft.title || draft.subject || "Notification"),
-    );
-    return wrapVeritasEmailPreview({
-      title: renderedTitle,
-      content: toRichPreviewHtml(renderedBody),
-    });
-  }, [draft, showEmailPreview]);
+  // Aperçu rendu par le serveur : même gabarit et même apparence que l'e-mail réel.
+  const [previewHtmlDoc, setPreviewHtmlDoc] = useState("");
+  const previewSubject = draft?.subject;
+  const previewTitle = draft?.title;
+  const previewBody = draft?.body;
+  useEffect(() => {
+    if (!showEmailPreview) return undefined;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      renderEmailPreview({
+        subject: previewSubject || "",
+        title: previewTitle || previewSubject || "",
+        htmlContent: previewBody || "",
+      })
+        .then((result) => !cancelled && setPreviewHtmlDoc(result?.html || ""))
+        .catch(() => !cancelled && setPreviewHtmlDoc(""));
+    }, 300);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [showEmailPreview, previewSubject, previewTitle, previewBody]);
+
+  /** Remet objet, titre et contenu du modèle par défaut (à enregistrer ensuite). */
+  const resetToDefault = () => {
+    if (!def) return;
+    setDraft((prev) => ({
+      ...prev,
+      subject: def.defaults.subject,
+      title: def.defaults.title,
+      body: def.defaults.body,
+    }));
+    if (editorRef.current) editorRef.current.innerHTML = def.defaults.body;
+    toast.info(copy.system.fields.resetDone);
+  };
 
   const toggleEmailPreview = () => {
     syncEditorBody(editorRef, setDraft);
@@ -417,19 +440,27 @@ export default function AdminSystemNotifications() {
               <div className={formStyles.statusRow}>
                 <div>
                   <div className={formStyles.statusLabel}>{copy.system.fields.enabled}</div>
-                  <p className={formStyles.statusHint}>{copy.system.fields.enabledHint}</p>
+                  <p className={formStyles.statusHint}>
+                    {def.essential
+                      ? copy.system.fields.essentialHint
+                      : copy.system.fields.enabledHint}
+                  </p>
                 </div>
-                <Switch
-                  checked={draft.enabled !== false}
-                  onChange={(on) =>
-                    setDraft((prev) => ({
-                      ...prev,
-                      enabled: on,
-                    }))
-                  }
-                />
+                {def.essential ? (
+                  <span className={catalogStyles.badge}>{copy.system.fields.essential}</span>
+                ) : (
+                  <Switch
+                    checked={draft.enabled !== false}
+                    onChange={(on) =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        enabled: on,
+                      }))
+                    }
+                  />
+                )}
               </div>
-              {def.channels.includes("email") ? (
+              {def.channels.includes("email") && !def.essential ? (
                 <div className={formStyles.statusRow}>
                   <div>
                     <div className={formStyles.statusLabel}>{copy.catalog.channels.mail}</div>
@@ -685,6 +716,15 @@ export default function AdminSystemNotifications() {
                   <button
                     type="button"
                     className={layout.ghostBtn}
+                    onClick={resetToDefault}
+                    disabled={saving}
+                  >
+                    <Icon icon="mdi:restore" />
+                    {copy.system.fields.resetDefault}
+                  </button>
+                  <button
+                    type="button"
+                    className={layout.ghostBtn}
                     onClick={sendPreviewEmail}
                     disabled={sendingPreview || saving}
                   >
@@ -776,61 +816,85 @@ export default function AdminSystemNotifications() {
         icon="mdi:email-edit-outline"
       >
         <div className={catalogStyles.groups}>
-          {SYSTEM_NOTIFICATION_GROUPS.map((group) => (
-            <section key={group.id} className={catalogStyles.group}>
+          {!catalog ? <p className={catalogStyles.rowMeta}>…</p> : null}
+          {(catalog?.groups || []).map((groupId) => (
+            <section key={groupId} className={catalogStyles.group}>
               <header className={catalogStyles.groupHeader}>
                 <h3 className={catalogStyles.groupTitle}>
-                  {copy.system.groups[group.id] || group.title}
+                  {copy.system.groups[groupId] || groupId}
                 </h3>
               </header>
               <div className={catalogStyles.rows}>
-                {SYSTEM_NOTIFICATION_DEFS.filter((item) => item.group === group.id).map((item) => {
-                  const state = system[item.key];
-                  const active = state.enabled !== false;
-                  return (
-                    <article
-                      key={item.key}
-                      className={`${catalogStyles.row} ${active ? "" : catalogStyles.rowOff}`}
-                    >
-                      <div className={catalogStyles.rowMain}>
-                        <p className={catalogStyles.rowTitle}>
-                          {copy.system.items[item.key]?.label || item.key}
-                        </p>
-                        <div className={catalogStyles.rowMeta}>
-                          {item.channels.includes("email") ? (
-                            <span
-                              className={`${catalogStyles.chip} ${state.emailEnabled && active ? catalogStyles.chipOn : ""}`}
-                            >
-                              {copy.catalog.channels.mail}
+                {defs
+                  .filter((item) => item.group === groupId)
+                  .map((item) => {
+                    const state = system[item.key];
+                    const active = state.enabled !== false;
+                    const customized =
+                      state.subject !== item.defaults.subject || state.body !== item.defaults.body;
+                    return (
+                      <article
+                        key={item.key}
+                        className={`${catalogStyles.row} ${active ? "" : catalogStyles.rowOff}`}
+                      >
+                        <div className={catalogStyles.rowMain}>
+                          <p className={catalogStyles.rowTitle}>
+                            {copy.system.items[item.key]?.label || item.key}
+                          </p>
+                          <div className={catalogStyles.rowMeta}>
+                            {item.channels.includes("email") ? (
+                              <span
+                                className={`${catalogStyles.chip} ${state.emailEnabled && active ? catalogStyles.chipOn : ""}`}
+                              >
+                                {copy.catalog.channels.mail}
+                              </span>
+                            ) : null}
+                            {item.channels.includes("inapp") ? (
+                              <span
+                                className={`${catalogStyles.chip} ${state.inAppEnabled && active ? catalogStyles.chipOn : ""}`}
+                              >
+                                {copy.system.fields.center || copy.catalog.channels.inapp}
+                              </span>
+                            ) : null}
+                            <span className={catalogStyles.badge}>
+                              {copy.system.items[item.key]?.recipients || item.recipients}
                             </span>
+                            {customized ? (
+                              <span className={catalogStyles.badge}>
+                                {copy.system.fields.customized}
+                              </span>
+                            ) : null}
+                          </div>
+                          {copy.system.items[item.key]?.hint ? (
+                            <p className={catalogStyles.rowHint}>
+                              {copy.system.items[item.key].hint}
+                            </p>
                           ) : null}
-                          {item.channels.includes("inapp") ? (
-                            <span
-                              className={`${catalogStyles.chip} ${state.inAppEnabled && active ? catalogStyles.chipOn : ""}`}
-                            >
-                              {copy.system.fields.center || copy.catalog.channels.inapp}
-                            </span>
-                          ) : null}
-                          <span className={catalogStyles.badge}>
-                            {copy.system.items[item.key]?.recipients || item.recipients}
-                          </span>
                         </div>
-                      </div>
-                      <Switch
-                        checked={active}
-                        onChange={(value) => toggleEnabled(item.key, value)}
-                        label={active ? copy.catalog.masterOn : copy.catalog.masterOff}
-                      />
-                      <div className={catalogStyles.rowActions}>
-                        <BtnIcon
-                          icon="mdi:pencil-outline"
-                          title={copy.catalog.edit}
-                          onClick={() => openEdit(item.key)}
-                        />
-                      </div>
-                    </article>
-                  );
-                })}
+                        {item.essential ? (
+                          <span
+                            className={`${catalogStyles.chip} ${catalogStyles.chipOn}`}
+                            title={copy.system.fields.essentialHint}
+                          >
+                            {copy.system.fields.essential}
+                          </span>
+                        ) : (
+                          <Switch
+                            checked={active}
+                            onChange={(value) => toggleEnabled(item.key, value)}
+                            label={active ? copy.catalog.masterOn : copy.catalog.masterOff}
+                          />
+                        )}
+                        <div className={catalogStyles.rowActions}>
+                          <BtnIcon
+                            icon="mdi:pencil-outline"
+                            title={copy.catalog.edit}
+                            onClick={() => openEdit(item.key)}
+                          />
+                        </div>
+                      </article>
+                    );
+                  })}
               </div>
             </section>
           ))}

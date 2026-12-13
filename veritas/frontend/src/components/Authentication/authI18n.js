@@ -115,6 +115,38 @@ const AUTH_COPY = {
       success: "Compte activé. Bienvenue !",
       submit: "Activer mon compte",
     },
+    signup: {
+      headline: "Bienvenue sur votre espace client",
+      headlineSub:
+        "Créez votre accès en une minute. Vos coordonnées restent modifiables ensuite depuis votre espace.",
+      title: "Créer mon accès",
+      sub: "Espace client de {client}",
+      firstName: "Prénom",
+      lastName: "Nom",
+      email: "Email",
+      phone: "Téléphone (facultatif)",
+      jobTitle: "Fonction (facultatif)",
+      password: "Mot de passe",
+      confirm: "Confirmer le mot de passe",
+      passwordHint: "Au moins 10 caractères, avec au moins une lettre et un chiffre.",
+      submit: "Créer mon accès",
+      saving: "Création…",
+      checking: "Vérification du lien…",
+      success: "Bienvenue ! Votre accès est prêt.",
+      mismatch: "Les mots de passe ne correspondent pas.",
+      backToLogin: "Aller à la connexion",
+      errors: {
+        INVALID_LINK:
+          "Ce lien d'invitation n'est pas valide ou a expiré. Demandez-en un nouveau à votre prestataire.",
+        ALREADY_USED: "Ce lien a déjà servi : un accès existe pour cette adresse. Connectez-vous.",
+        NAME_REQUIRED: "Indiquez votre prénom et votre nom.",
+        INVALID_PHONE: "Le numéro de téléphone n'est pas valide.",
+        WEAK_PASSWORD:
+          "Mot de passe trop faible : au moins 10 caractères, avec au moins une lettre et un chiffre.",
+        LIMIT_REACHED: "Impossible de créer l'accès pour le moment. Contactez votre prestataire.",
+        default: "Impossible de créer l'accès. Réessayez.",
+      },
+    },
     outage: {
       title: "Maintenance en cours",
       lead: "Veritas est temporairement indisponible. Notre équipe technique travaille activement à la résolution du problème.",
@@ -239,6 +271,39 @@ const AUTH_COPY = {
       tooWeak: "Password too weak: at least 10 characters, including a letter and a number.",
       success: "Account activated. Welcome!",
       submit: "Activate my account",
+    },
+    signup: {
+      headline: "Welcome to your client portal",
+      headlineSub:
+        "Create your access in a minute. You can update your details later from your portal.",
+      title: "Create my access",
+      sub: "Client portal of {client}",
+      firstName: "First name",
+      lastName: "Last name",
+      email: "Email",
+      phone: "Phone (optional)",
+      jobTitle: "Job title (optional)",
+      password: "Password",
+      confirm: "Confirm password",
+      passwordHint: "At least 10 characters, including a letter and a number.",
+      submit: "Create my access",
+      saving: "Creating…",
+      checking: "Checking the link…",
+      success: "Welcome! Your access is ready.",
+      mismatch: "Passwords do not match.",
+      backToLogin: "Go to sign-in",
+      errors: {
+        INVALID_LINK:
+          "This invitation link is invalid or has expired. Ask your provider for a new one.",
+        ALREADY_USED:
+          "This link has already been used: an account exists for this address. Please sign in.",
+        NAME_REQUIRED: "Enter your first and last name.",
+        INVALID_PHONE: "The phone number is not valid.",
+        WEAK_PASSWORD:
+          "Password too weak: at least 10 characters, including a letter and a number.",
+        LIMIT_REACHED: "The access cannot be created right now. Contact your provider.",
+        default: "The access could not be created. Please try again.",
+      },
     },
     outage: {
       title: "Maintenance in progress",
@@ -365,6 +430,39 @@ const AUTH_COPY = {
       success: "Konto aktiviert. Willkommen!",
       submit: "Konto aktivieren",
     },
+    signup: {
+      headline: "Willkommen in Ihrem Kundenportal",
+      headlineSub:
+        "Create your access in a minute. You can update your details later from your portal.",
+      title: "Zugang erstellen",
+      sub: "Kundenportal von {client}",
+      firstName: "Vorname",
+      lastName: "Nachname",
+      email: "E-Mail",
+      phone: "Telefon (optional)",
+      jobTitle: "Funktion (optional)",
+      password: "Passwort",
+      confirm: "Passwort bestätigen",
+      passwordHint: "At least 10 characters, including a letter and a number.",
+      submit: "Zugang erstellen",
+      saving: "Creating…",
+      checking: "Checking the link…",
+      success: "Welcome! Your access is ready.",
+      mismatch: "Passwords do not match.",
+      backToLogin: "Zur Anmeldung",
+      errors: {
+        INVALID_LINK:
+          "This invitation link is invalid or has expired. Ask your provider for a new one.",
+        ALREADY_USED:
+          "This link has already been used: an account exists for this address. Please sign in.",
+        NAME_REQUIRED: "Enter your first and last name.",
+        INVALID_PHONE: "The phone number is not valid.",
+        WEAK_PASSWORD:
+          "Password too weak: at least 10 characters, including a letter and a number.",
+        LIMIT_REACHED: "The access cannot be created right now. Contact your provider.",
+        default: "The access could not be created. Please try again.",
+      },
+    },
     outage: {
       title: "Wartung läuft",
       lead: "Veritas ist vorübergehend nicht verfügbar. Unser technisches Team arbeitet aktiv an der Behebung.",
@@ -490,6 +588,39 @@ const AUTH_COPY = {
       success: "Account attivato. Benvenuto!",
       submit: "Attiva il mio account",
     },
+    signup: {
+      headline: "Benvenuto nel tuo portale clienti",
+      headlineSub:
+        "Create your access in a minute. You can update your details later from your portal.",
+      title: "Crea il mio accesso",
+      sub: "Portale clienti di {client}",
+      firstName: "Nome",
+      lastName: "Cognome",
+      email: "Email",
+      phone: "Telefono (facoltativo)",
+      jobTitle: "Ruolo (facoltativo)",
+      password: "Password",
+      confirm: "Conferma password",
+      passwordHint: "At least 10 characters, including a letter and a number.",
+      submit: "Crea il mio accesso",
+      saving: "Creating…",
+      checking: "Checking the link…",
+      success: "Welcome! Your access is ready.",
+      mismatch: "Passwords do not match.",
+      backToLogin: "Vai all'accesso",
+      errors: {
+        INVALID_LINK:
+          "This invitation link is invalid or has expired. Ask your provider for a new one.",
+        ALREADY_USED:
+          "This link has already been used: an account exists for this address. Please sign in.",
+        NAME_REQUIRED: "Enter your first and last name.",
+        INVALID_PHONE: "The phone number is not valid.",
+        WEAK_PASSWORD:
+          "Password too weak: at least 10 characters, including a letter and a number.",
+        LIMIT_REACHED: "The access cannot be created right now. Contact your provider.",
+        default: "The access could not be created. Please try again.",
+      },
+    },
     outage: {
       title: "Manutenzione in corso",
       lead: "Veritas è temporaneamente non disponibile. Il nostro team tecnico sta lavorando per risolvere il problema.",
@@ -614,6 +745,39 @@ const AUTH_COPY = {
       tooWeak: "Contraseña demasiado débil: al menos 10 caracteres, con una letra y un número.",
       success: "Cuenta activada. ¡Bienvenido!",
       submit: "Activar mi cuenta",
+    },
+    signup: {
+      headline: "Bienvenido a su portal cliente",
+      headlineSub:
+        "Create your access in a minute. You can update your details later from your portal.",
+      title: "Crear mi acceso",
+      sub: "Portal cliente de {client}",
+      firstName: "Nombre",
+      lastName: "Apellidos",
+      email: "Correo",
+      phone: "Teléfono (opcional)",
+      jobTitle: "Cargo (opcional)",
+      password: "Contraseña",
+      confirm: "Confirmar contraseña",
+      passwordHint: "At least 10 characters, including a letter and a number.",
+      submit: "Crear mi acceso",
+      saving: "Creating…",
+      checking: "Checking the link…",
+      success: "Welcome! Your access is ready.",
+      mismatch: "Passwords do not match.",
+      backToLogin: "Ir al inicio de sesión",
+      errors: {
+        INVALID_LINK:
+          "This invitation link is invalid or has expired. Ask your provider for a new one.",
+        ALREADY_USED:
+          "This link has already been used: an account exists for this address. Please sign in.",
+        NAME_REQUIRED: "Enter your first and last name.",
+        INVALID_PHONE: "The phone number is not valid.",
+        WEAK_PASSWORD:
+          "Password too weak: at least 10 characters, including a letter and a number.",
+        LIMIT_REACHED: "The access cannot be created right now. Contact your provider.",
+        default: "The access could not be created. Please try again.",
+      },
     },
     outage: {
       title: "Mantenimiento en curso",

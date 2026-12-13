@@ -188,8 +188,8 @@ function buildDefaultMessage(event = {}, context = {}) {
   const source = String(event.source || "").toUpperCase();
   const element = String(event.element || "").toUpperCase();
   const entreprise = String(context?.entreprise?.nom || context?.enterpriseName || "").trim();
-  const target = entreprise ? ` | Company: ${entreprise}` : "";
-  return `Veritas - Notification ${source}.${element}${target}`;
+  const target = entreprise ? ` · Entreprise : ${entreprise}` : "";
+  return `Notification ${source}.${element}${target}`;
 }
 function extractTeamsImageUrls(message = "") {
   const src = String(message || "");
@@ -646,7 +646,7 @@ async function sendEmailMessage({ toRaw, ccRaw, subjectRaw, message, context = {
   if (toList.length === 0) {
     throw new Error("No email recipient configured");
   }
-  const fallbackTitle = `Veritas - Notification ${String(context?.source || "").toUpperCase()}.${String(context?.element || "").toUpperCase()}`;
+  const fallbackTitle = `Notification ${String(context?.source || "").toUpperCase()}.${String(context?.element || "").toUpperCase()}`;
   const title = String(subjectRaw || "").trim() || fallbackTitle;
   const htmlContent = String(message || "").includes("<")
     ? String(message || "")

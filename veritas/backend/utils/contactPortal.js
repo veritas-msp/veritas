@@ -163,13 +163,13 @@ export async function createPortalUserInviteForContact(
     portal.id,
   ]);
   const contactName = [contact.prenom, contact.nom].filter(Boolean).join(" ").trim() || null;
-  await sendPortalInviteEmail({
+  const invite = await sendPortalInviteEmail({
     userId: portal.id,
     email: portal.email,
     contactName,
     passwordHash: rows[0]?.password_hash,
   });
-  return portal;
+  return { ...portal, invite };
 }
 export async function resendPortalInviteForContact(contactId) {
   const contact = await pool
@@ -195,7 +195,7 @@ export async function resendPortalInviteForContact(contactId) {
     );
   }
   const contactName = [contact.prenom, contact.nom].filter(Boolean).join(" ").trim() || null;
-  await sendPortalInviteEmail({
+  const invite = await sendPortalInviteEmail({
     userId: portal.id,
     email: portal.email,
     contactName,
@@ -204,6 +204,7 @@ export async function resendPortalInviteForContact(contactId) {
   return {
     id: portal.id,
     email: portal.email,
+    invite,
   };
 }
 export async function syncPortalUserFromContact(contact, { syncEmailToPrimary = false } = {}) {

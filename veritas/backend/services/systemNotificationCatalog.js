@@ -4,8 +4,10 @@ export const SYSTEM_NOTIFICATION_DEFS = [
     group: "auth",
     channels: ["email"],
     recipients: "user",
-    defaultEnabled: false,
-    defaultEmail: false,
+    // Sans cet e-mail, « Mot de passe oublié » ne fonctionne pas : il ne se désactive pas.
+    essential: true,
+    defaultEnabled: true,
+    defaultEmail: true,
     defaultInApp: false,
     defaultSubject: "Réinitialisation de votre mot de passe Veritas",
     defaultTitle: "Mot de passe oublié",
@@ -18,8 +20,8 @@ export const SYSTEM_NOTIFICATION_DEFS = [
     group: "auth",
     channels: ["email"],
     recipients: "user",
-    defaultEnabled: false,
-    defaultEmail: false,
+    defaultEnabled: true,
+    defaultEmail: true,
     defaultInApp: false,
     defaultSubject: "Votre mot de passe Veritas a été modifié",
     defaultTitle: "Mot de passe modifié",
@@ -28,18 +30,56 @@ export const SYSTEM_NOTIFICATION_DEFS = [
     variables: ["user.email", "user.username"],
   },
   {
+    // Compte agent créé avec « Envoyer une invitation » : l'agent choisit son mot de passe.
+    key: "auth.agent_invite",
+    group: "auth",
+    channels: ["email"],
+    recipients: "user",
+    essential: true,
+    defaultEnabled: true,
+    defaultEmail: true,
+    defaultInApp: false,
+    defaultSubject: "Votre accès à Veritas est prêt",
+    defaultTitle: "Bienvenue dans l'équipe",
+    defaultBody:
+      "<p>Bonjour{{#user.username}} {{user.username}}{{/user.username}},</p><p>Un compte Veritas vient d'être créé pour vous{{#inviter.username}} par {{inviter.username}}{{/inviter.username}}, avec l'adresse <strong>{{user.email}}</strong>.</p><p><a href=\"{{activateLink}}\">Choisir mon mot de passe</a></p><p>Ce lien est valable 72 heures. Passé ce délai, utilisez « Mot de passe oublié » sur la page de connexion.</p>",
+    variables: ["activateLink", "user.email", "user.username", "inviter.username"],
+  },
+  {
     key: "auth.portal_invite",
     group: "auth",
     channels: ["email"],
     recipients: "contact",
-    defaultEnabled: false,
-    defaultEmail: false,
+    essential: true,
+    defaultEnabled: true,
+    defaultEmail: true,
     defaultInApp: false,
     defaultSubject: "Activez votre accès au portail client Veritas",
     defaultTitle: "Invitation portail",
     defaultBody:
       '<p>Bonjour{{#contact.prenom}} {{contact.prenom}}{{/contact.prenom}},</p><p>Votre prestataire vous a ouvert un accès au portail client Veritas.</p><p><a href="{{activateLink}}">Activer mon accès</a></p><p>Ce lien expire dans 72 heures.</p>',
     variables: ["activateLink", "contact.prenom", "contact.nom", "contact.email"],
+  },
+  {
+    // Invitation d'une personne qui n'a pas encore de fiche contact : elle s'inscrit elle-même.
+    key: "auth.portal_welcome",
+    group: "auth",
+    channels: ["email"],
+    recipients: "contact",
+    defaultEnabled: true,
+    defaultEmail: true,
+    defaultInApp: false,
+    defaultSubject: "Bienvenue sur l'espace client {{entreprise.nom}}",
+    defaultTitle: "Bienvenue sur le portail",
+    defaultBody:
+      '<p>Bonjour{{#contact.prenom}} {{contact.prenom}}{{/contact.prenom}},</p><p>Vous êtes invité(e){{#inviter.username}} par {{inviter.username}}{{/inviter.username}} à rejoindre l\'espace client de <strong>{{entreprise.nom}}</strong> : suivez vos demandes, vos équipements et vos documents au même endroit.</p><p><a href="{{signupLink}}">Créer mon accès</a></p><p>Vous renseignerez vous-même vos coordonnées, modifiables ensuite depuis votre espace. Ce lien est valable 7 jours.</p>',
+    variables: [
+      "signupLink",
+      "entreprise.nom",
+      "contact.prenom",
+      "contact.email",
+      "inviter.username",
+    ],
   },
   {
     key: "tickets.created_ack",
@@ -359,7 +399,114 @@ export const SYSTEM_NOTIFICATION_DEFS = [
       "portalLink",
     ],
   },
+  {
+    // Abonnés d'une entreprise, d'un contact ou d'un périphérique : activité sur ses tickets.
+    key: "subscriptions.ticket_activity",
+    group: "subscriptions",
+    channels: ["email"],
+    recipients: "subscribers",
+    defaultEnabled: true,
+    defaultEmail: true,
+    defaultInApp: false,
+    defaultSubject: "{{event.label}} · #{{ticket.ticket_number}} — {{ticket.title}}",
+    defaultTitle: "{{event.label}}",
+    defaultBody:
+      '<p>Bonjour {{user.username}},</p><p>Vous suivez {{subscription.typeLabel}} <strong>{{subscription.name}}</strong> : il y a du nouveau sur un de ses tickets.</p><p><strong>#{{ticket.ticket_number}} — {{ticket.title}}</strong><br />Entreprise : {{entreprise.nom}}<br />Statut : {{ticket.status}}</p>{{#comment.preview}}<p>{{comment.author}} : {{comment.preview}}</p>{{/comment.preview}}<p style="color:#6b7a90;font-size:13px;">Vous recevez cet e-mail car vous êtes abonné(e) à {{subscription.typeLabel}} {{subscription.name}}. Pour ne plus le recevoir, désabonnez-vous depuis sa fiche.</p>',
+    variables: [
+      "event.label",
+      "subscription.typeLabel",
+      "subscription.name",
+      "ticket.ticket_number",
+      "ticket.title",
+      "ticket.status",
+      "entreprise.nom",
+      "comment.author",
+      "comment.preview",
+      "user.username",
+    ],
+  },
+  {
+    // Réponse publique d'un agent envoyée au demandeur d'un ticket arrivé par e-mail.
+    // Activée dans Administration › Collecte mail (« Répondre par e-mail ») ; l'objet garde
+    // toujours « [Ticket #n] », qui ramène la réponse du client dans le bon ticket.
+    key: "tickets.reply_requester",
+    group: "exchanges",
+    channels: ["email"],
+    recipients: "requester",
+    essential: true,
+    defaultEnabled: true,
+    defaultEmail: true,
+    defaultInApp: false,
+    defaultSubject: "Re: {{ticket.title}} [Ticket #{{ticket.ticket_number}}]",
+    defaultTitle: "Re: {{ticket.title}} [Ticket #{{ticket.ticket_number}}]",
+    defaultBody:
+      '<div>{{{reply.content}}}</div><p style="margin:18px 0 0;color:#5c6b82;font-size:13px;">{{reply.author}}<br />Ticket #{{ticket.ticket_number}} · {{ticket.title}}</p><p style="margin:12px 0 0;color:#8a97ab;font-size:12px;">Répondez simplement à cet e-mail pour compléter votre demande.</p>',
+    variables: [
+      "reply.content",
+      "reply.author",
+      "ticket.ticket_number",
+      "ticket.title",
+      "entreprise.nom",
+      "requester.prenom",
+      "requester.nom",
+    ],
+  },
+  {
+    // Rapport KPI (envoi manuel ou planifié), PDF en pièce jointe.
+    key: "reports.kpi",
+    group: "reports",
+    channels: ["email"],
+    recipients: "custom",
+    essential: true,
+    defaultEnabled: true,
+    defaultEmail: true,
+    defaultInApp: false,
+    defaultSubject: "Rapport KPI {{organisation.nom}} — {{report.period}}",
+    defaultTitle: "Rapport KPI",
+    defaultBody:
+      '<p>Bonjour,</p><p>Veuillez trouver ci-joint le rapport KPI pour la période demandée.</p><p style="color:#5c6b82;font-size:13px;">{{organisation.nom}} · {{report.period}}{{#report.scope}} · {{report.scope}}{{/report.scope}}</p>',
+    variables: ["report.period", "report.scope", "organisation.nom"],
+  },
 ];
+
+/** Thèmes de la page Administration › E-mails › Modèles, dans l'ordre d'affichage. */
+export const SYSTEM_NOTIFICATION_GROUP_ORDER = [
+  "auth",
+  "tickets",
+  "subscriptions",
+  "exchanges",
+  "planning",
+  "documents",
+  "reports",
+];
+
+/** Catalogue lu par l'administration : une seule source pour les modèles par défaut. */
+export function getSystemNotificationCatalogPayload() {
+  return {
+    groups: SYSTEM_NOTIFICATION_GROUP_ORDER,
+    items: SYSTEM_NOTIFICATION_DEFS.map((def) => ({
+      key: def.key,
+      group: def.group,
+      channels: def.channels,
+      recipients: def.recipients,
+      essential: Boolean(def.essential),
+      inAppKey: def.inAppKey || null,
+      inAppFields: def.inAppFields || [],
+      variables: def.variables || [],
+      defaults: {
+        enabled: def.essential ? true : def.defaultEnabled === true,
+        emailEnabled:
+          def.channels.includes("email") && (def.essential || def.defaultEmail === true),
+        inAppEnabled: def.channels.includes("inapp") && def.defaultInApp === true,
+        subject: def.defaultSubject,
+        title: def.defaultTitle,
+        body: def.defaultBody,
+        inAppTitle: def.defaultInAppTitle || def.defaultTitle,
+        inAppBody: def.defaultInAppBody || "",
+      },
+    })),
+  };
+}
 
 export function getSystemNotificationDef(key) {
   return SYSTEM_NOTIFICATION_DEFS.find((item) => item.key === key) || null;
@@ -371,7 +518,20 @@ function getByPath(source, path) {
     .reduce((acc, part) => (acc == null ? undefined : acc[part]), source);
 }
 
-export function renderSystemTemplate(content = "", context = {}) {
+function escapeTemplateHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/**
+ * {{a.b}} insère une valeur, {{#a}}…{{/a}} n'affiche le bloc que si elle existe.
+ * Avec `escapeHtml` (corps et titre des e-mails), les valeurs sont échappées : un titre de
+ * ticket ne peut pas injecter de HTML. {{{a.b}}} insère une valeur déjà en HTML, telle quelle.
+ */
+export function renderSystemTemplate(content = "", context = {}, { escapeHtml = false } = {}) {
   const src = String(content || "");
   const withConditionals = src.replace(
     /\{\{#([\w.]+)\}\}([\s\S]*?)\{\{\/\1\}\}/g,
@@ -382,11 +542,15 @@ export function renderSystemTemplate(content = "", context = {}) {
       return inner;
     },
   );
-  return withConditionals.replace(/\{\{\s*([^}#/][^}]*)\s*\}\}/g, (_m, tokenRaw) => {
+  const withRaw = withConditionals.replace(/\{\{\{\s*([\w.]+)\s*\}\}\}/g, (_m, token) => {
+    const value = getByPath(context, token);
+    return value === null || value === undefined ? "" : String(value);
+  });
+  return withRaw.replace(/\{\{\s*([^}#/][^}]*)\s*\}\}/g, (_m, tokenRaw) => {
     const token = String(tokenRaw || "").trim();
     const value = getByPath(context, token);
     if (value === null || value === undefined || String(value) === "") return "";
-    return String(value);
+    return escapeHtml ? escapeTemplateHtml(value) : String(value);
   });
 }
 
@@ -398,9 +562,10 @@ export function normalizeSystemNotification(def, raw = {}) {
   const item = raw && typeof raw === "object" ? raw : {};
   return {
     key: def.key,
-    enabled: pickFlag(item.enabled, def.defaultEnabled),
+    // Un e-mail essentiel (mot de passe oublié, invitations) part toujours : seul son texte change.
+    enabled: def.essential ? true : pickFlag(item.enabled, def.defaultEnabled),
     emailEnabled: def.channels.includes("email")
-      ? pickFlag(item.emailEnabled, def.defaultEmail)
+      ? def.essential || pickFlag(item.emailEnabled, def.defaultEmail)
       : false,
     inAppEnabled: def.channels.includes("inapp")
       ? pickFlag(item.inAppEnabled, def.defaultInApp)

@@ -557,6 +557,10 @@ export default {
     photoSectionDesc: "Ihr Avatar erscheint in Support-Gesprächen mit dem Veritas-Team.",
     identityTitle: "Identität",
     identityDesc: "Aktualisieren Sie Ihre Anmelde- und Anzeigeinformationen.",
+    fieldFirstName: "Vorname",
+    fieldLastName: "Nachname",
+    fieldJobTitle: "Funktion",
+    nameRequired: "Der Nachname ist erforderlich.",
     coordinatesTitle: "Kontaktdaten",
     coordinatesDesc:
       "E-Mails und Telefonnummern, die mit Ihrem Veritas-Team geteilt werden. Die bevorzugte E-Mail wird auch für die Anmeldung verwendet.",

@@ -1,5 +1,6 @@
 import { getTransporter, isSmtpConfigured, veritasTemplate } from "../routes/utils/mailer.js";
 import { getSettingsMap } from "./settingsHelper.js";
+import { getEmailAppearance } from "./emailAppearance.js";
 
 /** Adresse From = « Adresse expéditeur » (BUG_REPORT_EMAIL), sinon identifiant SMTP. */
 export async function resolveSmtpFromAddress() {
@@ -44,6 +45,7 @@ export const sendMail = async ({
     html: veritasTemplate({
       title,
       content: htmlContent,
+      appearance: await getEmailAppearance(),
     }),
     attachments,
   };

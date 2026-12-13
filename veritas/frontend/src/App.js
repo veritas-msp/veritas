@@ -19,6 +19,7 @@ import { getToastPosition, subscribeToastPosition } from "./utils/toastPosition"
 
 const MainApp = lazy(() => import("./components/MainApp"));
 const ResetPassword = lazy(() => import("./components/Authentication/ResetPassword"));
+const PortalSignupPage = lazy(() => import("./components/Authentication/PortalSignupPage"));
 const ClientDashboard = lazy(() => import("./components/ClientPortal/ClientDashboard"));
 const ClientPortalLayout = lazy(() => import("./components/ClientPortal/ClientPortalLayout"));
 const ClientTicketListPage = lazy(() => import("./components/ClientPortal/ClientTicketListPage"));
@@ -249,6 +250,7 @@ export default function App() {
                     <Route path="/portail" element={<AuthPage />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
                     <Route path="/portail/activation" element={<ResetPassword mode="activate" />} />
+                    <Route path="/portail/inscription" element={<PortalSignupPage />} />
                   </Routes>
                 </Suspense>
               </SetupGate>

@@ -558,6 +558,10 @@ export default {
     photoSectionDesc: "Votre avatar apparaît dans les conversations support avec l'équipe Veritas.",
     identityTitle: "Identité",
     identityDesc: "Modifiez vos informations de connexion et d'affichage.",
+    fieldFirstName: "Prénom",
+    fieldLastName: "Nom",
+    fieldJobTitle: "Fonction",
+    nameRequired: "Le nom est obligatoire.",
     coordinatesTitle: "Coordonnées",
     coordinatesDesc:
       "E-mails et téléphones visibles par votre équipe Veritas. L'e-mail favori sert aussi à la connexion.",
