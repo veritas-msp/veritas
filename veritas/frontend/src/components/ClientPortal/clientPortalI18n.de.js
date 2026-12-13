@@ -735,7 +735,8 @@ export default {
     },
     detail: {
       awaitingTitle: "Ihre Antwort wird erwartet",
-      awaitingText: "Der Support wartet auf Ihre Rückmeldung, um dieses Ticket weiterzubearbeiten. Antworten Sie unten.",
+      awaitingText:
+        "Der Support wartet auf Ihre Rückmeldung, um dieses Ticket weiterzubearbeiten. Antworten Sie unten.",
       loading: "Ticket wird geladen…",
       notFound: "Ticket nicht gefunden",
       backToSupport: "Zurück zum Support",

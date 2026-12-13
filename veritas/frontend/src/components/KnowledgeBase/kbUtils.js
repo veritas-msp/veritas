@@ -55,8 +55,19 @@ export function formatDateTime(value, locale) {
   });
 }
 
-const DEFAULT_TITLES = new Set(["sans titre", "untitled", "ohne titel", "senza titolo", "sin título"]);
-export const isDefaultTitle = (title) => DEFAULT_TITLES.has(String(title || "").trim().toLowerCase());
+const DEFAULT_TITLES = new Set([
+  "sans titre",
+  "untitled",
+  "ohne titel",
+  "senza titolo",
+  "sin título",
+]);
+export const isDefaultTitle = (title) =>
+  DEFAULT_TITLES.has(
+    String(title || "")
+      .trim()
+      .toLowerCase(),
+  );
 export const displayTitle = (title, copy) =>
   !String(title || "").trim() || isDefaultTitle(title) ? copy.untitled : title;
 
@@ -70,7 +81,8 @@ export function buildKbTree(collections = [], documents = []) {
   for (const doc of docById.values()) {
     const parent = doc.parentId ? docById.get(doc.parentId) : null;
     if (parent) parent.children.push(doc);
-    else if (doc.folderId && colById.has(doc.folderId)) colById.get(doc.folderId).documents.push(doc);
+    else if (doc.folderId && colById.has(doc.folderId))
+      colById.get(doc.folderId).documents.push(doc);
     else rootDocs.push(doc);
   }
   const byOrder = (a, b) =>
@@ -117,12 +129,22 @@ export function collectionColor(col) {
 }
 
 /** Document or collection icon: Unicode emoji, custom emoji, or a default glyph. */
-export function KbIcon({ icon, emojiMap, fallback = "mdi:file-document-outline", size = 18, color }) {
+export function KbIcon({
+  icon,
+  emojiMap,
+  fallback = "mdi:file-document-outline",
+  size = 18,
+  color,
+}) {
   const resolved = resolveKnowledgeIcon(icon, emojiMap);
   if (resolved.type === "unicode") {
     return createElement(
       "span",
-      { className: "kb-icon-emoji", style: { fontSize: size * 0.95, lineHeight: 1 }, "aria-hidden": true },
+      {
+        className: "kb-icon-emoji",
+        style: { fontSize: size * 0.95, lineHeight: 1 },
+        "aria-hidden": true,
+      },
       resolved.char,
     );
   }
@@ -136,11 +158,19 @@ export function KbIcon({ icon, emojiMap, fallback = "mdi:file-document-outline",
       draggable: false,
     });
   }
-  return createElement(Icon, { icon: fallback, width: size, height: size, style: color ? { color } : undefined });
+  return createElement(Icon, {
+    icon: fallback,
+    width: size,
+    height: size,
+    style: color ? { color } : undefined,
+  });
 }
 
 export function wordCount(text) {
-  const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+  const words = String(text || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
   return words.length;
 }
 
@@ -170,13 +200,27 @@ export function safeFileName(title) {
 
 /** A stable colour per user, for cursors and avatars. */
 export function userColor(seed) {
-  const palette = ["#e5484d", "#f76b15", "#ffb224", "#30a46c", "#12a594", "#0090ff", "#3e63dd", "#8e4ec6", "#d6409f", "#7c66dc"];
+  const palette = [
+    "#e5484d",
+    "#f76b15",
+    "#ffb224",
+    "#30a46c",
+    "#12a594",
+    "#0090ff",
+    "#3e63dd",
+    "#8e4ec6",
+    "#d6409f",
+    "#7c66dc",
+  ];
   let hash = 0;
   for (const ch of String(seed || "")) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
   return palette[hash % palette.length];
 }
 
 export function initials(name) {
-  const parts = String(name || "?").replace(/@.*/, "").split(/[\s._-]+/).filter(Boolean);
+  const parts = String(name || "?")
+    .replace(/@.*/, "")
+    .split(/[\s._-]+/)
+    .filter(Boolean);
   return ((parts[0]?.[0] || "?") + (parts[1]?.[0] || "")).toUpperCase();
 }

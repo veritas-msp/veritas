@@ -106,7 +106,10 @@ function AlertRow({ alert, t, formatDate, resolved = false }) {
         </div>
       </div>
       <div className={styles.rowStatus}>
-        <PortalBadge tone={PORTAL_STATUS_TONE[status] || "neutral"} icon={PORTAL_STATUS_ICON[status]}>
+        <PortalBadge
+          tone={PORTAL_STATUS_TONE[status] || "neutral"}
+          icon={PORTAL_STATUS_ICON[status]}
+        >
           {t.status[status] || status}
         </PortalBadge>
         <span className={styles.statusHint}>
@@ -157,10 +160,7 @@ export default function ClientSupervisionPage() {
     [siteIds],
   );
   const active = useMemo(() => (state.data?.active || []).filter(inSite), [state.data, inSite]);
-  const resolved = useMemo(
-    () => (state.data?.resolved || []).filter(inSite),
-    [state.data, inSite],
-  );
+  const resolved = useMemo(() => (state.data?.resolved || []).filter(inSite), [state.data, inSite]);
   const critical = active.filter((a) => a.severity === "critical").length;
   const inProgress = active.filter((a) => a.status !== "detected").length;
   const formatDate = portalCopy.formatPortalDateTime;

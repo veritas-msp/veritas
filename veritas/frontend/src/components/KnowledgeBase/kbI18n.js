@@ -43,8 +43,7 @@ const fr = {
   nothingYet: "Rien pour l'instant.",
   noStarred: "Ajoutez des documents en favoris avec l'étoile pour les retrouver ici.",
   noDrafts: "Aucun brouillon en cours.",
-  noTemplates:
-    "Aucun modèle. Ouvrez un document puis « Convertir en modèle » pour le réutiliser.",
+  noTemplates: "Aucun modèle. Ouvrez un document puis « Convertir en modèle » pour le réutiliser.",
   updatedBy: "Modifié par {name}",
   updatedAgo: "modifié {when}",
   viewedAgo: "vu {when}",
@@ -369,8 +368,7 @@ const en = {
   print: "Print / PDF",
   copied: "Copied",
   trashDoc: "Move to trash",
-  trashDocConfirm:
-    "Move “{title}” to the trash? Its nested documents follow. You can restore it.",
+  trashDocConfirm: "Move “{title}” to the trash? Its nested documents follow. You can restore it.",
   trashedBanner: "This document is in the trash.",
   movedToTrash: "Document moved to trash",
   backlinks: "Referenced in",

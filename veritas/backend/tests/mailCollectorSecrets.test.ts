@@ -120,11 +120,11 @@ describe("collectors store", () => {
     db.collectors = JSON.parse(JSON.stringify(stored));
     await appendCollectorLogInConfig("c1", "info", "checked");
     await incrementCollectorStats("c1", { inspected: 2, attached: 1, ignored: 1 });
-    const [c1, c2] = db.collectors as Record<string, unknown>[];
+    const [c1, c2] = db.collectors as [Record<string, unknown>, Record<string, unknown>];
     expect(c2).toEqual(stored[1]);
     expect(c1.password).toBe(stored[0].password);
     expect(c1.name).toBe("Support");
-    expect((c1.logs as { message: string }[])[0].message).toBe("checked");
+    expect((c1.logs as { message: string }[])[0]?.message).toBe("checked");
     expect(c1.lastCheckedAt).toBeTruthy();
     expect(c1.stats).toEqual({ collected: 2, validated: 1, ignored: 1 });
   });

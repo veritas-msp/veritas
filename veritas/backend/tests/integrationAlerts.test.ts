@@ -4,16 +4,28 @@ import {
   daysUntil,
   expirySeverity,
 } from "../utils/integrationAlerts/reconcile.js";
-import { buildBitdefenderAlerts } from "../utils/integrationAlerts/bitdefender.js";
-import { buildHycuAlerts, classifyHycuStatus } from "../utils/integrationAlerts/hycu.js";
-import { buildUnifiAlerts, isUnifiDeviceOffline } from "../utils/integrationAlerts/unifi.js";
-import {
-  buildMailinblackAlerts,
-  isMailinblackStatusDown,
-} from "../utils/integrationAlerts/mailinblack.js";
-import { buildOvhDomainAlerts } from "../utils/integrationAlerts/ovh.js";
+import * as bitdefender from "../utils/integrationAlerts/bitdefender.js";
+import * as hycu from "../utils/integrationAlerts/hycu.js";
+import * as unifi from "../utils/integrationAlerts/unifi.js";
+import * as mailinblack from "../utils/integrationAlerts/mailinblack.js";
+import * as ovh from "../utils/integrationAlerts/ovh.js";
 import { isMonitoringQueueItemId } from "../utils/supervisionAlerts.js";
 import { suggestFollowupsForAlert } from "../utils/supervisionPlaybooks.js";
+
+/**
+ * Les modules sont en JS : leurs paramètres par défaut (`endpoints = []`…) donnent des
+ * types trop étroits (never[]). Les tests passent par une signature libre.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- mock / module JS non typé
+type LooseBuilder = (input: any) => any[];
+const buildBitdefenderAlerts = bitdefender.buildBitdefenderAlerts as LooseBuilder;
+const buildHycuAlerts = hycu.buildHycuAlerts as LooseBuilder;
+const buildUnifiAlerts = unifi.buildUnifiAlerts as LooseBuilder;
+const buildMailinblackAlerts = mailinblack.buildMailinblackAlerts as LooseBuilder;
+const buildOvhDomainAlerts = ovh.buildOvhDomainAlerts as LooseBuilder;
+const { classifyHycuStatus } = hycu;
+const { isUnifiDeviceOffline } = unifi;
+const { isMailinblackStatusDown } = mailinblack;
 
 const NOW = Date.parse("2026-12-12T12:00:00Z");
 const inDays = (d: number) => new Date(NOW + d * 86400000).toISOString();

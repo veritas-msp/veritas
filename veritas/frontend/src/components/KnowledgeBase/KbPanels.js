@@ -7,7 +7,15 @@ import {
   fetchKnowledgeArticleRevisions,
 } from "../../api/knowledgeBase";
 import { createKbThread, deleteKbThread, updateKbThread } from "../../api/knowledgeWorkspace";
-import { KbIcon, displayTitle, formatDateTime, formatRelative, initials, userColor, wordCount } from "./kbUtils";
+import {
+  KbIcon,
+  displayTitle,
+  formatDateTime,
+  formatRelative,
+  initials,
+  userColor,
+  wordCount,
+} from "./kbUtils";
 import styles from "./kb.module.css";
 
 export function KbAvatar({ name, avatar, color, size = 26, title }) {
@@ -15,7 +23,12 @@ export function KbAvatar({ name, avatar, color, size = 26, title }) {
     <span
       className={styles.avatar}
       title={title || name}
-      style={{ width: size, height: size, fontSize: size * 0.4, background: avatar ? undefined : color || userColor(name) }}
+      style={{
+        width: size,
+        height: size,
+        fontSize: size * 0.4,
+        background: avatar ? undefined : color || userColor(name),
+      }}
     >
       {avatar ? <img src={avatar} alt="" /> : initials(name)}
     </span>
@@ -63,7 +76,12 @@ function Composer({ placeholder, onSubmit, autoFocus, initial = "", submitLabel,
               ✕
             </button>
           ) : null}
-          <button type="button" className={styles.btnPrimarySm} onClick={submit} disabled={busy || !value.trim()}>
+          <button
+            type="button"
+            className={styles.btnPrimarySm}
+            onClick={submit}
+            disabled={busy || !value.trim()}
+          >
             {submitLabel}
           </button>
         </div>
@@ -86,10 +104,20 @@ function CommentItem({ comment, copy, locale, canEdit, onEdit, onDelete }) {
           </span>
           {canEdit && !editing ? (
             <span className={styles.commentTools}>
-              <button type="button" className={styles.iconBtnSm} title={copy.edit} onClick={() => setEditing(true)}>
+              <button
+                type="button"
+                className={styles.iconBtnSm}
+                title={copy.edit}
+                onClick={() => setEditing(true)}
+              >
                 <Icon icon="mdi:pencil-outline" width={14} />
               </button>
-              <button type="button" className={styles.iconBtnSm} title={copy.deleteComment} onClick={onDelete}>
+              <button
+                type="button"
+                className={styles.iconBtnSm}
+                title={copy.deleteComment}
+                onClick={onDelete}
+              >
                 <Icon icon="mdi:trash-can-outline" width={14} />
               </button>
             </span>
@@ -133,7 +161,8 @@ export function KbCommentsPanel({
   const roots = useMemo(() => threads.filter((t) => !t.parentId), [threads]);
   const replies = useMemo(() => {
     const map = new Map();
-    for (const t of threads) if (t.parentId) map.set(t.parentId, [...(map.get(t.parentId) || []), t]);
+    for (const t of threads)
+      if (t.parentId) map.set(t.parentId, [...(map.get(t.parentId) || []), t]);
     return map;
   }, [threads]);
   const open = roots.filter((t) => !t.resolvedAt);
@@ -201,7 +230,11 @@ export function KbCommentsPanel({
       className={`${styles.thread} ${thread.id === focusThreadId ? styles.threadFocus : ""} ${thread.resolvedAt ? styles.threadResolved : ""}`}
     >
       {thread.anchorText ? (
-        <button type="button" className={styles.threadAnchor} onClick={() => scrollToAnchor(thread.id)}>
+        <button
+          type="button"
+          className={styles.threadAnchor}
+          onClick={() => scrollToAnchor(thread.id)}
+        >
           {thread.anchorText}
         </button>
       ) : null}
@@ -230,14 +263,27 @@ export function KbCommentsPanel({
             <Icon icon="mdi:check-circle" width={14} />{" "}
             {interpolate(copy.resolvedBy, { name: thread.resolvedByName || "—" })}
           </span>
-          <button type="button" className={styles.linkBtn} onClick={() => patch(thread.id, { resolved: false })}>
+          <button
+            type="button"
+            className={styles.linkBtn}
+            onClick={() => patch(thread.id, { resolved: false })}
+          >
             {copy.reopen}
           </button>
         </div>
       ) : (
         <div className={styles.threadFooter}>
-          <Composer placeholder={copy.replyPlaceholder} submitLabel={copy.reply} onSubmit={(body) => post(body, { parentId: thread.id })} />
-          <button type="button" className={styles.resolveBtn} title={copy.resolve} onClick={() => patch(thread.id, { resolved: true })}>
+          <Composer
+            placeholder={copy.replyPlaceholder}
+            submitLabel={copy.reply}
+            onSubmit={(body) => post(body, { parentId: thread.id })}
+          />
+          <button
+            type="button"
+            className={styles.resolveBtn}
+            title={copy.resolve}
+            onClick={() => patch(thread.id, { resolved: true })}
+          >
             <Icon icon="mdi:check" width={16} />
           </button>
         </div>
@@ -269,13 +315,19 @@ export function KbCommentsPanel({
       {open.map(renderThread)}
       {resolved.length ? (
         <button type="button" className={styles.linkBtn} onClick={() => setShowResolved((v) => !v)}>
-          {showResolved ? copy.hideResolved : interpolate(copy.showResolved, { count: resolved.length })}
+          {showResolved
+            ? copy.hideResolved
+            : interpolate(copy.showResolved, { count: resolved.length })}
         </button>
       ) : null}
       {showResolved ? resolved.map(renderThread) : null}
       {!draft ? (
         <div className={styles.newThread}>
-          <Composer placeholder={copy.commentPlaceholder} submitLabel={copy.comment} onSubmit={(body) => post(body)} />
+          <Composer
+            placeholder={copy.commentPlaceholder}
+            submitLabel={copy.comment}
+            onSubmit={(body) => post(body)}
+          />
         </div>
       ) : null}
     </div>
@@ -312,7 +364,11 @@ export function KbHistoryPanel({ articleId, copy, locale, previewId, onPreview, 
                   {rev.editorName || "—"} · {formatRelative(rev.createdAt, locale)}
                 </span>
               </span>
-              {index === 0 ? <span className={styles.pill}>{copy.current}</span> : <span className={styles.revNum}>#{rev.revision}</span>}
+              {index === 0 ? (
+                <span className={styles.pill}>{copy.current}</span>
+              ) : (
+                <span className={styles.revNum}>#{rev.revision}</span>
+              )}
             </button>
           </li>
         ))}
@@ -321,7 +377,17 @@ export function KbHistoryPanel({ articleId, copy, locale, previewId, onPreview, 
   );
 }
 
-export function KbInfoPanel({ article, meta, copy, locale, emojiMap, onOpenDoc, plainText, canEdit, onArticleChange }) {
+export function KbInfoPanel({
+  article,
+  meta,
+  copy,
+  locale,
+  emojiMap,
+  onOpenDoc,
+  plainText,
+  canEdit,
+  onArticleChange,
+}) {
   const words = wordCount(plainText);
   const removePortalComment = async (commentId) => {
     try {
@@ -353,13 +419,21 @@ export function KbInfoPanel({ article, meta, copy, locale, emojiMap, onOpenDoc, 
           <dt>{interpolate(copy.viewsCount, { count: article.viewCount || 0 })}</dt>
           <dd>
             {article.ratingCount
-              ? interpolate(copy.portalRatings, { avg: Number(article.ratingAverage || 0).toFixed(1), count: article.ratingCount })
+              ? interpolate(copy.portalRatings, {
+                  avg: Number(article.ratingAverage || 0).toFixed(1),
+                  count: article.ratingCount,
+                })
               : "—"}
           </dd>
         </div>
         {article.helpfulYes || article.helpfulNo ? (
           <div>
-            <dt>{interpolate(copy.helpful, { yes: article.helpfulYes || 0, no: article.helpfulNo || 0 })}</dt>
+            <dt>
+              {interpolate(copy.helpful, {
+                yes: article.helpfulYes || 0,
+                no: article.helpfulNo || 0,
+              })}
+            </dt>
           </div>
         ) : null}
       </dl>
@@ -381,7 +455,12 @@ export function KbInfoPanel({ article, meta, copy, locale, emojiMap, onOpenDoc, 
         <section className={styles.infoSection}>
           <h4>{copy.backlinks}</h4>
           {meta.backlinks.map((doc) => (
-            <button key={doc.id} type="button" className={styles.docLinkRow} onClick={() => onOpenDoc(doc.id)}>
+            <button
+              key={doc.id}
+              type="button"
+              className={styles.docLinkRow}
+              onClick={() => onOpenDoc(doc.id)}
+            >
               <KbIcon icon={doc.icon} emojiMap={emojiMap} size={16} />
               <span>{displayTitle(doc.title, copy)}</span>
             </button>
@@ -400,7 +479,11 @@ export function KbInfoPanel({ article, meta, copy, locale, emojiMap, onOpenDoc, 
                   <span>{formatRelative(c.createdAt, locale)}</span>
                   {canEdit ? (
                     <span className={styles.commentTools}>
-                      <button type="button" className={styles.iconBtnSm} onClick={() => removePortalComment(c.id)}>
+                      <button
+                        type="button"
+                        className={styles.iconBtnSm}
+                        onClick={() => removePortalComment(c.id)}
+                      >
                         <Icon icon="mdi:trash-can-outline" width={14} />
                       </button>
                     </span>

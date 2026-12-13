@@ -1,6 +1,8 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 
-const query = vi.fn(() => Promise.resolve({ rows: [] }));
+const query = vi.fn((..._args: unknown[]): Promise<{ rows: unknown[] }> =>
+  Promise.resolve({ rows: [] }),
+);
 const listeners: Record<string, (msg: { channel: string; payload: string }) => void> = {};
 const listenClient = {
   on: vi.fn((event: string, cb: (msg: { channel: string; payload: string }) => void) => {
@@ -28,7 +30,7 @@ describe("supervision alert stream", () => {
     expect(stream.addSupervisionAlertStreamClient(res)).toBe(true);
     stream.broadcastSupervisionAlertUpdate({ type: "alert", alert: { id: 1 } });
     expect(res.write).toHaveBeenCalledWith(expect.stringContaining('"type":"alert"'));
-    const [sql, [channel, body]] = query.mock.calls.at(-1) as [string, [string, string]];
+    const [sql, [channel, body]] = query.mock.calls.at(-1) as unknown as [string, [string, string]];
     expect(sql).toContain("pg_notify");
     expect(channel).toBe("veritas_supervision_alerts");
     expect(JSON.parse(body).payload.type).toBe("alert");
@@ -37,7 +39,9 @@ describe("supervision alert stream", () => {
 
   it("sends a resync hint when the payload is too big for NOTIFY", () => {
     stream.broadcastSupervisionAlertUpdate({ type: "alert", blob: "x".repeat(9000) });
-    const body = JSON.parse((query.mock.calls.at(-1) as [string, [string, string]])[1][1]);
+    const body = JSON.parse(
+      (query.mock.calls.at(-1) as unknown as [string, [string, string]])[1][1],
+    );
     expect(body.payload).toEqual({ type: "resync" });
   });
 
@@ -47,7 +51,7 @@ describe("supervision alert stream", () => {
     await new Promise((r) => setTimeout(r, 0));
     const notify = listeners.notification;
     expect(notify).toBeTypeOf("function");
-    notify({
+    notify?.({
       channel: "veritas_supervision_alerts",
       payload: JSON.stringify({ origin: "other-server", payload: { type: "intervention" } }),
     });

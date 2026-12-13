@@ -27,7 +27,10 @@ export function KbModal({ title, onClose, children, footer, width = 560 }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
   return createPortal(
-    <div className={styles.modalBackdrop} onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
+    <div
+      className={styles.modalBackdrop}
+      onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}
+    >
       <div className={styles.modal} style={{ maxWidth: width }} role="dialog" aria-modal="true">
         <header className={styles.modalHeader}>
           <h2>{title}</h2>
@@ -97,7 +100,8 @@ export function KbMenuItem({ icon, label, onClick, danger, disabled, hint, check
 
 export function KbIconPicker({ anchor, emojis = [], emojiMap, onPick, onClose, copy }) {
   const [section, setSection] = useState(STANDARD_EMOJI_SECTIONS[0]?.id);
-  const current = STANDARD_EMOJI_SECTIONS.find((s) => s.id === section) || STANDARD_EMOJI_SECTIONS[0];
+  const current =
+    STANDARD_EMOJI_SECTIONS.find((s) => s.id === section) || STANDARD_EMOJI_SECTIONS[0];
   return (
     <KbPopover anchor={anchor} onClose={onClose} align="start" width={320}>
       <div className={styles.iconPicker}>
@@ -125,7 +129,12 @@ export function KbIconPicker({ anchor, emojis = [], emojiMap, onPick, onClose, c
         <div className={styles.iconGrid}>
           {section === "custom"
             ? emojis.map((emoji) => (
-                <button key={emoji.id} type="button" title={`:${emoji.name}:`} onClick={() => onPick(emoji.name)}>
+                <button
+                  key={emoji.id}
+                  type="button"
+                  title={`:${emoji.name}:`}
+                  onClick={() => onPick(emoji.name)}
+                >
                   <KbIcon icon={emoji.name} emojiMap={emojiMap} size={22} />
                 </button>
               ))
@@ -243,7 +252,11 @@ export function KbShareDialog({ article, copy, shareCopy, canEdit, onClose, onSa
   const save = async (publish) => {
     setBusy(true);
     try {
-      let next = await updateKnowledgeArticle(article.id, { ...payload(), ...feedback, skipRevision: true });
+      let next = await updateKnowledgeArticle(article.id, {
+        ...payload(),
+        ...feedback,
+        skipRevision: true,
+      });
       if (publish) next = await publishKnowledgeArticle(article.id, payload());
       onSaved?.(next);
       onClose();
@@ -295,7 +308,12 @@ export function KbShareDialog({ article, copy, shareCopy, canEdit, onClose, onSa
             <button type="button" className={styles.btnGhost} onClick={onClose}>
               {copy.cancel}
             </button>
-            <button type="button" className={styles.btnPrimary} onClick={() => save(isDraft)} disabled={busy}>
+            <button
+              type="button"
+              className={styles.btnPrimary}
+              onClick={() => save(isDraft)}
+              disabled={busy}
+            >
               {isDraft ? copy.publish : copy.save}
             </button>
           </>
@@ -352,7 +370,9 @@ export function KbShareDialog({ article, copy, shareCopy, canEdit, onClose, onSa
             <button
               type="button"
               className={styles.btnGhost}
-              onClick={() => navigator.clipboard?.writeText(publicUrl).then(() => toast.success(copy.linkCopied))}
+              onClick={() =>
+                navigator.clipboard?.writeText(publicUrl).then(() => toast.success(copy.linkCopied))
+              }
             >
               <Icon icon="mdi:content-copy" width={16} />
               {copy.copyLink}
@@ -375,7 +395,16 @@ export function KbShareDialog({ article, copy, shareCopy, canEdit, onClose, onSa
 }
 
 /** Create or edit a collection: name, icon, colour, description and portal audience. */
-export function KbCollectionDialog({ collection, parentId, copy, shareCopy, emojis, emojiMap, onClose, onSaved }) {
+export function KbCollectionDialog({
+  collection,
+  parentId,
+  copy,
+  shareCopy,
+  emojis,
+  emojiMap,
+  onClose,
+  onSaved,
+}) {
   const editing = Boolean(collection?.id);
   const [name, setName] = useState(collection?.name || "");
   const [description, setDescription] = useState(collection?.description || "");
@@ -418,7 +447,13 @@ export function KbCollectionDialog({ collection, parentId, copy, shareCopy, emoj
           ...(showSharing && audienceLoaded ? audience : {}),
         });
       } else {
-        saved = await createKnowledgeFolder({ name: name.trim(), parentId: parentId || null, icon, color, description });
+        saved = await createKnowledgeFolder({
+          name: name.trim(),
+          parentId: parentId || null,
+          icon,
+          color,
+          description,
+        });
         if (showSharing) saved = await updateKnowledgeFolder(saved.id, audience);
       }
       onSaved?.(saved?.folder || saved);
@@ -441,7 +476,12 @@ export function KbCollectionDialog({ collection, parentId, copy, shareCopy, emoj
           <button type="button" className={styles.btnGhost} onClick={onClose}>
             {copy.cancel}
           </button>
-          <button type="button" className={styles.btnPrimary} onClick={submit} disabled={busy || !name.trim()}>
+          <button
+            type="button"
+            className={styles.btnPrimary}
+            onClick={submit}
+            disabled={busy || !name.trim()}
+          >
             {editing ? copy.save : copy.create}
           </button>
         </>
@@ -458,7 +498,13 @@ export function KbCollectionDialog({ collection, parentId, copy, shareCopy, emoj
               onClick={(e) => setIconAnchor(e.currentTarget)}
               title={copy.pickIcon}
             >
-              <KbIcon icon={icon} emojiMap={emojiMap} fallback="mdi:folder" size={22} color={color} />
+              <KbIcon
+                icon={icon}
+                emojiMap={emojiMap}
+                fallback="mdi:folder"
+                size={22}
+                color={color}
+              />
             </button>
             <input
               autoFocus
@@ -590,7 +636,13 @@ export function KbMoveDialog({ docId, tree, copy, emojiMap, onClose, onMove }) {
             {row.kind === "doc" ? (
               <KbIcon icon={row.doc.icon} emojiMap={emojiMap} size={16} />
             ) : (
-              <KbIcon icon={row.col.icon} emojiMap={emojiMap} fallback="mdi:folder" size={16} color={row.col.color} />
+              <KbIcon
+                icon={row.col.icon}
+                emojiMap={emojiMap}
+                fallback="mdi:folder"
+                size={16}
+                color={row.col.color}
+              />
             )}
             <span>{row.kind === "doc" ? displayTitle(row.doc.title, copy) : row.col.name}</span>
           </button>

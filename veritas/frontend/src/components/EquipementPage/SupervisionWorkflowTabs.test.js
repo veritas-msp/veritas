@@ -57,11 +57,7 @@ describe("SupervisionHistoryTab", () => {
     const onOpenDevice = vi.fn();
     const onOpenClient = vi.fn();
     render(
-      <SupervisionHistoryTab
-        copy={copy}
-        onOpenDevice={onOpenDevice}
-        onOpenClient={onOpenClient}
-      />,
+      <SupervisionHistoryTab copy={copy} onOpenDevice={onOpenDevice} onOpenClient={onOpenClient} />,
     );
     await waitFor(() => expect(screen.getByText("Critical - Proxmox backup")).toBeTruthy());
     const headers = screen.getAllByRole("columnheader").map((th) => th.textContent);

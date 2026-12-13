@@ -66,13 +66,19 @@ try {
   assert.equal(cols.length, 4, "new article columns exist");
   step("migration appliquée");
 
-  const { rows: users } = await pool.query(`SELECT id FROM v_b_users ORDER BY created_at NULLS LAST LIMIT 1`);
+  const { rows: users } = await pool.query(
+    `SELECT id FROM v_b_users ORDER BY created_at NULLS LAST LIMIT 1`,
+  );
   const userId = users[0]?.id;
   assert.ok(userId, "a user exists");
 
   const parent = await createWorkspaceDocument({ title: "[smoke] Parent", userId });
   created.push(parent.id);
-  const child = await createWorkspaceDocument({ title: "[smoke] Enfant", parentId: parent.id, userId });
+  const child = await createWorkspaceDocument({
+    title: "[smoke] Enfant",
+    parentId: parent.id,
+    userId,
+  });
   created.push(child.id);
   assert.equal(child.parentId, parent.id);
   const sibling = await createWorkspaceDocument({ title: "[smoke] Voisin", userId });
@@ -94,7 +100,10 @@ try {
 
   const r1 = await saveDocumentSnapshot(child.id, {
     title: "[smoke] Enfant v2",
-    contentJson: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Bonjour zygomorphe" }] }] },
+    contentJson: {
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text: "Bonjour zygomorphe" }] }],
+    },
     contentHtml: `<p>Bonjour zygomorphe <a href="/knowledge-base/${parent.id}">lien</a></p>`,
     contentMarkdown: "Bonjour zygomorphe",
     editorUserId: userId,
@@ -112,7 +121,10 @@ try {
   const results = await searchWorkspace("zygomorphe", { includeDrafts: true });
   assert.ok(results.some((r) => r.id === child.id && r.snippet.includes("zygomorphe")));
   const backlinks = (await getDocumentMeta(parent.id, userId, { includeDrafts: true })).backlinks;
-  assert.ok(backlinks.some((b) => b.id === child.id), "backlink detected");
+  assert.ok(
+    backlinks.some((b) => b.id === child.id),
+    "backlink detected",
+  );
   step("recherche + rétroliens");
 
   await recordDocumentView(child.id, userId);
@@ -122,8 +134,16 @@ try {
   assert.ok(home.recentViewed.some((d) => d.id === child.id));
   step("favoris + consultés");
 
-  const thread = await createDocumentThread(child.id, { body: "Question ?", anchorText: "Bonjour", userId });
-  const reply = await createDocumentThread(child.id, { body: "Réponse", parentId: thread.id, userId });
+  const thread = await createDocumentThread(child.id, {
+    body: "Question ?",
+    anchorText: "Bonjour",
+    userId,
+  });
+  const reply = await createDocumentThread(child.id, {
+    body: "Réponse",
+    parentId: thread.id,
+    userId,
+  });
   assert.equal(reply.parentId, thread.id);
   const resolved = await resolveDocumentThread(child.id, reply.id, { resolved: true, userId });
   assert.ok(resolved.resolvedAt && resolved.id === thread.id);
@@ -139,7 +159,11 @@ try {
   const trashed = await trashWorkspaceDocument(parent.id, userId);
   assert.equal(trashed.trashed, 4);
   await restoreWorkspaceDocument(child.id);
-  assert.equal((await getKnowledgeArticle(child.id)).parentId, null, "orphan goes to collection root");
+  assert.equal(
+    (await getKnowledgeArticle(child.id)).parentId,
+    null,
+    "orphan goes to collection root",
+  );
   await restoreWorkspaceDocument(parent.id);
   step("corbeille en cascade + restauration");
 
@@ -158,12 +182,18 @@ try {
   doc.getText("title").insert(0, "Titre collaboratif");
   const update = Buffer.from(Y.encodeStateAsUpdate(doc)).toString("base64");
   await applyCollabUpdate(sibling.id, { connId: initA.connId, update }, userId);
-  assert.ok(b.messages.some((m) => m.type === "update"), "update relayed");
+  assert.ok(
+    b.messages.some((m) => m.type === "update"),
+    "update relayed",
+  );
   assert.ok(!a.messages.some((m) => m.type === "update"), "not echoed to sender");
   a.close();
   b.close();
   await flushCollabRooms();
-  const { rows: stored } = await pool.query(`SELECT state FROM v_b_knowledge_doc_collab WHERE article_id = $1`, [sibling.id]);
+  const { rows: stored } = await pool.query(
+    `SELECT state FROM v_b_knowledge_doc_collab WHERE article_id = $1`,
+    [sibling.id],
+  );
   const check = new Y.Doc();
   Y.applyUpdate(check, new Uint8Array(stored[0].state));
   assert.equal(check.getText("title").toString(), "Titre collaboratif");

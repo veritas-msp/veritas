@@ -5,6 +5,13 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.18",
+    date: "2026-12-13",
+    highlights: [
+      "Maintenance : le contrôle automatique du code (CI) repasse au vert. Mise en forme uniformisée et tests corrigés, sans changement visible dans l’appli.",
+    ],
+  },
+  {
     version: "2.1.17",
     date: "2026-12-13",
     highlights: [

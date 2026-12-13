@@ -29,7 +29,8 @@ const SIDEBAR_GUIDE_COPY = {
     },
     pilotage: {
       title: "Pilotage",
-      content: "KPI et rapports pour suivre l'activité, base de connaissances et documents pour partager le savoir.",
+      content:
+        "KPI et rapports pour suivre l'activité, base de connaissances et documents pour partager le savoir.",
     },
     utilities: {
       title: "Réglages rapides",

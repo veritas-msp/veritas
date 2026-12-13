@@ -1010,7 +1010,7 @@ export default function ClientTicketCreatePage() {
       >
         {!isWizardPicker ? (
           <PortalHeader
-                        title={tc.pageTitle}
+            title={tc.pageTitle}
             subtitle={tc.pageSubtitle}
             icon="mingcute:ticket-fill"
             actions={

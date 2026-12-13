@@ -158,16 +158,23 @@ export default function KbSidebar({
             if (drag.kind === "col" && target.kind !== "col") return;
             event.preventDefault();
             event.dataTransfer.dropEffect = "move";
-            const zone = target.kind === "root" ? "inside" : dropZone(event, allowInside && drag.kind === "doc");
+            const zone =
+              target.kind === "root"
+                ? "inside"
+                : dropZone(event, allowInside && drag.kind === "doc");
             const key = `${target.kind}:${target.doc?.id || target.col?.id || "root"}:${zone}`;
-            if (drop?.key !== key) setDrop({ key, zone, id: target.doc?.id || target.col?.id || "root" });
+            if (drop?.key !== key)
+              setDrop({ key, zone, id: target.doc?.id || target.col?.id || "root" });
           },
           onDragLeave: (event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) setDrop(null);
           },
           onDrop: (event) => {
             event.preventDefault();
-            const zone = target.kind === "root" ? "inside" : dropZone(event, allowInside && drag?.kind === "doc");
+            const zone =
+              target.kind === "root"
+                ? "inside"
+                : dropZone(event, allowInside && drag?.kind === "doc");
             performDrop({ ...target, zone });
           },
         }
@@ -210,7 +217,11 @@ export default function KbSidebar({
             }}
             tabIndex={-1}
           >
-            <Icon icon="mdi:chevron-right" width={16} className={`${styles.chevronIcon} ${open ? styles.chevronIconOpen : ""}`} />
+            <Icon
+              icon="mdi:chevron-right"
+              width={16}
+              className={`${styles.chevronIcon} ${open ? styles.chevronIconOpen : ""}`}
+            />
           </button>
           <span className={styles.treeIcon}>
             <KbIcon icon={doc.icon} emojiMap={emojiMap} size={16} />
@@ -233,7 +244,9 @@ export default function KbSidebar({
           ) : null}
         </div>
         {open && hasChildren ? (
-          <div className={styles.treeChildren}>{doc.children.map((child) => renderDoc(child, depth + 1))}</div>
+          <div className={styles.treeChildren}>
+            {doc.children.map((child) => renderDoc(child, depth + 1))}
+          </div>
         ) : null}
       </div>
     );
@@ -270,13 +283,30 @@ export default function KbSidebar({
             }}
             tabIndex={-1}
           >
-            <Icon icon="mdi:chevron-right" width={16} className={`${styles.chevronIcon} ${open ? styles.chevronIconOpen : ""}`} />
+            <Icon
+              icon="mdi:chevron-right"
+              width={16}
+              className={`${styles.chevronIcon} ${open ? styles.chevronIconOpen : ""}`}
+            />
           </button>
           <span className={styles.treeIcon} style={{ color }}>
-            <KbIcon icon={col.icon} emojiMap={emojiMap} fallback={open ? "mdi:folder-open" : "mdi:folder"} size={16} color={color} />
+            <KbIcon
+              icon={col.icon}
+              emojiMap={emojiMap}
+              fallback={open ? "mdi:folder-open" : "mdi:folder"}
+              size={16}
+              color={color}
+            />
           </span>
           <span className={styles.treeLabel}>{col.name}</span>
-          {col.shared ? <Icon icon="mdi:account-multiple-outline" width={14} className={styles.treeMeta} title={copy.shared} /> : null}
+          {col.shared ? (
+            <Icon
+              icon="mdi:account-multiple-outline"
+              width={14}
+              className={styles.treeMeta}
+              title={copy.shared}
+            />
+          ) : null}
           {perms.canCreate ? (
             <button
               type="button"
@@ -323,17 +353,32 @@ export default function KbSidebar({
   if (collapsed) {
     return (
       <aside className={`${styles.sidebar} ${styles.sidebarCollapsed}`}>
-        <button type="button" className={styles.iconBtn} onClick={onToggleCollapsed} title={copy.expandSidebar}>
+        <button
+          type="button"
+          className={styles.iconBtn}
+          onClick={onToggleCollapsed}
+          title={copy.expandSidebar}
+        >
           <Icon icon="mdi:chevron-double-right" width={20} />
         </button>
         <button type="button" className={styles.iconBtn} onClick={onSearch} title={copy.search}>
           <Icon icon="mdi:magnify" width={20} />
         </button>
-        <button type="button" className={styles.iconBtn} onClick={() => onOpenView({ kind: "home" })} title={copy.home}>
+        <button
+          type="button"
+          className={styles.iconBtn}
+          onClick={() => onOpenView({ kind: "home" })}
+          title={copy.home}
+        >
           <Icon icon="mdi:home-outline" width={20} />
         </button>
         {perms.canCreate ? (
-          <button type="button" className={styles.iconBtn} onClick={() => onCreateDoc({})} title={copy.newDoc}>
+          <button
+            type="button"
+            className={styles.iconBtn}
+            onClick={() => onCreateDoc({})}
+            title={copy.newDoc}
+          >
             <Icon icon="mdi:file-plus-outline" width={20} />
           </button>
         ) : null}
@@ -360,7 +405,12 @@ export default function KbSidebar({
           <Icon icon="mdi:book-open-page-variant-outline" width={20} />
           {copy.title}
         </span>
-        <button type="button" className={styles.iconBtnSm} onClick={onToggleCollapsed} title={copy.collapseSidebar}>
+        <button
+          type="button"
+          className={styles.iconBtnSm}
+          onClick={onToggleCollapsed}
+          title={copy.collapseSidebar}
+        >
           <Icon icon="mdi:chevron-double-left" width={18} />
         </button>
       </div>
@@ -377,7 +427,12 @@ export default function KbSidebar({
             <Icon icon="mdi:plus" width={18} />
             {copy.newDoc}
           </button>
-          <button type="button" className={styles.newDocCaret} onClick={(e) => onNewDocMenu(e.currentTarget)} title={copy.templates}>
+          <button
+            type="button"
+            className={styles.newDocCaret}
+            onClick={(e) => onNewDocMenu(e.currentTarget)}
+            title={copy.templates}
+          >
             <Icon icon="mdi:chevron-down" width={18} />
           </button>
         </div>
@@ -414,7 +469,12 @@ export default function KbSidebar({
           <div className={styles.sectionTitle}>
             <span>{copy.collections}</span>
             {perms.canEdit ? (
-              <button type="button" className={styles.iconBtnSm} title={copy.newCollection} onClick={() => onNewCollection(null)}>
+              <button
+                type="button"
+                className={styles.iconBtnSm}
+                title={copy.newCollection}
+                onClick={() => onNewCollection(null)}
+              >
                 <Icon icon="mdi:plus" width={16} />
               </button>
             ) : null}
@@ -432,7 +492,11 @@ export default function KbSidebar({
                 {...dropProps({ kind: "root" }, true)}
               >
                 <span className={styles.treeChevron}>
-                  <Icon icon="mdi:chevron-right" width={16} className={`${styles.chevronIcon} ${expanded.has("__root") ? styles.chevronIconOpen : ""}`} />
+                  <Icon
+                    icon="mdi:chevron-right"
+                    width={16}
+                    className={`${styles.chevronIcon} ${expanded.has("__root") ? styles.chevronIconOpen : ""}`}
+                  />
                 </span>
                 <span className={styles.treeIcon}>
                   <Icon icon="mdi:folder-outline" width={16} />
@@ -440,7 +504,9 @@ export default function KbSidebar({
                 <span className={styles.treeLabel}>{copy.noCollection}</span>
               </div>
               {expanded.has("__root") ? (
-                <div className={styles.treeChildren}>{tree.rootDocs.map((doc) => renderDoc(doc, 1))}</div>
+                <div className={styles.treeChildren}>
+                  {tree.rootDocs.map((doc) => renderDoc(doc, 1))}
+                </div>
               ) : null}
             </div>
           ) : null}
@@ -472,15 +538,32 @@ export default function KbSidebar({
 
       {menu ? (
         <KbPopover anchor={menu.anchor} onClose={() => setMenu(null)} align="start" width={240}>
-          <KbMenuItem icon="mdi:pencil-outline" label={copy.editCollection} onClick={() => (setMenu(null), onEditCollection(menu.col))} />
-          <KbMenuItem icon="mdi:folder-plus-outline" label={copy.newSubCollection} onClick={() => (setMenu(null), onNewCollection(menu.col.id))} />
+          <KbMenuItem
+            icon="mdi:pencil-outline"
+            label={copy.editCollection}
+            onClick={() => (setMenu(null), onEditCollection(menu.col))}
+          />
+          <KbMenuItem
+            icon="mdi:folder-plus-outline"
+            label={copy.newSubCollection}
+            onClick={() => (setMenu(null), onNewCollection(menu.col.id))}
+          />
           {perms.canCreate ? (
-            <KbMenuItem icon="mdi:file-plus-outline" label={copy.newDoc} onClick={() => (setMenu(null), onCreateDoc({ collectionId: menu.col.id }))} />
+            <KbMenuItem
+              icon="mdi:file-plus-outline"
+              label={copy.newDoc}
+              onClick={() => (setMenu(null), onCreateDoc({ collectionId: menu.col.id }))}
+            />
           ) : null}
           {perms.canDelete ? (
             <>
               <div className={styles.menuSep} />
-              <KbMenuItem icon="mdi:trash-can-outline" label={copy.deleteCollection} danger onClick={() => (setMenu(null), onDeleteCollection(menu.col))} />
+              <KbMenuItem
+                icon="mdi:trash-can-outline"
+                label={copy.deleteCollection}
+                danger
+                onClick={() => (setMenu(null), onDeleteCollection(menu.col))}
+              />
             </>
           ) : null}
         </KbPopover>

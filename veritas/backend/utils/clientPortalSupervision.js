@@ -126,7 +126,10 @@ const BASE_SELECT = `
  * Alertes du client : en cours, ou résolues (90 derniers jours). Les alertes écartées par
  * l'équipe (faux positif, critère retiré) ne sont pas montrées.
  */
-export async function listPortalSupervisionAlerts(clientId, { scope = "active", limit = 200 } = {}) {
+export async function listPortalSupervisionAlerts(
+  clientId,
+  { scope = "active", limit = 200 } = {},
+) {
   const safeLimit = Math.min(Math.max(Number(limit) || 200, 1), 500);
   const params = [String(clientId), PORTAL_ALERT_EXCLUDED_DOMAINS];
   let where;

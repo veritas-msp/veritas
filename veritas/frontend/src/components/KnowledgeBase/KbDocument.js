@@ -28,7 +28,14 @@ import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import { KNOWLEDGE_ARTICLE_HTML_CONFIG } from "../KnowledgeBasePage/knowledgeEditorNodes";
 import KbEditor from "./KbEditor";
 import { KbCollabProvider } from "./kbCollabProvider";
-import { KbIconPicker, KbMenuItem, KbModal, KbMoveDialog, KbPopover, KbShareDialog } from "./KbDialogs";
+import {
+  KbIconPicker,
+  KbMenuItem,
+  KbModal,
+  KbMoveDialog,
+  KbPopover,
+  KbShareDialog,
+} from "./KbDialogs";
 import { KbAvatar, KbCommentsPanel, KbHistoryPanel, KbInfoPanel } from "./KbPanels";
 import {
   KbIcon,
@@ -206,7 +213,14 @@ export default function KbDocument({
       const result = await saveKbSnapshot(collab.provider.docId, payload);
       setSaveState("saved");
       setArticle((prev) =>
-        prev ? { ...prev, updatedAt: result.updatedAt, updatedByName: result.updatedByName, title: result.title } : prev,
+        prev
+          ? {
+              ...prev,
+              updatedAt: result.updatedAt,
+              updatedByName: result.updatedByName,
+              title: result.title,
+            }
+          : prev,
       );
     } catch {
       dirty.current = true;
@@ -303,7 +317,9 @@ export default function KbDocument({
       }
       if (m.moved) onTreeChanged?.();
       if (m.savedAt) {
-        setArticle((prev) => (prev ? { ...prev, updatedAt: m.savedAt, updatedByName: m.updatedByName } : prev));
+        setArticle((prev) =>
+          prev ? { ...prev, updatedAt: m.savedAt, updatedByName: m.updatedByName } : prev,
+        );
         if (m.title != null) onDocPatched?.(articleId, { title: m.title });
         setHistoryKey((k) => k + 1);
       }
@@ -333,7 +349,10 @@ export default function KbDocument({
     return () => awareness.off("change", update);
   }, [collab]);
 
-  const cursorUser = useMemo(() => ({ id: me.id, name: me.name, color: me.color, avatar: me.avatar }), [me]);
+  const cursorUser = useMemo(
+    () => ({ id: me.id, name: me.name, color: me.color, avatar: me.avatar }),
+    [me],
+  );
 
   /* ─── Titre ─── */
 
@@ -363,14 +382,11 @@ export default function KbDocument({
     }, 300);
   }, []);
 
-  const onReady = useCallback(
-    (ed) => {
-      setEditor(ed);
-      setHeadings(collectHeadings(ed));
-      setPlainText(ed.getText());
-    },
-    [],
-  );
+  const onReady = useCallback((ed) => {
+    setEditor(ed);
+    setHeadings(collectHeadings(ed));
+    setPlainText(ed.getText());
+  }, []);
 
   const onCreateLinkedDoc = useCallback(
     (docTitle) => onCreateDoc?.({ title: docTitle, parentId: articleId, open: false }),
@@ -466,7 +482,11 @@ export default function KbDocument({
   useEffect(() => {
     if (!article) return undefined;
     const timer = setTimeout(() => {
-      window.updateTabTitle?.("KnowledgeBaseArticle", { articleId, mode: "read", title: fullTitle }, fullTitle);
+      window.updateTabTitle?.(
+        "KnowledgeBaseArticle",
+        { articleId, mode: "read", title: fullTitle },
+        fullTitle,
+      );
     }, 400);
     return () => clearTimeout(timer);
   }, [article, articleId, fullTitle]);
@@ -522,7 +542,10 @@ export default function KbDocument({
     if (!editor) return;
     try {
       const dom = editor.view.nodeDOM(pos);
-      (dom instanceof HTMLElement ? dom : dom?.parentElement)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      (dom instanceof HTMLElement ? dom : dom?.parentElement)?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
     } catch {
       /* ignore */
     }
@@ -570,7 +593,13 @@ export default function KbDocument({
         <nav className={styles.breadcrumb}>
           {ancestry.collections.map((col) => (
             <button key={col.id} type="button" onClick={() => onOpenCollection(col.id)}>
-              <KbIcon icon={col.icon} emojiMap={emojiMap} fallback="mdi:folder" size={15} color={col.color} />
+              <KbIcon
+                icon={col.icon}
+                emojiMap={emojiMap}
+                fallback="mdi:folder"
+                size={15}
+                color={col.color}
+              />
               <span>{col.name}</span>
             </button>
           ))}
@@ -585,9 +614,15 @@ export default function KbDocument({
         <div className={styles.docHeaderRight}>
           <span
             className={`${styles.saveStatus} ${status === "offline" || saveState === "error" ? styles.saveStatusWarn : ""}`}
-            title={article.updatedAt ? `${copy.lastUpdate} : ${formatDateTime(article.updatedAt, locale)}` : undefined}
+            title={
+              article.updatedAt
+                ? `${copy.lastUpdate} : ${formatDateTime(article.updatedAt, locale)}`
+                : undefined
+            }
           >
-            {status === "connected" || status === "saving" ? <span className={styles.liveDot} /> : null}
+            {status === "connected" || status === "saving" ? (
+              <span className={styles.liveDot} />
+            ) : null}
             {statusLabel}
           </span>
           {presence.length ? (
@@ -602,11 +637,15 @@ export default function KbDocument({
                   title={p.self ? `${p.name} (${copy.you})` : p.name}
                 />
               ))}
-              {presence.length > 5 ? <span className={styles.presenceMore}>+{presence.length - 5}</span> : null}
+              {presence.length > 5 ? (
+                <span className={styles.presenceMore}>+{presence.length - 5}</span>
+              ) : null}
             </div>
           ) : null}
           {isDraft ? <span className={styles.badgeDraft}>{copy.draft}</span> : null}
-          {article.isTemplate ? <span className={styles.badgeTemplate}>{copy.template}</span> : null}
+          {article.isTemplate ? (
+            <span className={styles.badgeTemplate}>{copy.template}</span>
+          ) : null}
           <button
             type="button"
             className={`${styles.iconBtn} ${meta?.starred ? styles.starOn : ""}`}
@@ -623,7 +662,9 @@ export default function KbDocument({
           >
             <Icon icon="mdi:comment-text-multiple-outline" width={20} />
             {threads.filter((t) => !t.parentId && !t.resolvedAt).length ? (
-              <span className={styles.countBadge}>{threads.filter((t) => !t.parentId && !t.resolvedAt).length}</span>
+              <span className={styles.countBadge}>
+                {threads.filter((t) => !t.parentId && !t.resolvedAt).length}
+              </span>
             ) : null}
           </button>
           <button
@@ -645,7 +686,12 @@ export default function KbDocument({
               {isDraft ? copy.publish : copy.share}
             </button>
           ) : null}
-          <button type="button" className={styles.iconBtn} title={copy.more} onClick={(e) => setMenuAnchor(e.currentTarget)}>
+          <button
+            type="button"
+            className={styles.iconBtn}
+            title={copy.more}
+            onClick={(e) => setMenuAnchor(e.currentTarget)}
+          >
             <Icon icon="mdi:dots-horizontal" width={20} />
           </button>
         </div>
@@ -671,7 +717,11 @@ export default function KbDocument({
             {copy.backToDocument}
           </button>
           {perms.canEdit ? (
-            <button type="button" className={styles.btnPrimarySm} onClick={() => setDialog("restore")}>
+            <button
+              type="button"
+              className={styles.btnPrimarySm}
+              onClick={() => setDialog("restore")}
+            >
               {copy.restoreRevision}
             </button>
           ) : null}
@@ -720,7 +770,10 @@ export default function KbDocument({
                 <div
                   className="kb-prose"
                   dangerouslySetInnerHTML={{
-                    __html: sanitizeHtml(resolveKnowledgeHtml(preview.contentHtml || ""), KNOWLEDGE_ARTICLE_HTML_CONFIG),
+                    __html: sanitizeHtml(
+                      resolveKnowledgeHtml(preview.contentHtml || ""),
+                      KNOWLEDGE_ARTICLE_HTML_CONFIG,
+                    ),
                   }}
                 />
               </>
@@ -735,7 +788,10 @@ export default function KbDocument({
                   placeholder={copy.titlePlaceholder}
                   onChange={onTitleInput}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" || (e.key === "ArrowDown" && e.target.selectionStart === title.length)) {
+                    if (
+                      e.key === "Enter" ||
+                      (e.key === "ArrowDown" && e.target.selectionStart === title.length)
+                    ) {
                       e.preventDefault();
                       editor?.commands.focus("start");
                     }
@@ -781,10 +837,17 @@ export default function KbDocument({
                 <h3>{copy.childDocs}</h3>
                 <div className={styles.childGrid}>
                   {(meta?.children || []).map((doc) => (
-                    <button key={doc.id} type="button" className={styles.childCard} onClick={() => onOpenDoc(doc.id, doc.title)}>
+                    <button
+                      key={doc.id}
+                      type="button"
+                      className={styles.childCard}
+                      onClick={() => onOpenDoc(doc.id, doc.title)}
+                    >
                       <KbIcon icon={doc.icon} emojiMap={emojiMap} size={18} />
                       <span>{displayTitle(doc.title, copy)}</span>
-                      {doc.status === "draft" ? <span className={styles.badgeDraftSm}>{copy.draft}</span> : null}
+                      {doc.status === "draft" ? (
+                        <span className={styles.badgeDraftSm}>{copy.draft}</span>
+                      ) : null}
                     </button>
                   ))}
                   {perms.canCreate && !trashed ? (
@@ -805,7 +868,12 @@ export default function KbDocument({
                 <h3>{copy.backlinks}</h3>
                 <div className={styles.childGrid}>
                   {meta.backlinks.map((doc) => (
-                    <button key={doc.id} type="button" className={styles.childCard} onClick={() => onOpenDoc(doc.id, doc.title)}>
+                    <button
+                      key={doc.id}
+                      type="button"
+                      className={styles.childCard}
+                      onClick={() => onOpenDoc(doc.id, doc.title)}
+                    >
                       <Icon icon="mdi:link-variant" width={16} />
                       <span>{displayTitle(doc.title, copy)}</span>
                     </button>
@@ -835,7 +903,12 @@ export default function KbDocument({
                 </button>
               ))}
               <span className={styles.flexSpacer} />
-              <button type="button" className={styles.iconBtnSm} onClick={() => setPanel(null)} aria-label={copy.close}>
+              <button
+                type="button"
+                className={styles.iconBtnSm}
+                onClick={() => setPanel(null)}
+                aria-label={copy.close}
+              >
                 <Icon icon="mdi:close" width={16} />
               </button>
             </div>
@@ -884,17 +957,30 @@ export default function KbDocument({
       {menuAnchor ? (
         <KbPopover anchor={menuAnchor} onClose={() => setMenuAnchor(null)} width={250}>
           {perms.canCreate && !trashed ? (
-            <KbMenuItem icon="mdi:file-plus-outline" label={copy.newChildDoc} onClick={() => (setMenuAnchor(null), onCreateDoc({ parentId: articleId }))} />
+            <KbMenuItem
+              icon="mdi:file-plus-outline"
+              label={copy.newChildDoc}
+              onClick={() => (setMenuAnchor(null), onCreateDoc({ parentId: articleId }))}
+            />
           ) : null}
           {canEdit ? (
-            <KbMenuItem icon="mdi:folder-move-outline" label={copy.move} onClick={() => (setMenuAnchor(null), setDialog("move"))} />
+            <KbMenuItem
+              icon="mdi:folder-move-outline"
+              label={copy.move}
+              onClick={() => (setMenuAnchor(null), setDialog("move"))}
+            />
           ) : null}
-          {perms.canCreate && !trashed ? <KbMenuItem icon="mdi:content-duplicate" label={copy.duplicate} onClick={duplicate} /> : null}
+          {perms.canCreate && !trashed ? (
+            <KbMenuItem icon="mdi:content-duplicate" label={copy.duplicate} onClick={duplicate} />
+          ) : null}
           {canEdit ? (
             <KbMenuItem
               icon="mdi:file-star-outline"
               label={article.isTemplate ? copy.unmakeTemplate : copy.makeTemplate}
-              onClick={() => (setMenuAnchor(null), patchSettings({ isTemplate: !article.isTemplate }))}
+              onClick={() => (
+                setMenuAnchor(null),
+                patchSettings({ isTemplate: !article.isTemplate })
+              )}
             />
           ) : null}
           {canEdit ? (
@@ -906,15 +992,32 @@ export default function KbDocument({
             />
           ) : null}
           <div className={styles.menuSep} />
-          <KbMenuItem icon="mdi:language-markdown-outline" label={copy.markdown} onClick={openMarkdown} />
-          <KbMenuItem icon="mdi:download-outline" label={copy.downloadMarkdown} onClick={exportMarkdown} />
+          <KbMenuItem
+            icon="mdi:language-markdown-outline"
+            label={copy.markdown}
+            onClick={openMarkdown}
+          />
+          <KbMenuItem
+            icon="mdi:download-outline"
+            label={copy.downloadMarkdown}
+            onClick={exportMarkdown}
+          />
           <KbMenuItem icon="mdi:language-html5" label={copy.downloadHtml} onClick={exportHtml} />
           <KbMenuItem icon="mdi:printer-outline" label={copy.print} onClick={print} />
-          <KbMenuItem icon="mdi:information-outline" label={copy.info} onClick={() => (setMenuAnchor(null), setPanel("info"))} />
+          <KbMenuItem
+            icon="mdi:information-outline"
+            label={copy.info}
+            onClick={() => (setMenuAnchor(null), setPanel("info"))}
+          />
           {perms.canDelete && !trashed ? (
             <>
               <div className={styles.menuSep} />
-              <KbMenuItem icon="mdi:trash-can-outline" label={copy.trashDoc} danger onClick={() => (setMenuAnchor(null), setDialog("trash"))} />
+              <KbMenuItem
+                icon="mdi:trash-can-outline"
+                label={copy.trashDoc}
+                danger
+                onClick={() => (setMenuAnchor(null), setDialog("trash"))}
+              />
             </>
           ) : null}
         </KbPopover>
@@ -949,7 +1052,14 @@ export default function KbDocument({
         />
       ) : null}
       {dialog === "move" ? (
-        <KbMoveDialog docId={articleId} tree={tree} copy={copy} emojiMap={emojiMap} onClose={() => setDialog(null)} onMove={move} />
+        <KbMoveDialog
+          docId={articleId}
+          tree={tree}
+          copy={copy}
+          emojiMap={emojiMap}
+          onClose={() => setDialog(null)}
+          onMove={move}
+        />
       ) : null}
       {dialog === "markdown" ? (
         <KbModal
@@ -961,7 +1071,9 @@ export default function KbDocument({
               <button
                 type="button"
                 className={styles.btnGhost}
-                onClick={() => navigator.clipboard?.writeText(markdown).then(() => toast.success(copy.copied))}
+                onClick={() =>
+                  navigator.clipboard?.writeText(markdown).then(() => toast.success(copy.copied))
+                }
               >
                 <Icon icon="mdi:content-copy" width={16} />
                 {copy.copyMarkdown}

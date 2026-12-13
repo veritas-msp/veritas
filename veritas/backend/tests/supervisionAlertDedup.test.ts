@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-const query = vi.fn(async () => ({ rows: [], rowCount: 0 }));
+// Mock libre : chaque test renvoie ses propres lignes.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- mock / module JS non typé
+const query = vi.fn(async (..._args: unknown[]): Promise<any> => ({ rows: [], rowCount: 0 }));
 vi.mock("../database/db.js", () => ({ pool: { query: (...args: unknown[]) => query(...args) } }));
 vi.mock("../services/ensureSupervisionAlertRulesSchema.js", () => ({
   ensureSupervisionAlertRulesSchema: vi.fn(async () => true),
@@ -92,7 +94,7 @@ describe("rattachement des doublons", () => {
     query.mockResolvedValueOnce({ rows: [checkmk, veritas] });
     query.mockResolvedValue({ rows: [], rowCount: 1 });
     expect(await dedupeSupervisionAlertsForEquipment([EQ])).toBe(1);
-    const update = query.mock.calls[1];
+    const update = query.mock.calls[1]!;
     expect(String(update[0])).toContain("parent_alert_id = $2");
     expect(update[1]).toEqual([veritas.id, checkmk.id]);
   });
@@ -107,7 +109,7 @@ describe("rattachement des doublons", () => {
     });
     query.mockResolvedValue({ rows: [], rowCount: 1 });
     expect(await dedupeSupervisionAlertsForEquipment([EQ])).toBe(1);
-    expect(String(query.mock.calls[1][0])).toContain("parent_alert_id = NULL");
+    expect(String(query.mock.calls[1]?.[0])).toContain("parent_alert_id = NULL");
   });
 
   it("ne touche pas deux alertes de sujets différents", async () => {
@@ -131,7 +133,8 @@ describe("type de matériel surveillé", () => {
   });
 
   it("coupe toutes les règles de la famille sans perdre leur réglage", async () => {
-    const rules = buildDefaultSupervisionAlertRules();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- mock / module JS non typé
+    const rules: any = buildDefaultSupervisionAlertRules();
     rules.alimentation.__monitored = false;
     expect(isSupervisionCriterionEnabled("alimentation", "battery_expired", rules)).toBe(false);
     expect(isSupervisionCriterionEnabled("alimentation", "monitor_critical", rules)).toBe(false);
@@ -141,10 +144,11 @@ describe("type de matériel surveillé", () => {
   });
 
   it("garde l'interrupteur à l'enregistrement", async () => {
-    const rules = buildDefaultSupervisionAlertRules();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- mock / module JS non typé
+    const rules: any = buildDefaultSupervisionAlertRules();
     rules.firewall.__monitored = false;
     const saved = await saveSupervisionAlertRules(rules);
-    const stored = JSON.parse(String(query.mock.calls.at(-1)?.[1]?.[1]));
+    const stored = JSON.parse(String((query.mock.calls.at(-1)?.[1] as unknown[] | undefined)?.[1]));
     expect(stored.firewall.__monitored).toBe(false);
     expect(stored.servers.__monitored).toBe(true);
     expect(isSupervisionFamilyMonitored("firewall", saved)).toBe(false);

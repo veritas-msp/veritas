@@ -25,14 +25,18 @@
   background: transparent;
   cursor: pointer;
   outline: none;
-  box-shadow: 0 0 0 3px var(--msp-surface, #fff), 0 0 0 4px var(--msp-border, #e2e8f0);
+  box-shadow:
+    0 0 0 3px var(--msp-surface, #fff),
+    0 0 0 4px var(--msp-border, #e2e8f0);
   transition: box-shadow 0.15s;
 }
 
 .avatarButton:hover:not(:disabled),
 .avatarButton:focus-visible,
 .avatarButtonDrag {
-  box-shadow: 0 0 0 3px var(--msp-surface, #fff), 0 0 0 5px var(--msp-accent, #2b5fab);
+  box-shadow:
+    0 0 0 3px var(--msp-surface, #fff),
+    0 0 0 5px var(--msp-accent, #2b5fab);
 }
 
 .avatarButton:disabled {

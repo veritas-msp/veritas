@@ -20,8 +20,10 @@ async function request(path, { method = "GET", body, fallback = "Request failed.
 
 export const kbCollabUrl = (id) => `${BASE}/docs/${encodeURIComponent(id)}/collab`;
 
-export const fetchKbTree = () => request("/tree", { fallback: "Error loading the knowledge base." });
-export const fetchKbHome = () => request("/home", { fallback: "Error loading the knowledge base." });
+export const fetchKbTree = () =>
+  request("/tree", { fallback: "Error loading the knowledge base." });
+export const fetchKbHome = () =>
+  request("/home", { fallback: "Error loading the knowledge base." });
 export const fetchKbTrash = () =>
   request("/trash", { fallback: "Error loading the trash." }).then((d) => d.documents || []);
 
@@ -32,9 +34,11 @@ export function searchKb(q, collectionId) {
 }
 
 export const createKbDocument = (payload) =>
-  request("/docs", { method: "POST", body: payload, fallback: "Error creating the document." }).then(
-    (d) => d.article,
-  );
+  request("/docs", {
+    method: "POST",
+    body: payload,
+    fallback: "Error creating the document.",
+  }).then((d) => d.article);
 
 export const fetchKbDocMeta = (id) => request(`/docs/${id}/meta`);
 export const recordKbView = (id) => request(`/docs/${id}/view`, { method: "POST" }).catch(() => {});

@@ -28,14 +28,21 @@ function Highlighted({ text, query }) {
 
 export function KbDocRow({ doc, copy, locale, emojiMap, onOpen, meta, actions }) {
   return (
-    <div className={styles.docRow} onClick={() => onOpen(doc.id, doc.title)} role="button" tabIndex={0}>
+    <div
+      className={styles.docRow}
+      onClick={() => onOpen(doc.id, doc.title)}
+      role="button"
+      tabIndex={0}
+    >
       <span className={styles.docRowIcon}>
         <KbIcon icon={doc.icon} emojiMap={emojiMap} size={20} />
       </span>
       <span className={styles.docRowMain}>
         <span className={styles.docRowTitle}>
           {displayTitle(doc.title, copy)}
-          {doc.status === "draft" ? <span className={styles.badgeDraftSm}>{copy.draft}</span> : null}
+          {doc.status === "draft" ? (
+            <span className={styles.badgeDraftSm}>{copy.draft}</span>
+          ) : null}
           {doc.isTemplate ? <span className={styles.badgeTemplateSm}>{copy.template}</span> : null}
         </span>
         {doc.excerpt ? <span className={styles.docRowExcerpt}>{doc.excerpt}</span> : null}
@@ -57,7 +64,14 @@ export function KbDocRow({ doc, copy, locale, emojiMap, onOpen, meta, actions })
 
 export function KbHome({ home, user, copy, locale, emojiMap, onOpenDoc, onCreateDoc, perms }) {
   const [tab, setTab] = useState("updated");
-  if (!home) return <div className={styles.docSkeleton}><div /><div /><div /></div>;
+  if (!home)
+    return (
+      <div className={styles.docSkeleton}>
+        <div />
+        <div />
+        <div />
+      </div>
+    );
   const name = String(user?.username || user?.email || "").replace(/@.*/, "");
   const lists = {
     updated: home.recentUpdated,
@@ -99,7 +113,12 @@ export function KbHome({ home, user, copy, locale, emojiMap, onOpenDoc, onCreate
           <h2>{copy.recentViewed}</h2>
           <div className={styles.cardGrid}>
             {home.recentViewed.slice(0, 8).map((doc) => (
-              <button key={doc.id} type="button" className={styles.docCard} onClick={() => onOpenDoc(doc.id, doc.title)}>
+              <button
+                key={doc.id}
+                type="button"
+                className={styles.docCard}
+                onClick={() => onOpenDoc(doc.id, doc.title)}
+              >
                 <span className={styles.docCardIcon}>
                   <KbIcon icon={doc.icon} emojiMap={emojiMap} size={22} />
                 </span>
@@ -128,7 +147,9 @@ export function KbHome({ home, user, copy, locale, emojiMap, onOpenDoc, onCreate
               onClick={() => setTab(id)}
             >
               {label}
-              {lists[id]?.length ? <span className={styles.tabCount}>{lists[id].length}</span> : null}
+              {lists[id]?.length ? (
+                <span className={styles.tabCount}>{lists[id].length}</span>
+              ) : null}
             </button>
           ))}
           <span className={styles.flexSpacer} />
@@ -142,7 +163,14 @@ export function KbHome({ home, user, copy, locale, emojiMap, onOpenDoc, onCreate
         {list.length ? (
           <div className={styles.docList}>
             {list.map((doc) => (
-              <KbDocRow key={doc.id} doc={doc} copy={copy} locale={locale} emojiMap={emojiMap} onOpen={onOpenDoc} />
+              <KbDocRow
+                key={doc.id}
+                doc={doc}
+                copy={copy}
+                locale={locale}
+                emojiMap={emojiMap}
+                onOpen={onOpenDoc}
+              />
             ))}
           </div>
         ) : (
@@ -153,12 +181,24 @@ export function KbHome({ home, user, copy, locale, emojiMap, onOpenDoc, onCreate
   );
 }
 
-export function KbCollectionView({ collection, tree, copy, locale, emojiMap, perms, onOpenDoc, onCreateDoc, onEdit, onOpenCollection }) {
+export function KbCollectionView({
+  collection,
+  tree,
+  copy,
+  locale,
+  emojiMap,
+  perms,
+  onOpenDoc,
+  onCreateDoc,
+  onEdit,
+  onOpenCollection,
+}) {
   const [sort, setSort] = useState("manual");
   const docs = useMemo(() => {
     const list = [...(collection?.documents || [])];
     if (sort === "recent") list.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
-    if (sort === "alpha") list.sort((a, b) => displayTitle(a.title, copy).localeCompare(displayTitle(b.title, copy)));
+    if (sort === "alpha")
+      list.sort((a, b) => displayTitle(a.title, copy).localeCompare(displayTitle(b.title, copy)));
     return list;
   }, [collection, sort, copy]);
 
@@ -172,7 +212,13 @@ export function KbCollectionView({ collection, tree, copy, locale, emojiMap, per
       {parent ? (
         <nav className={styles.breadcrumb}>
           <button type="button" onClick={() => onOpenCollection(parent.id)}>
-            <KbIcon icon={parent.icon} emojiMap={emojiMap} fallback="mdi:folder" size={15} color={parent.color} />
+            <KbIcon
+              icon={parent.icon}
+              emojiMap={emojiMap}
+              fallback="mdi:folder"
+              size={15}
+              color={parent.color}
+            />
             <span>{parent.name}</span>
           </button>
           <span className={styles.breadcrumbCurrent}>{collection.name}</span>
@@ -180,7 +226,13 @@ export function KbCollectionView({ collection, tree, copy, locale, emojiMap, per
       ) : null}
       <header className={styles.collectionHero} style={{ "--kb-col": color }}>
         <span className={styles.collectionHeroIcon}>
-          <KbIcon icon={collection.icon} emojiMap={emojiMap} fallback="mdi:folder" size={34} color={color} />
+          <KbIcon
+            icon={collection.icon}
+            emojiMap={emojiMap}
+            fallback="mdi:folder"
+            size={34}
+            color={color}
+          />
         </span>
         <div className={styles.collectionHeroText}>
           <h1>{collection.name}</h1>
@@ -199,7 +251,11 @@ export function KbCollectionView({ collection, tree, copy, locale, emojiMap, per
             </button>
           ) : null}
           {perms.canCreate ? (
-            <button type="button" className={styles.btnPrimary} onClick={() => onCreateDoc({ collectionId: collection.id })}>
+            <button
+              type="button"
+              className={styles.btnPrimary}
+              onClick={() => onCreateDoc({ collectionId: collection.id })}
+            >
               <Icon icon="mdi:plus" width={17} />
               {copy.newDoc}
             </button>
@@ -211,8 +267,20 @@ export function KbCollectionView({ collection, tree, copy, locale, emojiMap, per
         <section className={styles.viewSection}>
           <div className={styles.cardGrid}>
             {collection.children.map((child) => (
-              <button key={child.id} type="button" className={styles.colCard} onClick={() => onOpenCollection(child.id)} style={{ "--kb-col": collectionColor(child) }}>
-                <KbIcon icon={child.icon} emojiMap={emojiMap} fallback="mdi:folder" size={22} color={collectionColor(child)} />
+              <button
+                key={child.id}
+                type="button"
+                className={styles.colCard}
+                onClick={() => onOpenCollection(child.id)}
+                style={{ "--kb-col": collectionColor(child) }}
+              >
+                <KbIcon
+                  icon={child.icon}
+                  emojiMap={emojiMap}
+                  fallback="mdi:folder"
+                  size={22}
+                  color={collectionColor(child)}
+                />
                 <strong>{child.name}</strong>
                 <span className={styles.muted}>{child.documents.length}</span>
               </button>
@@ -228,7 +296,12 @@ export function KbCollectionView({ collection, tree, copy, locale, emojiMap, per
             ["recent", copy.collectionRecent],
             ["alpha", "A → Z"],
           ].map(([id, label]) => (
-            <button key={id} type="button" className={`${styles.tab} ${sort === id ? styles.tabActive : ""}`} onClick={() => setSort(id)}>
+            <button
+              key={id}
+              type="button"
+              className={`${styles.tab} ${sort === id ? styles.tabActive : ""}`}
+              onClick={() => setSort(id)}
+            >
               {label}
             </button>
           ))}
@@ -264,7 +337,11 @@ export function KbCollectionView({ collection, tree, copy, locale, emojiMap, per
             <Icon icon="mdi:file-document-plus-outline" width={36} />
             <p>{copy.emptyCollection}</p>
             {perms.canCreate ? (
-              <button type="button" className={styles.btnPrimary} onClick={() => onCreateDoc({ collectionId: collection.id })}>
+              <button
+                type="button"
+                className={styles.btnPrimary}
+                onClick={() => onCreateDoc({ collectionId: collection.id })}
+              >
                 {copy.newDoc}
               </button>
             ) : null}
@@ -285,7 +362,14 @@ export function KbListView({ title, icon, docs, empty, copy, locale, emojiMap, o
       {docs?.length ? (
         <div className={styles.docList}>
           {docs.map((doc) => (
-            <KbDocRow key={doc.id} doc={doc} copy={copy} locale={locale} emojiMap={emojiMap} onOpen={onOpenDoc} />
+            <KbDocRow
+              key={doc.id}
+              doc={doc}
+              copy={copy}
+              locale={locale}
+              emojiMap={emojiMap}
+              onOpen={onOpenDoc}
+            />
           ))}
         </div>
       ) : (
@@ -360,7 +444,11 @@ export function KbTrashView({ copy, locale, emojiMap, onOpenDoc, onChanged }) {
                     <Icon icon="mdi:restore" width={15} />
                     {copy.restore}
                   </button>
-                  <button type="button" className={`${styles.btnGhostSm} ${styles.dangerText}`} onClick={() => setPurging(doc)}>
+                  <button
+                    type="button"
+                    className={`${styles.btnGhostSm} ${styles.dangerText}`}
+                    onClick={() => setPurging(doc)}
+                  >
                     <Icon icon="mdi:delete-forever-outline" width={15} />
                     {copy.purge}
                   </button>
@@ -489,7 +577,9 @@ export function KbSearchDialog({ tree, copy, locale, emojiMap, onOpenDoc, onClos
                   <span>
                     <Highlighted text={displayTitle(doc.title, copy)} query={q} />
                   </span>
-                  {doc.status === "draft" ? <span className={styles.badgeDraftSm}>{copy.draft}</span> : null}
+                  {doc.status === "draft" ? (
+                    <span className={styles.badgeDraftSm}>{copy.draft}</span>
+                  ) : null}
                 </span>
                 <span className={styles.searchSnippet}>
                   <Highlighted text={doc.snippet} query={q} />

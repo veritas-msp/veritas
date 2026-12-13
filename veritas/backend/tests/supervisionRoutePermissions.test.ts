@@ -10,9 +10,18 @@ const { interventionsRouter, followupsRouter } =
 const parkSnapshots = (await import("../routes/supervision/parkSnapshots.js")).default;
 
 /** Permissions demandées par chaque route : « METHOD /path » → clés acceptées. */
-function guards(router) {
-  const out = {};
-  for (const layer of router.stack) {
+type RouteLayer = {
+  route?: {
+    methods: Record<string, boolean>;
+    path: string | string[];
+    stack: Array<{ handle?: { requiredPermissions?: string[] } }>;
+  };
+};
+type RouterLike = { stack: RouteLayer[] };
+
+function guards(router: unknown): Record<string, string[] | undefined> {
+  const out: Record<string, string[] | undefined> = {};
+  for (const layer of (router as RouterLike).stack) {
     if (!layer.route) continue;
     const methods = Object.keys(layer.route.methods).map((m) => m.toUpperCase());
     const required = layer.route.stack.map((s) => s.handle?.requiredPermissions).find(Boolean);

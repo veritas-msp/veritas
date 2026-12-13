@@ -733,7 +733,8 @@ export default {
     },
     detail: {
       awaitingTitle: "Se espera su respuesta",
-      awaitingText: "El soporte espera su respuesta para avanzar con este ticket. Responda a continuación.",
+      awaitingText:
+        "El soporte espera su respuesta para avanzar con este ticket. Responda a continuación.",
       loading: "Cargando ticket…",
       notFound: "Ticket no encontrado",
       backToSupport: "Volver al soporte",

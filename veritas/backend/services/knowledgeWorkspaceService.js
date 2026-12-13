@@ -174,10 +174,9 @@ export async function recordDocumentView(articleId, userId) {
                    view_count = v_b_knowledge_doc_views.view_count + 1`,
     [articleId, userId],
   );
-  await pool.query(
-    `UPDATE v_b_knowledge_articles SET view_count = view_count + 1 WHERE id = $1`,
-    [articleId],
-  );
+  await pool.query(`UPDATE v_b_knowledge_articles SET view_count = view_count + 1 WHERE id = $1`, [
+    articleId,
+  ]);
 }
 
 export async function setDocumentStar(articleId, userId, starred) {
@@ -534,7 +533,8 @@ export async function saveDocumentSnapshot(
   await ensureKnowledgeArticlesSchema();
   const existing = await getKnowledgeArticle(articleId);
   if (!existing || existing.isTrashed) throw httpError(404, "Document not found.");
-  const nextTitle = title != null ? String(title).trim().slice(0, 255) || "Sans titre" : existing.title;
+  const nextTitle =
+    title != null ? String(title).trim().slice(0, 255) || "Sans titre" : existing.title;
   const html = contentHtml != null ? String(contentHtml) : existing.contentHtml;
   const json = contentJson && typeof contentJson === "object" ? contentJson : existing.contentJson;
   const markdown = contentMarkdown != null ? String(contentMarkdown) : existing.contentMarkdown;
@@ -624,7 +624,9 @@ function snippetAround(text, query, radius = 90) {
 /** Title and full-text search; every word must appear, title hits rank first. */
 export async function searchWorkspace(query, { includeDrafts, folderId, limit = 40 }) {
   await ensureKnowledgeArticlesSchema();
-  const q = String(query || "").trim().slice(0, 200);
+  const q = String(query || "")
+    .trim()
+    .slice(0, 200);
   if (!q) return [];
   const terms = q.split(/\s+/).filter(Boolean).slice(0, 8);
   const values = [];
@@ -716,7 +718,11 @@ export async function createDocumentThread(articleId, { id, parentId, body, anch
       parent,
       userId || null,
       text.slice(0, 10000),
-      parent ? null : String(anchorText || "").trim().slice(0, 500) || null,
+      parent
+        ? null
+        : String(anchorText || "")
+            .trim()
+            .slice(0, 500) || null,
     ],
   );
   const { rows: full } = await pool.query(`${THREAD_SELECT} WHERE t.id = $1`, [rows[0].id]);

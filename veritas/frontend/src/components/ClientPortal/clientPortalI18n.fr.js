@@ -734,7 +734,8 @@ export default {
     },
     detail: {
       awaitingTitle: "Votre réponse est attendue",
-      awaitingText: "Le support attend un retour de votre part pour avancer sur ce ticket. Répondez ci-dessous.",
+      awaitingText:
+        "Le support attend un retour de votre part pour avancer sur ce ticket. Répondez ci-dessous.",
       loading: "Chargement du ticket…",
       notFound: "Ticket introuvable",
       backToSupport: "Retour au support",

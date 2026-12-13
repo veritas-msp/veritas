@@ -359,7 +359,9 @@ export async function createKnowledgeFolder({ name, parentId, icon, color, descr
       sortOrder,
       iconName,
       normalizeFolderColor(color),
-      String(description || "").trim().slice(0, 2000) || null,
+      String(description || "")
+        .trim()
+        .slice(0, 2000) || null,
     ],
   );
   return mapFolderRow(rows[0], { clientIds: [], contactIds: [], clients: [], contacts: [] });
@@ -405,7 +407,9 @@ export async function updateKnowledgeFolder(folderId, patch = {}) {
   const color = patch.color !== undefined ? normalizeFolderColor(patch.color) : existing.color;
   const description =
     patch.description !== undefined
-      ? String(patch.description || "").trim().slice(0, 2000) || null
+      ? String(patch.description || "")
+          .trim()
+          .slice(0, 2000) || null
       : existing.description || null;
   let sortOrder = existing.sortOrder;
   if (patch.sortOrder != null && Number.isFinite(Number(patch.sortOrder))) {

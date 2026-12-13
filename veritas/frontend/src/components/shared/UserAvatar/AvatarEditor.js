@@ -104,7 +104,10 @@ export default function AvatarEditor({ user, displayName, onUpdated, children })
       >
         <UserAvatar user={user} name={displayName} size={80} className={styles.avatar} />
         <span className={styles.avatarOverlay} aria-hidden>
-          <Icon icon={saving ? "mdi:loading" : "mdi:camera-outline"} className={saving ? styles.spin : ""} />
+          <Icon
+            icon={saving ? "mdi:loading" : "mdi:camera-outline"}
+            className={saving ? styles.spin : ""}
+          />
         </span>
       </button>
 

@@ -8,7 +8,11 @@ import {
   encodeAwarenessUpdate,
   removeAwarenessStates,
 } from "y-protocols/awareness";
-import { kbCollabUrl, postKbCollabAwareness, postKbCollabUpdate } from "../../api/knowledgeWorkspace";
+import {
+  kbCollabUrl,
+  postKbCollabAwareness,
+  postKbCollabUpdate,
+} from "../../api/knowledgeWorkspace";
 
 const toB64 = (bytes) => {
   let binary = "";

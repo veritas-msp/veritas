@@ -730,7 +730,8 @@ export default {
     },
     detail: {
       awaitingTitle: "Your reply is needed",
-      awaitingText: "The support team is waiting for your reply to move this ticket forward. Answer below.",
+      awaitingText:
+        "The support team is waiting for your reply to move this ticket forward. Answer below.",
       loading: "Loading ticket…",
       notFound: "Ticket not found",
       backToSupport: "Back to support",

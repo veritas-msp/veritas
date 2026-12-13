@@ -33,7 +33,13 @@ describe("settings secrets", () => {
     ]) {
       expect(isSecretSettingKey(key), key).toBe(true);
     }
-    for (const key of ["SMTP_HOST", "SMTP_USER", "AI_MODEL", "CHECKMK_API_URL", "OVH_APPLICATION_KEY"]) {
+    for (const key of [
+      "SMTP_HOST",
+      "SMTP_USER",
+      "AI_MODEL",
+      "CHECKMK_API_URL",
+      "OVH_APPLICATION_KEY",
+    ]) {
       expect(isSecretSettingKey(key), key).toBe(false);
     }
   });
@@ -50,7 +56,10 @@ describe("settings secrets", () => {
     expect(resolveSettingWrite("SMTP_PASS", "")).toEqual({ keep: true });
     expect(resolveSettingWrite("SMTP_PASS", undefined)).toEqual({ keep: true });
     expect(resolveSettingWrite("SMTP_PASS", "•••")).toEqual({ keep: true });
-    expect(resolveSettingWrite("SMTP_PASS", "new-pass")).toEqual({ keep: false, value: "new-pass" });
+    expect(resolveSettingWrite("SMTP_PASS", "new-pass")).toEqual({
+      keep: false,
+      value: "new-pass",
+    });
     // Typed after the mask without clearing it first.
     expect(resolveSettingWrite("SMTP_PASS", `${SECRET_SETTING_MASK}new`)).toEqual({
       keep: false,

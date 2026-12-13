@@ -2,7 +2,8 @@ import { createLocaleGetter } from "../../../i18n/translate";
 const AVATAR_EDITOR_COPY = {
   fr: {
     currentLabel: "Photo affichée dans le chat support",
-    currentHint: "Cliquez sur la photo ou déposez une image (JPG, PNG, WebP · 2 Mo max.), ou choisissez un avatar.",
+    currentHint:
+      "Cliquez sur la photo ou déposez une image (JPG, PNG, WebP · 2 Mo max.), ou choisissez un avatar.",
     upload: "Changer la photo",
     remove: "Retirer la photo",
     reset: "Réinitialiser",
@@ -19,7 +20,8 @@ const AVATAR_EDITOR_COPY = {
   },
   en: {
     currentLabel: "Photo shown in support chat",
-    currentHint: "Click the photo or drop an image (JPG, PNG, WebP · max. 2 MB), or pick an avatar.",
+    currentHint:
+      "Click the photo or drop an image (JPG, PNG, WebP · max. 2 MB), or pick an avatar.",
     upload: "Change photo",
     remove: "Remove photo",
     reset: "Reset",
@@ -36,7 +38,8 @@ const AVATAR_EDITOR_COPY = {
   },
   de: {
     currentLabel: "Foto im Support-Chat angezeigt",
-    currentHint: "Klicken Sie auf das Foto oder ziehen Sie ein Bild hierher (JPG, PNG, WebP · max. 2 MB) oder wählen Sie einen Avatar.",
+    currentHint:
+      "Klicken Sie auf das Foto oder ziehen Sie ein Bild hierher (JPG, PNG, WebP · max. 2 MB) oder wählen Sie einen Avatar.",
     upload: "Foto ändern",
     remove: "Foto entfernen",
     reset: "Zurücksetzen",
@@ -53,7 +56,8 @@ const AVATAR_EDITOR_COPY = {
   },
   it: {
     currentLabel: "Foto mostrata nella chat di supporto",
-    currentHint: "Clicca sulla foto o trascina un'immagine (JPG, PNG, WebP · max. 2 MB), oppure scegli un avatar.",
+    currentHint:
+      "Clicca sulla foto o trascina un'immagine (JPG, PNG, WebP · max. 2 MB), oppure scegli un avatar.",
     upload: "Cambia foto",
     remove: "Rimuovi foto",
     reset: "Reimposta",
@@ -70,7 +74,8 @@ const AVATAR_EDITOR_COPY = {
   },
   es: {
     currentLabel: "Foto mostrada en el chat de soporte",
-    currentHint: "Haga clic en la foto o suelte una imagen (JPG, PNG, WebP · máx. 2 MB), o elija un avatar.",
+    currentHint:
+      "Haga clic en la foto o suelte una imagen (JPG, PNG, WebP · máx. 2 MB), o elija un avatar.",
     upload: "Cambiar foto",
     remove: "Quitar foto",
     reset: "Restablecer",

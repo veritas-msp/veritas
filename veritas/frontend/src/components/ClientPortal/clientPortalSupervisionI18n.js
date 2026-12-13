@@ -5,7 +5,8 @@ const fr = {
   units: { min: "min", h: "h", d: "j" },
   nav: "Supervision",
   title: "Supervision",
-  subtitle: "Ce que nos outils surveillent sur votre parc, et où en est le traitement de chaque alerte.",
+  subtitle:
+    "Ce que nos outils surveillent sur votre parc, et où en est le traitement de chaque alerte.",
   loading: "Chargement des alertes…",
   loadError: "Impossible de charger les alertes de supervision.",
   retry: "Réessayer",

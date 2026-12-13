@@ -6,7 +6,11 @@ import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCan } from "../../contexts/PermissionsContext";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { interpolate } from "../../i18n/translate";
-import { deleteKnowledgeFolder, fetchKnowledgeArticle, fetchKnowledgeEmojis } from "../../api/knowledgeBase";
+import {
+  deleteKnowledgeFolder,
+  fetchKnowledgeArticle,
+  fetchKnowledgeEmojis,
+} from "../../api/knowledgeBase";
 import { createKbDocument, fetchKbHome, fetchKbTree, searchKb } from "../../api/knowledgeWorkspace";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import KnowledgeEmojiModal from "../KnowledgeBasePage/KnowledgeEmojiModal";
@@ -48,7 +52,9 @@ export default function KnowledgeWorkspace({ onNavigate }) {
   const [home, setHome] = useState(null);
   const [emojis, setEmojis] = useState([]);
   const [view, setViewState] = useState(lastView);
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem("kb.sidebar") === "collapsed");
+  const [collapsed, setCollapsed] = useState(
+    () => localStorage.getItem("kb.sidebar") === "collapsed",
+  );
   const [searchOpen, setSearchOpen] = useState(false);
   const [collectionDialog, setCollectionDialog] = useState(null);
   const [deletingCollection, setDeletingCollection] = useState(null);
@@ -107,7 +113,11 @@ export default function KnowledgeWorkspace({ onNavigate }) {
   const openDoc = useCallback(
     (id, title) => {
       if (!id) return;
-      onNavigate?.("KnowledgeBaseArticle", { articleId: id, mode: "read", title: title || undefined });
+      onNavigate?.("KnowledgeBaseArticle", {
+        articleId: id,
+        mode: "read",
+        title: title || undefined,
+      });
     },
     [onNavigate],
   );
@@ -155,7 +165,11 @@ export default function KnowledgeWorkspace({ onNavigate }) {
           };
         }
         const doc = await createKbDocument({
-          collectionId: parentId ? undefined : collectionId !== undefined ? collectionId : defaultCollectionId(),
+          collectionId: parentId
+            ? undefined
+            : collectionId !== undefined
+              ? collectionId
+              : defaultCollectionId(),
           parentId: parentId || undefined,
           title: title || "",
           ...body,
@@ -201,17 +215,20 @@ export default function KnowledgeWorkspace({ onNavigate }) {
     }
   };
 
-  const searchDocs = useCallback((q) => {
-    const query = String(q || "").trim();
-    if (!query) {
-      return Promise.resolve(
-        [...(raw?.documents || [])]
-          .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
-          .slice(0, 8),
-      );
-    }
-    return searchKb(query);
-  }, [raw]);
+  const searchDocs = useCallback(
+    (q) => {
+      const query = String(q || "").trim();
+      if (!query) {
+        return Promise.resolve(
+          [...(raw?.documents || [])]
+            .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
+            .slice(0, 8),
+        );
+      }
+      return searchKb(query);
+    },
+    [raw],
+  );
 
   /* ─── Mises à jour locales de l'arbre ─── */
 
@@ -219,7 +236,10 @@ export default function KnowledgeWorkspace({ onNavigate }) {
     setRaw((prev) => {
       if (!prev) return prev;
       const clean = Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined));
-      return { ...prev, documents: prev.documents.map((d) => (d.id === id ? { ...d, ...clean } : d)) };
+      return {
+        ...prev,
+        documents: prev.documents.map((d) => (d.id === id ? { ...d, ...clean } : d)),
+      };
     });
   }, []);
 
@@ -312,21 +332,65 @@ export default function KnowledgeWorkspace({ onNavigate }) {
     );
   } else if (view.kind === "starred") {
     main = (
-      <KbListView title={copy.starred} icon="mdi:star-outline" docs={home?.starred} empty={copy.noStarred} copy={copy} locale={locale} emojiMap={emojiMap} onOpenDoc={openDoc} />
+      <KbListView
+        title={copy.starred}
+        icon="mdi:star-outline"
+        docs={home?.starred}
+        empty={copy.noStarred}
+        copy={copy}
+        locale={locale}
+        emojiMap={emojiMap}
+        onOpenDoc={openDoc}
+      />
     );
   } else if (view.kind === "drafts") {
     main = (
-      <KbListView title={copy.drafts} icon="mdi:file-document-edit-outline" docs={home?.drafts} empty={copy.noDrafts} copy={copy} locale={locale} emojiMap={emojiMap} onOpenDoc={openDoc} />
+      <KbListView
+        title={copy.drafts}
+        icon="mdi:file-document-edit-outline"
+        docs={home?.drafts}
+        empty={copy.noDrafts}
+        copy={copy}
+        locale={locale}
+        emojiMap={emojiMap}
+        onOpenDoc={openDoc}
+      />
     );
   } else if (view.kind === "templates") {
     main = (
-      <KbListView title={copy.templates} icon="mdi:file-star-outline" docs={templates} empty={copy.noTemplates} copy={copy} locale={locale} emojiMap={emojiMap} onOpenDoc={openDoc} />
+      <KbListView
+        title={copy.templates}
+        icon="mdi:file-star-outline"
+        docs={templates}
+        empty={copy.noTemplates}
+        copy={copy}
+        locale={locale}
+        emojiMap={emojiMap}
+        onOpenDoc={openDoc}
+      />
     );
   } else if (view.kind === "trash") {
-    main = <KbTrashView copy={copy} locale={locale} emojiMap={emojiMap} onOpenDoc={openDoc} onChanged={onTreeChanged} />;
+    main = (
+      <KbTrashView
+        copy={copy}
+        locale={locale}
+        emojiMap={emojiMap}
+        onOpenDoc={openDoc}
+        onChanged={onTreeChanged}
+      />
+    );
   } else {
     main = (
-      <KbHome home={home} user={user} copy={copy} locale={locale} emojiMap={emojiMap} onOpenDoc={openDoc} onCreateDoc={createDoc} perms={perms} />
+      <KbHome
+        home={home}
+        user={user}
+        copy={copy}
+        locale={locale}
+        emojiMap={emojiMap}
+        onOpenDoc={openDoc}
+        onCreateDoc={createDoc}
+        perms={perms}
+      />
     );
   }
 
@@ -364,10 +428,24 @@ export default function KnowledgeWorkspace({ onNavigate }) {
         </div>
       </main>
 
-      <input ref={importRef} type="file" accept=".md,.markdown,.txt,text/markdown" multiple hidden onChange={importMarkdown} />
+      <input
+        ref={importRef}
+        type="file"
+        accept=".md,.markdown,.txt,text/markdown"
+        multiple
+        hidden
+        onChange={importMarkdown}
+      />
 
       {searchOpen ? (
-        <KbSearchDialog tree={tree} copy={copy} locale={locale} emojiMap={emojiMap} onOpenDoc={openDoc} onClose={() => setSearchOpen(false)} />
+        <KbSearchDialog
+          tree={tree}
+          copy={copy}
+          locale={locale}
+          emojiMap={emojiMap}
+          onOpenDoc={openDoc}
+          onClose={() => setSearchOpen(false)}
+        />
       ) : null}
       {collectionDialog ? (
         <KbCollectionDialog
@@ -385,8 +463,17 @@ export default function KnowledgeWorkspace({ onNavigate }) {
         />
       ) : null}
       {newDocAnchor ? (
-        <KbPopover anchor={newDocAnchor} onClose={() => setNewDocAnchor(null)} align="start" width={260}>
-          <KbMenuItem icon="mdi:file-outline" label={copy.newDoc} onClick={() => (setNewDocAnchor(null), createDoc({}))} />
+        <KbPopover
+          anchor={newDocAnchor}
+          onClose={() => setNewDocAnchor(null)}
+          align="start"
+          width={260}
+        >
+          <KbMenuItem
+            icon="mdi:file-outline"
+            label={copy.newDoc}
+            onClick={() => (setNewDocAnchor(null), createDoc({}))}
+          />
           {templates.length ? <div className={styles.menuSep} /> : null}
           {templates.map((tpl) => (
             <KbMenuItem
@@ -397,8 +484,16 @@ export default function KnowledgeWorkspace({ onNavigate }) {
             />
           ))}
           <div className={styles.menuSep} />
-          <KbMenuItem icon="mdi:language-markdown-outline" label={copy.importMarkdown} onClick={() => (setNewDocAnchor(null), importRef.current?.click())} />
-          <KbMenuItem icon="mdi:folder-plus-outline" label={copy.newCollection} onClick={() => (setNewDocAnchor(null), setCollectionDialog({}))} />
+          <KbMenuItem
+            icon="mdi:language-markdown-outline"
+            label={copy.importMarkdown}
+            onClick={() => (setNewDocAnchor(null), importRef.current?.click())}
+          />
+          <KbMenuItem
+            icon="mdi:folder-plus-outline"
+            label={copy.newCollection}
+            onClick={() => (setNewDocAnchor(null), setCollectionDialog({}))}
+          />
         </KbPopover>
       ) : null}
       <KnowledgeEmojiModal
@@ -411,7 +506,9 @@ export default function KnowledgeWorkspace({ onNavigate }) {
       <ConfirmModal
         open={Boolean(deletingCollection)}
         title={copy.deleteCollection}
-        message={interpolate(copy.deleteCollectionConfirm, { name: deletingCollection?.name || "" })}
+        message={interpolate(copy.deleteCollectionConfirm, {
+          name: deletingCollection?.name || "",
+        })}
         confirmLabel={copy.delete}
         cancelLabel={copy.cancel}
         variant="danger"
