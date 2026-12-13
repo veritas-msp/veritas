@@ -25,6 +25,7 @@ export const COMMUNITY_ADMIN_KEYS = new Set([
   "tickets",
   "mail-collect",
   "notifications",
+  "emails",
   "rmm",
   "maintenance",
   "injection",

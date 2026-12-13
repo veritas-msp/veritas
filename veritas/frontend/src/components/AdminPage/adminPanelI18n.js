@@ -47,6 +47,7 @@ export const ADMIN_NAV_STRUCTURE = [
     icon: "mdi:email-multiple-outline",
     items: [
       { key: "smtp", icon: "mdi:email-fast-outline" },
+      { key: "emails", icon: "mdi:email-edit-outline" },
       { key: "mail-collect", icon: "mdi:email-outline" },
       { key: "notifications", icon: "mdi:bell-badge-outline" },
       { key: "maintenance", icon: "mdi:bullhorn-outline" },
@@ -166,9 +167,13 @@ const ADMIN_PANEL_COPY = {
         label: "Collecte mail",
         description: "Boîtes mail et tri des emails entrants",
       },
+      emails: {
+        label: "E-mails",
+        description: "Apparence, modèles et règles d'envoi des e-mails",
+      },
       notifications: {
         label: "Notifications",
-        description: "In-app, email, intégrations, modèles et journal d'envoi",
+        description: "Connecteurs Teams / webhooks et journal d'envoi",
       },
       maintenance: {
         label: "Message de maintenance",
@@ -315,9 +320,13 @@ const ADMIN_PANEL_COPY = {
         label: "Mail collection",
         description: "Mailboxes and inbound email routing",
       },
+      emails: {
+        label: "E-mails",
+        description: "Appearance, templates and sending rules",
+      },
       notifications: {
         label: "Notifications",
-        description: "In-app, email, integrations, templates and delivery log",
+        description: "Teams / webhook connectors and delivery log",
       },
       maintenance: {
         label: "Maintenance message",
@@ -469,9 +478,13 @@ const ADMIN_PANEL_COPY = {
         label: "In-App-Benachrichtigungen",
         description: "Sidebar-Glocke und Alerts bei zugewiesenen Tickets",
       },
+      emails: {
+        label: "E-Mails",
+        description: "Erscheinungsbild, Vorlagen und Versandregeln",
+      },
       notifications: {
         label: "Benachrichtigungen",
-        description: "In-App, automatische Ereignisse und Webhooks",
+        description: "Teams-/Webhook-Connectoren und Versandprotokoll",
       },
       maintenance: {
         label: "Wartungsnachricht",
@@ -622,9 +635,13 @@ const ADMIN_PANEL_COPY = {
         label: "Notifiche in-app",
         description: "Campanella sidebar e alert sui ticket assegnati",
       },
+      emails: {
+        label: "E-mail",
+        description: "Aspetto, modelli e regole di invio",
+      },
       notifications: {
         label: "Notifiche",
-        description: "In-app, eventi automatici e webhook",
+        description: "Connettori Teams / webhook e registro invii",
       },
       maintenance: {
         label: "Messaggio di manutenzione",
@@ -775,9 +792,13 @@ const ADMIN_PANEL_COPY = {
         label: "Notificaciones in-app",
         description: "Campana sidebar y alertas en tickets asignados",
       },
+      emails: {
+        label: "Correos",
+        description: "Apariencia, plantillas y reglas de envío",
+      },
       notifications: {
         label: "Notificaciones",
-        description: "In-app, eventos automáticos y webhooks",
+        description: "Conectores Teams / webhooks y registro de envíos",
       },
       maintenance: {
         label: "Mensaje de mantenimiento",

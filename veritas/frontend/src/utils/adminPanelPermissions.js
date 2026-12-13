@@ -19,6 +19,7 @@ export const ADMIN_NAV_PERMISSION_BY_KEY = {
   "mail-collect": "admin_panel.mail_collect",
   "service-settings": "admin_panel.service_settings",
   notifications: "admin_panel.notifications",
+  emails: "admin_panel.notifications",
   "notifications-inapp": "admin_panel.notifications",
   injection: "admin_panel.injection",
   "equipment-purge": "admin_panel.equipment_purge",

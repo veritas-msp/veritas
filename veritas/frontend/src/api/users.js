@@ -75,13 +75,22 @@ async function readApiError(res, fallbackMessage) {
     return fallbackMessage;
   }
 }
-export const createUser = async ({ email, username, password, profile, profiles, is_active }) => {
+export const createUser = async ({
+  email,
+  username,
+  password,
+  sendInvite = false,
+  profile,
+  profiles,
+  is_active,
+}) => {
   const payload = {
     email,
-    password,
     profile: profile || DEFAULT_USER_PROFILE,
     is_active,
   };
+  if (password) payload.password = password;
+  if (sendInvite) payload.sendInvite = true;
   const trimmedUsername = String(username ?? "").trim();
   if (trimmedUsername) payload.username = trimmedUsername;
   const profileList = Array.isArray(profiles)

@@ -252,6 +252,11 @@ const FORM_MODALS = {
       passwordPlaceholderEdit: "Laisser vide pour ne pas changer",
       passwordConfirmLabel: "Confirmation",
       passwordConfirmPlaceholder: "Répéter le mot de passe",
+      sendInviteLabel: "Envoyer une invitation par e-mail",
+      sendInviteHint:
+        "L'agent reçoit un lien pour choisir lui-même son mot de passe (valable 72 h). Décochez pour le définir maintenant.",
+      inviteSent: "Invitation envoyée à {email}",
+      inviteFailed: "Compte créé, mais l'invitation n'est pas partie : {error}",
       accessTitle: "Profil d'accès",
       accessDesc:
         "Assignez un ou plusieurs profils. Le profil actif détermine les droits et modules visibles.",
@@ -542,6 +547,11 @@ const FORM_MODALS = {
       passwordPlaceholderEdit: "Leave blank to keep unchanged",
       passwordConfirmLabel: "Confirmation",
       passwordConfirmPlaceholder: "Repeat password",
+      sendInviteLabel: "Send an invitation by e-mail",
+      sendInviteHint:
+        "The agent receives a link to choose their own password (valid 72 h). Untick to set it now.",
+      inviteSent: "Invitation sent to {email}",
+      inviteFailed: "Account created, but the invitation was not sent: {error}",
       accessTitle: "Access profile",
       accessDesc:
         "Assign one or more profiles. The active profile controls rights and visible modules.",
@@ -831,6 +841,11 @@ const FORM_MODALS = {
       passwordPlaceholderEdit: "Leer lassen um nicht zu ändern",
       passwordConfirmLabel: "Bestätigung",
       passwordConfirmPlaceholder: "Passwort wiederholen",
+      sendInviteLabel: "Einladung per E-Mail senden",
+      sendInviteHint:
+        "Der Agent erhält einen Link, um sein Passwort selbst zu wählen (72 Std. gültig). Abwählen, um es jetzt festzulegen.",
+      inviteSent: "Einladung an {email} gesendet",
+      inviteFailed: "Konto erstellt, aber die Einladung wurde nicht gesendet: {error}",
       accessTitle: "Zugriffsprofil",
       accessDesc:
         "Weisen Sie ein oder mehrere Profile zu. Das aktive Profil steuert Rechte und Module.",
@@ -1119,6 +1134,11 @@ const FORM_MODALS = {
       passwordPlaceholderEdit: "Lascia vuoto per non cambiare",
       passwordConfirmLabel: "Conferma",
       passwordConfirmPlaceholder: "Ripeti la password",
+      sendInviteLabel: "Invia un invito via e-mail",
+      sendInviteHint:
+        "L'agente riceve un link per scegliere la propria password (valido 72 h). Deseleziona per impostarla ora.",
+      inviteSent: "Invito inviato a {email}",
+      inviteFailed: "Account creato, ma l'invito non è partito: {error}",
       accessTitle: "Profilo di accesso",
       accessDesc:
         "Assegna uno o più profili. Il profilo attivo determina diritti e moduli visibili.",
@@ -1406,6 +1426,11 @@ const FORM_MODALS = {
       passwordPlaceholderEdit: "Dejar vacío para no cambiar",
       passwordConfirmLabel: "Confirmación",
       passwordConfirmPlaceholder: "Repita la contraseña",
+      sendInviteLabel: "Enviar una invitación por correo",
+      sendInviteHint:
+        "El agente recibe un enlace para elegir su contraseña (válido 72 h). Desmarque para definirla ahora.",
+      inviteSent: "Invitación enviada a {email}",
+      inviteFailed: "Cuenta creada, pero la invitación no se envió: {error}",
       accessTitle: "Perfil de acceso",
       accessDesc:
         "Asigne uno o varios perfiles. El perfil activo controla derechos y módulos visibles.",
