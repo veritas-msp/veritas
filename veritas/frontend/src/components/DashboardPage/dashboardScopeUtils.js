@@ -1,4 +1,4 @@
-export const DASHBOARD_SCOPE_TYPES = ["all", "agent", "client", "contact"];
+const DASHBOARD_SCOPE_TYPES = ["all", "agent", "client", "contact"];
 export const DEFAULT_SCOPE_FILTER = {
   type: "all",
   agentId: null,

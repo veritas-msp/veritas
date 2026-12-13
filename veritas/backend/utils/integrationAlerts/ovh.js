@@ -17,7 +17,7 @@ import {
   reconcileIntegrationAlerts,
 } from "./reconcile.js";
 
-export const OVH_PREFIX = "ovh:";
+const OVH_PREFIX = "ovh:";
 const SOURCE = "ovh";
 const FAMILY = "ndd";
 const STALE_MINUTES = 3 * 24 * 60;
@@ -98,7 +98,7 @@ function domainNameOf(row) {
     .toLowerCase();
 }
 
-export async function listOvhTargets() {
+async function listOvhTargets() {
   const configured = await isIntegrationConfigured("INTEGRATION_OVH_ENABLED", [
     "OVH_APPLICATION_KEY",
     "OVH_APPLICATION_SECRET",
@@ -128,7 +128,7 @@ export async function listOvhTargets() {
   return [...byClient.values()];
 }
 
-export async function reconcileOvhTarget(target) {
+async function reconcileOvhTarget(target) {
   const desired = [];
   const scopes = [];
   for (const d of target.domains) {

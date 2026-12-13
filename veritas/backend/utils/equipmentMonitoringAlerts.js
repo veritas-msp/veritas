@@ -1,6 +1,5 @@
 import { pool } from "../database/db.js";
 import { isEquipmentMonitoredInDb } from "./equipmentInventoryScan.js";
-const ALERTABLE_STATUSES = new Set(["critical", "warning", "offline"]);
 export function resolveEquipmentFamilyKey(type) {
   if (!type) return null;
   const raw = String(type).trim();
@@ -25,9 +24,6 @@ export function resolveEquipmentFamilyKey(type) {
     Internet: "internet",
   };
   return map[raw] || raw.toLowerCase();
-}
-export function isAlertableMonitorStatus(status) {
-  return ALERTABLE_STATUSES.has(String(status || "").toLowerCase());
 }
 export function areMonitoringAlertsEnabled(settings) {
   // Pas de ligne = activé par défaut (centre de supervision).
@@ -95,7 +91,7 @@ export async function getEquipmentAlertSettings(clientId, equipmentId, equipment
   }
   return row;
 }
-export async function setEquipmentAlertsEnabled({
+async function setEquipmentAlertsEnabled({
   clientId,
   equipmentId,
   equipmentFamily,
@@ -115,7 +111,7 @@ export async function setEquipmentAlertsEnabled({
   );
   return mapAlertRow(result.rows[0]);
 }
-export async function upsertEquipmentAlertSuspension({
+async function upsertEquipmentAlertSuspension({
   clientId,
   equipmentId,
   equipmentFamily,
@@ -156,7 +152,7 @@ export async function upsertEquipmentAlertSuspension({
   );
   return mapAlertRow(result.rows[0]);
 }
-export async function clearEquipmentAlertSuspension(clientId, equipmentId, equipmentFamily) {
+async function clearEquipmentAlertSuspension(clientId, equipmentId, equipmentFamily) {
   const result = await pool.query(
     `UPDATE v_b_equipment_monitoring_alerts
      SET suspension_type = NULL,

@@ -3,7 +3,7 @@ import { listEquipmentFamilies } from "./equipmentFamilies.js";
 const CHECKMK_MONITORED_WHERE = "checkmk_host_name IS NOT NULL AND btrim(checkmk_host_name) <> ''";
 
 /** Familles affichées dans le centre de supervision (CheckMK), hors custom / ENI / projecteurs / etc. */
-export const SUPERVISION_COVERAGE_FAMILY_KEYS = [
+const SUPERVISION_COVERAGE_FAMILY_KEYS = [
   "Firewalls",
   "Routeur",
   "Serveurs",

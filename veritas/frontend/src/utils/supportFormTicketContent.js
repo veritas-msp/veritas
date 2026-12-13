@@ -5,9 +5,6 @@
 
 const SUBJECT_HINT = /\b(sujet|subject|objet|title|titre)\b/i;
 const DESCRIPTION_HINT = /description|detail|détail|details|message|contenu|content|body/i;
-const CATEGORY_HINT = /cat[eé]gor|category/i;
-const IMPACTED_USERS_HINT =
-  /utilisateurs?\s*impact|impacted\s*users|nombre\s+d['’]?\s*utilisateurs/i;
 const NON_TEXT_FIELD_TYPES = new Set([
   "section",
   "file",
@@ -175,23 +172,6 @@ export function pickTicketDisplayTitle(storedTitle, formTitle, description = "")
   return stored;
 }
 
-/** Champs déjà visibles ailleurs (chat, propriétés, contact) — à masquer dans la colonne Formulaire. */
-export function shouldHideSupportFormDetailField(row, typeMap = {}) {
-  if (!row) return true;
-  const key = String(row.key || "");
-  const label = String(row.label || "");
-  const hay = normalizeHaystack(key, label);
-  const type = String(typeMap?.[key] || "").toLowerCase();
-  if (HIDDEN_SUPPORT_FORM_DETAIL_TYPES.has(type)) return true;
-  if (/^(user|client|contact|equipment|site|company|entreprise|lieu)_/i.test(key)) return true;
-  if (SUBJECT_HINT.test(hay)) return true;
-  if (DESCRIPTION_HINT.test(hay)) return true;
-  if (CATEGORY_HINT.test(hay)) return true;
-  if (IMPACTED_USERS_HINT.test(hay)) return true;
-  if (/^(user|company|entreprise|client)$/i.test(label.trim())) return true;
-  return false;
-}
-
 /**
  * @returns {{ title: string, description: string, subjectFieldKey: string|null, descriptionFieldKey: string|null }}
  */
@@ -290,9 +270,4 @@ export function collectSupportFormFiles(fields = [], values = {}) {
     });
   });
   return { files, meta };
-}
-
-/** Text-like fields usable as subject/description mapping targets in supervision rules. */
-export function listMappableSupportFormFields(fields = []) {
-  return (Array.isArray(fields) ? fields : []).filter(isMappableTextField);
 }

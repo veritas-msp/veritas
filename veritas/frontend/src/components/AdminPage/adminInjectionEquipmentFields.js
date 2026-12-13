@@ -26,7 +26,7 @@ function uniqueCsvColumn(base, used) {
 }
 
 /** English CSV suffix for a French (or mixed) data.* key. */
-export const EQUIPMENT_CSV_KEY_BY_DATA_KEY = {
+const EQUIPMENT_CSV_KEY_BY_DATA_KEY = {
   marque: "brand",
   modele: "model",
   numeroSerie: "serial_number",
@@ -75,7 +75,7 @@ export const EQUIPMENT_CSV_KEY_BY_DATA_KEY = {
   netbios: "hostname",
 };
 
-export function equipmentCsvColumnForDataKey(dataKey) {
+function equipmentCsvColumnForDataKey(dataKey) {
   const key = String(dataKey || "").trim();
   const csv = EQUIPMENT_CSV_KEY_BY_DATA_KEY[key] || key;
   return `data_${csv}`;
@@ -721,7 +721,7 @@ const FIELD_TYPE_VALUES = {
   boolean: L("true | false", "true | false"),
 };
 
-export function getEquipmentInjectionFamilies(locale) {
+function getEquipmentInjectionFamilies(locale) {
   const jsonLabel = L("Données JSON", "JSON payload");
   const jsonFallback = L(
     "JSON optionnel pour tableaux / objets",
@@ -750,7 +750,7 @@ export function getEquipmentInjectionFamilies(locale) {
 }
 
 /** Build injection guide entry from an admin custom equipment family definition. */
-export function buildCustomEquipmentInjectionFamily(family, locale) {
+function buildCustomEquipmentInjectionFamily(family, locale) {
   const familyKey = String(family?.familyKey || "").trim();
   if (!familyKey) return null;
   const familyValues = L(

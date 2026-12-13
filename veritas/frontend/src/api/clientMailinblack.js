@@ -106,7 +106,7 @@ export async function testClientMailinblackTenant(clientId, tenantId) {
   }
   return res.json();
 }
-export function buildMailinblackQueryParams(credentialContext = {}) {
+function buildMailinblackQueryParams(credentialContext = {}) {
   const params = new URLSearchParams();
   if (credentialContext.clientId) params.set("clientId", credentialContext.clientId);
   if (credentialContext.mailinblackTenantId) {

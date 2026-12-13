@@ -64,7 +64,7 @@ export function normalizeAntispamEventLog(list) {
     .sort((a, b) => String(b.at).localeCompare(String(a.at)));
 }
 
-export function mergeAntispamEventLog(existing, incoming, { max = MAX_EVENT_LOG } = {}) {
+function mergeAntispamEventLog(existing, incoming, { max = MAX_EVENT_LOG } = {}) {
   const byId = new Map();
   for (const event of [
     ...normalizeAntispamEventLog(incoming),

@@ -27,7 +27,7 @@ export function resolveSalesTicketType(type, category, salesKind = null) {
   if (normalizedCategory.startsWith("prestation-")) return "prestation";
   return null;
 }
-export function shouldConsumeSupportCredit({ type, category, clientId }) {
+function shouldConsumeSupportCredit({ type, category, clientId }) {
   if (!clientId) return false;
   // Support et sales (prestation / installation) peuvent décompter les crédits entreprise.
   return true;
@@ -150,7 +150,7 @@ async function applyCreditDelta(
     entry: ledgerResult.rows[0],
   };
 }
-export async function listCreditPacks(clientId) {
+async function listCreditPacks(clientId) {
   const hasPacks = await hasPacksTable();
   if (!hasPacks) return [];
   const result = await pool.query(
@@ -166,7 +166,7 @@ export async function listCreditPacks(clientId) {
     status: packStatus(row),
   }));
 }
-export async function getSupportCreditBalance(clientId) {
+async function getSupportCreditBalance(clientId) {
   const hasPacks = await hasPacksTable();
   if (!hasPacks) {
     const result = await pool.query(
@@ -213,7 +213,7 @@ export async function getSupportCreditSummary(clientId) {
     ledger: ledgerResult.rows,
   };
 }
-export async function createCreditPack(
+async function createCreditPack(
   clientId,
   { amount, validFrom = null, validUntil = null, label = null, note, userId } = {},
 ) {
@@ -459,7 +459,7 @@ export async function archiveCreditPack(clientId, packId, userId = null) {
     dbClient.release();
   }
 }
-export function normalizeSupportCreditDebits(input, { consumeSupportCredit = false } = {}) {
+function normalizeSupportCreditDebits(input, { consumeSupportCredit = false } = {}) {
   if (Array.isArray(input) && input.length > 0) {
     return input
       .map((row) => ({
@@ -490,7 +490,7 @@ async function listTicketDebitEntries(ticketId, dbClient = pool) {
   );
   return result.rows || [];
 }
-export async function isTicketCreditDebited(ticketId) {
+async function isTicketCreditDebited(ticketId) {
   const result = await pool.query(
     `SELECT id
      FROM v_b_client_support_credit_ledger
@@ -500,7 +500,7 @@ export async function isTicketCreditDebited(ticketId) {
   );
   return result.rows.length > 0;
 }
-export async function isTicketCreditRefunded(ticketId) {
+async function isTicketCreditRefunded(ticketId) {
   const result = await pool.query(
     `SELECT id
      FROM v_b_client_support_credit_ledger
@@ -514,7 +514,7 @@ function parseLedgerSourceKey(note) {
   const match = String(note || "").match(/\[source:([^\]]+)\]/);
   return match?.[1] || null;
 }
-export function groupLedgerSourceKey(sourceKey) {
+function groupLedgerSourceKey(sourceKey) {
   const key = String(sourceKey || "").trim();
   if (!key) return null;
   const taskMatch = key.match(/^task:([^:]+)/);
@@ -922,7 +922,7 @@ export async function refundCreditsOnTicket(
     dbClient.release();
   }
 }
-export async function consumeCreditsForTicket(ticketId, userId, debits = []) {
+async function consumeCreditsForTicket(ticketId, userId, debits = []) {
   const normalizedDebits = normalizeSupportCreditDebits(debits);
   if (normalizedDebits.length === 0) {
     return {
@@ -1072,15 +1072,7 @@ export async function consumeCreditsForTicket(ticketId, userId, debits = []) {
     dbClient.release();
   }
 }
-export async function consumeCreditForTicketResolution(ticketId, userId) {
-  return consumeCreditsForTicket(ticketId, userId, [
-    {
-      packId: null,
-      amount: 1,
-    },
-  ]);
-}
-export async function refundCreditForTicket(ticketId, userId) {
+async function refundCreditForTicket(ticketId, userId) {
   const debitEntries = await listTicketDebitEntries(ticketId);
   if (debitEntries.length === 0) {
     return {

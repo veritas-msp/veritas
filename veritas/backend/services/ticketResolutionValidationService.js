@@ -4,15 +4,10 @@ import { dispatchNotificationEvent } from "./notificationDispatcher.js";
 import { notifyTicketChangeEmails } from "./systemNotificationService.js";
 import { notifyInAppTicketStatusChanged } from "./userNotificationService.js";
 import { ensureTicketSolutionCatalogSchema } from "./ensureTicketSolutionCatalogSchema.js";
-export const RESOLUTION_COMMENT_PREFIX = "[Resolution]";
-export const RESOLUTION_AUTO_CLOSE_PREFIX = "[Resolution auto-close]";
-export const RESOLUTION_CLIENT_REJECTION_PREFIX = "[Resolution client]";
-export const RESOLUTION_CLIENT_ACCEPT_PREFIX = "[Resolution client accepted]";
-export const LEGACY_RESOLUTION_PREFIXES = [
-  "[Resolution auto-clôture]",
-  "[Resolution client acceptée]",
-];
-export const VALIDATION_AUTO_CLOSE_HOURS = 48;
+const RESOLUTION_COMMENT_PREFIX = "[Resolution]";
+const RESOLUTION_CLIENT_REJECTION_PREFIX = "[Resolution client]";
+const RESOLUTION_CLIENT_ACCEPT_PREFIX = "[Resolution client accepted]";
+const VALIDATION_AUTO_CLOSE_HOURS = 48;
 let validationTableExistsCache = null;
 let validationSchemaEnsured = false;
 export async function hasResolutionValidationTable() {
@@ -46,7 +41,7 @@ async function hasTicketIdUniqueConstraint() {
   return indexResult.rows.length > 0;
 }
 /** Ensures columns + UNIQUE(ticket_id) required by resolve upserts. */
-export async function ensureResolutionValidationSchema() {
+async function ensureResolutionValidationSchema() {
   if (validationSchemaEnsured) return true;
   if (!(await hasResolutionValidationTable())) return false;
   await pool.query(`ALTER TABLE v_b_ticket_resolution_validations
@@ -755,46 +750,5 @@ export async function submitPortalResolutionValidation({
       respondedAt: now,
       rejectionMessage: rejectionText,
     },
-  };
-}
-export async function autoCloseExpiredResolutionValidations() {
-  if (!(await hasResolutionValidationTable())) {
-    return {
-      closed: 0,
-    };
-  }
-  const pendingResult = await pool.query(`SELECT v.ticket_id, v.auto_close_at, t.status, t.client_id
-     FROM v_b_ticket_resolution_validations v
-     JOIN v_b_tickets t ON t.id = v.ticket_id
-     WHERE v.outcome = 'pending'
-       AND v.auto_close_at <= NOW()
-       AND t.status = 'resolved'`);
-  let closed = 0;
-  for (const row of pendingResult.rows) {
-    try {
-      await addPublicComment(
-        row.ticket_id,
-        null,
-        `${RESOLUTION_AUTO_CLOSE_PREFIX} The ticket was closed automatically because the client did not respond within ${VALIDATION_AUTO_CLOSE_HOURS} hours.`,
-      );
-      await pool.query(
-        `UPDATE v_b_ticket_resolution_validations
-         SET outcome = 'auto_closed', responded_at = NOW(), updated_at = NOW()
-         WHERE ticket_id = $1 AND outcome = 'pending'`,
-        [row.ticket_id],
-      );
-      await changeTicketStatus(
-        row.ticket_id,
-        "closed",
-        null,
-        "Automatic closure — client validation expired (48 h)",
-      );
-      closed += 1;
-    } catch (err) {
-      console.error(`[resolution-validation] Auto-close ticket ${row.ticket_id}:`, err.message);
-    }
-  }
-  return {
-    closed,
   };
 }

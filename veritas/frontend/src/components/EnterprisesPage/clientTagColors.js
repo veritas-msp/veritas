@@ -46,11 +46,3 @@ export function getTagChipStyle(color) {
     "--tag-color": value,
   };
 }
-export function pickTagColorFromLabel(label) {
-  const colors = CLIENT_TAG_COLORS.map((entry) => entry.value);
-  let hash = 0;
-  for (let i = 0; i < label.length; i += 1) {
-    hash = (hash + label.charCodeAt(i) * (i + 1)) % colors.length;
-  }
-  return colors[hash];
-}

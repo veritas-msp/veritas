@@ -2,7 +2,7 @@
 
 export const MAX_TICKET_ATTACHMENT_BYTES = 15 * 1024 * 1024;
 
-export const ALLOWED_TICKET_ATTACHMENT_EXTENSIONS = [
+const ALLOWED_TICKET_ATTACHMENT_EXTENSIONS = [
   ".pdf",
   ".jpg",
   ".jpeg",
@@ -42,7 +42,7 @@ export const ATTACHMENT_ACCEPT = ALLOWED_TICKET_ATTACHMENT_EXTENSIONS.join(",");
 export const ATTACHMENT_FORMATS_LABEL =
   "PDF, JPG, PNG, GIF, WEBP, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT, EML, MSG, ZIP, CSV, ICS, MP4, MP3";
 
-export function getTicketAttachmentExtension(fileName) {
+function getTicketAttachmentExtension(fileName) {
   const name = String(fileName || "");
   const idx = name.lastIndexOf(".");
   if (idx < 0) return "";

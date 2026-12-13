@@ -42,7 +42,7 @@ export function getUserInitials(name) {
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0] || ""}${parts[1][0] || ""}`.toUpperCase();
 }
-export function resolveAvatarUrl(avatar) {
+function resolveAvatarUrl(avatar) {
   if (!avatar || typeof avatar !== "object") return null;
   if (avatar.type === "preset" && avatar.presetId) {
     return getAvatarPath(`${avatar.presetId}.svg`);

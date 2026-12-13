@@ -1,4 +1,4 @@
-import { createLocaleGetter, interpolate } from "../../i18n/translate";
+import { createLocaleGetter } from "../../i18n/translate";
 import { getAdminPagesExtra } from "./adminPagesI18nExtra";
 const ADMIN_PAGES = {
   fr: {
@@ -400,8 +400,4 @@ export function getAdminPageCopy(locale, pageKey) {
     ...(root[pageKey] || {}),
     ...(extra[pageKey] || {}),
   };
-}
-export function adminPageInterpolate(locale, pageKey, messageKey, params = {}) {
-  const page = getAdminPageCopy(locale, pageKey);
-  return interpolate(page[messageKey] || messageKey, params);
 }

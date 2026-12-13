@@ -18,11 +18,11 @@ const SWITCH_SPECIFIC_ICON_MAP = {
     icon: "mdi:lan-connect",
   },
 };
-export const SWITCH_BRAND_ICON_MAP = {
+const SWITCH_BRAND_ICON_MAP = {
   ...FIREWALL_BRAND_ICON_MAP,
   ...SWITCH_SPECIFIC_ICON_MAP,
 };
-export function getSwitchBrandIconDef(brandId) {
+function getSwitchBrandIconDef(brandId) {
   return SWITCH_BRAND_ICON_MAP[brandId] || getFirewallBrandIconDef(brandId) || null;
 }
 export default function SwitchBrandIcon({ brand, className }) {

@@ -3,7 +3,7 @@ import {
   getIntegrationById,
   isIntegrationConfigured,
 } from "../AdminPage/integrationsCatalog";
-export const ANTISPAM_MANUAL_PROVIDER = {
+const ANTISPAM_MANUAL_PROVIDER = {
   id: "manual",
   integrationId: null,
   label: "Autre solution",
@@ -15,7 +15,7 @@ export const ANTISPAM_MANUAL_PROVIDER = {
   supportsGlobal: false,
   supportsDedicated: false,
 };
-export function catalogIntegrationToAntispamProvider(integration) {
+function catalogIntegrationToAntispamProvider(integration) {
   return {
     id: integration.id,
     integrationId: integration.id,
@@ -65,61 +65,4 @@ export function inferProviderIdFromSolution(solution) {
     (integration) => name.includes(integration.id) || name.includes(integration.name.toLowerCase()),
   );
   return match?.id || null;
-}
-export function buildAntispamNavSections({
-  selectedProviderId,
-  globalConfigured = false,
-  visibleTenantMode = null,
-}) {
-  const sections = [
-    {
-      id: "overview",
-      label: "Solution enregistrée",
-      description: "Pour ce client",
-      icon: "mdi:view-list-outline",
-    },
-    {
-      id: "solution",
-      label: "Solution paramétrable",
-      description: "Fournisseurs",
-      icon: "mdi:email-secure-outline",
-    },
-  ];
-  const provider = getAntispamProvider(selectedProviderId);
-  if (selectedProviderId && provider?.supportsDedicated) {
-    if (visibleTenantMode === "reseller") {
-      sections.push({
-        id: "reseller",
-        label: "Tenant global",
-        description: globalConfigured
-          ? "Intégration configurée en administration"
-          : "Non configuré en administration",
-        icon: "mdi:store-cog-outline",
-        disabled: !globalConfigured,
-      });
-    } else if (visibleTenantMode === "dedicated") {
-      sections.push({
-        id: "dedicated",
-        label: "Tenant dédié",
-        description: "Identifiants API propres au client",
-        icon: "mdi:shield-key-outline",
-      });
-      if (selectedProviderId === "mailinblack") {
-        sections.push({
-          id: "guide",
-          label: "Guide",
-          description: "Obtenir une clé API",
-          icon: "mdi:book-open-outline",
-        });
-      }
-    }
-  } else if (selectedProviderId === "manual") {
-    sections.push({
-      id: "manual",
-      label: "Saisie manuelle",
-      description: "Utilisateurs, domaines et expiration",
-      icon: "mdi:form-textbox",
-    });
-  }
-  return sections;
 }

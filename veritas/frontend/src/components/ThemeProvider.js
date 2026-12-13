@@ -8,7 +8,6 @@ import {
   normalizeAppearance,
   readStoredSkin,
   readStoredTheme,
-  resolveEffectiveTheme,
   THEME_SKIN_KEY,
   THEME_STORAGE_KEY,
 } from "../utils/themePreferences";
@@ -157,8 +156,4 @@ export function ThemeProvider({ children }) {
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
-}
-
-export function resolveThemeFromAdminSetting(adminThemeSetting) {
-  return resolveEffectiveTheme(adminThemeSetting);
 }

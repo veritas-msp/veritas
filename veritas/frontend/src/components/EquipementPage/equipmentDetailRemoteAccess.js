@@ -70,8 +70,3 @@ export function resolveEquipmentRemoteAccessAction(equipment, formData = {}, loc
   }
   return null;
 }
-
-export function shouldShowRemoteAccessFieldAction(fieldKey, remoteAccessAction) {
-  if (!remoteAccessAction?.primaryFieldKey) return false;
-  return remoteAccessAction.primaryFieldKey === fieldKey;
-}

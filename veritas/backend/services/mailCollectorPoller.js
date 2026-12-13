@@ -53,7 +53,7 @@ async function migrateSecretsOnce() {
   }
 }
 
-export async function pollAllMailCollectors() {
+async function pollAllMailCollectors() {
   if (!String(process.env.DATABASE_URL || "").trim()) return;
   // Prefer DB readiness over the ephemeral .setup-complete file (lost on Docker rebuild).
   if (!(await canRunAutoSchemaMigrations())) {

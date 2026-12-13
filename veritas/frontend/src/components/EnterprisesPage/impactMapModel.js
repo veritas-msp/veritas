@@ -84,7 +84,7 @@ function firstText(item, keys) {
   return "";
 }
 
-export function isCustomInventoryItem(item) {
+function isCustomInventoryItem(item) {
   if (!item || typeof item !== "object") return false;
   if (item.isCustom === true) return true;
   if (String(item.type || "").startsWith("Custom:")) return true;
@@ -301,7 +301,7 @@ export const GROUP_COLORS = [
   "#be185d",
 ];
 
-export function groupSize(node) {
+function groupSize(node) {
   const width = Number(
     node?.measured?.width || node?.width || node?.data?.width || node?.style?.width,
   );

@@ -4,7 +4,7 @@ import { fill } from "./kpiHubI18n";
 import { KPI_DOMAINS, formatHoursValue, formatMinutes } from "./kpiInsights";
 import styles from "./kpi.module.css";
 
-export const DOMAIN_TAB = {
+const DOMAIN_TAB = {
   support: "support",
   prestations: "prestations",
   cyber: "cyber",

@@ -4,7 +4,7 @@ import { getSettingsMap, restoreMaskedSecrets } from "../../../utils/settingsHel
 
 const CHECKMK_FETCH_TIMEOUT_MS = 30_000;
 
-export function parseCheckMkVerifyTls(value, fallback = false) {
+function parseCheckMkVerifyTls(value, fallback = false) {
   const raw = `${value ?? ""}`.trim().toLowerCase();
   if (!raw) return fallback;
   if (["1", "true", "yes", "oui", "on"].includes(raw)) return true;
@@ -21,7 +21,7 @@ function createCheckMkAgent(verifyTls) {
 let cachedVerifyTls = null;
 let cachedVerifyTlsAt = 0;
 
-export async function resolveCheckMkVerifyTls() {
+async function resolveCheckMkVerifyTls() {
   if (cachedVerifyTls != null && Date.now() - cachedVerifyTlsAt < 5000) {
     return cachedVerifyTls;
   }
@@ -128,7 +128,7 @@ export function extractPerformanceValue(performanceData, pluginOutput) {
     raw: performanceData || pluginOutput,
   };
 }
-export function normalizeCheckMKApiUrl(apiUrl) {
+function normalizeCheckMKApiUrl(apiUrl) {
   let url = String(apiUrl || "").trim();
   while (url.endsWith("/")) {
     url = url.slice(0, -1);
@@ -186,7 +186,7 @@ export function appendCheckmkColumns(url, columns) {
   });
 }
 
-export function getCheckMkGuiBaseUrl(apiUrl) {
+function getCheckMkGuiBaseUrl(apiUrl) {
   let baseUrl = normalizeCheckMKApiUrl(apiUrl);
   baseUrl = baseUrl.replace(/\/check_mk\/api\/1\.0$/i, "");
   baseUrl = baseUrl.replace(/\/check_mk\/api$/i, "");
@@ -694,175 +694,6 @@ export async function getServicePluginOutputViaViewPy(
     return null;
   }
 }
-export async function calculateAvailabilityFromHistory(
-  apiUrl,
-  authToken,
-  hostName,
-  services,
-  startTime,
-  endTime,
-  site = "",
-) {
-  try {
-    const possibleEndpoints = [
-      `${apiUrl}/domain-types/event/collections/all`,
-      `${apiUrl}/objects/host/${encodeURIComponent(hostName)}/collections/events`,
-      `${apiUrl}/objects/host/${encodeURIComponent(hostName)}/collections/state_history`,
-      `${apiUrl}/domain-types/event/collections/history`,
-    ];
-    const startDate = new Date(startTime);
-    const endDate = new Date(endTime);
-    const totalDuration = endDate - startDate;
-    if (totalDuration <= 0) {
-      return null;
-    }
-    let events = null;
-    let lastError;
-    for (const endpoint of possibleEndpoints) {
-      try {
-        const params = new URLSearchParams();
-        params.append("hostname", hostName);
-        params.append("start_time", startTime);
-        params.append("end_time", endTime);
-        if (site) params.append("site", site);
-        const url = `${endpoint}?${params.toString()}`;
-        const response = await checkmkFetch(url, {
-          method: "GET",
-          headers: {
-            Accept: "application/json",
-            Authorization: authToken,
-          },
-        });
-        if (response.ok) {
-          const data = await response.json();
-          events = data.value || data.items || data || [];
-          break;
-        } else if (response.status !== 404) {
-          const errorText = await response.text();
-          lastError = `Error ${response.status}: ${errorText}`;
-          continue;
-        }
-        lastError = `404 - Endpoint not found: ${endpoint}`;
-      } catch (fetchError) {
-        lastError = fetchError.message;
-        continue;
-      }
-    }
-    if (!events || events.length === 0) {
-      return null;
-    }
-    const availability = {};
-    const serviceNames = services.map((s) => s.id || s.title || s).filter(Boolean);
-    if (!events || events.length === 0) {
-      for (const serviceName of serviceNames) {
-        const serviceHistoryEndpoints = [
-          `${apiUrl}/objects/host/${encodeURIComponent(hostName)}/collections/services/${encodeURIComponent(serviceName)}/collections/state_history`,
-          `${apiUrl}/objects/service/${encodeURIComponent(hostName)}/${encodeURIComponent(serviceName)}/collections/state_history`,
-          `${apiUrl}/domain-types/service/collections/state_history`,
-        ];
-        for (const endpoint of serviceHistoryEndpoints) {
-          try {
-            const params = new URLSearchParams();
-            params.append("hostname", hostName);
-            params.append("service", serviceName);
-            params.append("start_time", startTime);
-            params.append("end_time", endTime);
-            if (site) params.append("site", site);
-            const url = `${endpoint}?${params.toString()}`;
-            const response = await checkmkFetch(url, {
-              method: "GET",
-              headers: {
-                Accept: "application/json",
-                Authorization: authToken,
-              },
-            });
-            if (response.ok) {
-              const data = await response.json();
-              const serviceHistory = data.value || data.items || data || [];
-              if (Array.isArray(serviceHistory) && serviceHistory.length > 0) {
-                if (!events) events = [];
-                serviceHistory.forEach((event) => {
-                  event.service_name = serviceName;
-                });
-                events.push(...serviceHistory);
-                break;
-              }
-            }
-          } catch (fetchError) {
-            continue;
-          }
-        }
-      }
-    }
-    if (!events || events.length === 0) {
-      return null;
-    }
-    for (const serviceName of serviceNames) {
-      const serviceEvents = events.filter((event) => {
-        const eventService =
-          event.service ||
-          event.service_name ||
-          event.service_description ||
-          event.service_display_name;
-        const normalizedEventService = eventService ? String(eventService).trim() : "";
-        const normalizedServiceName = String(serviceName).trim();
-        if (normalizedEventService === normalizedServiceName) return true;
-        if (normalizedEventService === normalizedServiceName.replace("Filesystem ", ""))
-          return true;
-        if (normalizedEventService.replace("Filesystem ", "") === normalizedServiceName)
-          return true;
-        if (normalizedEventService.toLowerCase() === normalizedServiceName.toLowerCase())
-          return true;
-        return false;
-      });
-      if (serviceEvents.length === 0) {
-        continue;
-      }
-      let timeOK = 0;
-      let timeWARN = 0;
-      let timeCRIT = 0;
-      serviceEvents.sort((a, b) => {
-        const timeA = new Date(a.time || a.from || a.timestamp || 0).getTime();
-        const timeB = new Date(b.time || b.from || b.timestamp || 0).getTime();
-        return timeA - timeB;
-      });
-      let currentState = 0;
-      let lastTime = startDate.getTime();
-      for (const event of serviceEvents) {
-        const eventTime = new Date(
-          event.time || event.from || event.timestamp || startTime,
-        ).getTime();
-        const state = event.state || event.state_type || 0;
-        const duration = Math.max(0, eventTime - lastTime);
-        if (currentState === 0) timeOK += duration;
-        else if (currentState === 1) timeWARN += duration;
-        else if (currentState === 2) timeCRIT += duration;
-        currentState = state;
-        lastTime = eventTime;
-      }
-      const remainingDuration = Math.max(0, endDate.getTime() - lastTime);
-      if (currentState === 0) timeOK += remainingDuration;
-      else if (currentState === 1) timeWARN += remainingDuration;
-      else if (currentState === 2) timeCRIT += remainingDuration;
-      const okPercent = Math.round((timeOK / totalDuration) * 100);
-      const warnPercent = Math.round((timeWARN / totalDuration) * 100);
-      const critPercent = Math.round((timeCRIT / totalDuration) * 100);
-      const total = okPercent + warnPercent + critPercent;
-      if (total > 0) {
-        availability[serviceName] = {
-          ok: okPercent,
-          warn: warnPercent,
-          crit: critPercent,
-        };
-      }
-    }
-    return {
-      availability,
-    };
-  } catch (error) {
-    return null;
-  }
-}
 export async function getHostStateHistory(
   apiUrl,
   authToken,
@@ -1029,122 +860,6 @@ export async function getHostStateHistory(
     return null;
   }
 }
-export async function getAvailabilityAnalysis(
-  apiUrl,
-  authToken,
-  hostName,
-  startTime,
-  endTime,
-  site = "",
-) {
-  try {
-    const availabilityEndpoints = [
-      {
-        url: `${apiUrl}/domain-types/availability/actions/analyze/invoke`,
-        method: "POST",
-        body: {
-          hostnames: [hostName],
-          query_time_range: {
-            start_time: startTime,
-            end_time: endTime,
-          },
-          ...(site && {
-            site: site,
-          }),
-        },
-      },
-      {
-        url: `${apiUrl}/domain-types/availability/actions/analyze/invoke`,
-        method: "POST",
-        body: {
-          hostnames: [hostName],
-          query_time_range: {
-            start_time: startTime,
-            end_time: endTime,
-          },
-        },
-      },
-      {
-        url: `${apiUrl}/objects/host/${encodeURIComponent(hostName)}/collections/availability`,
-        method: "GET",
-        params: {
-          start_time: startTime,
-          end_time: endTime,
-          ...(site && {
-            site: site,
-          }),
-        },
-      },
-      {
-        url: `${apiUrl}/domain-types/availability/collections/all`,
-        method: "GET",
-        params: {
-          hostname: hostName,
-          start_time: startTime,
-          end_time: endTime,
-          ...(site && {
-            site: site,
-          }),
-        },
-      },
-      {
-        url: `${apiUrl}/objects/host/${encodeURIComponent(hostName)}/actions/availability/invoke`,
-        method: "POST",
-        body: {
-          query_time_range: {
-            start_time: startTime,
-            end_time: endTime,
-          },
-          ...(site && {
-            site: site,
-          }),
-        },
-      },
-    ];
-    let lastError;
-    for (const endpointConfig of availabilityEndpoints) {
-      try {
-        let url = endpointConfig.url;
-        if (endpointConfig.params) {
-          const params = new URLSearchParams();
-          Object.entries(endpointConfig.params).forEach(([key, value]) => {
-            if (value !== undefined && value !== null) {
-              params.append(key, value);
-            }
-          });
-          url += "?" + params.toString();
-        }
-        const fetchOptions = {
-          method: endpointConfig.method,
-          headers: {
-            Accept: "application/json",
-            Authorization: authToken,
-          },
-        };
-        if (endpointConfig.method === "POST" && endpointConfig.body) {
-          fetchOptions.headers["Content-Type"] = "application/json";
-          fetchOptions.body = JSON.stringify(endpointConfig.body);
-        }
-        const response = await checkmkFetch(url, fetchOptions);
-        if (response.ok) {
-          const data = await response.json();
-          return data;
-        } else if (response.status !== 404) {
-          const errorText = await response.text();
-          lastError = `Error ${response.status}: ${errorText}`;
-          continue;
-        }
-        lastError = `404 - Endpoint not found: ${url}`;
-      } catch (fetchError) {
-        lastError = fetchError.message;
-        continue;
-      }
-    }
-    return null;
-  } catch (error) {
-    return null;
-  }
-}
 export function parseCheckMKEventTime(event) {
   if (!event || typeof event !== "object") return null;
   const candidates = [event.time, event.timestamp, event.date, event.log_time];
@@ -1213,7 +928,7 @@ function getCheckMKEventMessage(event) {
     event?.message || event?.plugin_output || event?.text || event?.output || "",
   ).trim();
 }
-export function isCheckMKNoiseEvent(event) {
+function isCheckMKNoiseEvent(event) {
   const service = getCheckMKEventServiceLabel(event);
   const message = getCheckMKEventMessage(event);
   const normalizedService = service.replace(/^\[+|\]+$/g, "").toLowerCase();
@@ -1231,7 +946,7 @@ export function isCheckMKNoiseEvent(event) {
   }
   return false;
 }
-export function filterCheckMKNoiseEvents(events = []) {
+function filterCheckMKNoiseEvents(events = []) {
   if (!Array.isArray(events)) return [];
   return events.filter((event) => !isCheckMKNoiseEvent(event));
 }

@@ -1,6 +1,6 @@
 import { REPORT_TYPE_IDS } from "../reportTypeConstants";
 
-export const SUPERVISION_BUILDER_TYPES = new Set(["monitoring", REPORT_TYPE_IDS.SUPERVISION_ETAT]);
+const SUPERVISION_BUILDER_TYPES = new Set(["monitoring", REPORT_TYPE_IDS.SUPERVISION_ETAT]);
 
 export function isSupervisionReportBuilderType(builderType) {
   return SUPERVISION_BUILDER_TYPES.has(builderType);
@@ -25,12 +25,6 @@ export function getDefaultSupervisionPeriod(now = new Date()) {
     startDate: toIsoDateInput(start),
     endDate: toIsoDateInput(end),
   };
-}
-
-export function formatPercent(value) {
-  if (value == null || Number.isNaN(Number(value))) return "—";
-  const n = Number(value);
-  return `${n.toFixed(n % 1 === 0 ? 0 : 1)} %`;
 }
 
 export function isDateWithinPeriod(isoOrDate, startIso, endIso) {

@@ -25,7 +25,7 @@ export const TICKET_SATISFACTION_CRITERIA = [
     hint: "Your overall satisfaction with this request",
   },
 ];
-export const TICKET_SATISFACTION_CRITERIA_KEYS = TICKET_SATISFACTION_CRITERIA.map((c) => c.key);
+const TICKET_SATISFACTION_CRITERIA_KEYS = TICKET_SATISFACTION_CRITERIA.map((c) => c.key);
 export function normalizeSatisfactionRatingsInput(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const normalized = {};
@@ -38,7 +38,7 @@ export function normalizeSatisfactionRatingsInput(raw) {
   }
   return normalized;
 }
-export function buildLegacyRatingsFromRating(rating) {
+function buildLegacyRatingsFromRating(rating) {
   const value = Math.max(1, Math.min(5, Number(rating) || 0));
   if (!value) return null;
   return Object.fromEntries(TICKET_SATISFACTION_CRITERIA_KEYS.map((key) => [key, value]));
@@ -59,10 +59,4 @@ export function computeSatisfactionAverage(ratings) {
   );
   if (values.length === 0) return 0;
   return Math.round((values.reduce((sum, v) => sum + v, 0) / values.length) * 10) / 10;
-}
-export function formatSatisfactionRatingsSummary(ratings) {
-  if (!ratings) return "";
-  return TICKET_SATISFACTION_CRITERIA.map(({ key, label }) => `${label} ${ratings[key]}/5`).join(
-    " · ",
-  );
 }

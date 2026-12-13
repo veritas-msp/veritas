@@ -1,5 +1,5 @@
 import { pool } from "../database/db.js";
-export const EQUIPMENT_COUNT_KEYS = [
+const EQUIPMENT_COUNT_KEYS = [
   "Ordinateurs",
   "Internet",
   "Firewalls",
@@ -12,7 +12,7 @@ export const EQUIPMENT_COUNT_KEYS = [
   "TOIP",
   "Sauvegarde",
 ];
-export const createEmptyEquipmentCounts = () =>
+const createEmptyEquipmentCounts = () =>
   Object.fromEntries(EQUIPMENT_COUNT_KEYS.map((key) => [key, 0]));
 const MODULE_FLAG_LABELS = [
   "Internet",

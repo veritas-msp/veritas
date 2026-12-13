@@ -20,11 +20,7 @@ export { default as UiKitStackBlock } from "./components/UiKitStackBlock";
 export { default as UiKitHomeBoard } from "./components/UiKitHomeBoard";
 export { default as UiKitHomeShell } from "./components/UiKitHomeShell";
 export { default as UiKitArticleModal } from "./components/UiKitArticleModal";
-export {
-  default as UiKitCrmListToolbar,
-  CrmStatusChip,
-  CrmStatusChipSeparator,
-} from "./components/UiKitCrmListToolbar";
+export { default as UiKitCrmListToolbar } from "./components/UiKitCrmListToolbar";
 
 export { default as uiKitHomeStyles } from "./uiKitHome.module.css";
 export { default as uiKitPrimitivesStyles } from "./uiKitPrimitives.module.css";

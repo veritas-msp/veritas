@@ -15,7 +15,7 @@ function encodeMeta(obj) {
   }
 }
 
-export function serializeSalesTaskEventDescription(
+function serializeSalesTaskEventDescription(
   note,
   { ticketId, ticketNumber, pmTaskId, kind, assignedUserIds } = {},
 ) {
@@ -99,7 +99,7 @@ export function resolveSalesTaskTicketLink(event) {
   return fromFields;
 }
 
-export function resolveSalesTaskEventWindow(task) {
+function resolveSalesTaskEventWindow(task) {
   if (!task?.startAt) return null;
   const startDate = new Date(task.startAt);
   if (Number.isNaN(startDate.getTime())) return null;
@@ -111,7 +111,7 @@ export function resolveSalesTaskEventWindow(task) {
 }
 
 /** Build create/update payload for a PM task planning event (no ticket_id — avoids 1-reminder unique index). */
-export function buildSalesTaskEventPayload({ task, ticket, kind }) {
+function buildSalesTaskEventPayload({ task, ticket, kind }) {
   const label = String(task?.label || "").trim();
   const window = resolveSalesTaskEventWindow(task);
   if (!label || !window) return null;
@@ -166,7 +166,7 @@ function eventMatchesSalesTask(event, { pmTaskId, ticketId, title }) {
   return false;
 }
 
-export async function findSalesTaskPlanningEvents({ ticket, pmTaskId, title }) {
+async function findSalesTaskPlanningEvents({ ticket, pmTaskId, title }) {
   const clientId = ticket?.client_id || ticket?.clientId || null;
   const ticketId = ticket?.id || ticket?.ticketId || null;
   const list = await fetchEvents(clientId ? { clientId } : {}).catch(() => []);

@@ -49,7 +49,7 @@ function slugPart(value, max = 40) {
   return slug || "x";
 }
 
-export function buildLifecycleAlertQueueItemId(clientId, equipmentId, criterionKey) {
+function buildLifecycleAlertQueueItemId(clientId, equipmentId, criterionKey) {
   return `life:${slugPart(clientId)}:${slugPart(equipmentId)}:${slugPart(criterionKey, 40)}`;
 }
 

@@ -70,7 +70,7 @@ function resolveTotalLicenses(solution) {
       solution?.syncData?.license?.total,
   );
 }
-export function buildAntivirusFleetRow(client, solution, index = 0) {
+function buildAntivirusFleetRow(client, solution, index = 0) {
   const summary = formatAntivirusSolutionSummary(solution);
   const providerId = summary.providerId || inferProviderIdFromSolution(solution) || "manual";
   const provider = getAntivirusProvider(providerId);
@@ -172,27 +172,6 @@ export function buildAntivirusFleetStats(rows = []) {
     avgUsagePercent: usageSamples > 0 ? Math.round(usageSum / usageSamples) : null,
     statusCounts,
   };
-}
-export function groupAntivirusFleetByProvider(rows = []) {
-  const groups = new Map();
-  (Array.isArray(rows) ? rows : []).forEach((row) => {
-    const key = row.providerId || "manual";
-    if (!groups.has(key)) {
-      groups.set(key, {
-        providerId: key,
-        providerName: row.providerName,
-        providerIcon: row.providerIcon,
-        providerImage: row.providerImage,
-        list: [],
-      });
-    }
-    groups.get(key).list.push(row);
-  });
-  return Array.from(groups.values()).sort((a, b) => {
-    if (a.providerId === "bitdefender") return -1;
-    if (b.providerId === "bitdefender") return 1;
-    return a.providerName.localeCompare(b.providerName, "fr");
-  });
 }
 export function filterAntivirusFleetRows(
   rows,

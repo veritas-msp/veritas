@@ -1,4 +1,4 @@
-export const DEFAULT_MAIL_COLLECT_SETTINGS = {
+const DEFAULT_MAIL_COLLECT_SETTINGS = {
   threadRepliesEnabled: true,
   replyByEmailEnabled: true,
   orphanReplyBehavior: "refuse",

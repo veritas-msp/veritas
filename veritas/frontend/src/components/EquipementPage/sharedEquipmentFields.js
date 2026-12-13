@@ -25,7 +25,7 @@ const FIELD_ALIASES = {
   commentaire: ["comment", "notes"],
 };
 
-export const SHARED_EQUIPMENT_FIELD_KEYS = SHARED_EQUIPMENT_FIELD_DEFS.map((field) => field.key);
+const SHARED_EQUIPMENT_FIELD_KEYS = SHARED_EQUIPMENT_FIELD_DEFS.map((field) => field.key);
 
 export function getSharedEquipmentFieldDefs() {
   return SHARED_EQUIPMENT_FIELD_DEFS.map((field) => ({ ...field }));

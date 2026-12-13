@@ -26,7 +26,7 @@ function stripBomBytes(bytes) {
  * Pick the best string decoding for CSV content.
  * Prefer UTF-8 when valid; fall back to Windows-1252 when UTF-8 yields replacement chars.
  */
-export function decodeCsvBytes(bytesInput) {
+function decodeCsvBytes(bytesInput) {
   const source = bytesInput instanceof Uint8Array ? bytesInput : new Uint8Array(bytesInput || []);
   const { encoding: bomEncoding, bytes } = stripBomBytes(source);
   if (bomEncoding) {

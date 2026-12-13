@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import styles from "./TicketDetailPage.module.css";
 
-export const TICKET_ENRICH_MENU_GROUPS = [
+const TICKET_ENRICH_MENU_GROUPS = [
   {
     id: "improve",
     items: [

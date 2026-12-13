@@ -104,24 +104,6 @@ export async function deleteCampaign(campaignId) {
     throw error;
   }
 }
-export async function deleteClientCampaign(clientId, campaignId) {
-  try {
-    const response = await fetch(`${BASE_URL}/${clientId}/campaigns/${campaignId}`, {
-      method: "DELETE",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    if (!response.ok) {
-      throw new Error(`Error ${response.status}: ${response.statusText}`);
-    }
-    return await response.json();
-  } catch (error) {
-    console.error("Error deleting campaign:", error);
-    throw error;
-  }
-}
 export async function launchCampaign(clientId, campaignId) {
   try {
     const response = await fetch(`${BASE_URL}/${clientId}/campaigns/${campaignId}/launch`, {
@@ -250,7 +232,7 @@ export async function getCampaignStats(clientId, campaignId, options = {}) {
     throw error;
   }
 }
-export function getCampaignReportUrl(clientId, campaignId) {
+function getCampaignReportUrl(clientId, campaignId) {
   return `${BASE_URL}/${clientId}/campaigns/${campaignId}/report.pdf`;
 }
 export async function downloadCampaignReport(clientId, campaignId, fileName) {

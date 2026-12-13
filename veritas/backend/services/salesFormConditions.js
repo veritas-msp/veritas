@@ -28,7 +28,7 @@ function normalizeJoin(value, fallback = "and") {
   if (value === "or" || value === "and") return value;
   return fallback === "or" ? "or" : "and";
 }
-export function deriveVisibilityMatchMode(conditions = []) {
+function deriveVisibilityMatchMode(conditions = []) {
   const joins = (Array.isArray(conditions) ? conditions : [])
     .slice(1)
     .map((condition) => normalizeJoin(condition?.join, "and"));
@@ -37,7 +37,7 @@ export function deriveVisibilityMatchMode(conditions = []) {
   if (joins.every((join) => join === "and")) return "all";
   return "mixed";
 }
-export function normalizeCondition(raw = {}, { index = 0, defaultJoin = "and" } = {}) {
+function normalizeCondition(raw = {}, { index = 0, defaultJoin = "and" } = {}) {
   const operator = CONDITION_OPERATORS.has(String(raw.operator || ""))
     ? String(raw.operator)
     : "equals";
@@ -71,7 +71,7 @@ export function normalizeVisibilityRules(raw = {}) {
     conditions,
   };
 }
-export function evaluateCondition(condition, fieldValues = {}) {
+function evaluateCondition(condition, fieldValues = {}) {
   const fieldKey = String(condition?.fieldKey || "").trim();
   if (!fieldKey) return true;
   const actualValues = normalizeFieldValueList(fieldValues[fieldKey]);
@@ -126,7 +126,4 @@ export function conditionsMatch(rules = {}, fieldValues = {}) {
   return groups.some((group) =>
     group.every((condition) => evaluateCondition(condition, fieldValues)),
   );
-}
-export function fieldIsVisible(visibilityRules = {}, fieldValues = {}) {
-  return conditionsMatch(visibilityRules, fieldValues);
 }

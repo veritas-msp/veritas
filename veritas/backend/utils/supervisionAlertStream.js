@@ -139,7 +139,3 @@ export function broadcastSupervisionAlertUpdate(payload) {
     /* base injoignable : les autres serveurs rattraperont au prochain rechargement */
   });
 }
-
-export function broadcastSupervisionAlertHeartbeat() {
-  writeLocal(frame({ type: "heartbeat", at: new Date().toISOString() }));
-}

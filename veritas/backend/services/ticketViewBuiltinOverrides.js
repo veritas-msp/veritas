@@ -44,7 +44,7 @@ function overrideRulesAreMeaningful(rules) {
   return (normalized.filterRoot?.children || []).length > 0;
 }
 
-export function mergeBuiltinWithOverride(baseView, overrideRow) {
+function mergeBuiltinWithOverride(baseView, overrideRow) {
   if (!baseView) return null;
   if (!overrideRow) {
     return {
@@ -79,7 +79,7 @@ export function mergeBuiltinWithOverride(baseView, overrideRow) {
   };
 }
 
-export async function loadBuiltinOverridesMap(pageScope = "ticket") {
+async function loadBuiltinOverridesMap(pageScope = "ticket") {
   await ensureBuiltinOverridesTable();
   const scope = String(pageScope || "ticket");
   try {
@@ -102,16 +102,6 @@ export async function listMergedBuiltinViews(pageScope = "ticket") {
   const baseList = listBuiltinTicketViewsForScope(pageScope);
   const overrides = await loadBuiltinOverridesMap(pageScope);
   return baseList.map((view) => mergeBuiltinWithOverride(view, overrides[String(view.id)]));
-}
-
-export async function resolveBuiltinViewRulesMerged(viewId, pageScope = "ticket") {
-  const normalizedId = String(viewId || "").trim();
-  if (!normalizedId) return null;
-  const base = BUILTIN_TICKET_VIEWS.find((view) => String(view.id) === normalizedId);
-  if (!base) return null;
-  const overrides = await loadBuiltinOverridesMap(pageScope);
-  const merged = mergeBuiltinWithOverride(base, overrides[normalizedId]);
-  return merged?.rules ? normalizeRules(merged.rules) : normalizeRules(base.rules);
 }
 
 export async function upsertBuiltinOverride(builtinId, pageScope, patch, updatedBy) {

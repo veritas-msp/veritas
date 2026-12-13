@@ -204,17 +204,3 @@ export async function toggleFavorite(articleId, contactId) {
   );
   return true;
 }
-
-export async function listFavoriteIds(contactId) {
-  if (contactId == null) return [];
-  try {
-    const { rows } = await pool.query(
-      `SELECT article_id FROM v_b_knowledge_article_favorites WHERE contact_id = $1`,
-      [Number(contactId)],
-    );
-    return rows.map((row) => row.article_id);
-  } catch (err) {
-    if (err.code === "42P01") return [];
-    throw err;
-  }
-}

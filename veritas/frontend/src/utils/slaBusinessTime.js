@@ -10,7 +10,7 @@ const WEEKDAY_MAP = {
   Sat: 6,
 };
 
-export function getZonedDateParts(date, timeZone) {
+function getZonedDateParts(date, timeZone) {
   const dtf = new Intl.DateTimeFormat("en-US", {
     timeZone,
     year: "numeric",
@@ -44,7 +44,7 @@ function addCalendarDays(year, month, day, delta) {
   };
 }
 
-export function buildDateInTimeZone(year, month, day, hour, minute, timeZone) {
+function buildDateInTimeZone(year, month, day, hour, minute, timeZone) {
   let utc = new Date(Date.UTC(year, month - 1, day, hour, minute, 0, 0));
   for (let attempt = 0; attempt < 8; attempt += 1) {
     const parts = getZonedDateParts(utc, timeZone);
@@ -99,7 +99,7 @@ function findNextEnabledDayStart(parts, settings) {
 /**
  * Business minutes between two instants (positive if to > from).
  */
-export function businessMinutesBetween(fromDate, toDate, settingsInput) {
+function businessMinutesBetween(fromDate, toDate, settingsInput) {
   const settings = normalizeSlaSettings(settingsInput);
   const from = new Date(fromDate);
   const to = new Date(toDate);
@@ -145,7 +145,7 @@ export function businessMinutesBetween(fromDate, toDate, settingsInput) {
   return total;
 }
 
-export function isBusinessSlaTimeMode(timeMode) {
+function isBusinessSlaTimeMode(timeMode) {
   return timeMode === "business_hours" || timeMode === "business_days";
 }
 

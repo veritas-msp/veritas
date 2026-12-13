@@ -176,8 +176,3 @@ export function isAdminLevelProfile(profileName) {
     key === "administrator"
   );
 }
-
-/** @deprecated Use isSuperAdminPresetProfile — kept for call sites that locked "admin" before. */
-export function isAdminPresetProfile(profileName) {
-  return isSuperAdminPresetProfile(profileName);
-}

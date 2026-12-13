@@ -3975,13 +3975,6 @@ export function getTicketStatusLabel(status, locale) {
   const key = status === "open" ? "new" : status;
   return labels[key] || labels[status] || status || "-";
 }
-export function getTicketStatusLabels(locale) {
-  return getEnterpriseDetailCopy(locale).ticketStatus;
-}
-export function getEventTypeLabel(type, locale) {
-  const labels = getEnterpriseDetailCopy(locale).eventTypes;
-  return labels[type] || type || "-";
-}
 export function getEventTypeLabels(locale) {
   return getEnterpriseDetailCopy(locale).eventTypes;
 }

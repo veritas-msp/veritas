@@ -1,7 +1,7 @@
 import { getSettingsMap } from "./settingsHelper.js";
 
-export const HYCU_ENABLED_KEY = "INTEGRATION_HYCU_ENABLED";
-export const HYCU_CREDENTIAL_KEYS = [
+const HYCU_ENABLED_KEY = "INTEGRATION_HYCU_ENABLED";
+const HYCU_CREDENTIAL_KEYS = [
   "HYCU_API_URL",
   "HYCU_API_KEY",
   "HYCU_USERNAME",

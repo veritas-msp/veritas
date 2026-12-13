@@ -1,14 +1,4 @@
-export const FILTER_CONNECTORS = [
-  {
-    value: "and",
-    label: "ET",
-  },
-  {
-    value: "or",
-    label: "OU",
-  },
-];
-export function createFilterId(prefix = "node") {
+function createFilterId(prefix = "node") {
   return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
 }
 export function buildDefaultRule({ connector = "and", includeConnector = false } = {}) {
@@ -108,7 +98,7 @@ export function countRulesInTree(filterRoot) {
   });
   return count;
 }
-export function walkFilterTree(filterRoot, visitor, parent = null) {
+function walkFilterTree(filterRoot, visitor, parent = null) {
   if (!filterRoot) return;
   if (filterRoot.type === "group") {
     (filterRoot.children || []).forEach((child) => {
@@ -268,7 +258,7 @@ export function moveNodeInGroup(filterRoot, parentId, activeId, overId) {
   parentLocated.node.children = normalizeGroupFirstConnectors(children);
   return next;
 }
-export function evaluateFilterChain(children, ticket, context, evaluateCriterion) {
+function evaluateFilterChain(children, ticket, context, evaluateCriterion) {
   const nodes = (children || []).filter(Boolean);
   if (nodes.length === 0) return true;
   const evalNode = (node) => {
@@ -291,7 +281,7 @@ export function ticketMatchesFilterRoot(filterRoot, ticket, context, evaluateCri
   if (!root.children?.length) return true;
   return evaluateFilterChain(root.children, ticket, context, evaluateCriterion);
 }
-export function validateFilterNode(node) {
+function validateFilterNode(node) {
   if (!node) return null;
   if (node.type === "group") {
     const children = Array.isArray(node.children) ? node.children : [];
@@ -320,33 +310,4 @@ export function validateFilterNode(node) {
 export function validateFilterRoot(filterRoot) {
   const root = normalizeFilterRoot(filterRoot);
   return validateFilterNode(root);
-}
-export function collectRuleNodes(filterRoot) {
-  const rules = [];
-  walkFilterTree(filterRoot, (node) => {
-    if (node.type === "rule") rules.push(node);
-  });
-  return rules;
-}
-export function syncLegacyRulesFromFilterRoot(filterRoot) {
-  const root = normalizeFilterRoot(filterRoot);
-  const rules = collectRuleNodes(root);
-  const connectors = [];
-  walkFilterTree(root, (node, parent) => {
-    if (node.type === "rule" && node.connector && parent?.type === "group") {
-      connectors.push(node.connector);
-    }
-  });
-  const hasOr = connectors.some((c) => c === "or");
-  const hasAnd = connectors.some((c) => c === "and");
-  let matchMode = "all";
-  if (hasOr && !hasAnd) matchMode = "any";
-  return {
-    matchMode,
-    criteria: rules.map(({ field, operator, value }) => ({
-      field,
-      operator,
-      value,
-    })),
-  };
 }

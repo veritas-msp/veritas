@@ -1,13 +1,13 @@
-export const SATISFACTION_SENTIMENT_KEYS = ["", "positive", "neutral", "negative"];
+const SATISFACTION_SENTIMENT_KEYS = ["", "positive", "neutral", "negative"];
 
-export const SATISFACTION_SENTIMENT_META = {
+const SATISFACTION_SENTIMENT_META = {
   "": { icon: "mdi:filter-variant" },
   positive: { icon: "mdi:emoticon-happy-outline", tone: "green" },
   neutral: { icon: "mdi:emoticon-neutral-outline", tone: "amber" },
   negative: { icon: "mdi:emoticon-sad-outline", tone: "red" },
 };
 
-export function getSatisfactionSentimentKey(averageRating) {
+function getSatisfactionSentimentKey(averageRating) {
   const avg = Number(averageRating) || 0;
   if (avg >= 4) return "positive";
   if (avg <= 2.5) return "negative";

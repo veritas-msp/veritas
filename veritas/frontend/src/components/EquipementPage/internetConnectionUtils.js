@@ -12,7 +12,7 @@ export const INTERNET_DEBIT_PRESETS = [
   "5 Gbps",
   "10 Gbps",
 ];
-export const INTERNET_CONNECTION_TYPE_CATEGORIES = [
+const INTERNET_CONNECTION_TYPE_CATEGORIES = [
   {
     id: "wired",
     label: "Wired",
@@ -39,7 +39,7 @@ export const INTERNET_CONNECTION_TYPE_CATEGORIES = [
     typeIds: ["Autre"],
   },
 ];
-export const INTERNET_CONNECTION_TYPES = [
+const INTERNET_CONNECTION_TYPES = [
   {
     id: "Fibre",
     label: "Fiber",
@@ -134,19 +134,6 @@ export const INTERNET_DEBIT_QUICK = [
   "1 Gbps",
   "2 Gbps",
 ];
-export const INTERNET_DEBIT_DOWNLOAD_QUICK = INTERNET_DEBIT_QUICK;
-export const INTERNET_DEBIT_UPLOAD_QUICK = INTERNET_DEBIT_QUICK;
-export function getInternetConnectionTypeDef(typeId, formCopy = null) {
-  const normalized = String(typeId || "").trim();
-  const base =
-    INTERNET_CONNECTION_TYPES.find((entry) => entry.id === normalized) ||
-    INTERNET_CONNECTION_TYPES.find((entry) => entry.id === "Autre");
-  if (!formCopy?.internetConnectionTypes) return base;
-  return {
-    ...base,
-    label: formCopy.internetConnectionTypes[base.id] || base.label,
-  };
-}
 function hasInternetFieldValue(value) {
   return Boolean(String(value ?? "").trim());
 }
@@ -184,13 +171,7 @@ export function buildInternetSectionNavMeta(
     requiredIncomplete,
   };
 }
-export function buildInternetDraftSectionMeta(values = {}) {
-  return buildInternetSectionNavMeta(values, {
-    isAddMode: true,
-    includeIdentity: false,
-  }).complete;
-}
-export function createEmptyInternetConnection(type = "", site = "") {
+function createEmptyInternetConnection(type = "", site = "") {
   return {
     type,
     fournisseur: "",

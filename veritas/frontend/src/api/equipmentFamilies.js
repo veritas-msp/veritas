@@ -67,24 +67,6 @@ export async function fetchEquipmentMapStyle(options = {}) {
   }
   return res.json();
 }
-export async function updateSystemFamilyLayouts(layouts, extra = {}) {
-  const res = await fetch(`${BASE_URL}/layouts`, {
-    method: "PUT",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      layouts,
-      ...(extra.tileShape ? { tileShape: extra.tileShape } : {}),
-    }),
-  });
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new Error(data.error || "Error updating family positions");
-  }
-  return res.json();
-}
 export async function updateSystemFamilyExtensions(familyKey, fields, layout = null) {
   const res = await fetch(`${BASE_URL}/extensions/${encodeURIComponent(familyKey)}`, {
     method: "PUT",
@@ -114,7 +96,7 @@ export async function deleteEquipmentFamily(id) {
   }
   return res.json();
 }
-export function buildCustomFamilyType(familyKey) {
+function buildCustomFamilyType(familyKey) {
   return `Custom:${familyKey}`;
 }
 export function parseCustomFamilyType(type) {

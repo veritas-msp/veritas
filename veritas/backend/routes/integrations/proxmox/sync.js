@@ -44,7 +44,7 @@ function formatAge(ms) {
  * Returns { updates: [{ id, name, data }], inserts: [{ name, data, ref }], refToId }.
  */
 /** Size in GiB as the server form stores it ("2", "31.5"): the table adds the unit. */
-export function toGiB(bytes) {
+function toGiB(bytes) {
   const n = Number(bytes);
   if (!Number.isFinite(n) || n <= 0) return null;
   return String(Math.round((n / 1024 ** 3) * 10) / 10);

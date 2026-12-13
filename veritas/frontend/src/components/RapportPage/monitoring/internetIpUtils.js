@@ -94,7 +94,7 @@ export function isSameInternetEquipmentItem(item, reference) {
   }
   return false;
 }
-export function patchInternetEquipmentList(list, formData, reference, equipmentIndex = -1) {
+function patchInternetEquipmentList(list, formData, reference, equipmentIndex = -1) {
   if (!Array.isArray(list) || !formData) return list;
   if (equipmentIndex >= 0 && equipmentIndex < list.length) {
     return list.map((item, index) =>
@@ -120,4 +120,3 @@ export function applyInternetPatchToEquipements(
     Internet: patchInternetEquipmentList(equipements.Internet, formData, reference, equipmentIndex),
   };
 }
-export const readInternetIpNonFixe = isInternetIpNonFixe;

@@ -14,9 +14,7 @@ import { buildEnvelopeFromRfc822 } from "./mailCollectorMime.js";
  * Every source ends up as raw emails, so rules, threading and ticket creation are the same.
  */
 
-export const COLLECTOR_TYPES = ["imap", "microsoft365", "gmail", "webhook", "inbound_email"];
-/** Types that Veritas polls; the others receive pushes. */
-export const POLLED_COLLECTOR_TYPES = new Set(["imap", "microsoft365", "gmail"]);
+const COLLECTOR_TYPES = ["imap", "microsoft365", "gmail", "webhook", "inbound_email"];
 export const PUSH_COLLECTOR_TYPES = new Set(["webhook", "inbound_email"]);
 
 const GRAPH_BASE = "https://graph.microsoft.com/v1.0";
@@ -26,7 +24,7 @@ const GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.modify";
 const FETCH_TIMEOUT_MS = 30 * 1000;
 const MAX_MESSAGES_PER_RUN = 50;
 
-export function normalizeCollectorType(value) {
+function normalizeCollectorType(value) {
   const type = String(value || "")
     .trim()
     .toLowerCase();
@@ -145,7 +143,7 @@ async function cachedToken(key, load) {
   return token;
 }
 
-export async function getGraphToken(collector) {
+async function getGraphToken(collector) {
   return cachedToken(`graph:${collector.tenantId}:${collector.clientId}`, async () => {
     const body = new URLSearchParams({
       client_id: collector.clientId,
@@ -303,7 +301,7 @@ function signServiceAccountJwt(key, subject) {
   return `${header}.${claims}.${signer.sign(key.private_key).toString("base64url")}`;
 }
 
-export async function getGmailToken(collector) {
+async function getGmailToken(collector) {
   if (collector.googleAuthMode === "oauth") {
     return cachedToken(`gmail-oauth:${collector.clientId}:${collector.mailbox}`, async () => {
       const data = await fetchJson(

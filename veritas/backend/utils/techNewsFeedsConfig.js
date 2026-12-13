@@ -1,8 +1,8 @@
 import { pool } from "../database/db.js";
 export const ALLOWED_FEED_LOCALES = ["fr", "en", "de", "it", "es"];
 export const ALLOWED_FEED_CATEGORIES = ["cve", "security", "news", "tech"];
-export const DEFAULT_FEED_LOCALE = "en";
-export const DEFAULT_FEEDS = [
+const DEFAULT_FEED_LOCALE = "en";
+const DEFAULT_FEEDS = [
   {
     feed_key: "thn",
     category: "security",
@@ -78,7 +78,7 @@ function mapFeedRow(row) {
     updatedAt: row.updated_at,
   };
 }
-export async function ensureTechNewsFeedsTable() {
+async function ensureTechNewsFeedsTable() {
   if (tableReady) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS v_b_tech_news_feeds (
@@ -155,19 +155,6 @@ export async function getAllEnabledFeeds() {
     url: feed.url,
     category: feed.category,
     locale: feed.locale,
-  }));
-}
-/** @deprecated Prefer getAllEnabledFeeds — kept for compatibility */
-export async function getEnabledFeedsForLocale(localeInput) {
-  const feeds = await listTechNewsFeeds({
-    includeDisabled: false,
-    localeInput,
-  });
-  return feeds.map((feed) => ({
-    id: feed.feedKey,
-    source: feed.source,
-    url: feed.url,
-    category: feed.category,
   }));
 }
 export async function createTechNewsFeed(payload) {
@@ -298,10 +285,6 @@ export async function resetTechNewsFeeds() {
   await pool.query(`DELETE FROM v_b_tech_news_feeds`);
   await seedEnglishDefaultsIfEmpty();
   return listTechNewsFeeds();
-}
-/** @deprecated Prefer resetTechNewsFeeds — resets all feeds to English defaults */
-export async function resetTechNewsFeedsForLocale(_localeInput) {
-  return resetTechNewsFeeds();
 }
 export function getTechNewsFeedsMeta() {
   return {

@@ -13,9 +13,9 @@ export const STORAGE_ROLE_GROUPS = [
   },
 ];
 
-export const STORAGE_ROLE_OPTIONS = STORAGE_ROLE_GROUPS.flatMap((group) => group.options);
+const STORAGE_ROLE_OPTIONS = STORAGE_ROLE_GROUPS.flatMap((group) => group.options);
 
-export const STORAGE_ROLE_VALUE_ALIASES = {
+const STORAGE_ROLE_VALUE_ALIASES = {
   "Storage de sauvegarde": "Sauvegarde",
   "Stockage de sauvegarde": "Sauvegarde",
   "Backup storage": "Sauvegarde",
@@ -46,18 +46,6 @@ export function canonicalizeStorageRole(role) {
 
 const STORAGE_ROLE_LOOKUP = new Set(STORAGE_ROLE_OPTIONS.map((role) => role.trim().toLowerCase()));
 
-export function isKnownStorageRole(role) {
-  const canonical = canonicalizeStorageRole(role);
-  return (
-    STORAGE_ROLE_LOOKUP.has(canonical.toLowerCase()) ||
-    STORAGE_ROLE_LOOKUP.has(
-      String(role || "")
-        .trim()
-        .toLowerCase(),
-    )
-  );
-}
-
 export function normalizeStorageRoles(roles) {
   const list = Array.isArray(roles) ? roles : roles ? [roles] : [];
   const seen = new Set();
@@ -71,8 +59,4 @@ export function normalizeStorageRoles(roles) {
     normalized.push(canonical);
   });
   return normalized;
-}
-
-export function hasStorageRoles(roles) {
-  return normalizeStorageRoles(roles).length > 0;
 }

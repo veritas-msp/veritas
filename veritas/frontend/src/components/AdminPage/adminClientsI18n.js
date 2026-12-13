@@ -483,9 +483,4 @@ export function formatSelectedCount(locale, count) {
     count,
   });
 }
-export function formatLinkedElementsLabel(locale, total) {
-  const copy = getAdminClientsCopy(locale);
-  const label = total > 1 ? copy.linked.elements : copy.linked.element;
-  return `${total} ${label}`;
-}
 export { interpolate, BLOCKER_KEYS };

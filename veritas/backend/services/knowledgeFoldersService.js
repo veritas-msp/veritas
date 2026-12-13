@@ -51,7 +51,7 @@ function mapFolderRow(row, extras = {}) {
   };
 }
 
-export function buildFolderTree(folders) {
+function buildFolderTree(folders) {
   const byParent = new Map();
   for (const folder of folders) {
     const key = folder.parentId || "root";
@@ -78,7 +78,7 @@ function mapTagRows(rows) {
   return rows.map((row) => ({ id: row.id, label: row.label || "", color: row.color || null }));
 }
 
-export async function listFolderAudience(folderId) {
+async function listFolderAudience(folderId) {
   const [clients, contacts, clientTags, contactTags] = await Promise.all([
     pool.query(
       `SELECT c.id, c.name
@@ -135,13 +135,7 @@ export async function listFolderAudience(folderId) {
   };
 }
 
-export async function replaceFolderAudience(
-  folderId,
-  clientIds,
-  contactIds,
-  clientTagIds,
-  contactTagIds,
-) {
+async function replaceFolderAudience(folderId, clientIds, contactIds, clientTagIds, contactTagIds) {
   const clients = uniqueIds(clientIds, true);
   const contacts = uniqueIds(contactIds, true);
   const clientTags = uniqueIds(clientTagIds, false).filter(isUuid);
@@ -234,7 +228,7 @@ export async function getFolderBreadcrumb(folderId) {
   return rows.map((row) => ({ id: row.id, name: row.name || "" }));
 }
 
-export async function getFolderChain(folderId) {
+async function getFolderChain(folderId) {
   if (!isUuid(folderId)) return [];
   const { rows } = await pool.query(
     `WITH RECURSIVE chain AS (

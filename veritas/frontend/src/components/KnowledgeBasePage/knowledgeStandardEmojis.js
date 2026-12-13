@@ -1387,7 +1387,7 @@ export const STANDARD_EMOJI_SECTIONS = [
   },
 ];
 
-export function isUnicodeEmojiIcon(value) {
+function isUnicodeEmojiIcon(value) {
   const s = String(value || "");
   if (!s || s.length > 16) return false;
   if (/^[a-z0-9][a-z0-9_-]{1,31}$/i.test(s)) return false;

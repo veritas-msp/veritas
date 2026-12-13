@@ -1,4 +1,4 @@
-import { getTicketTypeIcon, getTicketTypeSupportLabel } from "../../utils/ticketReminderEvent";
+import { getTicketTypeIcon } from "../../utils/ticketReminderEvent";
 import { mapPlanningEventTypeToUi } from "../AdminPage/planningEventTypeConstants";
 
 export const PLANNING_EVENT_TYPES = [
@@ -72,33 +72,15 @@ export function getPlanningEventTypesList() {
   return runtimePlanningTypes || PLANNING_EVENT_TYPES;
 }
 
-export const PLANNING_TYPE_LABELS = Object.fromEntries(
+const PLANNING_TYPE_LABELS = Object.fromEntries(
   PLANNING_EVENT_TYPES.map((type) => [type.value, type.label]),
 );
 
-export const PLANNING_SUPPORT_LEGEND = [
-  {
-    value: "support_incident",
-    label: "Support incident",
-    icon: "mdi:alert-circle-outline",
-  },
-  {
-    value: "support_demande",
-    label: "Support request",
-    icon: "mdi:hand-extended-outline",
-  },
-  {
-    value: "support_probleme",
-    label: "Support issue",
-    icon: "mdi:bug-outline",
-  },
-];
-
-export function getPlanningLegendItems(types = getPlanningEventTypesList()) {
+function getPlanningLegendItems(types = getPlanningEventTypesList()) {
   return Array.isArray(types) ? [...types] : [];
 }
 
-export const PLANNING_LEGEND_ITEMS = getPlanningLegendItems(PLANNING_EVENT_TYPES);
+const PLANNING_LEGEND_ITEMS = getPlanningLegendItems(PLANNING_EVENT_TYPES);
 
 export function getPlanningEventTypeKey(event) {
   if (event?.isTicketReminder || event?.ticketId) {
@@ -114,13 +96,4 @@ export function getPlanningEventTypeIcon(event, types = getPlanningEventTypesLis
   const key = getPlanningEventTypeKey(event);
   const match = types.find((type) => type.value === key);
   return match?.icon || "mdi:calendar-blank";
-}
-
-export function getPlanningEventTypeLabel(event, types = getPlanningEventTypesList()) {
-  if (event?.isTicketReminder || event?.ticketId) {
-    return getTicketTypeSupportLabel(event.ticketType);
-  }
-  const key = getPlanningEventTypeKey(event);
-  const match = types.find((type) => type.value === key);
-  return match?.label || PLANNING_TYPE_LABELS[key] || key;
 }

@@ -31,7 +31,7 @@ function normalizeStatus(payload) {
   };
 }
 
-export function invalidateCheckMKIntegrationCache() {
+function invalidateCheckMKIntegrationCache() {
   cachedStatus = null;
   cacheExpiresAt = 0;
 }

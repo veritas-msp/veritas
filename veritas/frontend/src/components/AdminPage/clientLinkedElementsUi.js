@@ -1,7 +1,7 @@
 import { getClientDeletionBlockers, sumEquipmentCounts } from "./clientDeletionUi";
 import { getBlockerLabel } from "./adminClientsI18n";
 const INFRA_KEY = "equipment_infra";
-export function getLinkedElementsTotal(client) {
+function getLinkedElementsTotal(client) {
   const blockers = getClientDeletionBlockers(client);
   const fromBlockers = blockers.reduce((sum, blocker) => sum + (Number(blocker.count) || 0), 0);
   if (fromBlockers > 0) return fromBlockers;

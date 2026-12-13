@@ -1053,7 +1053,7 @@ function mapNddDetails(row, data) {
           : null,
   };
 }
-export function mapCloudServiceForPortal(type, row, rawData = {}) {
+function mapCloudServiceForPortal(type, row, rawData = {}) {
   const data = rawData && typeof rawData === "object" ? rawData : {};
   const base = {
     id: row.id,

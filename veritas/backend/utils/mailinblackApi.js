@@ -1,6 +1,6 @@
 import fetch from "node-fetch";
 /** Partner portal root — the JSON API is exposed under `/api`. */
-export const DEFAULT_MAILINBLACK_API_URL = "https://partner.mailinblack.com";
+const DEFAULT_MAILINBLACK_API_URL = "https://partner.mailinblack.com";
 const PARTNER_API_GATEWAY = "https://partner.mailinblack.com/api";
 /** Legacy hostname still referenced in older docs — kept as optional fallback only. */
 const LEGACY_MAILINBLACK_API_URL = "https://api.mailinblack.com";
@@ -254,7 +254,7 @@ function buildAuthFailureMessage(lastStatus, lastBody, lastUrl = "") {
   }
   return "Impossible de se connecter à Mailinblack — vérifiez l'URL API, le Client ID et l'Auth key.";
 }
-export async function mailinblackAuthenticate(credentials = {}) {
+async function mailinblackAuthenticate(credentials = {}) {
   const { apiUrl, authKey, apiKey, authClientId, login, password } = credentials;
   const key = (authKey || apiKey || "").trim();
   const authBases = resolveAuthBaseUrls(apiUrl);
@@ -357,7 +357,7 @@ export async function mailinblackAuthenticate(credentials = {}) {
   err.body = lastBody;
   throw err;
 }
-export async function mailinblackV2Request(
+async function mailinblackV2Request(
   apiUrl,
   session,
   module,
@@ -455,13 +455,7 @@ async function safeMailinblackCall(fn) {
     };
   }
 }
-export async function mailinblackProtectRequest(
-  apiUrl,
-  apiKey,
-  action,
-  params = {},
-  method = "POST",
-) {
+async function mailinblackProtectRequest(apiUrl, apiKey, action, params = {}, method = "POST") {
   const session = await mailinblackAuthenticate({
     apiUrl,
     authKey: apiKey,
@@ -567,7 +561,7 @@ function pickSoonestExpirationIso(values) {
   dates.sort((a, b) => a.getTime() - b.getTime());
   return dates[0].toISOString();
 }
-export function normalizeMailinblackCustomer(item, session = null) {
+function normalizeMailinblackCustomer(item, session = null) {
   if (!item || typeof item !== "object") return null;
   const id =
     item.id ?? item.customerId ?? item.clientId ?? item.uuid ?? item.reference ?? session?.clientId;

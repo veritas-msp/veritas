@@ -3,7 +3,7 @@
  * Chips: <span class="ticket-mention" data-mention-type="user|team" data-mention-id="uuid">@Label</span>
  */
 
-export function escapeHtmlAttr(value) {
+function escapeHtmlAttr(value) {
   return String(value || "")
     .replace(/&/g, "&amp;")
     .replace(/"/g, "&quot;")
@@ -11,14 +11,14 @@ export function escapeHtmlAttr(value) {
     .replace(/>/g, "&gt;");
 }
 
-export function escapeHtmlText(value) {
+function escapeHtmlText(value) {
   return String(value || "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 }
 
-export function buildMentionChipHtml({ kind, id, label }) {
+function buildMentionChipHtml({ kind, id, label }) {
   const safeKind = kind === "team" ? "team" : "user";
   const safeId = escapeHtmlAttr(id);
   const safeLabel = escapeHtmlText(String(label || "").replace(/^@/, "") || "mention");

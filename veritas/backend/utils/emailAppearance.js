@@ -6,9 +6,9 @@ import { decryptSetting } from "./settingsHelper.js";
  * Apparence) : nom affiché, logo, couleurs, signature et pied de page.
  * Stockée dans v_b_settings, section « email ».
  */
-export const EMAIL_APPEARANCE_SECTION = "email";
+const EMAIL_APPEARANCE_SECTION = "email";
 
-export const EMAIL_APPEARANCE_KEYS = {
+const EMAIL_APPEARANCE_KEYS = {
   brandName: "email_brand_name",
   logoUrl: "email_logo_url",
   headerColor: "email_header_color",
@@ -17,7 +17,7 @@ export const EMAIL_APPEARANCE_KEYS = {
   footer: "email_footer_text",
 };
 
-export const EMAIL_APPEARANCE_LABELS = {
+const EMAIL_APPEARANCE_LABELS = {
   [EMAIL_APPEARANCE_KEYS.brandName]: "Nom affiché dans les e-mails",
   [EMAIL_APPEARANCE_KEYS.logoUrl]: "Logo des e-mails",
   [EMAIL_APPEARANCE_KEYS.headerColor]: "Couleur du bandeau des e-mails",
@@ -26,8 +26,8 @@ export const EMAIL_APPEARANCE_LABELS = {
   [EMAIL_APPEARANCE_KEYS.footer]: "Pied de page des e-mails",
 };
 
-export const DEFAULT_EMAIL_HEADER_COLOR = "#162641";
-export const DEFAULT_EMAIL_ACCENT_COLOR = "#2b5fab";
+const DEFAULT_EMAIL_HEADER_COLOR = "#162641";
+const DEFAULT_EMAIL_ACCENT_COLOR = "#2b5fab";
 
 /** Pied de page par défaut, dans la langue par défaut de l'application. */
 const DEFAULT_FOOTERS = {
@@ -88,7 +88,7 @@ const CACHE_MS = 30_000;
 let cache = null;
 let cacheAt = 0;
 
-export function invalidateEmailAppearanceCache() {
+function invalidateEmailAppearanceCache() {
   cache = null;
   cacheAt = 0;
 }

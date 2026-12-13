@@ -1,4 +1,4 @@
-export const SYSTEM_NOTIFICATION_DEFS = [
+const SYSTEM_NOTIFICATION_DEFS = [
   {
     key: "auth.password_reset",
     group: "auth",
@@ -470,7 +470,7 @@ export const SYSTEM_NOTIFICATION_DEFS = [
 ];
 
 /** Thèmes de la page Administration › E-mails › Modèles, dans l'ordre d'affichage. */
-export const SYSTEM_NOTIFICATION_GROUP_ORDER = [
+const SYSTEM_NOTIFICATION_GROUP_ORDER = [
   "auth",
   "tickets",
   "subscriptions",
@@ -558,7 +558,7 @@ function pickFlag(value, fallback) {
   return typeof value === "boolean" ? value : fallback === true;
 }
 
-export function normalizeSystemNotification(def, raw = {}) {
+function normalizeSystemNotification(def, raw = {}) {
   const item = raw && typeof raw === "object" ? raw : {};
   return {
     key: def.key,

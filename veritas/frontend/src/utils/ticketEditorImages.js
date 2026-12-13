@@ -28,7 +28,7 @@ function readAttr(tag, name) {
   return bare ? String(bare[1] || "").trim() : "";
 }
 
-export function dataUrlToFile(dataUrl, filenameHint = "pasted-image") {
+function dataUrlToFile(dataUrl, filenameHint = "pasted-image") {
   const raw = String(dataUrl || "").trim();
   const match = raw.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
   if (!match) throw new Error("Invalid image data URL");

@@ -1,4 +1,4 @@
-export const LIST_TAB_DOC_TYPES = [
+const LIST_TAB_DOC_TYPES = [
   "Contrat",
   "Contact",
   "Prestataire",

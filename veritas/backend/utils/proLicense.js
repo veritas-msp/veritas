@@ -61,7 +61,7 @@ export function getLicenseCacheMaxAgeMs() {
   return Number.isFinite(raw) && raw >= 0 ? raw : DEFAULT_CACHE_MS;
 }
 
-export function isDevProBypass() {
+function isDevProBypass() {
   return (
     process.env.NODE_ENV !== "production" &&
     String(process.env.VERITAS_EDITION || "")
@@ -451,7 +451,7 @@ export function invalidateLicenseCache() {
   cache.checkedAtMs = 0;
 }
 
-export function getLicenseKeyHint() {
+function getLicenseKeyHint() {
   const key = normalizeLicenseKey(process.env.VERITAS_LICENSE_KEY || "");
   if (!key) return null;
   const parts = key.split("-");

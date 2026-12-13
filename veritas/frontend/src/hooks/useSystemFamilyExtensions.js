@@ -41,25 +41,6 @@ async function loadExtensionsMap(force = false) {
   return inflight;
 }
 
-export function getCachedSystemFamilyLayouts() {
-  return cachedLayouts || {};
-}
-
-export function getCachedMapTileShape() {
-  return cachedTileShape || DEFAULT_TILE_SHAPE;
-}
-
-export function setCachedMapTileShape(value) {
-  applyTileShape(value);
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(
-      new CustomEvent("equipmentFamiliesUpdated", {
-        detail: { tileShape: cachedTileShape },
-      }),
-    );
-  }
-}
-
 export default function useSystemFamilyExtensions(familyType) {
   const familyKey = canonicalizeSystemFamilyKey(familyType);
   const [byKey, setByKey] = useState(cachedMap || {});

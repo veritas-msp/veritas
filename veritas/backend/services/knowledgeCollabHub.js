@@ -148,7 +148,7 @@ function scheduleIdleClose(room) {
 }
 
 /** Who is currently connected to a document (deduplicated by user). */
-export function listRoomUsers(articleId) {
+function listRoomUsers(articleId) {
   const room = rooms.get(articleId);
   if (!room) return [];
   return [...new Set([...room.conns.values()].map((conn) => conn.userId).filter(Boolean))];

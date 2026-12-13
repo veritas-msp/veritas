@@ -64,7 +64,7 @@ function getZonedParts(date, timezone, locale) {
 function partValue(parts, type) {
   return parts.find((part) => part.type === type)?.value || "";
 }
-export function parseAppDateValue(value) {
+function parseAppDateValue(value) {
   if (value == null || value === "") return null;
   if (value instanceof Date) {
     return Number.isNaN(value.getTime()) ? null : value;

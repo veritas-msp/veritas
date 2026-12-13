@@ -22,10 +22,10 @@ export const BACKUPS_DIR = path.resolve(
   process.env.VERITAS_BACKUPS_DIR || path.join(import.meta.dirname, "..", "backups"),
 );
 
-export const AUTO_BACKUP_PREFIX = "veritas-auto-";
+const AUTO_BACKUP_PREFIX = "veritas-auto-";
 const MANUAL_BACKUP_PREFIX = "backup-";
 
-export interface DbParams {
+interface DbParams {
   host: string;
   port: string;
   database: string;
@@ -33,7 +33,7 @@ export interface DbParams {
   password: string;
 }
 
-export interface BackupFile {
+interface BackupFile {
   filename: string;
   size: number;
   created_at: Date;
@@ -41,14 +41,14 @@ export interface BackupFile {
   automatic: boolean;
 }
 
-export interface BackupPlan {
+interface BackupPlan {
   enabled: boolean;
   /** Cron expression (minute hour day-of-month month day-of-week), server time zone. */
   schedule: string;
   retentionDays: number;
 }
 
-export interface BackupRun {
+interface BackupRun {
   at: string;
   trigger: "schedule" | "manual";
   status: "success" | "error";
@@ -101,7 +101,7 @@ export async function getDbConnectionParams(): Promise<DbParams> {
   };
 }
 
-export function pgEnv(params: DbParams): NodeJS.ProcessEnv {
+function pgEnv(params: DbParams): NodeJS.ProcessEnv {
   return {
     ...process.env,
     PGPASSWORD: params.password,
@@ -112,7 +112,7 @@ export function pgEnv(params: DbParams): NodeJS.ProcessEnv {
   };
 }
 
-export async function ensureBackupsDir(): Promise<void> {
+async function ensureBackupsDir(): Promise<void> {
   await fs.mkdir(BACKUPS_DIR, { recursive: true });
 }
 

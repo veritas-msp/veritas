@@ -14,7 +14,7 @@ import {
 } from "../../routes/integrations/hycu/utils.js";
 import { buildIntegrationAlert, reconcileIntegrationAlerts } from "./reconcile.js";
 
-export const HYCU_PREFIX = "hycu:";
+const HYCU_PREFIX = "hycu:";
 const SOURCE = "hycu";
 const FAMILY = "save";
 const MAX_AGE_HOURS = Math.max(
@@ -110,7 +110,7 @@ async function jobsForThisRun() {
   return map;
 }
 
-export async function listHycuTargets() {
+async function listHycuTargets() {
   if (!(await isHycuIntegrationEnabled().catch(() => false))) return [];
   runCache = null;
   const { rows } = await pool.query(
@@ -135,7 +135,7 @@ export async function listHycuTargets() {
   return [...byClient.values()];
 }
 
-export async function reconcileHycuTarget(target) {
+async function reconcileHycuTarget(target) {
   const jobsByUuid = await jobsForThisRun();
   const desired = buildHycuAlerts({ ...target, jobsByUuid });
   return reconcileIntegrationAlerts({

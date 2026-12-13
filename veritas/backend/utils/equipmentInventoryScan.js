@@ -73,7 +73,7 @@ function uuidList(ids) {
   return [...new Set(ids.map((id) => String(id).trim()).filter((id) => re.test(id)))];
 }
 
-export async function loadCheckmkMonitoringMap({ clientId = null, equipmentIds = null } = {}) {
+async function loadCheckmkMonitoringMap({ clientId = null, equipmentIds = null } = {}) {
   const where = [];
   const values = [];
   if (clientId != null) {
@@ -102,7 +102,7 @@ export async function loadCheckmkMonitoringMap({ clientId = null, equipmentIds =
   }
   return map;
 }
-export async function loadAgentLastSeenMap() {
+async function loadAgentLastSeenMap() {
   const result = await pool.query(
     `SELECT id::text AS agent_id, last_seen_at FROM v_b_rmm_agents WHERE status = 'active'`,
   );

@@ -20,13 +20,13 @@ const RMM_AGENTS_COUNT_SQL = `
   FROM v_b_rmm_agents
   WHERE COALESCE(status, 'active') = 'active'
 `;
-export function editionLimitError(code, message) {
+function editionLimitError(code, message) {
   const err = new Error(message);
   err.status = 403;
   err.code = code;
   return err;
 }
-export function communityLimitError(code, message) {
+function communityLimitError(code, message) {
   return editionLimitError(code, message);
 }
 async function countQuery(sql) {
@@ -54,9 +54,6 @@ export async function assertMspAgentLimit(extra = 0) {
       `Pro limit: maximum ${limit} MSP agent(s) under your subscription. Update your subscription or deactivate accounts.`,
     );
   }
-}
-export async function assertCommunityMspAgentLimit(extra = 0) {
-  return assertMspAgentLimit(extra);
 }
 export async function getActiveClientPortalCount() {
   return countQuery(ACTIVE_CLIENT_PORTAL_SQL);
@@ -112,7 +109,7 @@ export function assertCommunitySitesLimit(sites) {
     );
   }
 }
-export function assertCommunityTicketTemplatesLimit(templates) {
+function assertCommunityTicketTemplatesLimit(templates) {
   if (!isCommunity()) return;
   const count = Array.isArray(templates) ? templates.length : 0;
   const limit = COMMUNITY_LIMITS.ticketTemplates;
@@ -123,7 +120,7 @@ export function assertCommunityTicketTemplatesLimit(templates) {
     );
   }
 }
-export function assertCommunityTicketMacrosLimit(macros) {
+function assertCommunityTicketMacrosLimit(macros) {
   if (!isCommunity()) return;
   const count = Array.isArray(macros) ? macros.length : 0;
   const limit = COMMUNITY_LIMITS.ticketMacros;

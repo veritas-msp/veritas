@@ -1,191 +1,10 @@
 import {
-  buildDefaultRule,
   buildEmptyFilterRoot,
   countRulesInTree,
   legacyRulesToFilterRoot,
   normalizeFilterRoot,
 } from "./ticketViewFilterTree.js";
 import { getTicketViewConstantsCopy } from "../i18n/ticketViewConstantsI18n.js";
-export const TICKET_VIEW_FIELD_OPTIONS = [
-  {
-    value: "title",
-    label: "Subject",
-  },
-  {
-    value: "description",
-    label: "Description",
-  },
-  {
-    value: "type",
-    label: "ITIL type",
-  },
-  {
-    value: "section",
-    label: "Section",
-  },
-  {
-    value: "category",
-    label: "Category",
-  },
-  {
-    value: "status",
-    label: "Status",
-  },
-  {
-    value: "priority",
-    label: "Priority",
-  },
-  {
-    value: "channel",
-    label: "Channel",
-  },
-  {
-    value: "ticket_number",
-    label: "Ticket no.",
-  },
-  {
-    value: "client_id",
-    label: "Client ID",
-  },
-  {
-    value: "assigned",
-    label: "Assignee (name / email)",
-  },
-  {
-    value: "assigned_user_id",
-    label: "Assignee (agent)",
-  },
-  {
-    value: "pending_validator_user_id",
-    label: "Pending validator",
-  },
-  {
-    value: "requester_contact_id",
-    label: "Requester contact ID",
-  },
-  {
-    value: "tags",
-    label: "Labels / tags",
-  },
-];
-export const TICKET_VIEW_STATUS_OPTIONS = [
-  {
-    value: "open",
-    label: "Open (excluding resolved / closed)",
-  },
-  {
-    value: "new",
-    label: "New",
-  },
-  {
-    value: "in_progress",
-    label: "In progress",
-  },
-  {
-    value: "pending",
-    label: "Pending",
-  },
-  {
-    value: "resolved",
-    label: "Resolved",
-  },
-  {
-    value: "closed",
-    label: "Closed",
-  },
-];
-export const TICKET_VIEW_OPERATOR_OPTIONS = [
-  {
-    value: "contains",
-    label: "contains",
-  },
-  {
-    value: "not_contains",
-    label: "does not contain",
-  },
-  {
-    value: "equals",
-    label: "equals",
-  },
-  {
-    value: "not_equals",
-    label: "is not equal to",
-  },
-  {
-    value: "starts_with",
-    label: "starts with",
-  },
-  {
-    value: "ends_with",
-    label: "ends with",
-  },
-  {
-    value: "in",
-    label: "is among (list)",
-  },
-  {
-    value: "not_in",
-    label: "is not among",
-  },
-  {
-    value: "is_empty",
-    label: "is empty",
-  },
-  {
-    value: "is_not_empty",
-    label: "is not empty",
-  },
-];
-export const TICKET_VIEW_MATCH_MODES = [
-  {
-    value: "all",
-    label: "All criteria (AND)",
-  },
-  {
-    value: "any",
-    label: "At least one criterion (OR)",
-  },
-];
-export const TICKET_VIEW_VISIBILITY_OPTIONS = [
-  {
-    value: "private",
-    label: "Private",
-    hint: "Visible only to you",
-    icon: "mdi:lock-outline",
-  },
-  {
-    value: "public",
-    label: "Public",
-    hint: "Visible to everyone",
-    icon: "mdi:earth",
-  },
-  {
-    value: "assigned",
-    label: "Assigned",
-    hint: "Users, profiles and/or teams",
-    icon: "mdi:account-multiple-check-outline",
-  },
-];
-export const TICKET_VIEW_FORM_SECTIONS = [
-  {
-    id: "general",
-    label: "General",
-    description: "Name and description",
-    icon: "mdi:information-outline",
-  },
-  {
-    id: "visibility",
-    label: "Visibility",
-    description: "Who can see the view",
-    icon: "mdi:eye-outline",
-  },
-  {
-    id: "filters",
-    label: "Filters",
-    description: "Ticket filter rules",
-    icon: "mdi:filter-variant",
-  },
-];
 export function getTicketViewFieldOptions(locale) {
   return getTicketViewConstantsCopy(locale).fieldOptions;
 }
@@ -194,9 +13,6 @@ export function getTicketViewStatusOptions(locale) {
 }
 export function getTicketViewOperatorOptions(locale) {
   return getTicketViewConstantsCopy(locale).operatorOptions;
-}
-export function getTicketViewMatchModes(locale) {
-  return getTicketViewConstantsCopy(locale).matchModes;
 }
 export function getTicketViewVisibilityOptions(locale) {
   return getTicketViewConstantsCopy(locale).visibilityOptions;
@@ -218,20 +34,6 @@ export function getBuiltinTicketViews(locale, { pageScope = "ticket" } = {}) {
       };
     });
 }
-export function getBuiltinTicketViewsBySection(locale, { pageScope = "ticket" } = {}) {
-  const views = getBuiltinTicketViews(locale, { pageScope });
-  const groups = {
-    general: [],
-    msp: [],
-    history: [],
-  };
-  views.forEach((view) => {
-    const section = view.section || "general";
-    if (groups[section]) groups[section].push(view);
-    else groups.general.push(view);
-  });
-  return groups;
-}
 export function describeViewAssignments(view = {}, locale = "fr") {
   const copy = getTicketViewConstantsCopy(locale);
   const parts = [];
@@ -251,7 +53,7 @@ export function describeViewAssignments(view = {}, locale = "fr") {
   if (parts.length === 0) return copy.describe.noAssignment;
   return parts.join(" · ");
 }
-export const BUILTIN_TICKET_VIEW_IDS = {
+const BUILTIN_TICKET_VIEW_IDS = {
   MINE: "__builtin_mine__",
   NEW: "__builtin_new__",
   UNASSIGNED: "__builtin_unassigned__",
@@ -265,27 +67,27 @@ export const BUILTIN_TICKET_VIEW_IDS = {
   TO_VALIDATE: "__builtin_to_validate__",
   OPEN: "__builtin_open__",
 };
-export const BUILTIN_TICKET_VIEW_SECTION_IDS = {
+const BUILTIN_TICKET_VIEW_SECTION_IDS = {
   GENERAL: "general",
   MSP: "msp",
   HISTORY: "history",
 };
 /** Vues MSP affichées sur le support (les autres IDs MSP restent en compat. legacy). */
-export const BUILTIN_TICKET_MSP_VIEW_IDS = new Set([BUILTIN_TICKET_VIEW_IDS.CRITICAL]);
+const BUILTIN_TICKET_MSP_VIEW_IDS = new Set([BUILTIN_TICKET_VIEW_IDS.CRITICAL]);
 
 /** Anciennes vues MSP retirées des défauts (encore reconnues pour overrides / liens). */
-export const BUILTIN_TICKET_RETIRED_VIEW_IDS = new Set([
+const BUILTIN_TICKET_RETIRED_VIEW_IDS = new Set([
   BUILTIN_TICKET_VIEW_IDS.SLA_OVERDUE,
   BUILTIN_TICKET_VIEW_IDS.TO_PLAN,
 ]);
-export const CURRENT_USER_ASSIGNEE_VALUE = "__current_user__";
+const CURRENT_USER_ASSIGNEE_VALUE = "__current_user__";
 export const DEFAULT_TICKET_VIEW_ID = BUILTIN_TICKET_VIEW_IDS.MINE;
 const OPEN_STATUS_RULE = {
   field: "status",
   operator: "equals",
   value: "open",
 };
-export const BUILTIN_TICKET_VIEWS = [
+const BUILTIN_TICKET_VIEWS = [
   {
     id: BUILTIN_TICKET_VIEW_IDS.MINE,
     name: "My tickets",
@@ -504,15 +306,12 @@ export const BUILTIN_TICKET_VIEWS = [
     sortDirection: "desc",
   },
 ];
-export const DEFAULT_TICKET_VIEW_RULES = {
+const DEFAULT_TICKET_VIEW_RULES = {
   viewMode: "active",
   filterRoot: buildEmptyFilterRoot(),
   matchMode: "all",
   criteria: [],
 };
-export function buildDefaultCriterion() {
-  return buildDefaultRule();
-}
 export function normalizeTicketViewRules(rules = {}) {
   const filterRoot = normalizeFilterRoot(rules.filterRoot, rules);
   return {

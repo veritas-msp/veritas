@@ -44,10 +44,6 @@ export function buildEmptyModulesMap(modules) {
   const list = Array.isArray(modules) ? modules : FALLBACK_CONTRACT_MODULES;
   return Object.fromEntries(list.map((m) => [m.moduleKey, false]));
 }
-export function getModuleLabel(modules, key) {
-  const found = (modules || []).find((m) => m.moduleKey === key);
-  return found?.label || key;
-}
 export function normalizeClientOptions(rawOptions, moduleDefinitions) {
   const base = buildEmptyModulesMap(moduleDefinitions);
   if (!rawOptions || typeof rawOptions !== "object")
@@ -59,7 +55,7 @@ export function normalizeClientOptions(rawOptions, moduleDefinitions) {
     ...rawOptions,
   };
 }
-export function getActiveModuleKeys(options, moduleDefinitions) {
+function getActiveModuleKeys(options, moduleDefinitions) {
   const defs = moduleDefinitions || FALLBACK_CONTRACT_MODULES;
   const enabledKeys = new Set(defs.filter((m) => m.enabled !== false).map((m) => m.moduleKey));
   return Object.keys(options || {}).filter((key) => options[key] && enabledKeys.has(key));

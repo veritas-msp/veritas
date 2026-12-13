@@ -10,7 +10,7 @@ export interface MyPermissions {
 export type PermissionGrants = Record<string, boolean>;
 
 /** GET /permissions/profiles/:name */
-export interface ProfilePermissions {
+interface ProfilePermissions {
   profile?: string;
   permissions: PermissionGrants;
   [key: string]: unknown;
@@ -28,15 +28,6 @@ async function handleJsonResponse<T>(response: Response, fallbackMessage: string
     throw new Error(data.error || data.message || fallbackMessage);
   }
   return data;
-}
-
-export async function fetchPermissionsCatalog(): Promise<unknown> {
-  const response = await fetch(`${BASE_URL}/catalog`, {
-    method: "GET",
-    credentials: "include",
-    headers: jsonHeaders,
-  });
-  return handleJsonResponse(response, "Error loading permissions catalog");
 }
 
 export async function fetchMyPermissions(): Promise<MyPermissions> {
@@ -79,20 +70,4 @@ export async function fetchProfilePermissions(profileName: string): Promise<Prof
     headers: jsonHeaders,
   });
   return handleJsonResponse(response, "Error loading profile permissions");
-}
-
-export async function updateProfilePermissions(
-  profileName: string,
-  permissions: PermissionGrants,
-): Promise<unknown> {
-  const name = encodeURIComponent(String(profileName || "").trim());
-  const response = await fetch(`${BASE_URL}/profiles/${name}`, {
-    method: "PUT",
-    credentials: "include",
-    headers: jsonHeaders,
-    body: JSON.stringify({
-      permissions,
-    }),
-  });
-  return handleJsonResponse(response, "Error saving profile permissions");
 }

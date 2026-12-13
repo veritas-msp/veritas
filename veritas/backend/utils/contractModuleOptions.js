@@ -57,7 +57,7 @@ function mapRow(row, { includeUsage = false } = {}) {
   }
   return mapped;
 }
-export async function countClientsUsingModuleKey(moduleKey) {
+async function countClientsUsingModuleKey(moduleKey) {
   const result = await pool.query(
     `SELECT COUNT(*)::int AS count
      FROM v_b_clients
@@ -66,7 +66,7 @@ export async function countClientsUsingModuleKey(moduleKey) {
   );
   return Number(result.rows[0]?.count) || 0;
 }
-export async function ensureContractModuleOptionsTable() {
+async function ensureContractModuleOptionsTable() {
   if (tableReady) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS v_b_contract_module_options (

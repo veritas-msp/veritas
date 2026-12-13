@@ -30,7 +30,7 @@ export function isEquipmentRmmDetailTab(tab) {
   return RMM_DETAIL_TABS.has(tab);
 }
 
-export function normalizeEquipmentDetailTab(tab) {
+function normalizeEquipmentDetailTab(tab) {
   if (tab === "events" || tab === "stats") return "activity";
   if (tab === "metrics") return "metrics";
   if (tab === "notes" || tab === "fiche" || tab === "hardware") return "fiche";
@@ -51,7 +51,7 @@ export function resolveEquipmentDetailEntryTab(equipment, savedUi, { rmmManaged 
   return tab;
 }
 
-export function normalizeEquipmentActivityPane(pane) {
+function normalizeEquipmentActivityPane(pane) {
   if (pane === "maintenance" || pane === "veritas" || pane === "metrics") return "veritas";
   return "veritas";
 }

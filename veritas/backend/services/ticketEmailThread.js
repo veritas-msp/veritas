@@ -21,12 +21,12 @@ export function normalizeMessageId(value = "") {
   const inner = trimmed.replace(/^<|>$/g, "").trim().toLowerCase();
   return inner ? `<${inner}>` : "";
 }
-export function extractMessageIdsFromHeaderValue(value = "") {
+function extractMessageIdsFromHeaderValue(value = "") {
   const matches = String(value || "").match(/<[^>]+>/g) || [];
   const normalized = matches.map((item) => normalizeMessageId(item)).filter(Boolean);
   return [...new Set(normalized)];
 }
-export function parseEmailHeadersFromRfc822(sourceValue) {
+function parseEmailHeadersFromRfc822(sourceValue) {
   const raw = Buffer.isBuffer(sourceValue)
     ? sourceValue.toString("utf8")
     : String(sourceValue || "");
@@ -270,7 +270,7 @@ async function hasTicketRequesterContactColumn() {
  * Link orphan mail tickets (no requester_contact_id) whose first inbound From
  * matches one of the contact emails. Idempotent.
  */
-export async function attachOrphanTicketsToContactByEmails(contactId, emails) {
+async function attachOrphanTicketsToContactByEmails(contactId, emails) {
   const id = Number(contactId);
   if (!Number.isInteger(id) || id <= 0) {
     return {

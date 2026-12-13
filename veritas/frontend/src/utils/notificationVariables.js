@@ -1,4 +1,4 @@
-export const NOTIFICATION_VARIABLE_GROUPS = [
+const NOTIFICATION_VARIABLE_GROUPS = [
   {
     label: "Dates",
     variables: [
@@ -285,7 +285,7 @@ export const NOTIFICATION_VARIABLE_GROUPS = [
 
 const GENERIC_VARIABLE_SECTION_LABELS = ["Notification context", "Dates", "Agent"];
 
-export function resolveNotificationVariableSectionLabels(sourceKey, elementKey) {
+function resolveNotificationVariableSectionLabels(sourceKey, elementKey) {
   const source = String(sourceKey || "")
     .trim()
     .toLowerCase();

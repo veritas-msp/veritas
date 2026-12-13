@@ -16,7 +16,7 @@ function isLegacyFlatTargets(raw) {
     Object.prototype.hasOwnProperty.call(raw, "teamIds")
   );
 }
-export function normalizeTicketTargetsConfig(raw = {}) {
+function normalizeTicketTargetsConfig(raw = {}) {
   if (isLegacyFlatTargets(raw)) {
     return {
       version: 2,
@@ -56,7 +56,7 @@ export function normalizeTicketTargetsConfig(raw = {}) {
     rules,
   };
 }
-export function ruleMatches(rule, fieldValues = {}) {
+function ruleMatches(rule, fieldValues = {}) {
   if (!rule || rule.enabled === false) return false;
   if (rule.always || !(rule.conditions || []).length) return true;
   return conditionsMatch(

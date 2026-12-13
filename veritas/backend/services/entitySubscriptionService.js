@@ -86,7 +86,7 @@ export async function deleteSubscription(userId, entityType, entityId) {
   return result.rowCount > 0;
 }
 
-export async function listSubscriberUserIds(entityType, entityId, { channel = "inapp" } = {}) {
+async function listSubscriberUserIds(entityType, entityId, { channel = "inapp" } = {}) {
   await ensureReady();
   const type = normalizeEntityType(entityType);
   const id = normalizeEntityId(entityId);
@@ -149,7 +149,7 @@ async function hasRequesterContactColumn() {
   return requesterContactColumnCache;
 }
 
-export async function loadTicketSubscriptionContext(ticketId) {
+async function loadTicketSubscriptionContext(ticketId) {
   if (!ticketId) return null;
   const hasEquipmentInfo = await hasEquipmentInfoColumn();
   const hasRequesterContact = await hasRequesterContactColumn();

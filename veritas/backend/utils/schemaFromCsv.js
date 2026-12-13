@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const REFERENCE_SCHEMA_CSV = path.join(__dirname, "..", "schema", "schema_export.csv");
+const REFERENCE_SCHEMA_CSV = path.join(__dirname, "..", "schema", "schema_export.csv");
 const COMPOSITE_PRIMARY_KEYS = {
   v_b_client_support_credits: ["client_id"],
   v_b_client_tag_links: ["client_id", "tag_id"],

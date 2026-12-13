@@ -96,7 +96,7 @@ async function seedDefaultCatalog(client, locale = "fr") {
     }
   }
 }
-export async function resolveTicketSolutionCatalogSchema() {
+async function resolveTicketSolutionCatalogSchema() {
   if (schemaCache) return schemaCache;
   const [hasCatalog, hasCatalogInterventionCol, hasInterventionCol, hasActionCol] =
     await Promise.all([

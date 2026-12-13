@@ -13,14 +13,14 @@ const sha256Hex = (data) => crypto.createHash("sha256").update(data, "utf8").dig
 const hmac = (key, data) => crypto.createHmac("sha256", key).update(data, "utf8").digest();
 
 /** RFC 3986 encoding, as Signature V4 wants it. */
-export function awsEncode(value) {
+function awsEncode(value) {
   return encodeURIComponent(String(value)).replace(
     /[!'()*]/g,
     (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
   );
 }
 
-export function canonicalQuery(params) {
+function canonicalQuery(params) {
   return Object.keys(params)
     .sort()
     .map((k) => `${awsEncode(k)}=${awsEncode(params[k])}`)
@@ -118,8 +118,8 @@ export function parseXml(xml) {
   return root;
 }
 
-export const xchild = (node, tag) => node?.children?.find((c) => c.tag === tag) || null;
-export const xitems = (node, tag) => {
+const xchild = (node, tag) => node?.children?.find((c) => c.tag === tag) || null;
+const xitems = (node, tag) => {
   const set = tag ? xchild(node, tag) : node;
   return set ? set.children.filter((c) => c.tag === "item") : [];
 };
@@ -142,7 +142,7 @@ export function xfind(node, tag) {
 
 // ---------- client ----------
 
-export function createAwsClient({ accessKeyId, secretAccessKey, fetchImpl = fetch }) {
+function createAwsClient({ accessKeyId, secretAccessKey, fetchImpl = fetch }) {
   async function call({
     method = "GET",
     host,

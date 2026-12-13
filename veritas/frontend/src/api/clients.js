@@ -297,20 +297,6 @@ export async function deleteClientSslCertificate(clientId, certId) {
   }
   return await res.json();
 }
-export async function checkClientSslCertificate(clientId, certId) {
-  const res = await fetch(`${BASE_URL}/${clientId}/ssl-certificates/${certId}/check`, {
-    method: "POST",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-  if (!res.ok) {
-    const errorData = await res.json().catch(() => ({}));
-    throw new Error(errorData.error || errorData.details || "Error during SSL verification");
-  }
-  return await res.json();
-}
 export async function fetchClientLicences(clientId, options = {}) {
   const res = await fetch(`${BASE_URL}/${clientId}/licences`, {
     credentials: "include",
@@ -361,7 +347,7 @@ export async function deleteClientLicence(clientId, licenceId) {
     throw new Error(errorData.error || errorData.details || "Error deleting license");
   }
 }
-export async function fetchClientCustomEquipmentMap(clientId, options = {}) {
+async function fetchClientCustomEquipmentMap(clientId, options = {}) {
   const res = await fetch(`${BASE_URL}/${clientId}/custom-equipment-map`, {
     credentials: "include",
     signal: options.signal,
@@ -580,63 +566,6 @@ export async function getClientLogs(clientId, page = 1, limit = 10, options = {}
       page,
       limit,
       totalPages: 0,
-    };
-  }
-}
-export async function getClientCheckMKMappings(clientId) {
-  try {
-    const response = await fetch(`${API_BASE_URL}/checkmk/mapping/${clientId}`, {
-      method: "GET",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    if (!response.ok) {
-      if (response.status === 404) {
-        return [];
-      }
-      throw new Error(`Error ${response.status}: ${response.statusText}`);
-    }
-    const mappings = await response.json();
-    const hardwareTypes = ["Serveurs", "NAS", "Firewalls", "Switch", "BorneWifi"];
-    const activeHardwareMappings = mappings.filter(
-      (m) =>
-        hardwareTypes.includes(m.equipment_type) &&
-        (m.is_active === true || m.is_active === undefined || m.is_active === null),
-    );
-    return activeHardwareMappings;
-  } catch (error) {
-    console.error("Error fetching client CheckMK mappings:", error);
-    return [];
-  }
-}
-export async function getClientCheckMKStats(clientId, options = {}) {
-  try {
-    const response = await fetch(`${API_BASE_URL}/checkmk/mapping/${clientId}/stats`, {
-      method: "GET",
-      credentials: "include",
-      signal: options.signal,
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    if (!response.ok) {
-      if (response.status === 404) {
-        return {
-          stats: [],
-          total: 0,
-        };
-      }
-      throw new Error(`Error ${response.status}: ${response.statusText}`);
-    }
-    return await response.json();
-  } catch (error) {
-    if (error?.name === "AbortError") throw error;
-    console.error("Error fetching CheckMK statistics:", error);
-    return {
-      stats: [],
-      total: 0,
     };
   }
 }
@@ -1906,14 +1835,6 @@ export async function removeClientTag(clientId, tagId, options = {}) {
     signal: options.signal,
   });
   if (!res.ok) await parseClientMetaError(res, "Error deleting label");
-  return res.json();
-}
-export async function fetchContactTags(contactId, options = {}) {
-  const res = await fetch(`${API_BASE_URL}/contacts/${contactId}/tags`, {
-    credentials: "include",
-    signal: options.signal,
-  });
-  if (!res.ok) await parseClientMetaError(res, "Error loading contact labels");
   return res.json();
 }
 export async function addContactTag(contactId, { label, color }, options = {}) {

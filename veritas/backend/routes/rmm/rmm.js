@@ -11,7 +11,7 @@ import { enableMonitoringAlertsForEquipment } from "../../utils/equipmentInvento
 import { isCommunity } from "../../utils/edition.js";
 import { requirePro } from "../../middleware/edition.js";
 import fs from "fs";
-import { agentMsiAvailable, streamWindowsSetupMsi, streamWindowsAgentUpdateMsi, getWindowsInstallerFilenames, isAgentVersionOlderThan, getAgentPackage, getLatestAgentVersion, listAgentPackages, streamAgentPackage, normalizePlatform, normalizeArch, getUnixInstallScriptPath, AGENT_PLATFORMS } from "../../utils/rmmAgentPackage.js";
+import { streamWindowsSetupMsi, streamWindowsAgentUpdateMsi, getWindowsInstallerFilenames, isAgentVersionOlderThan, getAgentPackage, getLatestAgentVersion, listAgentPackages, streamAgentPackage, normalizePlatform, normalizeArch, getUnixInstallScriptPath, AGENT_PLATFORMS } from "../../utils/rmmAgentPackage.js";
 import { registerRmmJobRoutes, claimJobsForAgent } from "./rmmJobs.js";
 import { tryAcquireFullSyncSlot, busyRetryAfterSeconds, postponeAgentSync, acknowledgeFullSync, cachedSettingsForAgent, invalidateRmmSettingsCache, syncDue, requestStaggeredFullSync, COMMAND_POLL_SECONDS } from "../../utils/rmmFleetSync.js";
 import { mergeRmmInventoryData, readRmmInventoryMode } from "../../utils/rmmInventory.js";

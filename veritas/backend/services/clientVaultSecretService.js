@@ -16,7 +16,7 @@ function clampInt(value, min, max, fallback) {
   if (!Number.isFinite(parsed)) return fallback;
   return Math.min(Math.max(parsed, min), max);
 }
-export function resolveVaultSecretAvailability(row, now = new Date()) {
+function resolveVaultSecretAvailability(row, now = new Date()) {
   if (!row) return "missing";
   if (row.status === "revoked") return "revoked";
   if (row.deletion_requested_at) return "deletion_requested";

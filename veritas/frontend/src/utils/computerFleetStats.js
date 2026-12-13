@@ -19,18 +19,6 @@ import { mapClientHardwareEquipment } from "../api/equipment";
 import { mapCustomEquipmentItem, parseCustomFamilyType } from "../api/equipmentFamilies";
 import { filterBySite } from "./siteFilterUtils";
 import API_BASE_URL from "../config";
-export const FLEET_CHART_COLORS = [
-  "#2b5fab",
-  "#4a8fd4",
-  "#1a3d75",
-  "#6ba3e0",
-  "#3d6eb8",
-  "#8fa8c4",
-  "#5c7cba",
-  "#9eb8e8",
-  "#243047",
-  "#c5d0df",
-];
 export const POWER_PROFILES = {
   desktop: {
     watts: 75,
@@ -57,7 +45,7 @@ export const POWER_PROFILES = {
     label: "Typical workstation",
   },
 };
-export const DEFAULT_FLEET_STATS_OPTIONS = {
+const DEFAULT_FLEET_STATS_OPTIONS = {
   hoursPerDay: 8,
   daysPerMonth: 22,
   pricePerKwh: 0.18,
@@ -164,7 +152,7 @@ function resolveCpuText(equipment, inventory) {
     hw.processor,
   );
 }
-export function inferPowerProfile(equipment, inventory) {
+function inferPowerProfile(equipment, inventory) {
   const explicit = resolveComputerType(equipment, inventory);
   if (explicit === "laptop" || explicit === "tablet")
     return explicit === "tablet" ? "tablet" : "laptop";
@@ -294,7 +282,7 @@ function resolveDiskGb(equipment, inventory) {
 }
 
 /** @returns {"ok"|"blocked"|"unknown"} */
-export function assessCpuWin11Likely(cpuText) {
+function assessCpuWin11Likely(cpuText) {
   const cpu = String(cpuText || "").toLowerCase();
   if (!cpu.trim()) return "unknown";
   if (
@@ -349,7 +337,7 @@ export function assessCpuWin11Likely(cpuText) {
  * Probable Windows 11 readiness (CPU + RAM + disk). Not Microsoft-certified (no TPM / Secure Boot).
  * @returns {{ status: "on_w11"|"ready"|"blocked"|"unknown", tightRam: boolean, osFamily: string, ramGb: number|null, diskGb: number|null, cpu: string, cpuStatus: string }}
  */
-export function assessWin11Readiness(equipment, inventory) {
+function assessWin11Readiness(equipment, inventory) {
   const osFamily = normalizeOsFamily(
     repairRmmTextEncoding(equipment?.systeme || inventory?.os?.name || inventory?.systeme || ""),
   );
@@ -486,7 +474,7 @@ function ramBucket(ramGb) {
   if (value < 32) return "16 – 32 Go";
   return "32 Go et +";
 }
-export function normalizeOsFamily(systeme) {
+function normalizeOsFamily(systeme) {
   const raw = String(systeme || "").trim();
   const s = raw.toLowerCase();
   if (!s) return "Not specified";

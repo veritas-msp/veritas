@@ -1,14 +1,14 @@
-export function normalizeMac(value) {
+function normalizeMac(value) {
   if (!value) return "";
   return String(value)
     .replace(/[^a-fA-F0-9]/g, "")
     .toLowerCase();
 }
-export function normalizeSerial(value) {
+function normalizeSerial(value) {
   if (!value) return "";
   return String(value).trim().toUpperCase();
 }
-export function parseEquipmentData(data) {
+function parseEquipmentData(data) {
   let parsed = data;
   if (typeof parsed === "string") {
     try {
@@ -19,7 +19,7 @@ export function parseEquipmentData(data) {
   }
   return parsed && typeof parsed === "object" ? parsed : {};
 }
-export function equipmentDataSerial(data) {
+function equipmentDataSerial(data) {
   const parsed = parseEquipmentData(data);
   return normalizeSerial(
     parsed.numeroSerie ||
@@ -29,11 +29,11 @@ export function equipmentDataSerial(data) {
       parsed.chassis?.serialNumber,
   );
 }
-export function equipmentDataMac(data) {
+function equipmentDataMac(data) {
   const parsed = parseEquipmentData(data);
   return normalizeMac(parsed.mac || parsed.adresseMac || parsed.macAddress || parsed.network?.mac);
 }
-export function extractInventoryIdentifiers(inventory = {}, meta = {}) {
+function extractInventoryIdentifiers(inventory = {}, meta = {}) {
   const chassis = inventory.chassis || {};
   const network = inventory.network || {};
   const serial = normalizeSerial(
@@ -65,7 +65,7 @@ export function normalizeEquipmentFamily(value) {
 export function getAgentEquipmentFamily(agent) {
   return normalizeEquipmentFamily(agent?.config?.equipmentFamily);
 }
-export function findManualEquipmentMatch(rows, identifiers) {
+function findManualEquipmentMatch(rows, identifiers) {
   if (!Array.isArray(rows) || !rows.length) return null;
   const { serial, mac, hostname } = identifiers;
   if (serial) {

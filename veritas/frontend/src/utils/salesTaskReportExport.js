@@ -53,7 +53,7 @@ const CSV_COLUMNS = [
   "updated_at",
 ];
 
-export function salesTaskReportFileBase(ticketNumber) {
+function salesTaskReportFileBase(ticketNumber) {
   const num = String(ticketNumber || "ticket")
     .replace(/^#/, "")
     .replace(/[^\w\-]+/g, "");

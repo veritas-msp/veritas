@@ -381,7 +381,7 @@ export async function getPortalUserContext(userId) {
     portal_role: normalizePortalTicketRole(row.portal_role),
   };
 }
-export async function countPortalTicketsPendingValidation(clientId, scope = {}) {
+async function countPortalTicketsPendingValidation(clientId, scope = {}) {
   if (!(await hasResolutionValidationTable())) return 0;
   const softDelete = buildPortalTicketSoftDeleteClauses("t");
   const softDeleteClauses = await softDelete.clauses();
@@ -402,7 +402,7 @@ export async function countPortalTicketsPendingValidation(clientId, scope = {}) 
   );
   return Number(rows[0]?.total) || 0;
 }
-export async function countPortalTicketsPendingClientResponse(clientId, scope = {}) {
+async function countPortalTicketsPendingClientResponse(clientId, scope = {}) {
   const softDelete = buildPortalTicketSoftDeleteClauses("t");
   const softDeleteClauses = await softDelete.clauses();
   const params = [clientId];
@@ -442,7 +442,7 @@ export async function countPortalTicketsActionRequired(clientId, scope = {}) {
   ]);
   return validationCount + pendingCount;
 }
-export async function listPortalTicketsPendingClientResponse(
+async function listPortalTicketsPendingClientResponse(
   clientId,
   { search, limit = 50, offset = 0, contactId, userId, portalRole } = {},
 ) {
@@ -486,7 +486,7 @@ export async function listPortalTicketsActionRequired(
   });
   return merged.slice(0, safeLimit);
 }
-export async function listPortalTicketsPendingValidation(
+async function listPortalTicketsPendingValidation(
   clientId,
   { search, limit = 50, offset = 0, contactId, userId, portalRole } = {},
 ) {

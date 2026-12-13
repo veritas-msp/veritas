@@ -3,7 +3,7 @@ import { getTicketDescriptionPreview } from "../../../utils/incomingEmailContent
 import { isDateWithinPeriod } from "./supervisionReportBuilder";
 import { getCheckmkHostName, isEquipmentMappedForCheckMK } from "./checkmkReportCacheUtils";
 
-export function normalizeInsightEquipmentId(raw) {
+function normalizeInsightEquipmentId(raw) {
   if (raw == null || raw === "") return null;
   const value = String(raw).trim();
   if (!value) return null;
@@ -26,7 +26,7 @@ export function resolveReportEquipmentKey(item, moduleKey = "module") {
   return `${moduleKey}:${name}`;
 }
 
-export function listClientEquipmentsFlat(client) {
+function listClientEquipmentsFlat(client) {
   const eq = client?.equipements || {};
   const out = [];
   const pushList = (moduleKey, list) => {
@@ -206,7 +206,7 @@ export function buildPeriodInsights({ client, tickets = [], alerts = [], startDa
   };
 }
 
-export function stripAutoTicketComments(existingComments) {
+function stripAutoTicketComments(existingComments) {
   const next = {};
   Object.entries(
     existingComments && typeof existingComments === "object" ? existingComments : {},

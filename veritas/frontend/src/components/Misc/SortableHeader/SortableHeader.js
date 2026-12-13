@@ -52,4 +52,4 @@ export default function SortableHeader({
 }
 
 export { SortIcon };
-export { cycleSortState, applyCycleSort } from "./cycleSortState";
+export { cycleSortState } from "./cycleSortState";

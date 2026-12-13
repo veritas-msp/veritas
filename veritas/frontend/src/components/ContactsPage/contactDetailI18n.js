@@ -2227,34 +2227,4 @@ export function getPrestationCategoryLabel(category, locale) {
     .trim();
   return fallback || "-";
 }
-export function getTicketStatusLabels(locale) {
-  return getContactDetailCopy(locale).ticketStatus;
-}
-export function getEventTypeLabels(locale) {
-  return getContactDetailCopy(locale).eventTypes;
-}
-export function formatContactRelativeTime(value, locale, formatDateTime) {
-  if (!value) return "-";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "-";
-  const rel = getContactDetailCopy(locale).relative;
-  const diffMs = Date.now() - d.getTime();
-  const diffMin = Math.floor(diffMs / 60000);
-  if (diffMin < 1) return rel.justNow;
-  if (diffMin < 60)
-    return interpolate(rel.minutesAgo, {
-      count: String(diffMin),
-    });
-  const diffH = Math.floor(diffMin / 60);
-  if (diffH < 24)
-    return interpolate(rel.hoursAgo, {
-      count: String(diffH),
-    });
-  const diffD = Math.floor(diffH / 24);
-  if (diffD < 7)
-    return interpolate(rel.daysAgo, {
-      count: String(diffD),
-    });
-  return formatDateTime ? formatDateTime(value) : d.toLocaleString();
-}
 export { interpolate };

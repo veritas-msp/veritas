@@ -26,7 +26,7 @@ function shiftWeek(weekStart, weeks) {
   return d;
 }
 
-export function buildParkStatsFromSources({
+function buildParkStatsFromSources({
   alerts = [],
   exclusions = [],
   fleetTotal = 0,
@@ -90,7 +90,7 @@ async function resolveFleetTotal(clientId = null) {
   ).length;
 }
 
-export async function computeLiveParkSnapshot({ clientId = null } = {}) {
+async function computeLiveParkSnapshot({ clientId = null } = {}) {
   const cid =
     clientId == null || clientId === "" || Number.isNaN(Number(clientId)) ? null : Number(clientId);
   const [alerts, exclusions, fleetTotal] = await Promise.all([

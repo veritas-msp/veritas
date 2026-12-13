@@ -8,7 +8,7 @@ const WEEKDAY_MAP = {
   Fri: 5,
   Sat: 6,
 };
-export function getZonedDateParts(date, timeZone) {
+function getZonedDateParts(date, timeZone) {
   const dtf = new Intl.DateTimeFormat("en-US", {
     timeZone,
     year: "numeric",
@@ -40,7 +40,7 @@ function addCalendarDays(year, month, day, delta) {
     day: anchor.getUTCDate(),
   };
 }
-export function buildDateInTimeZone(year, month, day, hour, minute, timeZone) {
+function buildDateInTimeZone(year, month, day, hour, minute, timeZone) {
   let utc = new Date(Date.UTC(year, month - 1, day, hour, minute, 0, 0));
   for (let attempt = 0; attempt < 8; attempt += 1) {
     const parts = getZonedDateParts(utc, timeZone);
@@ -88,7 +88,7 @@ function findNextEnabledDayStart(parts, settings) {
   }
   return buildDateInTimeZone(parts.year, parts.month, parts.day + 1, 9, 0, settings.timezone);
 }
-export function alignToBusinessStart(startDate, settingsInput) {
+function alignToBusinessStart(startDate, settingsInput) {
   const settings = normalizeSlaSettings(settingsInput);
   let current = new Date(startDate);
   if (Number.isNaN(current.getTime())) return null;
@@ -112,7 +112,7 @@ export function alignToBusinessStart(startDate, settingsInput) {
   }
   return current;
 }
-export function addBusinessMinutes(startDate, minutesToAdd, settingsInput) {
+function addBusinessMinutes(startDate, minutesToAdd, settingsInput) {
   const settings = normalizeSlaSettings(settingsInput);
   if (!minutesToAdd || minutesToAdd <= 0) return new Date(startDate);
   let current = alignToBusinessStart(startDate, settings);
@@ -148,7 +148,7 @@ export function addBusinessMinutes(startDate, minutesToAdd, settingsInput) {
   }
   return current;
 }
-export function addBusinessDays(startDate, daysToAdd, settingsInput) {
+function addBusinessDays(startDate, daysToAdd, settingsInput) {
   const settings = normalizeSlaSettings(settingsInput);
   const days = Math.max(0, Number(daysToAdd) || 0);
   if (!days) return new Date(startDate);
@@ -168,7 +168,7 @@ export function addBusinessDays(startDate, daysToAdd, settingsInput) {
   }
   return current;
 }
-export function addCalendarHours(startDate, hours) {
+function addCalendarHours(startDate, hours) {
   const date = new Date(startDate);
   if (Number.isNaN(date.getTime())) return null;
   date.setTime(date.getTime() + Number(hours || 0) * 60 * 60 * 1000);

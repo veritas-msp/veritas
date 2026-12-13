@@ -1,6 +1,6 @@
 import { isFreeLicense, computePriorityLevel } from "./TenantDetailTabs/utils";
 
-export const REPORT_STATUS = {
+const REPORT_STATUS = {
   ok: "ok",
   warning: "warning",
   critical: "critical",

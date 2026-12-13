@@ -210,7 +210,7 @@ export async function listMembershipsForContact(contactId, { client } = {}) {
   }
 }
 
-export async function listMembershipsByContactIds(contactIds = [], { client } = {}) {
+async function listMembershipsByContactIds(contactIds = [], { client } = {}) {
   const ids = [
     ...new Set((Array.isArray(contactIds) ? contactIds : []).map(toInt).filter(Boolean)),
   ];
@@ -627,7 +627,7 @@ export async function fetchPrimaryContactNamesByClientId({ client } = {}) {
 }
 
 /** Prefer link table; fall back to legacy client_id column when table missing. */
-export function sqlContactLinkedToClient(alias = "cts", paramIndex = 1, { useLinks = true } = {}) {
+function sqlContactLinkedToClient(alias = "cts", paramIndex = 1, { useLinks = true } = {}) {
   if (!useLinks) {
     return `${alias}.client_id = $${paramIndex}`;
   }

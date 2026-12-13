@@ -9,7 +9,7 @@
 import { Icon } from "@iconify/react";
 import type { CSSProperties, SVGProps } from "react";
 
-export interface AppIconProps extends Omit<SVGProps<SVGSVGElement>, "ref"> {
+interface AppIconProps extends Omit<SVGProps<SVGSVGElement>, "ref"> {
   size?: number | string;
   color?: string;
   title?: string;
@@ -58,9 +58,9 @@ export const ExportFileIcon = makeIcon("mdi:file-export-outline", "ExportFileIco
 export const CsvFileIcon = makeIcon("mdi:file-delimited-outline", "CsvFileIcon");
 export const SendIcon = makeIcon("mdi:send-outline", "SendIcon");
 export const LinkIcon = makeIcon("mdi:link-variant", "LinkIcon");
-export const PlayIcon = makeIcon("mdi:play", "PlayIcon");
-export const PauseIcon = makeIcon("mdi:pause", "PauseIcon");
-export const FinishFlagIcon = makeIcon("mdi:flag-checkered", "FinishFlagIcon");
+const PlayIcon = makeIcon("mdi:play", "PlayIcon");
+const PauseIcon = makeIcon("mdi:pause", "PauseIcon");
+const FinishFlagIcon = makeIcon("mdi:flag-checkered", "FinishFlagIcon");
 export const DragHandleIcon = makeIcon("mdi:drag-vertical", "DragHandleIcon");
 export const ListIcon = makeIcon("mdi:format-list-bulleted", "ListIcon");
 export const GridIcon = makeIcon("mdi:view-grid-outline", "GridIcon");

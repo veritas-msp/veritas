@@ -20,7 +20,7 @@ function isMissingRelationError(err) {
 
 let linksTableExistsCache = null;
 
-export async function hasContactSiteLinksTable({ client } = {}) {
+async function hasContactSiteLinksTable({ client } = {}) {
   if (linksTableExistsCache === true) return true;
   if (linksTableExistsCache === false) return false;
   try {
@@ -102,7 +102,7 @@ export function normalizeSiteLinksInput(payload = {}, fallbackClientId = null) {
   ];
 }
 
-export async function listSiteLinksForContact(contactId, { client } = {}) {
+async function listSiteLinksForContact(contactId, { client } = {}) {
   const id = toInt(contactId);
   if (!id) return [];
   if (!(await hasContactSiteLinksTable({ client }))) return [];
@@ -124,7 +124,7 @@ export async function listSiteLinksForContact(contactId, { client } = {}) {
   }
 }
 
-export async function listSiteLinksByContactIds(contactIds = [], { client } = {}) {
+async function listSiteLinksByContactIds(contactIds = [], { client } = {}) {
   const ids = [
     ...new Set((Array.isArray(contactIds) ? contactIds : []).map(toInt).filter(Boolean)),
   ];
@@ -151,28 +151,6 @@ export async function listSiteLinksByContactIds(contactIds = [], { client } = {}
     if (isMissingRelationError(err)) {
       linksTableExistsCache = false;
       return map;
-    }
-    throw err;
-  }
-}
-
-export async function listSiteLinksForClient(clientId, { client } = {}) {
-  const clId = toInt(clientId);
-  if (!clId) return [];
-  if (!(await hasContactSiteLinksTable({ client }))) return [];
-  try {
-    const { rows } = await db(client).query(
-      `SELECT contact_id, client_id, site_id, is_primary
-       FROM v_b_contact_site_links
-       WHERE client_id = $1
-       ORDER BY site_id, contact_id`,
-      [clId],
-    );
-    return rows.map(normalizeSiteLinkRow).filter(Boolean);
-  } catch (err) {
-    if (isMissingRelationError(err)) {
-      linksTableExistsCache = false;
-      return [];
     }
     throw err;
   }
@@ -214,60 +192,6 @@ export async function deleteSiteLinksForContactClient(contactId, clientId, { cli
     if (isMissingRelationError(err)) {
       linksTableExistsCache = false;
       return;
-    }
-    throw err;
-  }
-}
-
-export async function replaceSiteLinksForContact(contactId, links = [], { client } = {}) {
-  const cId = toInt(contactId);
-  if (!cId) return [];
-  if (!(await hasContactSiteLinksTable({ client }))) return [];
-
-  const normalized = (Array.isArray(links) ? links : [])
-    .map((row, idx) => {
-      const clientId = toInt(row?.client_id);
-      const siteId = toSiteId(row?.site_id ?? row?.id);
-      if (!clientId || !siteId) return null;
-      return {
-        client_id: clientId,
-        site_id: siteId,
-        is_primary: row?.is_primary === true,
-        _order: idx,
-      };
-    })
-    .filter(Boolean);
-
-  const byKey = new Map();
-  for (const row of normalized) {
-    byKey.set(`${row.client_id}::${row.site_id}`, row);
-  }
-  const unique = [...byKey.values()];
-
-  try {
-    await db(client).query(`DELETE FROM v_b_contact_site_links WHERE contact_id = $1`, [cId]);
-
-    for (const row of unique) {
-      if (row.is_primary) {
-        await clearPrimaryForSite(row.client_id, row.site_id, { client, exceptContactId: cId });
-      }
-      await db(client).query(
-        `INSERT INTO v_b_contact_site_links (contact_id, client_id, site_id, is_primary)
-         VALUES ($1, $2, $3, $4)
-         ON CONFLICT (contact_id, client_id, site_id) DO UPDATE
-           SET is_primary = EXCLUDED.is_primary`,
-        [cId, row.client_id, row.site_id, Boolean(row.is_primary)],
-      );
-      if (row.is_primary) {
-        await clearPrimaryForSite(row.client_id, row.site_id, { client, exceptContactId: cId });
-      }
-    }
-
-    return listSiteLinksForContact(cId, { client });
-  } catch (err) {
-    if (isMissingRelationError(err)) {
-      linksTableExistsCache = false;
-      return [];
     }
     throw err;
   }
@@ -361,7 +285,7 @@ export async function pruneOrphanSiteLinksForClient(clientId, validSiteIds = [],
   }
 }
 
-export function attachSiteLinksToMemberships(memberships = [], siteLinks = []) {
+function attachSiteLinksToMemberships(memberships = [], siteLinks = []) {
   const links = Array.isArray(siteLinks) ? siteLinks : [];
   return (Array.isArray(memberships) ? memberships : []).map((membership) => {
     const clientId = toInt(membership?.client_id ?? membership?.id);

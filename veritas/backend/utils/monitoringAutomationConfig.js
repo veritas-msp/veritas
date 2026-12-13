@@ -1,8 +1,4 @@
 import { pool } from "../database/db.js";
-import {
-  getOfflineAlertThresholdMinutesFromRules,
-  getSupervisionAlertRules,
-} from "./supervisionAlertRules.js";
 const AUTOMATION_TABLE = "v_b_monitoring_automation_config";
 const RUNBOOKS_TABLE = "v_b_monitoring_runbooks_config";
 const SINGLETON_ID = 1;
@@ -316,20 +312,6 @@ export async function saveMonitoringRunbooks(runbooks = []) {
   const list = Array.isArray(runbooks) ? runbooks : [];
   await writeJsonSingleton(RUNBOOKS_TABLE, list);
   return list;
-}
-export function getOfflineAlertThresholdMinutes(config) {
-  const minutes = Number(config?.defaults?.offlineAlertThresholdMinutes);
-  if (Number.isFinite(minutes) && minutes > 0) return minutes;
-  return DEFAULT_MONITORING_AUTOMATION_CONFIG.defaults.offlineAlertThresholdMinutes;
-}
-export async function resolveOfflineAlertThresholdMinutes() {
-  try {
-    const rules = await getSupervisionAlertRules();
-    return getOfflineAlertThresholdMinutesFromRules(rules);
-  } catch {
-    const config = await getMonitoringAutomationConfig();
-    return getOfflineAlertThresholdMinutes(config);
-  }
 }
 export function resolveMonitoringAssignees({ config, clientId, criterionKey }) {
   const assignment = config?.assignment || {};

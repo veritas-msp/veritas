@@ -4,7 +4,7 @@
  */
 import API_BASE_URL from "../config";
 
-export type ErrorSource = "error" | "unhandledrejection" | "react";
+type ErrorSource = "error" | "unhandledrejection" | "react";
 
 const MAX_REPORTS_PER_PAGE = 20;
 const SAME_ERROR_INTERVAL_MS = 60_000;

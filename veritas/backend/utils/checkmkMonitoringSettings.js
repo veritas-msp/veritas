@@ -1,6 +1,6 @@
 import { getSettingsMap } from "./settingsHelper.js";
 
-export const CHECKMK_MONITORING_SETTING_KEYS = {
+const CHECKMK_MONITORING_SETTING_KEYS = {
   syncIntervalMinutes: "CHECKMK_SYNC_INTERVAL_MINUTES",
   syncSuspended: "CHECKMK_SYNC_SUSPENDED",
   surveillanceSuspended: "CHECKMK_SURVEILLANCE_SUSPENDED",
@@ -18,7 +18,7 @@ function parseBool(value, fallback = false) {
   return fallback;
 }
 
-export function clampCheckmkSyncIntervalMinutes(value) {
+function clampCheckmkSyncIntervalMinutes(value) {
   const n = Number.parseInt(String(value ?? ""), 10);
   if (!Number.isFinite(n)) return DEFAULT_SYNC_INTERVAL_MINUTES;
   return Math.min(MAX_SYNC_INTERVAL_MINUTES, Math.max(MIN_SYNC_INTERVAL_MINUTES, n));

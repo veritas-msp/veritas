@@ -54,7 +54,7 @@ function isDisplayableSsidNom(nom) {
   const trimmed = String(nom || "").trim();
   return Boolean(trimmed) && !isInternalSsidToken(trimmed);
 }
-export function coerceWifiSsidList(value) {
+function coerceWifiSsidList(value) {
   if (Array.isArray(value)) return value;
   if (typeof value === "string") {
     const trimmed = value.trim();
@@ -110,7 +110,7 @@ export function collectEquipmentAssignedSsids(source) {
     source.rawData?.data?.assignedSsidIds,
   ]);
 }
-export function normalizeWifiSsidEntry(entry, index = 0) {
+function normalizeWifiSsidEntry(entry, index = 0) {
   if (typeof entry === "string") {
     const nom = entry.trim();
     if (isInternalSsidToken(nom)) {
@@ -144,9 +144,6 @@ export function normalizeWifiSsidEntry(entry, index = 0) {
 }
 export function normalizeWifiSsidCatalog(ssids) {
   return coerceWifiSsidList(ssids).map((entry, index) => normalizeWifiSsidEntry(entry, index));
-}
-export function normalizeWifiSsidList(ssids) {
-  return normalizeWifiSsidCatalog(ssids).filter((entry) => entry.nom || entry.vlan);
 }
 export function serializeWifiSsidCatalogForPersistence(ssids) {
   return normalizeWifiSsidCatalog(ssids)

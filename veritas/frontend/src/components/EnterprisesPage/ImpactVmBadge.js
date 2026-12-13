@@ -2,7 +2,7 @@ import { Icon } from "@iconify/react";
 import { interpolate } from "../../i18n/translate";
 import styles from "./ImpactHaBadge.module.css";
 
-export function vmTitle({ host = "", guests = 0 } = {}, copy) {
+function vmTitle({ host = "", guests = 0 } = {}, copy) {
   if (guests > 0) return interpolate(copy.vmBadgeHost, { count: guests });
   if (host) return interpolate(copy.vmBadgeGuest, { name: host });
   return "";

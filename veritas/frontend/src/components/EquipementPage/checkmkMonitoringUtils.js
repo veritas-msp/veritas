@@ -104,10 +104,10 @@ export function getCheckMKEventTimeMs(event) {
   const dateMs = typeof raw === "string" ? new Date(raw.trim().replace(" ", "T")).getTime() : NaN;
   return Number.isNaN(dateMs) ? null : dateMs;
 }
-export function isCalendarMonthFilter(filterKey) {
+function isCalendarMonthFilter(filterKey) {
   return /^\d{4}-(0[1-9]|1[0-2])$/.test(String(filterKey || ""));
 }
-export function getCalendarMonthRange(filterKey) {
+function getCalendarMonthRange(filterKey) {
   const [year, month] = filterKey.split("-").map(Number);
   const startMs = new Date(year, month - 1, 1, 0, 0, 0, 0).getTime();
   const endMs = new Date(year, month, 0, 23, 59, 59, 999).getTime();
@@ -118,47 +118,13 @@ export function getCalendarMonthRange(filterKey) {
     month,
   };
 }
-export function getPreviousCalendarMonthKey(filterKey) {
+function getPreviousCalendarMonthKey(filterKey) {
   const { year, month } = getCalendarMonthRange(filterKey);
   const prevMonth = month === 1 ? 12 : month - 1;
   const prevYear = month === 1 ? year - 1 : year;
   return `${prevYear}-${String(prevMonth).padStart(2, "0")}`;
 }
-export function formatCalendarFilterLabel(filterKey, { capitalize = true } = {}) {
-  if (!isCalendarMonthFilter(filterKey)) return null;
-  const { year, month } = getCalendarMonthRange(filterKey);
-  const label = new Date(year, month - 1, 1).toLocaleDateString("en-GB", {
-    month: "long",
-    year: "numeric",
-  });
-  if (!capitalize || !label) return label;
-  return label.charAt(0).toUpperCase() + label.slice(1);
-}
-export function getEventsFilterShortLabel(filterKey) {
-  if (isCalendarMonthFilter(filterKey)) {
-    return formatCalendarFilterLabel(filterKey);
-  }
-  return CHECKMK_DATE_FILTER_OPTIONS.find((o) => o.value === filterKey)?.shortLabel ?? filterKey;
-}
-export function getEventCalendarMonths(events, limit = 18) {
-  const counts = new Map();
-  for (const e of filterAlertEventsOnly(events)) {
-    const t = getCheckMKEventTimeMs(e);
-    if (t == null) continue;
-    const d = new Date(t);
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    counts.set(key, (counts.get(key) || 0) + 1);
-  }
-  return [...counts.entries()]
-    .sort((a, b) => b[0].localeCompare(a[0]))
-    .slice(0, limit)
-    .map(([key, count]) => ({
-      key,
-      count,
-      label: formatCalendarFilterLabel(key),
-    }));
-}
-export function getPeriodDurationMs(filterKey) {
+function getPeriodDurationMs(filterKey) {
   if (isCalendarMonthFilter(filterKey)) {
     const { startMs, endMs } = getCalendarMonthRange(filterKey);
     return endMs - startMs + 1;
@@ -226,7 +192,7 @@ export function getEventStateNum(event) {
   const blob = `${event?.message || ""} ${event?.plugin_output || ""} ${event?.event_text || ""} ${event?.type || ""}`;
   return parseEventStateRaw(blob);
 }
-export function isAlertEvent(event) {
+function isAlertEvent(event) {
   const state = getEventStateNum(event);
   return state === 1 || state === 2;
 }

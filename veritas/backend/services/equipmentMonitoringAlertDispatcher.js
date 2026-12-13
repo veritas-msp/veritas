@@ -353,7 +353,7 @@ async function createCriterionAlertTicket({
   }
   return ticket;
 }
-export async function evaluateEquipmentCriteriaAlerts({
+async function evaluateEquipmentCriteriaAlerts({
   clientId,
   equipmentId,
   equipmentFamily,

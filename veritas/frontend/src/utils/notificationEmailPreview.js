@@ -3,7 +3,7 @@
  * Mirrors backend renderSystemTemplate for admin preview / test send.
  */
 
-export const NOTIFICATION_EMAIL_SAMPLE_CONTEXT = {
+const NOTIFICATION_EMAIL_SAMPLE_CONTEXT = {
   resetLink: "https://veritas.example/reset?token=demo",
   activateLink: "https://veritas.example/portal/activate?token=demo",
   portalLink: "https://veritas.example/portal/documents",

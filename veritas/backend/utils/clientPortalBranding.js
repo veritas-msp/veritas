@@ -13,9 +13,9 @@ export const PORTAL_BRANDING_COLUMNS = [
   "portal_announcement_until",
 ];
 
-export const ANNOUNCEMENT_LEVELS = ["info", "success", "warning", "critical"];
+const ANNOUNCEMENT_LEVELS = ["info", "success", "warning", "critical"];
 /** Logo embarqué en data URL : petite image uniquement (≈ 200 Ko une fois décodée). */
-export const PORTAL_LOGO_MAX_CHARS = 280_000;
+const PORTAL_LOGO_MAX_CHARS = 280_000;
 const LOGO_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
 const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;

@@ -1,6 +1,6 @@
 import { isBackupJobActive } from "../EnterprisesPage/backupJobUtils";
-export const BACKUP_JOB_H24_MS = 24 * 60 * 60 * 1000;
-export const BACKUP_JOB_H48_MS = 48 * 60 * 60 * 1000;
+const BACKUP_JOB_H24_MS = 24 * 60 * 60 * 1000;
+const BACKUP_JOB_H48_MS = 48 * 60 * 60 * 1000;
 const STATUS_ORDER = {
   critical: 0,
   warning: 1,
@@ -170,33 +170,4 @@ export function compareBackupJobsByStatus(a, b) {
   const sa = STATUS_ORDER[getBackupJobStatus(a)] ?? 9;
   const sb = STATUS_ORDER[getBackupJobStatus(b)] ?? 9;
   return sa - sb;
-}
-export function computeBackupJobStats(jobs) {
-  const stats = {
-    total: 0,
-    critical: 0,
-    warning: 0,
-    ok: 0,
-    pending: 0,
-    unmapped: 0,
-    hycu: 0,
-    inactive: 0,
-    issues: 0,
-    monitored: 0,
-  };
-  (jobs || []).forEach((job) => {
-    if (job?.type !== "job") return;
-    stats.total += 1;
-    const status = getBackupJobStatus(job);
-    if (status === "critical") stats.critical += 1;
-    else if (status === "warning") stats.warning += 1;
-    else if (status === "ok") stats.ok += 1;
-    else if (status === "pending") stats.pending += 1;
-    else if (status === "unmapped") stats.unmapped += 1;
-    else if (status === "hycu") stats.hycu += 1;
-    else if (status === "inactive") stats.inactive += 1;
-    if (status === "critical" || status === "warning" || status === "ok") stats.monitored += 1;
-  });
-  stats.issues = stats.critical + stats.warning;
-  return stats;
 }

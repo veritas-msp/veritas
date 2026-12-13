@@ -1652,56 +1652,6 @@ const USER_PROFILE_COPY = {
     defaultAgent: "Agente",
   },
 };
-const MSP_MODULE_KEYS = [
-  {
-    key: "contrat_enabled",
-    icon: "mdi:office-building-outline",
-  },
-  {
-    key: "contact_enabled",
-    icon: "mdi:account-group-outline",
-  },
-  {
-    key: "prestataire_enabled",
-    icon: "mdi:handshake-outline",
-  },
-  {
-    key: "infrastructure_enabled",
-    icon: "mdi:server-network",
-  },
-  {
-    key: "cybersecurite_enabled",
-    icon: "mdi:shield-lock-outline",
-  },
-  {
-    key: "campaigns_enabled",
-    icon: "mdi:bullhorn-outline",
-  },
-  {
-    key: "service_enabled",
-    icon: "mdi:cog-outline",
-  },
-  {
-    key: "monitoring_enabled",
-    icon: "mdi:chart-line",
-  },
-  {
-    key: "tickets_enabled",
-    icon: "mdi:ticket-outline",
-  },
-  {
-    key: "planning_enabled",
-    icon: "mdi:calendar-month-outline",
-  },
-  {
-    key: "configurateur_enabled",
-    icon: "mdi:tune-variant",
-  },
-  {
-    key: "dashboard_enabled",
-    icon: "mdi:view-dashboard-outline",
-  },
-];
 export const getUserProfileCopy = createLocaleGetter(USER_PROFILE_COPY);
 export function formatProfileDate(value, locale) {
   if (!value) return "-";
@@ -1754,15 +1704,6 @@ export function getLocalizedNotifEventGroups(locale) {
     ...group,
     title: groups[group.id]?.title || group.title,
     description: groups[group.id]?.description || group.description,
-  }));
-}
-export function getMspModules(locale) {
-  const labels = getUserProfileCopy(locale).mspModules;
-  return MSP_MODULE_KEYS.map((mod) => ({
-    ...mod,
-    label: labels[mod.key] || mod.key,
-    accessGranted: labels.accessGranted,
-    accessDenied: labels.accessDenied,
   }));
 }
 export function getNotificationsSectionDescription(

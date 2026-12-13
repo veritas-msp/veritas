@@ -118,32 +118,7 @@ export function parseTicketTargetsFromRow(row) {
   }
   return normalizeTicketTargetsConfig(raw);
 }
-export function describeTicketTargets(config = {}) {
-  const normalized = normalizeTicketTargetsConfig(config);
-  const enabledRules = normalized.rules.filter((rule) => rule.enabled);
-  if (enabledRules.length === 0) return "No target";
-  if (enabledRules.length === 1) {
-    const rule = enabledRules[0];
-    const parts = [rule.label];
-    const targets = rule.targets;
-    if (targets.priority) parts.push(`Priority ${targets.priority}`);
-    const assigneeCount = targets.assigneeUserIds.length + targets.assigneeFieldKeys.length;
-    if (assigneeCount) parts.push(`${assigneeCount} assignee source(s)`);
-    return parts.join(" · ");
-  }
-  return `${enabledRules.length} conditional target(s)`;
-}
-export function describeTicketTargetRule(rule) {
-  if (!rule) return "";
-  const parts = [rule.label];
-  if (rule.always) {
-    parts.push("always");
-  } else if (rule.conditions.length) {
-    parts.push(`${rule.conditions.length} condition(s)`);
-  }
-  return parts.join(" · ");
-}
-export function ruleMatches(rule, fieldValues = {}) {
+function ruleMatches(rule, fieldValues = {}) {
   if (!rule || rule.enabled === false) return false;
   if (rule.always || !(rule.conditions || []).length) return true;
   return conditionsMatch(
@@ -180,11 +155,6 @@ export async function loadFormTicketTargetsConfig(formId, { family = "auto" } = 
       return normalizeTicketTargetsConfig({});
     throw err;
   }
-}
-export async function loadFormTicketTargets(formId, options = {}) {
-  const config = await loadFormTicketTargetsConfig(formId, options);
-  const firstRule = config.rules.find((rule) => rule.enabled) || config.rules[0];
-  return firstRule?.targets || normalizeTicketTargets({});
 }
 export async function loadFormFieldMetaByKey(formId, { family = "auto" } = {}) {
   if (!formId) return {};
@@ -303,10 +273,10 @@ export async function resolveAssigneeUserIds(targets = {}, context = {}) {
   for (const userId of fromFields) userIds.add(userId);
   return [...userIds];
 }
-export async function resolveAssigneeTeamIds(targets = {}) {
+async function resolveAssigneeTeamIds(targets = {}) {
   return normalizeTicketTargets(targets).teamIds;
 }
-export async function resolveWatcherUserIds(targets = {}, context = {}) {
+async function resolveWatcherUserIds(targets = {}, context = {}) {
   const normalized = normalizeTicketTargets(targets);
   const userIds = new Set(normalized.watcherUserIds);
   const fromFields = await resolveUserIdsFromFieldKeys(normalized.watcherFieldKeys, context);
@@ -476,7 +446,7 @@ function resolveTemplateFieldToken(tokenKey, context = {}) {
   return "";
 }
 
-export function resolveSalesFormTicketTemplate(template, context = {}) {
+function resolveSalesFormTicketTemplate(template, context = {}) {
   const raw = String(template || "");
   if (!raw.trim()) return "";
   let out = raw.replace(/\{\{\s*field\.([^}]+?)\s*\}\}/gi, (_, key) =>

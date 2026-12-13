@@ -4,7 +4,7 @@ import { getUserSetting, saveUserSetting } from "../api/userSettings";
 const STORAGE_PREFIX = "veritas_last_ticket_view";
 const SERVER_PERSIST_DEBOUNCE_MS = 450;
 
-export const LAST_TICKET_VIEW_SETTING_KEYS = {
+const LAST_TICKET_VIEW_SETTING_KEYS = {
   ticket: "ticket_last_view_id",
   ticket_sales: "ticket_sales_last_view_id",
 };
@@ -26,7 +26,7 @@ function storageKeys(pageScope, userId) {
   return keys;
 }
 
-export function parseLastTicketViewId(value) {
+function parseLastTicketViewId(value) {
   if (value == null) return "";
   if (typeof value === "string") return value.trim();
   if (typeof value === "object") {
@@ -35,7 +35,7 @@ export function parseLastTicketViewId(value) {
   return String(value).trim();
 }
 
-export function readLastTicketViewId(pageScope, userId) {
+function readLastTicketViewId(pageScope, userId) {
   try {
     for (const key of storageKeys(pageScope, userId)) {
       const value = String(localStorage.getItem(key) || "").trim();
@@ -45,7 +45,7 @@ export function readLastTicketViewId(pageScope, userId) {
   return "";
 }
 
-export function writeLastTicketViewId(pageScope, viewId, userId) {
+function writeLastTicketViewId(pageScope, viewId, userId) {
   try {
     const value = String(viewId || "").trim();
     if (!value) return;

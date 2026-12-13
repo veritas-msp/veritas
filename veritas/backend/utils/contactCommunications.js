@@ -1,4 +1,4 @@
-export const CONTACT_COMMUNICATION_TYPES = [
+const CONTACT_COMMUNICATION_TYPES = [
   {
     id: "email",
     label: "E-mail",
@@ -33,7 +33,7 @@ function ensureCommunicationEntryIds(entries) {
     id: entry?.id || createCommunicationId(),
   }));
 }
-export function createCommunicationEntry(type, overrides = {}) {
+function createCommunicationEntry(type, overrides = {}) {
   const normalizedType = TYPE_IDS.has(type) ? type : "email";
   const { id, ...rest } = overrides;
   return {
@@ -57,7 +57,7 @@ function normalizeEntry(raw, index = 0) {
     sortOrder: Number.isFinite(Number(raw.sortOrder)) ? Number(raw.sortOrder) : index,
   };
 }
-export function sortCommunicationsByType(entries) {
+function sortCommunicationsByType(entries) {
   const list = Array.isArray(entries) ? [...entries] : [];
   return list
     .sort((a, b) => {
@@ -73,7 +73,7 @@ export function sortCommunicationsByType(entries) {
       sortOrder: index,
     }));
 }
-export function enforcePrimaryCommunications(entries) {
+function enforcePrimaryCommunications(entries) {
   const list = ensureCommunicationEntryIds(entries);
   const primaryByType = new Map();
   list.forEach((entry) => {
@@ -90,20 +90,6 @@ export function enforcePrimaryCommunications(entries) {
     list.map((entry) => ({
       ...entry,
       isPrimary: communicationIdsMatch(primaryByType.get(entry.type), entry.id),
-    })),
-  );
-}
-export function setPrimaryCommunication(entries, entryId) {
-  const list = ensureCommunicationEntryIds(Array.isArray(entries) ? [...entries] : []);
-  const target = list.find((entry) => communicationIdsMatch(entry.id, entryId));
-  if (!target) return enforcePrimaryCommunications(list);
-  return enforcePrimaryCommunications(
-    list.map((entry) => ({
-      ...entry,
-      isPrimary:
-        entry.type === target.type
-          ? communicationIdsMatch(entry.id, entryId)
-          : Boolean(entry.isPrimary),
     })),
   );
 }
@@ -146,7 +132,7 @@ export function normalizeContactCommunications(source) {
   }
   return enforcePrimaryCommunications(normalized);
 }
-export function getPrimaryCommunicationValue(entries, type) {
+function getPrimaryCommunicationValue(entries, type) {
   const list = normalizeContactCommunications({
     communications: entries,
   });
@@ -176,19 +162,6 @@ export function syncLegacyContactFields(input) {
     communications: list,
   };
 }
-export function serializeCommunicationsForCompare(entries) {
-  return JSON.stringify(
-    normalizeContactCommunications({
-      communications: entries,
-    }).map((entry) => ({
-      id: entry.id,
-      type: entry.type,
-      value: entry.value,
-      isPrimary: entry.isPrimary,
-      sortOrder: entry.sortOrder,
-    })),
-  );
-}
 export function validateContactCommunications(entries) {
   const list = Array.isArray(entries) ? entries : [];
   for (const entry of list) {
@@ -207,8 +180,4 @@ export function validateContactCommunications(entries) {
     }
   }
   return null;
-}
-export function hasIncompleteCommunications(entries) {
-  const list = Array.isArray(entries) ? entries : [];
-  return list.some((entry) => !String(entry?.value ?? "").trim());
 }

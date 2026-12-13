@@ -1,5 +1,5 @@
 /** Ordre et clés des familles de matériel du rapport de parc. */
-export const PARC_CATEGORIES = [
+const PARC_CATEGORIES = [
   "Servers",
   "Ordinateurs",
   "NAS",
@@ -12,13 +12,13 @@ export const PARC_CATEGORIES = [
   "Internet",
 ];
 
-export const PARC_REPORT_TYPE = "rapport-parc";
+const PARC_REPORT_TYPE = "rapport-parc";
 
 function text(value) {
   return String(value ?? "").trim();
 }
 
-export function formatParcDate(value) {
+function formatParcDate(value) {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return text(value);
@@ -43,16 +43,7 @@ export function toParcRow(item) {
   };
 }
 
-export const PARC_COLUMNS = [
-  "name",
-  "model",
-  "serial",
-  "ip",
-  "os",
-  "specs",
-  "location",
-  "warranty",
-];
+const PARC_COLUMNS = ["name", "model", "serial", "ip", "os", "specs", "location", "warranty"];
 
 /** Groupes par famille, dans l'ordre de PARC_CATEGORIES, triés par nom. */
 export function groupParcRows(rows) {
@@ -77,7 +68,7 @@ export function visibleParcColumns(rows) {
   return PARC_COLUMNS.filter((col) => col === "name" || rows.some((row) => row[col]));
 }
 
-export function fold(value) {
+function fold(value) {
   return text(value)
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")

@@ -34,7 +34,7 @@ const MODULE_KEY_TYPE = {
   TOIP: "TOIP",
 };
 
-export function resolveReportEquipment(equipment, moduleKey) {
+function resolveReportEquipment(equipment, moduleKey) {
   if (!equipment) return equipment;
   const hintType = MODULE_KEY_TYPE[moduleKey];
   if (!hintType || equipment.type) return equipment;

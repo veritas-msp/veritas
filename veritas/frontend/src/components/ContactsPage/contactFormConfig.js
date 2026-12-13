@@ -3,33 +3,7 @@ import {
   normalizeContactCommunications,
   serializeCommunicationsForCompare,
 } from "../../utils/contactCommunications";
-export const CONTACT_FORM_SECTIONS = [
-  {
-    id: "identity",
-    label: "Identity",
-    icon: "mdi:account-outline",
-    description: "Title, first and last name",
-  },
-  {
-    id: "coordinates",
-    label: "Contact details",
-    icon: "mdi:card-account-mail-outline",
-    description: "Emails, phones and communication channels",
-  },
-  {
-    id: "enterprise",
-    label: "Company",
-    icon: "mdi:domain",
-    description: "Linked company and job title",
-  },
-  {
-    id: "status",
-    label: "Status",
-    icon: "mdi:toggle-switch-outline",
-    description: "Availability and visibility",
-  },
-];
-export const DEFAULT_CONTACT_FORM = {
+const DEFAULT_CONTACT_FORM = {
   nom: "",
   prenom: "",
   sexe: "",

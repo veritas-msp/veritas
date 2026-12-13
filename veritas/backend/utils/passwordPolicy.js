@@ -1,4 +1,4 @@
-export const ADMIN_PASSWORD_MIN_LENGTH = 12;
+const ADMIN_PASSWORD_MIN_LENGTH = 12;
 const RULES = [
   {
     code: "TOO_SHORT",

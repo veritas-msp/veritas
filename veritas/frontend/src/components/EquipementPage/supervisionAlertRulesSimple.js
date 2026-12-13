@@ -59,7 +59,7 @@ export const BLOCK_CRITERIA = {
 const META = new Map(SUPERVISION_ALERT_CRITERIA.map((c) => [c.key, c]));
 
 /** Familles où un critère existe (d'après le catalogue). */
-export function familiesOf(criterion) {
+function familiesOf(criterion) {
   return META.get(criterion)?.families || [];
 }
 

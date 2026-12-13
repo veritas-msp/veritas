@@ -369,7 +369,7 @@ export async function loadExclusionRulesRaw() {
 export async function loadMailCollectorsRaw() {
   return decryptCollectorSecrets(await readJsonTable(TABLES.mailCollectors, []));
 }
-export async function saveMailCollectorsRaw(collectors = []) {
+async function saveMailCollectorsRaw(collectors = []) {
   await writeJsonTable(
     TABLES.mailCollectors,
     encryptCollectorSecrets(Array.isArray(collectors) ? collectors : []),
@@ -449,12 +449,6 @@ export async function migrateMailCollectorSecretsAtRest() {
 }
 export async function loadMailCollectSettingsRaw() {
   return readJsonTable(TABLES.mailCollectSettings, {});
-}
-export async function saveMailCollectSettingsRaw(settings = {}) {
-  await writeJsonTable(
-    TABLES.mailCollectSettings,
-    settings && typeof settings === "object" && !Array.isArray(settings) ? settings : {},
-  );
 }
 export async function loadNotificationSettingsRaw() {
   const [eventConfig, webhooks, templates, logs, commentTemplates] = await Promise.all([

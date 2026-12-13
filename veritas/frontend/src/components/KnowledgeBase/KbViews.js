@@ -26,7 +26,7 @@ function Highlighted({ text, query }) {
   );
 }
 
-export function KbDocRow({ doc, copy, locale, emojiMap, onOpen, meta, actions }) {
+function KbDocRow({ doc, copy, locale, emojiMap, onOpen, meta, actions }) {
   return (
     <div
       className={styles.docRow}

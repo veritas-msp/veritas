@@ -12,7 +12,7 @@ const COMMUNITY_INFRA_CLIENT_SUBPATHS = new Set([
   "licences",
   "custom-equipment-map",
 ]);
-export function isClientInfraApiPath(pathname) {
+function isClientInfraApiPath(pathname) {
   const path = String(pathname || "").split("?")[0];
   if (INFRA_ROOT_PATHS.has(path)) return true;
   const segments = path.split("/").filter(Boolean);

@@ -19,14 +19,14 @@ function firstHeader(req, names) {
   return null;
 }
 
-export function getRequestClientIp(req) {
+function getRequestClientIp(req) {
   const forwarded = firstHeader(req, ["x-forwarded-for", "x-real-ip", "cf-connecting-ip"]);
   if (forwarded) return forwarded.replace(/^::ffff:/, "");
   const ip = req?.ip || req?.socket?.remoteAddress || null;
   return ip ? String(ip).replace(/^::ffff:/, "") : null;
 }
 
-export function summarizeUserAgent(userAgent) {
+function summarizeUserAgent(userAgent) {
   const ua = String(userAgent || "").trim();
   if (!ua) return null;
   let browser = "Navigateur";
@@ -46,7 +46,7 @@ export function summarizeUserAgent(userAgent) {
   return os ? `${browser} · ${os}` : browser;
 }
 
-export function resolveRequestLocality(req) {
+function resolveRequestLocality(req) {
   const country = firstHeader(req, [
     "cf-ipcountry",
     "x-vercel-ip-country",
@@ -58,7 +58,7 @@ export function resolveRequestLocality(req) {
   return { country_code: country, city, locality };
 }
 
-export function buildPortalLoginRequestMeta(req) {
+function buildPortalLoginRequestMeta(req) {
   const userAgent = req?.headers?.["user-agent"] || null;
   const locality = resolveRequestLocality(req);
   return {

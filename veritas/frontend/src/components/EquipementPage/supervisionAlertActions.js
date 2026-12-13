@@ -4,7 +4,7 @@
  * Alerte tenue par la supervision (Checkmk) : elle se ferme d'elle-même quand le service
  * repasse OK. Pas de « Résoudre » à la main ; pour la faire taire, on la met en pause.
  */
-export function isMonitoringAlert(item) {
+function isMonitoringAlert(item) {
   const id = String(item?.queueItemId || item?.alertState?.queueItemId || item?.id || "");
   return id.startsWith("mk:");
 }

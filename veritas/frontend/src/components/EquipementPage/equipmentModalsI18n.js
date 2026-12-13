@@ -1301,19 +1301,6 @@ export function getEquipmentModuleLabels(locale) {
     return acc;
   }, {});
 }
-export function getEquipmentAddFlowSections(locale) {
-  const t = getEquipmentModalsCopy(locale).addFlow;
-  const icons = {
-    category: "mdi:shape-outline",
-    client: "mdi:office-building-outline",
-  };
-  return ["category", "client"].map((id) => ({
-    id,
-    label: t.sections[id].label,
-    description: t.sections[id].description,
-    icon: icons[id],
-  }));
-}
 export function getEquipmentFormSectionsI18n(moduleKey, locale, options = {}) {
   return getEquipmentFormSectionsBase(moduleKey, options).map((section) =>
     localizeFormSection(section, moduleKey, options, locale),

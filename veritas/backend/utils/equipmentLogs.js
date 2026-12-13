@@ -172,7 +172,7 @@ const IGNORE_DATA_KEYS = new Set([
   "data",
 ]);
 
-export function normalizeEquipmentLogCategory(value) {
+function normalizeEquipmentLogCategory(value) {
   const category = String(value || "all")
     .trim()
     .toLowerCase();
@@ -259,7 +259,7 @@ export function buildEquipmentLogQuery({
   };
 }
 
-export function getEquipmentFieldLabel(field) {
+function getEquipmentFieldLabel(field) {
   if (!field) return "";
   if (FIELD_LABELS[field]) return FIELD_LABELS[field];
   return String(field)
@@ -287,7 +287,7 @@ function parseMaybeJson(value) {
   return {};
 }
 
-export function normalizeEquipmentLogValue(val) {
+function normalizeEquipmentLogValue(val) {
   if (val === null || val === undefined) return null;
   if (val === "") return null;
   if (typeof val === "boolean") return val;
@@ -345,7 +345,7 @@ function readCanonicalValue(data, canonical) {
  * Build field-level diffs between previous and next equipment payloads.
  * Compares display name, is_active, and all data keys (alias-aware).
  */
-export function buildEquipmentFieldModifications({
+function buildEquipmentFieldModifications({
   oldName = null,
   newName = null,
   oldIsActive = undefined,
@@ -403,7 +403,7 @@ export function buildEquipmentFieldModifications({
   return modifications;
 }
 
-export async function insertEquipmentLog(
+async function insertEquipmentLog(
   pool,
   {
     clientId,
@@ -433,7 +433,7 @@ export async function insertEquipmentLog(
   );
 }
 
-export async function insertEquipmentFieldUpdateLogs(
+async function insertEquipmentFieldUpdateLogs(
   pool,
   {
     clientId,

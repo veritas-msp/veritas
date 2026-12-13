@@ -16,7 +16,7 @@ function safeDecodeMeta(encoded) {
     return null;
   }
 }
-export function parseEventDescription(rawDescription) {
+function parseEventDescription(rawDescription) {
   const raw = (rawDescription || "").toString();
   const markerIndex = raw.indexOf(EVENT_META_MARKER);
   let text = raw;

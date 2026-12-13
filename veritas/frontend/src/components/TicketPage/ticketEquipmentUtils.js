@@ -42,7 +42,7 @@ const HARDWARE_FALLBACK_LABELS = {
   it: "Hardware",
   es: "Hardware",
 };
-export function resolveEquipmentModuleKey(type) {
+function resolveEquipmentModuleKey(type) {
   const key = String(type || "").trim();
   if (!key) return "";
   if (STORAGE_TYPE_KEYS.has(key)) return "Storage";

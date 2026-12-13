@@ -1,5 +1,5 @@
 import { isProOnlyDocType } from "../config/edition";
-export const DOC_TYPE_ACCESS_KEY = {
+const DOC_TYPE_ACCESS_KEY = {
   Hardware: "Hardware",
   Campaigns: "Campaigns",
   CampaignDetail: "Campaigns",

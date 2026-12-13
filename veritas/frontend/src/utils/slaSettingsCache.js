@@ -27,11 +27,6 @@ export function setCachedSlaSettings(settings) {
   return cached;
 }
 
-export function subscribeSlaSettingsCache(listener) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
 export async function ensureSlaSettingsLoaded() {
   if (cached) return cached;
   if (pending) return pending;

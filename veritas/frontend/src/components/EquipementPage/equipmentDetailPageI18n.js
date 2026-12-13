@@ -1,12 +1,5 @@
 import { createLocaleGetter, interpolate } from "../../i18n/translate";
-import { getEquipmentModuleLabel, localizeFormSection } from "./equipmentModalsI18n";
-import { getFormFields } from "./equipmentFormFieldsI18n";
-
-import {
-  canonicalizeComputerType,
-  normalizeServerType,
-  normalizeStorageType,
-} from "./equipmentFormConfig";
+import { localizeFormSection } from "./equipmentModalsI18n";
 const FR = {
   loading: "Chargement…",
   loadingTags: "Chargement des étiquettes…",
@@ -3365,66 +3358,6 @@ export function getEquipmentDetailFieldLabel(fieldKey, locale, equipment) {
     return copy.fields.nameVeritas;
   }
   return copy.fields[fieldKey] || fieldKey;
-}
-function resolveDetailModuleKey(equipment) {
-  if (!equipment) return "Serveurs";
-  if (equipment.type === "NAS" || equipment.type === "SAN") return "Stockage";
-  return equipment.type || "Serveurs";
-}
-function localizeInternetConnectionType(type, locale) {
-  const types = getEquipmentDetailCopy(locale).types.internetConnectionTypes;
-  return types?.[type] || type;
-}
-function localizeStorageTypeLabel(storageTypeRaw, locale) {
-  const copy = getEquipmentDetailCopy(locale);
-  const key = normalizeStorageType(storageTypeRaw);
-  const typeOptions = getFormFields(locale).typeOptions?.storage || {};
-  if (key === "nas" || storageTypeRaw === "NAS") return copy.types.storageNas;
-  if (key && typeOptions[key]?.label) return typeOptions[key].label;
-  return copy.types.extraModuleLabels?.[storageTypeRaw] || storageTypeRaw;
-}
-function localizeModuleTypeLabel(apiType, locale) {
-  const extra = getEquipmentDetailCopy(locale).types.extraModuleLabels;
-  if (extra?.[apiType]) return extra[apiType];
-  const moduleKey = apiType === "NAS" ? "Stockage" : apiType;
-  const fromModals = getEquipmentModuleLabel(moduleKey, locale);
-  if (fromModals && fromModals !== moduleKey) return fromModals;
-  return extra?.[moduleKey] || apiType;
-}
-export function getEquipmentDetailTypeLabel(equipment, locale) {
-  if (!equipment) return "";
-  const types = getEquipmentDetailCopy(locale).types;
-  if (equipment.type && String(equipment.type).startsWith("Custom:")) {
-    return equipment?.customFamily?.label || String(equipment.type).slice("Custom:".length);
-  }
-  if (equipment.type === "Serveurs") {
-    const serverType = equipment.typeServer || equipment?.rawData?.type || "";
-    const normalized = normalizeServerType(serverType);
-    if (normalized === "virtuel") return types.serverVirtual;
-    if (normalized === "physique") return types.serverPhysical;
-    return String(serverType).toLowerCase().includes("virtuel")
-      ? types.serverVirtual
-      : types.serverPhysical;
-  }
-  if (equipment.type === "Ordinateurs") {
-    const computerType = canonicalizeComputerType(
-      equipment.computerType || equipment.rawData?.type || "",
-    );
-    const computerLabel = getFormFields(locale).typeOptions?.computer?.[computerType]?.label;
-    const base = localizeModuleTypeLabel(equipment.type, locale);
-    if (computerLabel) return `${base}${types.internetSeparator}${computerLabel}`;
-    return base;
-  }
-  const moduleKey = resolveDetailModuleKey(equipment);
-  if (equipment.type === "Internet" && equipment?.rawData?.type) {
-    const internetLabel = getEquipmentModuleLabel("Internet", locale);
-    return `${internetLabel}${types.internetSeparator}${localizeInternetConnectionType(equipment.rawData.type, locale)}`;
-  }
-  if (moduleKey === "Stockage") {
-    const storageType = equipment?.rawData?.type || equipment?.type || "NAS";
-    return localizeStorageTypeLabel(storageType, locale);
-  }
-  return localizeModuleTypeLabel(equipment.type || moduleKey, locale);
 }
 export function localizeEquipmentDetailSection(section, moduleKey, options, locale) {
   return localizeFormSection(section, moduleKey, options, locale);

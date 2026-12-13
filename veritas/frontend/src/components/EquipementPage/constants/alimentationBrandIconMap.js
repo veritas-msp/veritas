@@ -26,7 +26,7 @@ const ALIMENTATION_SPECIFIC_ICON_MAP = {
     icon: "mdi:power-socket",
   },
 };
-export const ALIMENTATION_BRAND_ICON_MAP = {
+const ALIMENTATION_BRAND_ICON_MAP = {
   ...FIREWALL_BRAND_ICON_MAP,
   ...ALIMENTATION_SPECIFIC_ICON_MAP,
 };

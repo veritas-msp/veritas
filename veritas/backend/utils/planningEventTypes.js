@@ -1,6 +1,6 @@
 import { pool } from "../database/db.js";
 
-export const DEFAULT_PLANNING_EVENT_TYPES = [
+const DEFAULT_PLANNING_EVENT_TYPES = [
   {
     type_key: "intervention",
     label: "Intervention",
@@ -75,7 +75,7 @@ export const DEFAULT_PLANNING_EVENT_TYPES = [
   },
 ];
 
-export const KPI_TONES = new Set(["blue", "violet", "amber", "orange", "teal", "cyan"]);
+const KPI_TONES = new Set(["blue", "violet", "amber", "orange", "teal", "cyan"]);
 
 let tableReady = false;
 
@@ -118,18 +118,7 @@ function mapRow(row, { includeUsage = false } = {}) {
   return mapped;
 }
 
-export function toPlanningTypeUi(row) {
-  return {
-    value: row.typeKey,
-    label: row.label,
-    icon: row.icon,
-    kpiTone: row.kpiTone,
-    formSelectable: row.formSelectable !== false,
-    enabled: row.enabled !== false,
-  };
-}
-
-export async function ensurePlanningEventTypesTable() {
+async function ensurePlanningEventTypesTable() {
   if (tableReady) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS v_b_planning_event_types (
@@ -197,7 +186,7 @@ export async function listPlanningEventTypes({
   );
 }
 
-export async function getPlanningEventTypeKeys({ enabledOnly = false } = {}) {
+async function getPlanningEventTypeKeys({ enabledOnly = false } = {}) {
   const types = await listPlanningEventTypes({
     includeDisabled: !enabledOnly,
   });

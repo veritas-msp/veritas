@@ -19,13 +19,7 @@ import {
 } from "../../utils/loginBranding.js";
 const router = express.Router();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const LOGIN_BRANDING_UPLOAD_ROOT = path.join(
-  __dirname,
-  "..",
-  "..",
-  "uploads",
-  "login-branding",
-);
+const LOGIN_BRANDING_UPLOAD_ROOT = path.join(__dirname, "..", "..", "uploads", "login-branding");
 fs.mkdirSync(LOGIN_BRANDING_UPLOAD_ROOT, {
   recursive: true,
 });

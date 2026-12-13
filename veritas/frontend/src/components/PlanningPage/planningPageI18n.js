@@ -796,4 +796,4 @@ export function getPlanningPageCopy(locale, eventTypeLabels = {}, catalogTypes =
       formatToolbarLabel(activeView, date, monthsShown, t),
   };
 }
-export const getPlanningPageCopyBase = createLocaleGetter(PLANNING_PAGE);
+const getPlanningPageCopyBase = createLocaleGetter(PLANNING_PAGE);

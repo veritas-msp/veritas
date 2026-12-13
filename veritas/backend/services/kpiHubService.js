@@ -43,7 +43,7 @@ const num = (value) => {
 const round1 = (value) => (value == null ? null : Math.round(Number(value) * 10) / 10);
 
 /** Période courante et période précédente de même durée. */
-export function resolveKpiRanges(options = {}) {
+function resolveKpiRanges(options = {}) {
   const range = resolveDashboardDateRange(options);
   const untilIso = range.untilIso || new Date().toISOString();
   const sinceIso = range.sinceIso || null;
@@ -61,7 +61,7 @@ export function resolveKpiRanges(options = {}) {
 }
 
 /** Pas de regroupement des tendances selon la durée : jour, semaine ou mois. */
-export function trendBucket(sinceIso, untilIso) {
+function trendBucket(sinceIso, untilIso) {
   if (!sinceIso) return "month";
   const days = (new Date(untilIso).getTime() - new Date(sinceIso).getTime()) / DAY_MS;
   if (days <= 31) return "day";

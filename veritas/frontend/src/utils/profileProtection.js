@@ -1,6 +1,3 @@
-/** Canonical Super Admin profile name (must match backend SUPER_ADMIN_PROFILE_NAME). */
-export const SUPER_ADMIN_PROFILE_NAME = "Super Admin";
-
 export function normalizeProfileName(name) {
   return String(name || "")
     .normalize("NFD")
@@ -26,9 +23,4 @@ export function isAdminOrSuperAdminProfile(name) {
     key === "administrateur" ||
     key === "administrator"
   );
-}
-
-/** @deprecated Use isSuperAdminProtectedProfile */
-export function isAdminProtectedProfile(name) {
-  return isSuperAdminProtectedProfile(name);
 }

@@ -1,8 +1,8 @@
-export const SIDEBAR_LAYOUT_STORAGE_KEY = "veritas_sidebar_layout";
+const SIDEBAR_LAYOUT_STORAGE_KEY = "veritas_sidebar_layout";
 export const SIDEBAR_LAYOUT_SETTING_KEY = "sidebar_layout";
 export const SIDEBAR_LAYOUT_EVENT = "veritas-sidebar-layout-change";
 /** Prefer preference : rail icônes (true) vs sidebar avec libellés (false). */
-export const SIDEBAR_RAIL_COLLAPSED_STORAGE_KEY = "veritas_sidebar_rail_collapsed";
+const SIDEBAR_RAIL_COLLAPSED_STORAGE_KEY = "veritas_sidebar_rail_collapsed";
 export const SIDEBAR_RAIL_COLLAPSED_EVENT = "veritas-sidebar-rail-collapsed-change";
 
 export const SIDEBAR_LAYOUTS = Object.freeze({

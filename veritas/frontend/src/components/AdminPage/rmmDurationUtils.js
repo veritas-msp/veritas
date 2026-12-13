@@ -32,7 +32,7 @@ export function pickBestDurationUnit(totalMinutes) {
   if (n >= 60 && n % 60 === 0) return "hour";
   return "min";
 }
-export function clampRmmDurationMinutes(value, min, max) {
+function clampRmmDurationMinutes(value, min, max) {
   const rounded = Math.round(Number(value));
   if (!Number.isFinite(rounded)) return min;
   return Math.min(max, Math.max(min, rounded));

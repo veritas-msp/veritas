@@ -3,16 +3,13 @@ import {
   formatStorageBytes,
   formatStorageNumber,
 } from "./rmmMetricsStorageUtils";
-export const RMM_HEARTBEAT_UPLOAD_KB = 20;
-export const RMM_HEARTBEAT_RESPONSE_KB = 1;
-export const RMM_INVENTORY_BYTES_PER_AGENT = 32 * 1024;
-export const STORAGE_PROJECTION_AGENT_COUNTS = [10, 50, 100, 250, 500, 1000, 2000];
-export function heartbeatsPerDay(intervalMinutes = 5) {
+const RMM_HEARTBEAT_UPLOAD_KB = 20;
+const RMM_HEARTBEAT_RESPONSE_KB = 1;
+const RMM_INVENTORY_BYTES_PER_AGENT = 32 * 1024;
+const STORAGE_PROJECTION_AGENT_COUNTS = [10, 50, 100, 250, 500, 1000, 2000];
+function heartbeatsPerDay(intervalMinutes = 5) {
   const interval = Math.max(1, Number(intervalMinutes) || 5);
   return Math.round((24 * 60) / interval);
-}
-export function heartbeatsPerAgentPerMonth(intervalMinutes = 5) {
-  return heartbeatsPerDay(intervalMinutes) * 30;
 }
 export function estimateRmmClientImpact({
   heartbeatIntervalMinutes = 5,

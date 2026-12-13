@@ -24,7 +24,7 @@ export function buildEmojiMap(emojis = []) {
   return map;
 }
 
-export function emojiImgHtml(emoji, name) {
+function emojiImgHtml(emoji, name) {
   const src = resolveKnowledgeEmojiUrl(emoji);
   const safeName = normalizeEmojiName(name || emoji?.name);
   if (!src || !safeName) return `:${safeName || ""}:`;
@@ -87,7 +87,7 @@ export function expandEmojiShortcodesInHtml(html, emojiMap) {
   return resolveEmojiUrlsInHtml(root.innerHTML);
 }
 
-export function resolveEmojiUrlsInHtml(html) {
+function resolveEmojiUrlsInHtml(html) {
   return String(html || "").replace(
     /(<img[^>]*data-emoji=["'][^"']+["'][^>]*src=["'])(\/api\/[^"']+)(["'])/gi,
     (_m, a, path, b) => `${a}${resolveKnowledgeAssetUrl(path)}${b}`,

@@ -16,7 +16,7 @@ export const COLLECTION_COLORS = [
 ];
 
 const LOCALE_TAGS = { en: "en-GB", de: "de-DE", it: "it-IT", es: "es-ES", fr: "fr-FR" };
-export const localeTag = (locale) => LOCALE_TAGS[locale] || "fr-FR";
+const localeTag = (locale) => LOCALE_TAGS[locale] || "fr-FR";
 
 export function formatRelative(value, locale) {
   if (!value) return "";

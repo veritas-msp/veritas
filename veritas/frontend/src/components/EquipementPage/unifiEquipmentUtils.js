@@ -27,11 +27,11 @@ function getModel(equipment) {
 function getEquipmentType(equipment) {
   return normalizeText(equipment?.type);
 }
-export function isUnifiBrand(manufacturer) {
+function isUnifiBrand(manufacturer) {
   const m = normalizeText(manufacturer);
   return m.includes("unifi") || m.includes("ubiquiti") || m === "ubnt";
 }
-export function isUdmProModel(model) {
+function isUdmProModel(model) {
   const normalized = normalizeText(model);
   if (!normalized) return false;
   return UNIFI_UDM_API_MODELS.some((allowed) => normalizeText(allowed) === normalized);

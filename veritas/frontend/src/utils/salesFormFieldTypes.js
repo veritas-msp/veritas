@@ -44,7 +44,7 @@ export const FILE_FIELD_ALLOWED_EXTENSIONS = [
   ".m4a",
 ];
 
-export const DEFAULT_FILE_FIELD_CONFIG = {
+const DEFAULT_FILE_FIELD_CONFIG = {
   maxSizeMb: 10,
   maxFiles: 5,
   extensions: [".pdf", ".jpg", ".jpeg", ".png", ".doc", ".docx", ".xls", ".xlsx", ".csv"],
@@ -55,7 +55,7 @@ export function isFileField(fieldOrType) {
   return String(type || "") === "file";
 }
 
-export function normalizeFileExtensions(raw) {
+function normalizeFileExtensions(raw) {
   const source = Array.isArray(raw) ? raw : String(raw || "").split(/[\s,;]+/);
   const allowed = new Set(FILE_FIELD_ALLOWED_EXTENSIONS);
   const out = [];
@@ -146,10 +146,6 @@ export function validateSalesFormFile(file, config, { currentCount = 0 } = {}) {
 export function isLayoutField(fieldOrType) {
   const type = typeof fieldOrType === "string" ? fieldOrType : fieldOrType?.fieldType;
   return LAYOUT_FIELD_TYPES.has(String(type || ""));
-}
-
-export function isInputField(fieldOrType) {
-  return !isLayoutField(fieldOrType);
 }
 
 /** Deep-clone a field as a new local (unsaved) item with a unique key. */
@@ -271,7 +267,7 @@ export function reorderSalesFormFields(fields = [], activeId, overId) {
 /**
  * Same visual order as the builder canvas / runtime form.
  */
-export function compareSalesFormFields(a, b) {
+function compareSalesFormFields(a, b) {
   const orderA = Number(a?.displayOrder || 0);
   const orderB = Number(b?.displayOrder || 0);
   if (orderA !== orderB) return orderA - orderB;
@@ -320,7 +316,7 @@ export function groupFieldsBySection(fields = []) {
  * Build condition field pickers in form order, grouped by section (for optgroups).
  * Duplicate labels inside a group get ` · fieldKey` appended.
  */
-export function buildConditionFieldOptionGroups(
+function buildConditionFieldOptionGroups(
   fields = [],
   { excludeFieldKey = "", excludeFiles = true } = {},
 ) {
@@ -371,10 +367,6 @@ export function buildConditionFieldOptions(fields = [], options = {}) {
       label: hasNamedSections ? `${group.sectionLabel} · ${option.label}` : option.label,
     })),
   );
-}
-
-export function flattenConditionFieldOptions(groups = []) {
-  return (Array.isArray(groups) ? groups : []).flatMap((group) => group.options || []);
 }
 
 export const PALETTE_FIELD_TYPES = [
@@ -522,13 +514,7 @@ export const PALETTE_FIELD_TYPES = [
 ];
 
 /** Entity lookup fields that need authenticated entity lists (not for anonymous public forms). */
-export const ENTITY_LOOKUP_FIELD_TYPES = new Set([
-  "user",
-  "client",
-  "contact",
-  "equipment",
-  "site",
-]);
+const ENTITY_LOOKUP_FIELD_TYPES = new Set(["user", "client", "contact", "equipment", "site"]);
 
 export function isEntityLookupField(fieldOrType) {
   const type = typeof fieldOrType === "string" ? fieldOrType : fieldOrType?.fieldType;
@@ -600,13 +586,6 @@ export function isContactField(fieldOrType) {
   return String(type || "") === "contact";
 }
 
-export const DEFAULT_CONTACT_FIELD_CONFIG = {
-  source: "contacts",
-  scopeByClient: false,
-  profileNames: [],
-  userIds: [],
-};
-
 export function getContactFieldConfig(fieldOrOptions) {
   const options = Array.isArray(fieldOrOptions)
     ? fieldOrOptions
@@ -656,7 +635,7 @@ export function buildContactFieldOptionsFromDraft(draft = {}) {
   ];
 }
 
-export function contactBelongsToClient(contact, clientId) {
+function contactBelongsToClient(contact, clientId) {
   if (!contact || clientId == null || clientId === "") return false;
   const cid = String(clientId);
   if (String(contact.client_id ?? contact.clientId ?? "") === cid) return true;
@@ -664,7 +643,7 @@ export function contactBelongsToClient(contact, clientId) {
   return memberships.some((m) => String(m.client_id ?? m.id ?? "") === cid);
 }
 
-export function userMatchesProfiles(user, profileNames = []) {
+function userMatchesProfiles(user, profileNames = []) {
   const wanted = (Array.isArray(profileNames) ? profileNames : [])
     .map((name) =>
       String(name || "")
@@ -814,4 +793,4 @@ export const PALETTE_GROUPS = [
   },
 ];
 
-export const SALES_FORM_FIELD_TYPES = new Set(PALETTE_FIELD_TYPES.map((item) => item.type));
+const SALES_FORM_FIELD_TYPES = new Set(PALETTE_FIELD_TYPES.map((item) => item.type));

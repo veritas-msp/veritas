@@ -35,66 +35,6 @@ export function uniqueEquipmentFieldKeys(fields = []) {
     };
   });
 }
-export const EQUIPMENT_FAMILY_FORM_SECTIONS = [
-  {
-    id: "identity",
-    label: "Identity",
-    description: "Name and display",
-    icon: "mdi:identifier",
-  },
-  {
-    id: "fields",
-    label: "Fields",
-    description: "Entry form",
-    icon: "mdi:form-select",
-  },
-  {
-    id: "map",
-    label: "Mapping",
-    description: "Hexagon and position",
-    icon: "mdi:hexagon-outline",
-  },
-];
-export const EQUIPMENT_FIELD_TYPES = [
-  {
-    value: "text",
-    label: "Text",
-  },
-  {
-    value: "textarea",
-    label: "Long text",
-  },
-  {
-    value: "date",
-    label: "Date",
-  },
-  {
-    value: "number",
-    label: "Number",
-  },
-  {
-    value: "boolean",
-    label: "Yes / No",
-  },
-  {
-    value: "select",
-    label: "Dropdown list",
-  },
-  {
-    value: "section",
-    label: "Section",
-  },
-];
-export const EQUIPMENT_DISPLAY_MODES = [
-  {
-    value: "hexagon",
-    label: "Hexagon (mapping)",
-  },
-  {
-    value: "brick",
-    label: "Side brick",
-  },
-];
 function buildSystemFamily(familyKey, sortOrder) {
   return {
     id: `system-${familyKey.toLowerCase()}`,
@@ -114,33 +54,6 @@ export function getDefaultEquipmentFamilies() {
   return HARDWARE_TYPE_ORDER.map((familyKey, index) =>
     buildSystemFamily(familyKey, (index + 1) * 10),
   );
-}
-export function buildActiveEquipmentCountColumns(defaultFamilies = [], customFamilies = []) {
-  const custom = (Array.isArray(customFamilies) ? customFamilies : []).filter(
-    (family) => family.enabled !== false,
-  );
-  const merged = [
-    ...(Array.isArray(defaultFamilies) ? defaultFamilies : []),
-    ...custom.map((family) => ({
-      ...family,
-      isSystem: false,
-    })),
-  ];
-  return merged
-    .filter((family) => family.enabled !== false)
-    .sort(
-      (a, b) =>
-        (a.sortOrder ?? 0) - (b.sortOrder ?? 0) ||
-        String(a.label || a.familyKey || "").localeCompare(
-          String(b.label || b.familyKey || ""),
-          "fr",
-        ),
-    )
-    .map((family) => ({
-      key: family.familyKey,
-      icon: INFRA_TYPE_ICONS[family.familyKey] || family.icon || "mdi:devices",
-      label: family.label || family.familyKey,
-    }));
 }
 export function buildDefaultEquipmentFamilyDraft() {
   return {

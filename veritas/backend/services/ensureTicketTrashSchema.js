@@ -30,12 +30,6 @@ async function refreshColumnState(client) {
   columnsReady = hasDeletedAt && hasIsDeleted;
   return columnsReady;
 }
-export function isTicketTrashSchemaReady() {
-  return columnsReady;
-}
-export function getTicketTrashSchemaFailure() {
-  return lastFailureMessage;
-}
 export async function ensureTicketTrashSchema({ allowAutoMigrate = true } = {}) {
   if (columnsReady)
     return {
@@ -101,9 +95,4 @@ export async function ensureTicketTrashSchema({ allowAutoMigrate = true } = {}) 
   } finally {
     client.release();
   }
-}
-export function resetTicketTrashSchemaCache() {
-  columnsReady = false;
-  migrationAttempted = false;
-  lastFailureMessage = "";
 }

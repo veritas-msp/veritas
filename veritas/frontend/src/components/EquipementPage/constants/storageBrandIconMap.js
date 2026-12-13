@@ -47,11 +47,11 @@ const STORAGE_SPECIFIC_ICON_MAP = {
     icon: "simple-icons:ovh",
   },
 };
-export const STORAGE_BRAND_ICON_MAP = {
+const STORAGE_BRAND_ICON_MAP = {
   ...SERVER_BRAND_ICON_MAP,
   ...STORAGE_SPECIFIC_ICON_MAP,
 };
-export function getStorageBrandIconDef(brandId) {
+function getStorageBrandIconDef(brandId) {
   return STORAGE_BRAND_ICON_MAP[brandId] || getServerBrandIconDef(brandId) || null;
 }
 function normalizeBrandLookup(value) {

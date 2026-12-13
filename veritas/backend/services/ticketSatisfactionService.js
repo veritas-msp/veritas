@@ -63,7 +63,7 @@ export async function getTicketSatisfaction(ticketId) {
   );
   return mapSatisfactionRow(result.rows[0] || null);
 }
-export async function getTicketSatisfactionsByTicketIds(ticketIds = []) {
+async function getTicketSatisfactionsByTicketIds(ticketIds = []) {
   if (!(await hasSatisfactionTable())) return new Map();
   const ids = [...new Set((ticketIds || []).filter(Boolean))];
   if (ids.length === 0) return new Map();

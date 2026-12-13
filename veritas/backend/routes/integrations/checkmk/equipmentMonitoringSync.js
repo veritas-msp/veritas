@@ -310,7 +310,7 @@ export function isServiceInDowntime(service) {
 }
 
 /** Checkmk scheduled downtime on the host itself (hosts.js and bulk merge set `inDowntime`). */
-export function isHostInDowntime(host) {
+function isHostInDowntime(host) {
   if (!host || typeof host !== "object") return false;
   if (host.inDowntime === true) return true;
   const depth = unwrapCheckmkValue(
@@ -759,7 +759,7 @@ function localDayKey(date) {
 /**
  * Day buckets of CheckMK events + notifications (warning / critical only) for a client.
  */
-export function buildCheckmkEvolutionSeries(monitoringRows, { days = 7 } = {}) {
+function buildCheckmkEvolutionSeries(monitoringRows, { days = 7 } = {}) {
   const sinceDays = Math.min(Math.max(Number(days) || 7, 1), 365);
   const buckets = [];
   const map = new Map();
@@ -855,7 +855,7 @@ function resolveInternalAuthHeaders(req) {
  * A failed sync of one host, with a code the admin logs turn into a cause and a fix:
  * host_not_found, checkmk_timeout, checkmk_unreachable, checkmk_error, not_mapped.
  */
-export class CheckmkSyncError extends Error {
+class CheckmkSyncError extends Error {
   constructor(code, message) {
     super(message);
     this.name = "CheckmkSyncError";

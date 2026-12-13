@@ -39,7 +39,7 @@ export function deriveVisibilityMatchMode(conditions = []) {
   if (joins.every((join) => join === "and")) return "all";
   return "mixed";
 }
-export function normalizeCondition(raw = {}, { index = 0, defaultJoin = "and" } = {}) {
+function normalizeCondition(raw = {}, { index = 0, defaultJoin = "and" } = {}) {
   const operator = CONDITION_OPERATORS.has(String(raw.operator || ""))
     ? String(raw.operator)
     : "equals";

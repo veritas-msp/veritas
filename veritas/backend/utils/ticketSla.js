@@ -27,7 +27,7 @@ function computeRemainingMs(nowMs, dueAtMs, settings) {
   }
   return businessMinutesBetween(nowMs, dueAtMs, settings) * 60 * 1000;
 }
-export const DEFAULT_SLA_BY_PRIORITY = {
+const DEFAULT_SLA_BY_PRIORITY = {
   urgent: {
     firstResponseHours: 1,
     resolutionHours: 4,
@@ -94,7 +94,7 @@ export function parseClientSla(contrat) {
     byPriority,
   };
 }
-export function getSlaHoursForPriority(clientSla, priority) {
+function getSlaHoursForPriority(clientSla, priority) {
   const key = normalizePriority(priority);
   if (clientSla?.enabled) {
     return clientSla.byPriority[key] || clientSla.byPriority.normal;
@@ -123,7 +123,7 @@ function isNewTicketStatus(status) {
   const key = normalizeTicketStatus(status);
   return key === "new" || key === "";
 }
-export function findFirstTakeoverAtFromHistory(statusHistory = []) {
+function findFirstTakeoverAtFromHistory(statusHistory = []) {
   const rows = Array.isArray(statusHistory) ? statusHistory : [];
   const match = rows
     .map((row) => ({
@@ -158,7 +158,7 @@ function applyTakeoverToSlaInfo(sla, takeoverAt, slaSettings) {
     resolutionDueAt: resolutionDueAt ? resolutionDueAt.toISOString() : null,
   };
 }
-export function buildSlaInfoForTicketSync({
+function buildSlaInfoForTicketSync({
   clientContrat,
   priority,
   createdAt = new Date(),
@@ -201,7 +201,7 @@ export async function buildSlaInfoForTicket({
     slaSettings: resolvedSettings,
   });
 }
-export function parseSlaInfo(raw) {
+function parseSlaInfo(raw) {
   return parseJsonObject(raw, {
     enabled: false,
   });
@@ -328,7 +328,7 @@ function isTicketClosed(status) {
   const normalized = normalizeTicketStatus(status);
   return normalized === "resolved" || normalized === "closed";
 }
-export function computeSlaDisplay(ticket, now = Date.now(), slaSettingsInput) {
+function computeSlaDisplay(ticket, now = Date.now(), slaSettingsInput) {
   const sla = parseSlaInfo(ticket?.sla_info);
   if (!sla.enabled) {
     return {

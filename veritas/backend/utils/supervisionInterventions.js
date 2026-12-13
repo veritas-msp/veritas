@@ -17,11 +17,11 @@ import {
   listSupervisionAlertsByInterventionIds,
 } from "./supervisionAlerts.js";
 
-export const INTERVENTION_STATUSES = ["open", "waiting", "closed"];
-export const FOLLOWUP_KINDS = ["task", "quote", "client_ticket", "watch"];
-export const FOLLOWUP_STATUSES = ["open", "done", "cancelled"];
+const INTERVENTION_STATUSES = ["open", "waiting", "closed"];
+const FOLLOWUP_KINDS = ["task", "quote", "client_ticket", "watch"];
+const FOLLOWUP_STATUSES = ["open", "done", "cancelled"];
 /** Une alerte qui revient dans ce délai rouvre l'intervention qui l'a traitée. */
-export const INTERVENTION_REOPEN_WINDOW_MS = 24 * 60 * 60 * 1000;
+const INTERVENTION_REOPEN_WINDOW_MS = 24 * 60 * 60 * 1000;
 const ACTIVE_ALERT_STATUSES = ["open", "acked", "linked"];
 
 function httpError(status, message) {
@@ -69,7 +69,7 @@ const INTERVENTION_SELECT = `
     LEFT JOIN v_b_users cls ON cls.id = i.closed_by
 `;
 
-export function mapIntervention(row) {
+function mapIntervention(row) {
   if (!row) return null;
   return {
     id: row.id,
@@ -137,7 +137,7 @@ const FOLLOWUP_SELECT = `
     LEFT JOIN v_b_supervision_alerts a ON a.id = f.alert_id
 `;
 
-export function mapFollowup(row) {
+function mapFollowup(row) {
   if (!row) return null;
   const dueAt = row.due_at || null;
   return {
@@ -200,7 +200,7 @@ async function getInterventionRow(db, id) {
   return result.rows[0] || null;
 }
 
-export async function getSupervisionIntervention(id) {
+async function getSupervisionIntervention(id) {
   await ensureSupervisionAlertsSchema();
   return mapIntervention(await getInterventionRow(pool, id));
 }
@@ -230,7 +230,7 @@ async function insertAlertEvent(db, { alertId, action, actorUserId, oldStatus, n
 }
 
 /** Intervention encore ouverte (ou en attente) sur cet équipement. */
-export async function findOpenInterventionForEquipment(db, equipmentId) {
+async function findOpenInterventionForEquipment(db, equipmentId) {
   const id = String(equipmentId || "").trim();
   if (!id) return null;
   const result = await db.query(
@@ -432,7 +432,7 @@ export async function mapInterventionsById(ids = []) {
   return new Map(list.map((item) => [String(item.id), item]));
 }
 
-export async function listInterventionEntries(interventionId) {
+async function listInterventionEntries(interventionId) {
   if (!isUuid(interventionId)) return [];
   const result = await pool.query(
     `SELECT e.*, ${userNameSql("u")} AS author_name

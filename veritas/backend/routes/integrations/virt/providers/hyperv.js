@@ -9,7 +9,7 @@ import { isAgentVersionOlderThan } from "../../../../utils/rmmAgentPackage.js";
 import { backupStatusOf } from "../shared.js";
 import { HYPERV_SCRIPT } from "./hypervScript.ps1.js";
 
-export const HYPERV_JOB_AUTHOR = "system:virt";
+const HYPERV_JOB_AUTHOR = "system:virt";
 const MIN_AGENT_VERSION = "1.2.0";
 /** An agent that has not reported for this long is offline. */
 const AGENT_OFFLINE_MS = 15 * 60_000;

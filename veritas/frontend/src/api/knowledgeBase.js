@@ -35,27 +35,10 @@ export async function fetchKnowledgeArticle(id) {
   return data.article;
 }
 
-export async function createKnowledgeArticle(payload = {}) {
-  const response = await fetch(BASE, {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  const data = await handleJsonResponse(response, "Error creating article.");
-  return data.article;
-}
-
 export async function fetchKnowledgeArticleRevision(id, revisionId) {
   const response = await fetch(`${BASE}/${id}/revisions/${revisionId}`, { credentials: "include" });
   const data = await handleJsonResponse(response, "Error loading revision.");
   return data.revision;
-}
-
-export async function fetchKnowledgeSearchMisses() {
-  const response = await fetch(`${BASE}/insights/search-misses`, { credentials: "include" });
-  const data = await handleJsonResponse(response, "Error loading search insights.");
-  return Array.isArray(data?.misses) ? data.misses : [];
 }
 
 export async function updateKnowledgeArticle(id, payload) {
@@ -127,42 +110,6 @@ export async function restoreKnowledgeArticleRevision(id, revisionId) {
   return data;
 }
 
-export async function deleteKnowledgeArticle(id) {
-  const response = await fetch(`${BASE}/${id}`, {
-    method: "DELETE",
-    credentials: "include",
-  });
-  await handleJsonResponse(response, "Error deleting article.");
-}
-
-export async function deleteKnowledgeArticles(ids) {
-  const response = await fetch(`${BASE}/bulk-delete`, {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ids }),
-  });
-  return handleJsonResponse(response, "Error deleting articles.");
-}
-
-export async function restoreKnowledgeArticleFromTrash(id) {
-  const response = await fetch(`${BASE}/${id}/restore`, {
-    method: "POST",
-    credentials: "include",
-  });
-  return handleJsonResponse(response, "Error restoring article.");
-}
-
-export async function restoreKnowledgeArticlesFromTrash(ids) {
-  const response = await fetch(`${BASE}/bulk-restore`, {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ids }),
-  });
-  return handleJsonResponse(response, "Error restoring articles.");
-}
-
 export async function permanentlyDeleteKnowledgeArticle(id) {
   const response = await fetch(`${BASE}/${id}/permanent`, {
     method: "DELETE",
@@ -171,46 +118,7 @@ export async function permanentlyDeleteKnowledgeArticle(id) {
   await handleJsonResponse(response, "Error permanently deleting article.");
 }
 
-export async function permanentlyDeleteKnowledgeArticles(ids) {
-  const response = await fetch(`${BASE}/bulk-purge`, {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ids }),
-  });
-  return handleJsonResponse(response, "Error permanently deleting articles.");
-}
-
-export async function moveKnowledgeArticles(ids, folderId) {
-  const response = await fetch(`${BASE}/bulk-move`, {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ids, folderId: folderId || null }),
-  });
-  return handleJsonResponse(response, "Error moving articles.");
-}
-
-export async function reorderKnowledgeArticles(folderId, orderedIds) {
-  const response = await fetch(`${BASE}/reorder`, {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ folderId: folderId || null, orderedIds }),
-  });
-  return handleJsonResponse(response, "Error reordering articles.");
-}
-
 const FOLDERS_BASE = `${API_BASE_URL}/knowledge-folders`;
-
-export async function fetchKnowledgeFolders() {
-  const response = await fetch(FOLDERS_BASE, { credentials: "include" });
-  const data = await handleJsonResponse(response, "Error loading folders.");
-  return {
-    folders: Array.isArray(data?.folders) ? data.folders : [],
-    tree: Array.isArray(data?.tree) ? data.tree : [],
-  };
-}
 
 export async function fetchKnowledgeFolder(id) {
   const response = await fetch(`${FOLDERS_BASE}/${id}`, { credentials: "include" });
@@ -256,44 +164,6 @@ export async function deleteKnowledgeFolder(id) {
     credentials: "include",
   });
   await handleJsonResponse(response, "Error deleting folder.");
-}
-
-const CATEGORIES_BASE = `${API_BASE_URL}/knowledge-categories`;
-
-export async function fetchKnowledgeCategories() {
-  const response = await fetch(CATEGORIES_BASE, { credentials: "include" });
-  const data = await handleJsonResponse(response, "Error loading categories.");
-  return Array.isArray(data?.categories) ? data.categories : [];
-}
-
-export async function createKnowledgeCategory(name) {
-  const response = await fetch(CATEGORIES_BASE, {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name }),
-  });
-  const data = await handleJsonResponse(response, "Error creating category.");
-  return data.category;
-}
-
-export async function updateKnowledgeCategory(id, name) {
-  const response = await fetch(`${CATEGORIES_BASE}/${id}`, {
-    method: "PATCH",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name }),
-  });
-  const data = await handleJsonResponse(response, "Error saving category.");
-  return data.category;
-}
-
-export async function deleteKnowledgeCategory(id) {
-  const response = await fetch(`${CATEGORIES_BASE}/${id}`, {
-    method: "DELETE",
-    credentials: "include",
-  });
-  await handleJsonResponse(response, "Error deleting category.");
 }
 
 const EMOJIS_BASE = `${API_BASE_URL}/knowledge-emojis`;

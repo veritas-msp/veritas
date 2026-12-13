@@ -1,4 +1,4 @@
-export interface BackupsCopy {
+interface BackupsCopy {
   title: string;
   description: string;
   lastRun: string;

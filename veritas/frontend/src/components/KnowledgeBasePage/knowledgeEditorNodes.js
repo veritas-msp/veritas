@@ -74,7 +74,7 @@ export const Callout = Node.create({
   },
 });
 
-export const ToggleBlock = Node.create({
+const ToggleBlock = Node.create({
   name: "toggleBlock",
   group: "block",
   content: "block+",
@@ -127,7 +127,7 @@ export const ToggleBlock = Node.create({
   },
 });
 
-export const VideoEmbed = Node.create({
+const VideoEmbed = Node.create({
   name: "videoEmbed",
   group: "block",
   atom: true,
@@ -218,7 +218,7 @@ function PdfEmbedView({ node, selected }) {
   );
 }
 
-export const PdfEmbed = Node.create({
+const PdfEmbed = Node.create({
   name: "pdfEmbed",
   group: "block",
   atom: true,
@@ -274,7 +274,7 @@ export const PdfEmbed = Node.create({
   },
 });
 
-export const Attachment = Node.create({
+const Attachment = Node.create({
   name: "attachment",
   group: "block",
   atom: true,
@@ -312,7 +312,7 @@ export const Attachment = Node.create({
   },
 });
 
-export const MathBlock = Node.create({
+const MathBlock = Node.create({
   name: "mathBlock",
   group: "block",
   atom: true,
@@ -347,7 +347,7 @@ export const MathBlock = Node.create({
   },
 });
 
-export const PageBreak = Node.create({
+const PageBreak = Node.create({
   name: "pageBreak",
   group: "block",
   atom: true,
@@ -368,7 +368,7 @@ export const PageBreak = Node.create({
   },
 });
 
-export const CustomEmoji = Node.create({
+const CustomEmoji = Node.create({
   name: "customEmoji",
   group: "inline",
   inline: true,

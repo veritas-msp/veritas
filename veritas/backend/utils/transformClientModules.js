@@ -540,16 +540,3 @@ export function transformClientModulesToFrontend(rawData, options = {}) {
     equipements,
   };
 }
-export function countHardwareEquipment(equipements = {}) {
-  return {
-    Internet: Array.isArray(equipements.Internet) ? equipements.Internet.length : 0,
-    Firewalls: Array.isArray(equipements.Firewalls) ? equipements.Firewalls.length : 0,
-    Serveurs: Array.isArray(equipements.Serveurs) ? equipements.Serveurs.length : 0,
-    Stockage: Array.isArray(equipements.NAS) ? equipements.NAS.length : 0,
-    Switch: Array.isArray(equipements.Switch) ? equipements.Switch.length : 0,
-    BorneWifi: Array.isArray(equipements.BorneWifi) ? equipements.BorneWifi.length : 0,
-    Alimentation: Array.isArray(equipements.Alimentation) ? equipements.Alimentation.length : 0,
-    Routeur: Array.isArray(equipements.Routeur) ? equipements.Routeur.length : 0,
-    TOIP: Array.isArray(equipements.TOIP) ? equipements.TOIP.length : 0,
-  };
-}

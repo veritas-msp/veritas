@@ -1008,7 +1008,7 @@ async function getTicketById(ticketId) {
  * ("[WhatsApp] Camille — 33612345678"): such comments have no Veritas user, and must not
  * show up as written by an agent.
  */
-export function whatsappCommentAuthor(content) {
+function whatsappCommentAuthor(content) {
   const firstLine = String(content || "")
     .trim()
     .split("\n")[0];

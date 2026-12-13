@@ -20,7 +20,7 @@ function isLegacySalesTicket(type, category) {
   );
 }
 
-export function isSalesTicketType(type) {
+function isSalesTicketType(type) {
   return SALES_TYPES.has(normalizeType(type));
 }
 
@@ -35,7 +35,7 @@ export function isSalesTicket(ticketOrType, category) {
   return isLegacySalesTicket(ticketOrType, category);
 }
 
-export function isPrestationTicket(ticket) {
+function isPrestationTicket(ticket) {
   const type = normalizeType(ticket?.type);
   if (type === "prestation") return true;
   return (
@@ -44,7 +44,7 @@ export function isPrestationTicket(ticket) {
   );
 }
 
-export function isInstallationTicket(ticket) {
+function isInstallationTicket(ticket) {
   const type = normalizeType(ticket?.type);
   if (type === "installation") return true;
   return (
@@ -54,7 +54,7 @@ export function isInstallationTicket(ticket) {
 }
 
 /** Auto keys look like checkbox_sni5 / textarea_ulwn — strip type prefix for display fallback. */
-export function humanizeSalesFieldKey(key) {
+function humanizeSalesFieldKey(key) {
   const raw = String(key || "").trim();
   if (!raw) return "";
   return (

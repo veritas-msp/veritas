@@ -1,8 +1,5 @@
-export const MONITORING_REPORT_LEAVE_MESSAGE =
-  "Important : tant que vous n’enregistrez pas le rapport, quitter cette page, changer d’onglet ou recharger fera perdre toute la progression. Voulez-vous vraiment quitter ?";
-
 /** Active when Documents → État de supervision (or legacy monitoring) builder is open. */
-export function isMonitoringReportBuilderActive(builderType, builderClient) {
+function isMonitoringReportBuilderActive(builderType, builderClient) {
   return (builderType === "monitoring" || builderType === "supervision-etat") && !!builderClient;
 }
 

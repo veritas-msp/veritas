@@ -201,8 +201,7 @@ export const NOTIFICATION_CHANNEL_OPTIONS = [
     comingSoon: true,
   },
 ];
-export const RUNTIME_NOTIFICATION_CHANNELS = new Set(["mail", "webhook"]);
-export const IN_APP_KEY_BY_EVENT = {
+const IN_APP_KEY_BY_EVENT = {
   "tickets.created": "ticket_created",
   "tickets.updated": "ticket_updated",
   "tickets.resolved": "ticket_resolved",
@@ -213,7 +212,7 @@ export const IN_APP_KEY_BY_EVENT = {
   "tickets.validation_requested": "ticket_validation_requested",
   "tickets.validation_responded": "ticket_validation_responded",
 };
-export const WIRED_DISPATCH_EVENTS = new Set([
+const WIRED_DISPATCH_EVENTS = new Set([
   "tickets.created",
   "tickets.updated",
   "tickets.resolved",
@@ -361,9 +360,4 @@ export function buildDefaultNotificationEvent() {
     teamsThemeColor: "#13BA8E",
     enabled: true,
   };
-}
-export function describeNotificationEvent(draft = {}) {
-  const source = getSourceOption(draft.source);
-  const element = getElementOption(source.key, draft.element);
-  return `${source.label} · ${element.label}`;
 }

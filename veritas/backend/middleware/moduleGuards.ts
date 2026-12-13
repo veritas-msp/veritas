@@ -81,7 +81,7 @@ const SETTINGS_DB = ["admin_panel.general", "admin_panel.maintenance"];
 
 /** Longest prefix wins. */
 /** Permission keys allowed to read / write a prefix; null = any signed-in collaborator. */
-export interface ModuleGuard {
+interface ModuleGuard {
   read: readonly string[] | null;
   write: readonly string[] | null;
 }

@@ -1,5 +1,4 @@
 import { createLocaleGetter, interpolate } from "../../i18n/translate";
-const AVAILABILITY_KEYS = ["active", "expired", "exhausted", "revoked", "deletion_requested"];
 const VAULT_SECRETS_COPY = {
   fr: {
     availability: {
@@ -497,12 +496,5 @@ export function getVaultSecretAvailabilityLabel(availability, locale) {
   const labels = getVaultSecretsCopy(locale).availability;
   const key = String(availability || "").toLowerCase();
   return labels[key] || availability || "-";
-}
-export function getVaultSecretAvailabilityLabels(locale) {
-  const labels = getVaultSecretsCopy(locale).availability;
-  return AVAILABILITY_KEYS.reduce((acc, key) => {
-    acc[key] = labels[key];
-    return acc;
-  }, {});
 }
 export { interpolate };

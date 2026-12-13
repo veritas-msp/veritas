@@ -15,7 +15,7 @@ import {
   reconcileIntegrationAlerts,
 } from "./reconcile.js";
 
-export const MAILINBLACK_PREFIX = "mib:";
+const MAILINBLACK_PREFIX = "mib:";
 const SOURCE = "mailinblack";
 const FAMILY = "antispam";
 const STALE_MINUTES = 3 * 24 * 60;
@@ -98,7 +98,7 @@ function solutionsOf(row) {
   );
 }
 
-export async function listMailinblackTargets() {
+async function listMailinblackTargets() {
   const configured =
     (await isIntegrationConfigured("INTEGRATION_MAILINBLACK_ENABLED", ["MAILINBLACK_API_KEY"])) ||
     (await pool
@@ -131,7 +131,7 @@ export async function listMailinblackTargets() {
   return [...byClient.values()];
 }
 
-export async function reconcileMailinblackTarget(target) {
+async function reconcileMailinblackTarget(target) {
   const desired = [];
   const scopes = [];
   for (const c of target.customers) {

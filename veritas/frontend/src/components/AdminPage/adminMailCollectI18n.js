@@ -1,5 +1,5 @@
 import { createLocaleGetter, interpolate } from "../../i18n/translate";
-import { COLLECTOR_FORM_SECTIONS, COLLECTOR_PROVIDER_PRESETS } from "./collectorConstants";
+import { COLLECTOR_PROVIDER_PRESETS } from "./collectorConstants";
 import { INGESTION_RULE_FORM_SECTIONS, RULE_ACTION_OPTIONS } from "./ingestionRuleConstants";
 import {
   MAIL_CRITERION_FIELD_OPTIONS,
@@ -3271,13 +3271,6 @@ export function getLocalizedCollectorProviders(copy) {
     connectionTitle: copy.providers[provider.key]?.connectionTitle ?? provider.connectionTitle,
     connectionDescription:
       copy.providers[provider.key]?.connectionDescription ?? provider.connectionDescription,
-  }));
-}
-export function getLocalizedCollectorFormSections(copy) {
-  return COLLECTOR_FORM_SECTIONS.map((section) => ({
-    ...section,
-    label: copy.collectorFormSections[section.id]?.label ?? section.label,
-    description: copy.collectorFormSections[section.id]?.description ?? section.description,
   }));
 }
 export function getLocalizedIngestionRuleFormSections(copy) {

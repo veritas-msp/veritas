@@ -3,7 +3,7 @@ const BACKEND_BASE_URL = String(API_BASE_URL || "").replace(/\/api\/?$/, "");
 export const LOGIN_SIDES = ["agent", "client"];
 export const LOGIN_BRANDING_MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
 
-export const LOGIN_FONT_FAMILIES = {
+const LOGIN_FONT_FAMILIES = {
   default: 'ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
   geometric: '"Avenir Next", "Segoe UI", "Trebuchet MS", sans-serif',
   humanist: 'Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif',
@@ -92,7 +92,7 @@ export const DEFAULT_SIDE_COLORS = {
 };
 
 /** Empty = use hints/defaults. Whitespace-only = intentional blank (kept as a single space). */
-export function serializeTextField(value) {
+function serializeTextField(value) {
   const raw = String(value ?? "");
   if (raw.length > 0 && raw.trim() === "") return " ";
   return raw.trim();
@@ -103,7 +103,7 @@ export function resolveBrandingText(value, fallback) {
   return String(value).trim();
 }
 /** Optional text: unset ("") → null (use UI default), whitespace → "" (intentional blank). */
-export function resolveOptionalBrandingText(value) {
+function resolveOptionalBrandingText(value) {
   if (value == null || value === "") return null;
   return String(value).trim();
 }

@@ -2,14 +2,6 @@ import {
   deleteClientOffice365Credentials,
   unwrapOffice365CredentialsList,
 } from "../../api/clientOffice365";
-export function isMicrosoftTenantConfigured(client, credentials = null) {
-  if (credentials?.tenantId && credentials?.clientIdAzure) return true;
-  const list = listConfiguredMicrosoftTenants(client);
-  if (list.length > 0) return true;
-  return Boolean(
-    client?.has_azure_credentials || client?.hasAzureCredentials || client?.azureHasCredentials,
-  );
-}
 export function normalizeMicrosoftTenantCredentials(credentials) {
   if (!credentials) return null;
   const id = credentials.id ?? credentials.credentialId ?? credentials.azureCredentialId ?? null;

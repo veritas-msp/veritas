@@ -286,7 +286,7 @@ export function findCollectorProviderPreset(collector = {}) {
   );
   return fuzzy || imapPresets[0];
 }
-export function normalizeCollectorStats(stats) {
+function normalizeCollectorStats(stats) {
   return {
     collected: Math.max(0, Number(stats?.collected) || 0),
     validated: Math.max(0, Number(stats?.validated) || 0),
@@ -295,7 +295,7 @@ export function normalizeCollectorStats(stats) {
 }
 const COLLECTOR_VERIFICATION_STATS_REGEX =
   /(\d+) mail\(s\) inspecté\(s\), (\d+) rattaché\(s\), (\d+) ignoré\(s\)/;
-export function parseCollectorStatsFromLogs(logs = []) {
+function parseCollectorStatsFromLogs(logs = []) {
   let collected = 0;
   let validated = 0;
   let ignored = 0;

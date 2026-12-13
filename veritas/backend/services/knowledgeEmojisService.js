@@ -15,7 +15,7 @@ export function ensureKnowledgeEmojisDir() {
   }
 }
 
-export function normalizeEmojiName(raw) {
+function normalizeEmojiName(raw) {
   let name = String(raw || "")
     .trim()
     .toLowerCase();
@@ -26,7 +26,7 @@ export function normalizeEmojiName(raw) {
   return name;
 }
 
-export function isValidEmojiName(name) {
+function isValidEmojiName(name) {
   return NAME_RE.test(String(name || ""));
 }
 
@@ -72,30 +72,6 @@ export async function listKnowledgeEmojis() {
       ORDER BY lower(name) ASC`,
   );
   return rows.map(mapEmojiRow);
-}
-
-export async function getKnowledgeEmoji(id) {
-  await ensureKnowledgeArticlesSchema();
-  const { rows } = await pool.query(
-    `SELECT id, name, file_name, stored_name, mime_type, created_by, created_at, updated_at
-       FROM v_b_knowledge_emojis
-      WHERE id = $1`,
-    [id],
-  );
-  return mapEmojiRow(rows[0]);
-}
-
-export async function getKnowledgeEmojiByName(name) {
-  await ensureKnowledgeArticlesSchema();
-  const normalized = normalizeEmojiName(name);
-  if (!isValidEmojiName(normalized)) return null;
-  const { rows } = await pool.query(
-    `SELECT id, name, file_name, stored_name, mime_type, created_by, created_at, updated_at
-       FROM v_b_knowledge_emojis
-      WHERE lower(name) = lower($1)`,
-    [normalized],
-  );
-  return mapEmojiRow(rows[0]);
 }
 
 export async function getKnowledgeEmojiFile(id) {

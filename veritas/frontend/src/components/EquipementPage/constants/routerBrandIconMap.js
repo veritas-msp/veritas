@@ -32,7 +32,7 @@ function normalizeBrandLookup(value) {
     .toLowerCase()
     .replace(/[\s_-]+/g, "");
 }
-export function resolveRouterBrandId(manufacturer) {
+function resolveRouterBrandId(manufacturer) {
   const raw = String(manufacturer || "").trim();
   if (!raw) return null;
   if (ROUTER_BRAND_ICON_MAP[raw]) return raw;

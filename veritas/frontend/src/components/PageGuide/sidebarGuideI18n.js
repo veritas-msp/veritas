@@ -204,7 +204,7 @@ const SIDEBAR_GUIDE_COPY = {
     },
   },
 };
-export function getSidebarGuideCopy(locale) {
+function getSidebarGuideCopy(locale) {
   return pickLocaleMessages(SIDEBAR_GUIDE_COPY, locale);
 }
 export function buildSidebarGuideSteps({

@@ -210,7 +210,7 @@ export function buildCampaignSnapshotInsertPayload(stats) {
   };
 }
 
-export function parseSnapshotData(snap) {
+function parseSnapshotData(snap) {
   if (!snap) return null;
   try {
     const data =

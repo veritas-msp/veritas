@@ -17,12 +17,6 @@ export async function fetchReportTemplates({ all = false } = {}) {
   return Array.isArray(data.templates) ? data.templates : [];
 }
 
-export async function fetchReportTemplate(id) {
-  const res = await fetch(`${BASE}/${encodeURIComponent(id)}`, { credentials: "include" });
-  const data = await handleJson(res);
-  return data.template || null;
-}
-
 export async function createReportTemplate(payload) {
   const res = await fetch(BASE, {
     method: "POST",
@@ -43,16 +37,6 @@ export async function updateReportTemplate(id, payload) {
   });
   const data = await handleJson(res);
   return data.template;
-}
-
-export async function reorderReportTemplates(ids) {
-  const res = await fetch(`${BASE}/order`, {
-    method: "PATCH",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ids }),
-  });
-  return handleJson(res);
 }
 
 export async function deleteReportTemplate(id) {

@@ -38,7 +38,7 @@ function contactAlreadyHasEmail(contact, email) {
   );
 }
 
-export async function linkRequesterEmailToContact(contact, email) {
+async function linkRequesterEmailToContact(contact, email) {
   const trimmedEmail = String(email || "").trim();
   if (!contact?.id || !trimmedEmail) {
     throw new Error("Missing contact or email");

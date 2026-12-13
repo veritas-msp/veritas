@@ -40,7 +40,7 @@ const ALERT_REOPEN_COOLDOWN_MS = 5 * 60 * 1000;
  * Période d'observation : l'outil ne signale plus le problème, l'alerte passe « en
  * observation » et ne se résout qu'après ce délai sans rechute (anti-clignotement).
  */
-export const ALERT_OBSERVATION_MS = (() => {
+const ALERT_OBSERVATION_MS = (() => {
   const minutes = Number(process.env.SUPERVISION_OBSERVATION_MINUTES);
   return (Number.isFinite(minutes) && minutes >= 0 ? minutes : 10) * 60 * 1000;
 })();
@@ -56,17 +56,9 @@ const CRITERION_LABEL_BY_KEY = new Map(SUPERVISION_ALERT_CRITERIA.map((c) => [c.
 const INTEGRATION_STALE_MS = 2 * 60 * 60 * 1000;
 
 /** Préfixes des alertes tenues par une synchro d'intégration (Proxmox, virtualisation, sources tierces). */
-export const INTEGRATION_QUEUE_PREFIXES = [
-  "pve:",
-  "virt:",
-  "bd:",
-  "hycu:",
-  "unifi:",
-  "mib:",
-  "ovh:",
-];
+const INTEGRATION_QUEUE_PREFIXES = ["pve:", "virt:", "bd:", "hycu:", "unifi:", "mib:", "ovh:"];
 
-export function isIntegrationQueueItemId(queueItemId) {
+function isIntegrationQueueItemId(queueItemId) {
   const id = String(queueItemId || "");
   return INTEGRATION_QUEUE_PREFIXES.some((prefix) => id.startsWith(prefix));
 }
@@ -125,7 +117,7 @@ function criterionDisplayLabel(criterionKey) {
 }
 
 /** Corrige les titres mangled persistés (expirede / Since le / Maintenance license…). */
-export function sanitizeSupervisionAlertTitle(raw) {
+function sanitizeSupervisionAlertTitle(raw) {
   let t = String(raw || "").trim();
   if (!t) return t;
   t = t.replace(/\bexpirede\b/gi, "expirée");
@@ -367,7 +359,7 @@ function isRetiredCentreAlert(alert) {
 }
 
 /** Ferme les alertes dont le critère a été retiré du catalogue (ex. missing_ip). */
-export async function autoResolveRetiredSupervisionAlerts(alerts = []) {
+async function autoResolveRetiredSupervisionAlerts(alerts = []) {
   const ids = (Array.isArray(alerts) ? alerts : [])
     .filter(isRetiredCentreAlert)
     .map((a) => a.queueItemId)
@@ -462,7 +454,7 @@ function emaSettingsFromRow(row) {
   };
 }
 
-export async function enrichSupervisionAlertsLiveContext(alerts = []) {
+async function enrichSupervisionAlertsLiveContext(alerts = []) {
   const list = Array.isArray(alerts) ? alerts.filter(Boolean) : [];
   if (!list.length) return list;
 
@@ -637,7 +629,7 @@ export async function enrichSupervisionAlertsLiveContext(alerts = []) {
   });
 }
 
-export async function getSupervisionAlertById(alertId) {
+async function getSupervisionAlertById(alertId) {
   await ensureSupervisionAlertsSchema();
   const id = String(alertId || "").trim();
   if (!isUuid(id)) return null;
@@ -1902,7 +1894,6 @@ export async function upsertAndActOnSupervisionAlert({
 // Flux temps réel : voir supervisionAlertStream.js (réexporté pour les appelants existants).
 export {
   addSupervisionAlertStreamClient,
-  broadcastSupervisionAlertHeartbeat,
   broadcastSupervisionAlertUpdate,
   removeSupervisionAlertStreamClient,
 } from "./supervisionAlertStream.js";

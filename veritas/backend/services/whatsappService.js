@@ -122,10 +122,10 @@ const AUDIO_EXTENSIONS = new Set([".mp3", ".mpeg", ".ogg", ".opus", ".aac", ".am
 fs.mkdirSync(TICKET_UPLOAD_DIR, {
   recursive: true,
 });
-export function normalizeWaPhone(phone) {
+function normalizeWaPhone(phone) {
   return String(phone || "").replace(/\D/g, "");
 }
-export function stripHtmlToText(value) {
+function stripHtmlToText(value) {
   return String(value || "")
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/p>/gi, "\n")
@@ -596,13 +596,7 @@ async function downloadAndAttachWhatsAppMedia({ ticketId, commentId, media, conf
     fileName,
   });
 }
-export async function processInboundWhatsAppMessage({
-  waPhone,
-  contactName,
-  text,
-  waMessageId,
-  message,
-}) {
+async function processInboundWhatsAppMessage({ waPhone, contactName, text, waMessageId, message }) {
   const config = await getWhatsAppConfig();
   if (!config.enabled)
     return {
@@ -749,7 +743,7 @@ async function postWhatsAppMessagePayload(config, payload) {
   }
   return data;
 }
-export async function sendWhatsAppText({ to, text }) {
+async function sendWhatsAppText({ to, text }) {
   const config = await getWhatsAppConfig();
   if (!config.enabled) {
     throw new Error("WhatsApp integration is inactive or not configured.");
@@ -873,7 +867,7 @@ async function sendWhatsAppMediaMessage({ to, buffer, mimeType, filename, captio
     },
   });
 }
-export async function getWhatsAppPhoneForTicket(ticketId) {
+async function getWhatsAppPhoneForTicket(ticketId) {
   const result = await pool.query(
     "SELECT wa_phone FROM v_b_whatsapp_conversations WHERE ticket_id = $1 LIMIT 1",
     [ticketId],

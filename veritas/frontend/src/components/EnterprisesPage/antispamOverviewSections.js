@@ -1,13 +1,3 @@
-export const ANTISPAM_OVERVIEW_GROUPS = [
-  {
-    id: "core",
-    label: "Vue d’ensemble",
-  },
-  {
-    id: "admin",
-    label: "Administration",
-  },
-];
 export const ANTISPAM_OVERVIEW_SECTIONS = [
   {
     id: "overview",

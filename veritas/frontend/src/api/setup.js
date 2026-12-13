@@ -47,15 +47,6 @@ export async function getSetupMigrationProgress() {
   const res = await fetch(`${API_BASE_URL}/setup/migrations/pending`);
   return parseJson(res);
 }
-export async function runSetupMigrations() {
-  const res = await fetch(`${API_BASE_URL}/setup/migrate`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-  return parseJson(res);
-}
 export async function runSetupMigrationStep() {
   const res = await fetch(`${API_BASE_URL}/setup/migrate?stepByStep=1`, {
     method: "POST",

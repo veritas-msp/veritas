@@ -137,19 +137,11 @@ export async function ensureKnowledgeUploadsDir() {
   }
 }
 
-export function agentAssetUrl(articleId, assetId) {
+function agentAssetUrl(articleId, assetId) {
   return `/api/knowledge-articles/${articleId}/assets/${assetId}`;
 }
 
-export function portalAssetUrl(articleId, assetId) {
-  return `/api/client-portal/knowledge-base/${articleId}/assets/${assetId}`;
-}
-
-export function publicAssetUrl(token, assetId) {
-  return `/api/public/knowledge/${encodeURIComponent(token)}/assets/${assetId}`;
-}
-
-export function rewriteAssetUrls(html, articleId, toPortal) {
+function rewriteAssetUrls(html, articleId, toPortal) {
   const from = toPortal
     ? `/api/knowledge-articles/${articleId}/assets/`
     : `/api/client-portal/knowledge-base/${articleId}/assets/`;
@@ -161,7 +153,7 @@ export function rewriteAssetUrls(html, articleId, toPortal) {
     .join(to);
 }
 
-export function rewriteAssetUrlsToPublic(html, articleId, token) {
+function rewriteAssetUrlsToPublic(html, articleId, token) {
   const to = `/api/public/knowledge/${encodeURIComponent(token)}/assets/`;
   return String(html || "")
     .split(`/api/knowledge-articles/${articleId}/assets/`)
@@ -258,7 +250,7 @@ function mapTagRows(rows) {
   return rows.map((row) => ({ id: row.id, label: row.label || "", color: row.color || null }));
 }
 
-export async function listArticleAudience(articleId) {
+async function listArticleAudience(articleId) {
   const [clients, contacts, clientTags, contactTags] = await Promise.all([
     pool.query(
       `SELECT c.id, c.name
@@ -315,7 +307,7 @@ export async function listArticleAudience(articleId) {
   };
 }
 
-export async function replaceArticleAudience(
+async function replaceArticleAudience(
   articleId,
   clientIds,
   contactIds,
@@ -774,7 +766,7 @@ export async function restoreKnowledgeArticleRevision(articleId, revisionId, edi
   });
 }
 
-export async function trashKnowledgeArticle(articleId, deletedByUserId = null) {
+async function trashKnowledgeArticle(articleId, deletedByUserId = null) {
   await ensureKnowledgeArticlesSchema();
   const { rows } = await pool.query(
     `UPDATE v_b_knowledge_articles
@@ -789,7 +781,7 @@ export async function trashKnowledgeArticle(articleId, deletedByUserId = null) {
   return Boolean(rows[0]);
 }
 
-export async function trashKnowledgeArticles(ids, deletedByUserId = null) {
+async function trashKnowledgeArticles(ids, deletedByUserId = null) {
   const unique = uniqueIds(ids, false).filter((id) =>
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id),
   );
@@ -976,7 +968,7 @@ export async function reorderKnowledgeArticles(folderId, orderedIds) {
   }
 }
 
-export function portalVisibilitySql(clientAlias = "a") {
+function portalVisibilitySql(clientAlias = "a") {
   return `(
     ${clientAlias}.visible_to_all_clients = TRUE
     OR ${clientAlias}.visible_to_all_contacts = TRUE

@@ -2,7 +2,7 @@
 export const MAILINBLACK_PARTNER_API_URL = "https://partner.mailinblack.com";
 
 /** Dedicated tenants live under app.mailinblack.com/mibc-{region}-{nn}. */
-export const MAILINBLACK_APP_BASE = "https://app.mailinblack.com";
+const MAILINBLACK_APP_BASE = "https://app.mailinblack.com";
 
 /** Common instance regions (SMTP docs also reference mibc-en-XX). */
 export const MAILINBLACK_INSTANCE_REGIONS = [

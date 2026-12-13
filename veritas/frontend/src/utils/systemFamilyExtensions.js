@@ -1,4 +1,4 @@
-export const SYSTEM_FAMILY_KEYS = [
+const SYSTEM_FAMILY_KEYS = [
   "Internet",
   "Firewalls",
   "Routeur",

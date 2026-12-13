@@ -1,4 +1,4 @@
-export const PLANNING_AGENT_PALETTE = [
+const PLANNING_AGENT_PALETTE = [
   "#2563eb",
   "#7c3aed",
   "#c026d3",

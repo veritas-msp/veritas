@@ -1,6 +1,6 @@
 import moment from "moment";
 export const WEEK_HOUR_START = 8;
-export const WEEK_HOUR_END = 18;
+const WEEK_HOUR_END = 18;
 export const WEEK_HOURS_PER_DAY = WEEK_HOUR_END - WEEK_HOUR_START;
 export const WEEK_DAY_COUNT = 7;
 export const WEEK_TOTAL_MINUTES = WEEK_DAY_COUNT * WEEK_HOURS_PER_DAY * 60;
@@ -12,7 +12,7 @@ export function getWeekRange(currentDate) {
     weekEnd,
   };
 }
-export function isAllDayPlanningEvent(event) {
+function isAllDayPlanningEvent(event) {
   if (event.schedule?.allDay === true) return true;
   if (event.schedule?.allDay === false) return false;
   if (!event.start || !event.end) return false;
@@ -25,7 +25,7 @@ export function isAllDayPlanningEvent(event) {
       end.diff(start, "hours") >= 23)
   );
 }
-export function getEventAgentIds(event) {
+function getEventAgentIds(event) {
   if (Array.isArray(event.assignedUserIds) && event.assignedUserIds.length > 0) {
     return event.assignedUserIds.map((id) => String(id)).filter(Boolean);
   }
@@ -81,13 +81,13 @@ function clipAllDaySegment(event, weekStart, weekEnd) {
     isAllDay: true,
   };
 }
-export function buildWeekSegment(event, weekStart, weekEnd) {
+function buildWeekSegment(event, weekStart, weekEnd) {
   if (isAllDayPlanningEvent(event)) {
     return clipAllDaySegment(event, weekStart, weekEnd);
   }
   return clipTimedSegment(event, weekStart, weekEnd);
 }
-export function assignLanes(segments) {
+function assignLanes(segments) {
   const sorted = [...segments].sort((a, b) => a.startMin - b.startMin || b.endMin - a.endMin);
   const laneEnds = [];
   sorted.forEach((segment) => {
@@ -104,7 +104,7 @@ export function assignLanes(segments) {
     laneCount: Math.max(1, laneEnds.length),
   };
 }
-export function assignAllDayLanes(segments) {
+function assignAllDayLanes(segments) {
   const sorted = [...segments].sort((a, b) => a.startDay - b.startDay || a.endDay - b.endDay);
   const laneEnds = [];
   sorted.forEach((segment) => {
@@ -172,7 +172,7 @@ export function weekResizeBoundsToPercentStyle(variant, startBound, endBound) {
     endMin: endBound,
   });
 }
-export function weekGridMinutesToDate(weekStart, totalMinutes) {
+function weekGridMinutesToDate(weekStart, totalMinutes) {
   const dayCapacity = WEEK_HOURS_PER_DAY * 60;
   const clamped = Math.max(0, Math.min(WEEK_TOTAL_MINUTES, totalMinutes));
   const dayIndex = Math.floor(clamped / dayCapacity);

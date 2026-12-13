@@ -1,7 +1,7 @@
 import moment from "moment";
 import { fetchClientsList, fetchClientModules } from "../../api/clients";
 /** Clés modules (FR) + alias UI (EN) — aligné sur equipements client / COMMUNITY_HARDWARE_FAMILIES. */
-export const INFRASTRUCTURE_TYPES = [
+const INFRASTRUCTURE_TYPES = [
   "Serveurs",
   "Servers",
   "Server",
@@ -28,14 +28,14 @@ export const INFRASTRUCTURE_TYPES = [
   "Cameras",
   "Camera",
 ];
-export const CYBERSECURITY_TYPES = ["Antispam", "Antivirus", "Backup", "Sauvegarde"];
-export const SERVICE_TYPES = ["Office365", "NDD"];
+const CYBERSECURITY_TYPES = ["Antispam", "Antivirus", "Backup", "Sauvegarde"];
+const SERVICE_TYPES = ["Office365", "NDD"];
 const INFRASTRUCTURE_TYPE_SET = new Set(INFRASTRUCTURE_TYPES.map((t) => String(t).toLowerCase()));
 const PLANNING_CLIENTS_CACHE_KEY = "planning_clients_list_cache_v1";
 const PLANNING_CLIENTS_CACHE_TTL_MS = 5 * 60 * 1000;
 const PLANNING_CLIENT_MODULES_CACHE_KEY = "planning_client_modules_cache_v1";
 const PLANNING_CLIENT_MODULES_CACHE_TTL_MS = 5 * 60 * 1000;
-export const EVENT_META_MARKER = "<!--VERITAS_EVENT_META:";
+const EVENT_META_MARKER = "<!--VERITAS_EVENT_META:";
 const planningClientModulesMemoryCache = new Map();
 function safeEncodeMeta(obj) {
   try {
@@ -277,49 +277,6 @@ export async function loadClientModulesCached(clientId, { force = false, signal 
   setPlanningClientModulesSessionCache(sessionCache);
   return mod;
 }
-export async function hydrateClientsEquipements(clientIds, clientsBase, signal) {
-  const need = [...new Set(clientIds.map(String).filter(Boolean))];
-  if (need.length === 0) {
-    return clientsBase.map((c) => ({
-      ...c,
-    }));
-  }
-  const byId = new Map(
-    clientsBase.map((c) => [
-      String(c.id),
-      {
-        ...c,
-      },
-    ]),
-  );
-  await Promise.all(
-    need.map(async (idStr) => {
-      if (signal?.aborted) return;
-      try {
-        const mod = await loadClientModulesCached(idStr, {
-          signal,
-        });
-        if (signal?.aborted || !mod) return;
-        const c = byId.get(idStr);
-        if (!c) return;
-        byId.set(idStr, {
-          ...c,
-          equipements: mod.equipements || {},
-          modules_monitoring: mod.modules_monitoring || c.modules_monitoring,
-        });
-      } catch (e) {
-        if (e?.name === "AbortError") throw e;
-        console.error("Planning: chargement modules client", idStr, e);
-      }
-    }),
-  );
-  return clientsBase.map(
-    (c) =>
-      byId.get(String(c.id)) || {
-        ...c,
-      },
-  );
-}
 export function buildClientEquipmentLists(client, equipmentMappings = {}) {
   const peripheralsList = [];
   const cybersecuritiesList = [];
@@ -452,7 +409,7 @@ export function buildClientEquipmentLists(client, equipmentMappings = {}) {
     services: servicesList,
   };
 }
-export function getLinkedTypeOrderIndex(itemOrType) {
+function getLinkedTypeOrderIndex(itemOrType) {
   const typeValue =
     typeof itemOrType === "string" ? itemOrType : itemOrType?.type || itemOrType?.group || "";
   const type = String(typeValue).toLowerCase();
@@ -475,7 +432,7 @@ export function getLinkedTypeOrderIndex(itemOrType) {
   return 99;
 }
 /** Normalise les alias de type matériel vers les clés modules (FR). */
-export function normalizeLinkableType(type) {
+function normalizeLinkableType(type) {
   const raw = String(type || "").trim();
   if (!raw) return "";
   const lower = raw.toLowerCase();
@@ -519,7 +476,7 @@ export function normalizeLinkableType(type) {
   return raw;
 }
 
-export function isInfrastructureEquipmentType(type) {
+function isInfrastructureEquipmentType(type) {
   const raw = String(type || "").trim();
   if (!raw) return false;
   if (INFRASTRUCTURE_TYPE_SET.has(raw.toLowerCase())) return true;

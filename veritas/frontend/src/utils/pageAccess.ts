@@ -1,6 +1,6 @@
 /** "View" permission each page needs on top of its page access flag. */
 /** Page key → shown or not (from the profile's "Accès pages"). */
-export type PageAccess = Record<string, boolean>;
+type PageAccess = Record<string, boolean>;
 
 /** Page key → view permission(s); any one of them opens the page (same rule as the server). */
 export const PAGE_VIEW_PERMISSION: Record<string, string | string[]> = {

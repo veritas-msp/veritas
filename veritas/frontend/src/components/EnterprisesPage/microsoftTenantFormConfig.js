@@ -1,5 +1,3 @@
-export const MICROSOFT_TENANT_PRODUCT_NAME = "Microsoft 365 / Entra ID";
-
 export const GRAPH_API_PERMISSIONS = [
   "AuditLog.Read.All",
   "Application.Read.All",

@@ -130,8 +130,3 @@ export default function SalesFormFieldPalette({ onQuickAdd }) {
     </aside>
   );
 }
-
-export function paletteTypeFromDragId(id) {
-  if (!String(id || "").startsWith("palette-")) return null;
-  return String(id).replace("palette-", "");
-}

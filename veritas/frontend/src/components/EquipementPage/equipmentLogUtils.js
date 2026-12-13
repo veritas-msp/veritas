@@ -16,7 +16,7 @@ export function parseLogDetails(logOrRaw) {
   }
   return parseLogDetailsRaw(logOrRaw);
 }
-export function formatLogDateTime(value) {
+function formatLogDateTime(value) {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return String(value);
@@ -28,158 +28,6 @@ export function formatLogDateTime(value) {
     minute: "2-digit",
     second: "2-digit",
   });
-}
-export function getLogActionDetails(log) {
-  const action = log.action || "unknown";
-  const actionLower = action.toLowerCase();
-  const details = parseLogDetails(log);
-  if (
-    details?.kind === "equipment_created" ||
-    actionLower.includes("equipment created") ||
-    actionLower.includes("équipement créé")
-  ) {
-    return {
-      icon: "mdi:plus-circle",
-      color: "#2b5fab",
-      label: "Création",
-    };
-  }
-  if (
-    details?.kind === "equipment_deleted" ||
-    actionLower.includes("equipment deleted") ||
-    actionLower.includes("équipement supprimé")
-  ) {
-    return {
-      icon: "mdi:delete-circle",
-      color: "#5c6b82",
-      label: "Suppression",
-    };
-  }
-  if (
-    details?.kind === "field_update" ||
-    details?.kind === "field_set" ||
-    actionLower.startsWith("field update:") ||
-    actionLower.startsWith("field set:") ||
-    actionLower.startsWith("modification du champ") ||
-    actionLower.startsWith("field modified")
-  ) {
-    return {
-      icon: "mdi:pencil-circle",
-      color: "#2b5fab",
-      label: details?.fieldLabel ? `Modification · ${details.fieldLabel}` : action,
-    };
-  }
-  if (
-    actionLower.includes("connexion distante") ||
-    details?.kind === "remote_access" ||
-    details?.kind === "quick_connect"
-  ) {
-    const success = details?.success !== false;
-    return {
-      icon: "mdi:remote-desktop",
-      color: success ? "#2b5fab" : "#5c6b82",
-      label: success ? "Remote connection" : "Tentative connexion distante",
-    };
-  }
-  if (
-    details?.kind === "rmm_agent_update" ||
-    details?.kind === "rmm_agent_update_request" ||
-    details?.kind === "rmm_agent_update_cancel"
-  ) {
-    return {
-      icon: details?.kind === "rmm_agent_update_cancel" ? "mdi:cloud-off-outline" : "mdi:update",
-      color: details?.kind === "rmm_agent_update_cancel" ? "#5c6b82" : "#2b5fab",
-      label: "Agent RMM",
-    };
-  }
-  if (details?.kind === "rmm_full_sync") {
-    return {
-      icon: "mdi:sync",
-      color: "#2b5fab",
-      label: "Sync complet RMM",
-    };
-  }
-  if (details?.kind === "rmm_heartbeat") {
-    const count = Number(details?.heartbeatCount) || 1;
-    return {
-      icon: "mdi:heart-pulse",
-      color: "#2b5fab",
-      label: count > 1 ? `RMM presence (${count}/h)` : "Heartbeat RMM",
-    };
-  }
-  if (actionLower === "client update" || actionLower === "contact update") {
-    return {
-      icon: "mdi:pencil-circle",
-      color: "#2b5fab",
-      label: actionLower.startsWith("client") ? "Modification entreprise" : "Modification contact",
-    };
-  }
-  if (actionLower === "link_client") {
-    return { icon: "mdi:link-variant", color: "#2b5fab", label: "Liaison entreprise" };
-  }
-  if (actionLower === "unlink_client") {
-    return { icon: "mdi:link-variant-off", color: "#5c6b82", label: "Déliaison entreprise" };
-  }
-  if (actionLower === "set_primary") {
-    return { icon: "mdi:star-circle", color: "#2b5fab", label: "Contact principal" };
-  }
-  if (actionLower.startsWith("portal_")) {
-    return {
-      icon: "mdi:web",
-      color: actionLower.includes("delete") ? "#5c6b82" : "#2b5fab",
-      label: actionLower.replace("portal_", "Portail · "),
-    };
-  }
-  if (actionLower === "purge_logs") {
-    return { icon: "mdi:delete-sweep", color: "#5c6b82", label: "Purge journal" };
-  }
-  const actionMap = {
-    create: {
-      icon: "mdi:plus-circle",
-      color: "#2b5fab",
-      label: "Created",
-    },
-    update: {
-      icon: "mdi:pencil-circle",
-      color: "#2b5fab",
-      label: "Modified",
-    },
-    delete: {
-      icon: "mdi:delete-circle",
-      color: "#5c6b82",
-      label: "Deleted",
-    },
-    read: {
-      icon: "mdi:eye-circle",
-      color: "#5c6b82",
-      label: "Viewed",
-    },
-    view: {
-      icon: "mdi:eye-circle",
-      color: "#5c6b82",
-      label: "Viewed",
-    },
-    download: {
-      icon: "mdi:download-circle",
-      color: "#2b5fab",
-      label: "Downloaded",
-    },
-    upload: {
-      icon: "mdi:upload-circle",
-      color: "#2b5fab",
-      label: "Uploaded",
-    },
-  };
-  for (const [key, meta] of Object.entries(actionMap)) {
-    if (actionLower.includes(key)) {
-      return meta;
-    }
-  }
-  return {
-    icon: "mdi:information-circle",
-    color: "#6B7280",
-    label: action,
-  };
 }
 function detailRow(label, value, options = {}) {
   if (value == null || value === "") return null;
@@ -421,22 +269,4 @@ export function getLogModificationField(log) {
     return keys.map(humanizeKey).join(", ");
   }
   return "";
-}
-
-export function getLogDetailsFallbackText(rawDetails) {
-  if (rawDetails == null || rawDetails === "") return "";
-  let parsed = rawDetails;
-  if (typeof rawDetails === "string") {
-    try {
-      parsed = JSON.parse(rawDetails);
-    } catch {
-      return rawDetails;
-    }
-  }
-  if (parsed && typeof parsed === "object") {
-    return flattenObjectRows(parsed)
-      .map((row) => `${row.label} : ${row.value}`)
-      .join("\n");
-  }
-  return String(parsed);
 }

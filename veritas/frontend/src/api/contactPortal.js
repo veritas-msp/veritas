@@ -6,13 +6,6 @@ async function parseError(res) {
   const data = await res.json().catch(() => ({}));
   throw new Error(data.error || data.message || `Error ${res.status}`);
 }
-export async function fetchContactPortal(contactId) {
-  const res = await fetch(`${API_BASE_URL}/contacts/${contactId}/portal`, {
-    credentials: "include",
-  });
-  if (!res.ok) await parseError(res);
-  return res.json();
-}
 export async function fetchContactPortalLogins(contactId, { limit = 50, signal } = {}) {
   const params = new URLSearchParams();
   if (limit) params.set("limit", String(limit));
@@ -53,18 +46,6 @@ export async function resendContactPortalInvite(contactId) {
     method: "POST",
     credentials: "include",
     headers: jsonHeaders,
-  });
-  if (!res.ok) await parseError(res);
-  return res.json();
-}
-export async function setContactPortalRole(contactId, portalRole) {
-  const res = await fetch(`${API_BASE_URL}/contacts/${contactId}/portal`, {
-    method: "PATCH",
-    credentials: "include",
-    headers: jsonHeaders,
-    body: JSON.stringify({
-      portal_role: portalRole,
-    }),
   });
   if (!res.ok) await parseError(res);
   return res.json();

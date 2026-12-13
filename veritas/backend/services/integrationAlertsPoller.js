@@ -46,7 +46,7 @@ async function intervalsMs() {
   return out;
 }
 
-export async function runIntegrationAlertSource(source) {
+async function runIntegrationAlertSource(source) {
   const started = Date.now();
   const summary = { clients: 0, open: 0, resolved: 0, errors: [] };
   const targets = await source.listTargets();
@@ -91,10 +91,6 @@ async function runTick() {
   } finally {
     tickInFlight = false;
   }
-}
-
-export function getIntegrationAlertsPollerStatus() {
-  return Object.fromEntries(lastResult);
 }
 
 export function startIntegrationAlertsPoller() {

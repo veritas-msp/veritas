@@ -1,5 +1,5 @@
 import moment from "moment";
-export const PLANNING_DATETIME_FORMAT = "YYYY-MM-DDTHH:mm:ss";
+const PLANNING_DATETIME_FORMAT = "YYYY-MM-DDTHH:mm:ss";
 const PLANNING_PARSE_FORMATS = [
   PLANNING_DATETIME_FORMAT,
   "YYYY-MM-DD HH:mm:ss",

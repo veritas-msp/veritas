@@ -3,7 +3,6 @@ import { fetchGeneralSettings } from "../api/generalSettings";
 import {
   applyDocumentLocale,
   LOCALE_STORAGE_KEY,
-  LOCALE_USER_CHOICE_KEY,
   markUserLocaleChoice,
   resolveActiveLocale,
   resolveServerDefaultLocale,
@@ -180,10 +179,4 @@ export function setUserLocaleOverride(locale) {
       },
     }),
   );
-}
-export function clearUserLocaleOverride() {
-  try {
-    localStorage.removeItem(LOCALE_STORAGE_KEY);
-    localStorage.removeItem(LOCALE_USER_CHOICE_KEY);
-  } catch {}
 }

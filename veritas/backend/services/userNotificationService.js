@@ -4,7 +4,7 @@ import { normalizeSystemNotifications, renderSystemTemplate } from "./systemNoti
 import { upsertUserSetting } from "../utils/userSettingsStore.js";
 import { getTestNotificationSample } from "../utils/inAppNotificationI18n.js";
 import { listTicketSubscriberUserIds } from "./entitySubscriptionService.js";
-export const IN_APP_USER_SETTINGS_KEY = "in_app_notification_settings";
+const IN_APP_USER_SETTINGS_KEY = "in_app_notification_settings";
 export const DEFAULT_IN_APP_SETTINGS = {
   enabled: false,
   events: {
@@ -91,7 +91,7 @@ export function normalizeInAppSettings(raw = {}) {
     },
   };
 }
-export const DEFAULT_USER_IN_APP_PREFERENCES = {
+const DEFAULT_USER_IN_APP_PREFERENCES = {
   enabled: true,
   events: {
     ticket_commented: {
@@ -124,7 +124,7 @@ export const DEFAULT_USER_IN_APP_PREFERENCES = {
   },
 };
 const IN_APP_EVENT_KEYS = Object.keys(DEFAULT_IN_APP_SETTINGS.events);
-export function normalizeUserInAppPreferences(raw = {}) {
+function normalizeUserInAppPreferences(raw = {}) {
   const defaults = DEFAULT_USER_IN_APP_PREFERENCES;
   const sourceEvents =
     raw?.events && typeof raw.events === "object" && !Array.isArray(raw.events) ? raw.events : {};
@@ -144,7 +144,7 @@ export function normalizeUserInAppPreferences(raw = {}) {
     events: Object.fromEntries(IN_APP_EVENT_KEYS.map((key) => [key, normalizeEvent(key)])),
   };
 }
-export function resolveEffectiveInAppPreferences(adminSettings, userPreferences) {
+function resolveEffectiveInAppPreferences(adminSettings, userPreferences) {
   const admin = normalizeInAppSettings(adminSettings);
   const user = normalizeUserInAppPreferences(userPreferences);
   if (!admin.enabled) {

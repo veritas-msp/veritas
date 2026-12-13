@@ -1,7 +1,7 @@
 import { applyThemeToRoot, normalizeSkin } from "../styles/themeVariables";
 export const THEME_STORAGE_KEY = "theme";
 export const THEME_SKIN_KEY = "theme_skin";
-export const THEME_USER_CHOICE_KEY = "theme_user_choice";
+const THEME_USER_CHOICE_KEY = "theme_user_choice";
 export const APP_UI_THEME_KEY = "app_ui_theme";
 export function resolveEffectiveTheme(themeSetting = "light") {
   if (themeSetting === "system") {
@@ -44,7 +44,7 @@ export function normalizeAppearance(value) {
   }
   return null;
 }
-export function hasUserThemeChoice() {
+function hasUserThemeChoice() {
   try {
     return localStorage.getItem(THEME_USER_CHOICE_KEY) === "1";
   } catch {
@@ -56,7 +56,7 @@ export function markUserThemeChoice() {
     localStorage.setItem(THEME_USER_CHOICE_KEY, "1");
   } catch {}
 }
-export function applyThemePreference(theme, skin) {
+function applyThemePreference(theme, skin) {
   const effective = theme === "dark" ? "dark" : "light";
   const resolvedSkin = skin == null || skin === "" ? readStoredSkin() : normalizeSkin(skin);
   try {

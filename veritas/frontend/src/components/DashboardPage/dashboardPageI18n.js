@@ -2397,4 +2397,3 @@ DASHBOARD_COPY.es = cloneLocale(DASHBOARD_COPY.en, {
   },
 });
 export const getDashboardPageCopy = createLocaleGetter(DASHBOARD_COPY);
-export const DASHBOARD_PERIOD_OPTIONS = ["7d", "30d", "90d", "365d", "ytd", "all"];

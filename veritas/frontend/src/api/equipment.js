@@ -23,25 +23,6 @@ import {
 } from "../components/EquipementPage/sharedEquipmentFields";
 import { applySystemExtensionFields } from "../utils/systemFamilyExtensions";
 import { normalizeStorageRoles } from "../components/EquipementPage/constants/storageRoleOptions";
-export const getClientEquipment = async (clientId) => {
-  try {
-    const response = await fetch(`${API_BASE_URL}/maintenance/equipment/${clientId}`, {
-      method: "GET",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    if (!response.ok) {
-      throw new Error(`Error ${response.status}: ${response.statusText}`);
-    }
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error("Error fetching equipment:", error);
-    throw error;
-  }
-};
 export const getClientEquipmentTotal = async (clientId, options = {}) => {
   try {
     let client = options.clientData || null;
@@ -120,152 +101,6 @@ export const getClientEquipmentTotal = async (clientId, options = {}) => {
     };
   } catch (error) {
     console.error("Error fetching equipment totals:", error);
-    throw error;
-  }
-};
-export const getHardwareModules = async () => {
-  const hardwareModules = [
-    {
-      id: "Internet",
-      name: "Internet",
-      description: "Monitoring of internet connection and bandwidth",
-      icon: "🌐",
-      category: "Connectivity",
-      color: "#3b82f6",
-    },
-    {
-      id: "Serveurs",
-      name: "Servers",
-      description: "Monitoring of physical and virtual servers",
-      icon: "🖥️",
-      category: "Infrastructure",
-      color: "#10b981",
-    },
-    {
-      id: "Stockage",
-      name: "Storage",
-      description: "Monitoring of storage systems and NAS",
-      icon: "💾",
-      category: "Infrastructure",
-      color: "#f59e0b",
-    },
-    {
-      id: "Firewall",
-      name: "Firewall",
-      description: "Monitoring of firewalls and network security",
-      icon: "🛡️",
-      category: "Security",
-      color: "#ef4444",
-    },
-    {
-      id: "Switch",
-      name: "Switch",
-      description: "Monitoring of network switches",
-      icon: "🔌",
-      category: "Network",
-      color: "#8b5cf6",
-    },
-    {
-      id: "BorneWifi",
-      name: "WiFi access point",
-      description: "Monitoring of WiFi access points and controllers",
-      icon: "📶",
-      category: "Network",
-      color: "#06b6d4",
-    },
-    {
-      id: "Alimentation",
-      name: "Power",
-      description: "Monitoring of UPS units and PDUs",
-      icon: "🔋",
-      category: "Infrastructure",
-      color: "#eab308",
-    },
-    {
-      id: "Routeur",
-      name: "Router / SD-WAN",
-      description: "Monitoring of routers and SD-WAN appliances",
-      icon: "📡",
-      category: "Network",
-      color: "#6366f1",
-    },
-    {
-      id: "TOIP",
-      name: "TOIP / VOIP",
-      description: "Monitoring of IP telephony",
-      icon: "☎️",
-      category: "Telecom",
-      color: "#14b8a6",
-    },
-  ];
-  return Promise.resolve(hardwareModules);
-};
-export const getSoftwareModules = async () => {
-  const softwareModules = [
-    {
-      id: "Sauvegarde",
-      name: "Backup",
-      description: "Monitoring of backups and replications",
-      icon: "💿",
-      category: "Protection",
-      color: "#84cc16",
-    },
-    {
-      id: "Antivirus",
-      name: "Antivirus",
-      description: "Monitoring of antivirus solutions",
-      icon: "🦠",
-      category: "Security",
-      color: "#dc2626",
-    },
-    {
-      id: "Antispam",
-      name: "Antispam",
-      description: "Monitoring of antispam filters",
-      icon: "📧",
-      category: "Security",
-      color: "#ea580c",
-    },
-    {
-      id: "NDD",
-      name: "Domains",
-      description: "Monitoring of domain names",
-      icon: "🌍",
-      category: "Services",
-      color: "#0891b2",
-    },
-    {
-      id: "Office365",
-      name: "Office 365",
-      description: "Monitoring of Microsoft 365 services",
-      icon: "📊",
-      category: "Productivity",
-      color: "#7c3aed",
-    },
-    {
-      id: "TOIP",
-      name: "TOIP / VOIP",
-      description: "Monitoring of IP telephony",
-      icon: "📞",
-      category: "Communication",
-      color: "#059669",
-    },
-  ];
-  return Promise.resolve(softwareModules);
-};
-export const getAllMonitoringModules = async () => {
-  try {
-    const [hardwareModules, softwareModules] = await Promise.all([
-      getHardwareModules(),
-      getSoftwareModules(),
-    ]);
-    return {
-      hardware: hardwareModules,
-      software: softwareModules,
-      all: [...hardwareModules, ...softwareModules],
-    };
-  } catch (error) {
-    console.error("Error fetching modules:", error);
     throw error;
   }
 };
@@ -705,28 +540,6 @@ export const getAllHardwareEquipment = async (options = {}) => {
     console.error("Error fetching all equipment:", error);
     throw error;
   }
-};
-
-/** Couverture supervision : monitorés / total par famille. */
-export const getEquipmentFleetCoverage = async (options = {}) => {
-  const response = await fetch(`${API_BASE_URL}/clients/equipment-fleet/coverage`, {
-    method: "GET",
-    credentials: "include",
-    signal: options.signal,
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-  if (!response.ok) {
-    throw new Error(`Error ${response.status}: ${response.statusText}`);
-  }
-  const data = await response.json();
-  return {
-    families: Array.isArray(data?.families) ? data.families : [],
-    equipMonitoredTotal: Number(data?.equipMonitoredTotal) || 0,
-    equipUnderSurveillanceCount: Number(data?.equipUnderSurveillanceCount) || 0,
-    equipSurveillancePercent: data?.equipSurveillancePercent ?? null,
-  };
 };
 
 /** Lean list for Admin equipment purge — avoids full /clients/general dump. */
@@ -1935,63 +1748,6 @@ export const deleteEquipmentNote = async (equipmentId, noteId, options = {}) => 
   }
   return response.json();
 };
-export const getEquipmentPhotos = async (equipmentId) => {
-  try {
-    const response = await fetch(`${API_BASE_URL}/equipment/${equipmentId}/photos`, {
-      method: "GET",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    if (!response.ok) {
-      throw new Error(`Error ${response.status}: ${response.statusText}`);
-    }
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error("Error fetching photos:", error);
-    throw error;
-  }
-};
-export const uploadEquipmentPhoto = async (equipmentId, file) => {
-  try {
-    const formData = new FormData();
-    formData.append("photo", file);
-    const response = await fetch(`${API_BASE_URL}/equipment/${equipmentId}/photos`, {
-      method: "POST",
-      credentials: "include",
-      body: formData,
-    });
-    if (!response.ok) {
-      throw new Error(`Error ${response.status}: ${response.statusText}`);
-    }
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error("Error uploading photo:", error);
-    throw error;
-  }
-};
-export const getCheckMKEvents = async (hostName) => {
-  try {
-    const response = await fetch(`${API_BASE_URL}/checkmk/events/${encodeURIComponent(hostName)}`, {
-      method: "GET",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    if (!response.ok) {
-      throw new Error(`Error ${response.status}: ${response.statusText}`);
-    }
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error("Error fetching CheckMK events:", error);
-    throw error;
-  }
-};
 export const getCheckMKServices = async (
   hostName,
   startTime = null,
@@ -2023,119 +1779,6 @@ export const getCheckMKServices = async (
       throw error;
     }
     console.error("Error fetching CheckMK services:", error);
-    throw error;
-  }
-};
-export const getCheckMKUptime = async (hostName) => {
-  try {
-    const servicesResponse = await fetch(
-      `${API_BASE_URL}/checkmk/services/${encodeURIComponent(hostName)}`,
-      {
-        method: "GET",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      },
-    );
-    if (!servicesResponse.ok) {
-      throw new Error(`Error ${servicesResponse.status}: ${servicesResponse.statusText}`);
-    }
-    const servicesData = await servicesResponse.json();
-    const services = servicesData.services || [];
-    const uptimeService = services.find((s) => {
-      const title = (s.title || s.id || "").toLowerCase();
-      return title.includes("uptime") || title.includes("up time");
-    });
-    if (uptimeService) {
-      return {
-        uptime: uptimeService.plugin_output || uptimeService.output || "-",
-        lastCheck: uptimeService.last_check || null,
-      };
-    }
-    return {
-      uptime: "-",
-    };
-  } catch (error) {
-    console.error("Error fetching CheckMK uptime:", error);
-    return {
-      uptime: "-",
-    };
-  }
-};
-export const getCheckMKEventsPeriod = async (
-  hostName,
-  startTime,
-  endTime,
-  site = null,
-  criticalOnly = false,
-  options = {},
-) => {
-  try {
-    const url = withApiQuery(
-      `${API_BASE_URL}/checkmk/events-period/${encodeURIComponent(hostName)}`,
-      {
-        start_time: startTime,
-        end_time: endTime,
-        site: site || undefined,
-        critical_only: criticalOnly ? "true" : undefined,
-      },
-    );
-    const response = await fetch(url, {
-      method: "GET",
-      credentials: "include",
-      signal: options.signal,
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    if (!response.ok) {
-      throw new Error(`Error ${response.status}: ${response.statusText}`);
-    }
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    if (error?.name === "AbortError") {
-      throw error;
-    }
-    console.error("Error fetching CheckMK events:", error);
-    throw error;
-  }
-};
-export const getCheckMKHostEvents = async (
-  hostName,
-  startTime = null,
-  endTime = null,
-  site = null,
-  options = {},
-) => {
-  try {
-    const url = withApiQuery(
-      `${API_BASE_URL}/checkmk/host-events/${encodeURIComponent(hostName)}`,
-      {
-        start_time: startTime || undefined,
-        end_time: endTime || undefined,
-        site: site || undefined,
-      },
-    );
-    const response = await fetch(url, {
-      method: "GET",
-      credentials: "include",
-      signal: options.signal,
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    if (!response.ok) {
-      throw new Error(`Error ${response.status}: ${response.statusText}`);
-    }
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    if (error?.name === "AbortError") {
-      throw error;
-    }
-    console.error("Error fetching detailed CheckMK events:", error);
     throw error;
   }
 };
@@ -2173,68 +1816,6 @@ export const getCheckMKAvailability = async (
       throw error;
     }
     console.error("Error fetching CheckMK availability:", error);
-    throw error;
-  }
-};
-export const getCheckMKHostDetails = async (hostName, site = null, options = {}) => {
-  try {
-    const url = withApiQuery(`${API_BASE_URL}/checkmk/host/${encodeURIComponent(hostName)}`, {
-      site: site || undefined,
-    });
-    const response = await fetch(url, {
-      method: "GET",
-      credentials: "include",
-      signal: options.signal,
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    if (!response.ok) {
-      throw new Error(`Error ${response.status}: ${response.statusText}`);
-    }
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    if (error?.name === "AbortError") {
-      throw error;
-    }
-    console.error("Error fetching CheckMK host details:", error);
-    throw error;
-  }
-};
-export const getCheckMKNotifications = async (
-  hostName,
-  startTime = null,
-  endTime = null,
-  site = null,
-  options = {},
-) => {
-  try {
-    const url = withApiQuery(
-      `${API_BASE_URL}/checkmk/notifications/${encodeURIComponent(hostName)}`,
-      {
-        start_time: startTime || undefined,
-        end_time: endTime || undefined,
-        site: site || undefined,
-      },
-    );
-    const response = await fetch(url, {
-      method: "GET",
-      credentials: "include",
-      signal: options.signal,
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-    if (!response.ok) {
-      throw new Error(`Error ${response.status}: ${response.statusText}`);
-    }
-    return await response.json();
-  } catch (error) {
-    if (error?.name === "AbortError") {
-      throw error;
-    }
-    console.error("Error fetching CheckMK notifications:", error);
     throw error;
   }
 };
@@ -2337,7 +1918,7 @@ export const updateEquipmentHycuMapping = async (
   }
   return response.json();
 };
-export const categorizeHost = (host) => {
+const categorizeHost = (host) => {
   const name = (host.id || host.name || "").toLowerCase();
   const alias = (host.alias || "").toLowerCase();
   const combined = `${name} ${alias}`;
@@ -2404,10 +1985,6 @@ export const getCheckMKHostsWithDetails = async () => {
       };
     })
     .filter((h) => h.id);
-};
-export const getCheckMKHosts = async () => {
-  const hosts = await getCheckMKHostsWithDetails();
-  return hosts.map((h) => h.id);
 };
 export const equipmentTypeToFamily = (type) => {
   const map = {
@@ -2476,32 +2053,6 @@ export const getEquipmentMonitoringSummaries = async (
       clientId,
       equipmentIds,
     }),
-  });
-  if (!response.ok) {
-    throw new Error(`Error ${response.status}: ${response.statusText}`);
-  }
-  return response.json();
-};
-
-/** Events + notifications CheckMK (warning / critical) agrégés par jour. Sans clientId = parc global. */
-export const getEquipmentMonitoringEvolution = async (
-  { clientId, days = 7 } = {},
-  options = {},
-) => {
-  const body = {
-    days,
-  };
-  if (clientId != null && clientId !== "") {
-    body.clientId = clientId;
-  }
-  const response = await fetch(`${API_BASE_URL}/checkmk/equipment-monitoring/evolution`, {
-    method: "POST",
-    credentials: "include",
-    signal: options.signal,
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(body),
   });
   if (!response.ok) {
     throw new Error(`Error ${response.status}: ${response.statusText}`);

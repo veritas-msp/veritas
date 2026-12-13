@@ -62,7 +62,7 @@ async function emailsForUserIds(userIds = []) {
   return result.rows || [];
 }
 
-export async function resolveTicketNotificationContext(ticketId) {
+async function resolveTicketNotificationContext(ticketId) {
   if (!ticketId) return null;
   const queries = [
     `SELECT
@@ -118,7 +118,7 @@ export async function resolveTicketNotificationContext(ticketId) {
   return null;
 }
 
-export async function getTicketAssigneeUserIds(ticketId) {
+async function getTicketAssigneeUserIds(ticketId) {
   const ids = new Set();
   try {
     const ticket = await pool.query(`SELECT assigned_user_id FROM v_b_tickets WHERE id = $1`, [
@@ -481,7 +481,7 @@ export async function notifyTicketAssignedUsers({
   });
 }
 
-export async function notifyTicketUpdatedAssignees({
+async function notifyTicketUpdatedAssignees({
   ticketId,
   changedByUserId = null,
   extraContext = {},
@@ -553,7 +553,7 @@ export async function notifyTicketCommented({
   });
 }
 
-export async function notifyTicketResolved(ticketId, extraContext = {}) {
+async function notifyTicketResolved(ticketId, extraContext = {}) {
   return notifyTicketRecipients("tickets.resolved", {
     ticketId,
     excludeUserId: extraContext?.user?.id || extraContext?.agent?.id || null,

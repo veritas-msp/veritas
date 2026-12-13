@@ -8,7 +8,7 @@ export const SALES_TICKET_MATCH_SQL = `(
     AND (t.category LIKE 'prestation-%' OR t.category LIKE 'installation-%')
   )
 )`;
-export const SALES_TICKET_MATCH_SQL_PLAIN = `(
+const SALES_TICKET_MATCH_SQL_PLAIN = `(
   LOWER(COALESCE(type, '')) IN ('prestation', 'installation')
   OR (
     LOWER(COALESCE(type, '')) IN ('demande', 'request')
@@ -19,7 +19,6 @@ export const SUPPORT_TICKET_SQL = `NOT ${SALES_TICKET_MATCH_SQL}`;
 export const SUPPORT_TICKET_SQL_PLAIN = `NOT ${SALES_TICKET_MATCH_SQL_PLAIN}`;
 /** @deprecated Use SUPPORT_TICKET_SQL — kept for Community import sites. */
 export const COMMUNITY_SALES_TICKET_SQL = SUPPORT_TICKET_SQL;
-export const COMMUNITY_SALES_TICKET_SQL_PLAIN = SUPPORT_TICKET_SQL_PLAIN;
 export function appendSupportTicketFilters(where) {
   where.push(SUPPORT_TICKET_SQL);
 }

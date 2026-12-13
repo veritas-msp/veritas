@@ -30,7 +30,7 @@ function slugPart(value, max = 80) {
   return slug || "x";
 }
 
-export function buildMonitoringAlertQueueItemId(clientId, equipmentId, serviceKey) {
+function buildMonitoringAlertQueueItemId(clientId, equipmentId, serviceKey) {
   return `mk:${slugPart(clientId, 40)}:${slugPart(equipmentId, 40)}:${slugPart(serviceKey, 120)}`;
 }
 
@@ -97,7 +97,7 @@ function buildDesiredAlertItem({
 /**
  * Construit la liste d'alertes désirées pour un périphérique mappé (selon règles).
  */
-export function buildDesiredMonitoringAlerts({
+function buildDesiredMonitoringAlerts({
   clientId,
   equipmentId,
   family,

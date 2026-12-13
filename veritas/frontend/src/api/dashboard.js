@@ -1,6 +1,6 @@
 import API_BASE_URL from "../config";
 import { buildScopeQueryParams } from "../components/DashboardPage/dashboardScopeUtils";
-export function buildPeriodQueryParams(filter) {
+function buildPeriodQueryParams(filter) {
   const f = filter || {
     mode: "preset",
     preset: "365d",

@@ -27,7 +27,7 @@ import {
 import { getRmmActionsCopy } from "./rmmActionsI18n";
 import styles from "./RmmActionsPanel.module.css";
 
-export const MIN_AGENT_VERSION_FOR_ACTIONS = "1.2.0";
+const MIN_AGENT_VERSION_FOR_ACTIONS = "1.2.0";
 const FINAL = new Set(["succeeded", "failed", "cancelled", "expired", "lost"]);
 const SHELLS = {
   windows: ["powershell", "cmd"],

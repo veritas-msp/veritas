@@ -49,7 +49,7 @@ export function normalizeAntivirusEventLog(list) {
     .sort((a, b) => String(b.at).localeCompare(String(a.at)));
 }
 
-export function mergeAntivirusEventLog(existing, incoming, { max = MAX_EVENT_LOG } = {}) {
+function mergeAntivirusEventLog(existing, incoming, { max = MAX_EVENT_LOG } = {}) {
   const byId = new Map();
   for (const event of [
     ...normalizeAntivirusEventLog(incoming),
