@@ -414,131 +414,133 @@ export default function KnowledgeWorkspace({ onNavigate }) {
   const paneKey = articleId ? `doc:${articleId}` : `${view.kind}:${view.id || ""}`;
 
   return (
-    <div className={styles.workspace}>
-      <KbSidebar
-        tree={tree}
-        copy={copy}
-        emojiMap={emojiMap}
-        perms={perms}
-        activeDocId={articleId}
-        activeView={view}
-        starred={home?.starred || []}
-        templateCount={templates.length}
-        collapsed={collapsed}
-        onToggleCollapsed={() => setCollapsed((v) => !v)}
-        onOpenDoc={openDoc}
-        onOpenView={openView}
-        onCreateDoc={createDoc}
-        onNewDocMenu={setNewDocAnchor}
-        onNewCollection={(parentId) => setCollectionDialog({ parentId })}
-        onEditCollection={(col) => setCollectionDialog({ collection: col })}
-        onDeleteCollection={setDeletingCollection}
-        onSearch={() => setSearchOpen(true)}
-        onImport={() => importRef.current?.click()}
-        onEmojis={() => setEmojiOpen(true)}
-        onTreeChanged={onTreeChanged}
-      />
-      {isPhone && !collapsed ? (
-        <button
-          type="button"
-          className={styles.sidebarBackdrop}
-          onClick={() => setCollapsed(true)}
-          aria-label={copy.collapseSidebar}
-        />
-      ) : null}
-      <main className={styles.main}>
-        <div key={paneKey} className={styles.mainPane}>
-          {main}
-        </div>
-      </main>
-
-      <input
-        ref={importRef}
-        type="file"
-        accept=".md,.markdown,.txt,text/markdown"
-        multiple
-        hidden
-        onChange={importMarkdown}
-      />
-
-      {searchOpen ? (
-        <KbSearchDialog
+    <div className={styles.workspacePage}>
+      <div className={styles.workspace}>
+        <KbSidebar
           tree={tree}
           copy={copy}
-          locale={locale}
           emojiMap={emojiMap}
+          perms={perms}
+          activeDocId={articleId}
+          activeView={view}
+          starred={home?.starred || []}
+          templateCount={templates.length}
+          collapsed={collapsed}
+          onToggleCollapsed={() => setCollapsed((v) => !v)}
           onOpenDoc={openDoc}
-          onClose={() => setSearchOpen(false)}
+          onOpenView={openView}
+          onCreateDoc={createDoc}
+          onNewDocMenu={setNewDocAnchor}
+          onNewCollection={(parentId) => setCollectionDialog({ parentId })}
+          onEditCollection={(col) => setCollectionDialog({ collection: col })}
+          onDeleteCollection={setDeletingCollection}
+          onSearch={() => setSearchOpen(true)}
+          onImport={() => importRef.current?.click()}
+          onEmojis={() => setEmojiOpen(true)}
+          onTreeChanged={onTreeChanged}
         />
-      ) : null}
-      {collectionDialog ? (
-        <KbCollectionDialog
-          collection={collectionDialog.collection}
-          parentId={collectionDialog.parentId}
-          copy={copy}
-          shareCopy={shareCopy}
-          emojis={emojis}
-          emojiMap={emojiMap}
-          onClose={() => setCollectionDialog(null)}
-          onSaved={(col) => {
-            loadTree();
-            if (col?.id && !collectionDialog.collection) openCollection(col.id);
-          }}
-        />
-      ) : null}
-      {newDocAnchor ? (
-        <KbPopover
-          anchor={newDocAnchor}
-          onClose={() => setNewDocAnchor(null)}
-          align="start"
-          width={260}
-        >
-          <KbMenuItem
-            icon="mdi:file-outline"
-            label={copy.newDoc}
-            onClick={() => (setNewDocAnchor(null), createDoc({}))}
+        {isPhone && !collapsed ? (
+          <button
+            type="button"
+            className={styles.sidebarBackdrop}
+            onClick={() => setCollapsed(true)}
+            aria-label={copy.collapseSidebar}
           />
-          {templates.length ? <div className={styles.menuSep} /> : null}
-          {templates.map((tpl) => (
+        ) : null}
+        <main className={styles.main}>
+          <div key={paneKey} className={styles.mainPane}>
+            {main}
+          </div>
+        </main>
+
+        <input
+          ref={importRef}
+          type="file"
+          accept=".md,.markdown,.txt,text/markdown"
+          multiple
+          hidden
+          onChange={importMarkdown}
+        />
+
+        {searchOpen ? (
+          <KbSearchDialog
+            tree={tree}
+            copy={copy}
+            locale={locale}
+            emojiMap={emojiMap}
+            onOpenDoc={openDoc}
+            onClose={() => setSearchOpen(false)}
+          />
+        ) : null}
+        {collectionDialog ? (
+          <KbCollectionDialog
+            collection={collectionDialog.collection}
+            parentId={collectionDialog.parentId}
+            copy={copy}
+            shareCopy={shareCopy}
+            emojis={emojis}
+            emojiMap={emojiMap}
+            onClose={() => setCollectionDialog(null)}
+            onSaved={(col) => {
+              loadTree();
+              if (col?.id && !collectionDialog.collection) openCollection(col.id);
+            }}
+          />
+        ) : null}
+        {newDocAnchor ? (
+          <KbPopover
+            anchor={newDocAnchor}
+            onClose={() => setNewDocAnchor(null)}
+            align="start"
+            width={260}
+          >
             <KbMenuItem
-              key={tpl.id}
-              icon="mdi:file-star-outline"
-              label={displayTitle(tpl.title, copy)}
-              onClick={() => (setNewDocAnchor(null), createDoc({ templateId: tpl.id }))}
+              icon="mdi:file-outline"
+              label={copy.newDoc}
+              onClick={() => (setNewDocAnchor(null), createDoc({}))}
             />
-          ))}
-          <div className={styles.menuSep} />
-          <KbMenuItem
-            icon="mdi:language-markdown-outline"
-            label={copy.importMarkdown}
-            onClick={() => (setNewDocAnchor(null), importRef.current?.click())}
-          />
-          <KbMenuItem
-            icon="mdi:folder-plus-outline"
-            label={copy.newCollection}
-            onClick={() => (setNewDocAnchor(null), setCollectionDialog({}))}
-          />
-        </KbPopover>
-      ) : null}
-      <KnowledgeEmojiModal
-        open={emojiOpen}
-        copy={shareCopy}
-        canManage={perms.canEdit}
-        onClose={() => setEmojiOpen(false)}
-        onChanged={loadEmojis}
-      />
-      <ConfirmModal
-        open={Boolean(deletingCollection)}
-        title={copy.deleteCollection}
-        message={interpolate(copy.deleteCollectionConfirm, {
-          name: deletingCollection?.name || "",
-        })}
-        confirmLabel={copy.delete}
-        cancelLabel={copy.cancel}
-        variant="danger"
-        onClose={() => setDeletingCollection(null)}
-        onConfirm={deleteCollection}
-      />
+            {templates.length ? <div className={styles.menuSep} /> : null}
+            {templates.map((tpl) => (
+              <KbMenuItem
+                key={tpl.id}
+                icon="mdi:file-star-outline"
+                label={displayTitle(tpl.title, copy)}
+                onClick={() => (setNewDocAnchor(null), createDoc({ templateId: tpl.id }))}
+              />
+            ))}
+            <div className={styles.menuSep} />
+            <KbMenuItem
+              icon="mdi:language-markdown-outline"
+              label={copy.importMarkdown}
+              onClick={() => (setNewDocAnchor(null), importRef.current?.click())}
+            />
+            <KbMenuItem
+              icon="mdi:folder-plus-outline"
+              label={copy.newCollection}
+              onClick={() => (setNewDocAnchor(null), setCollectionDialog({}))}
+            />
+          </KbPopover>
+        ) : null}
+        <KnowledgeEmojiModal
+          open={emojiOpen}
+          copy={shareCopy}
+          canManage={perms.canEdit}
+          onClose={() => setEmojiOpen(false)}
+          onChanged={loadEmojis}
+        />
+        <ConfirmModal
+          open={Boolean(deletingCollection)}
+          title={copy.deleteCollection}
+          message={interpolate(copy.deleteCollectionConfirm, {
+            name: deletingCollection?.name || "",
+          })}
+          confirmLabel={copy.delete}
+          cancelLabel={copy.cancel}
+          variant="danger"
+          onClose={() => setDeletingCollection(null)}
+          onConfirm={deleteCollection}
+        />
+      </div>
     </div>
   );
 }

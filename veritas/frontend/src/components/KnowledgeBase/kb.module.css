@@ -28,15 +28,25 @@
   --kb-radius: 8px;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  height: 100%;
-  min-height: calc(100dvh - 140px);
-  max-height: 100%;
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
   border: 1px solid var(--kb-border);
   border-radius: var(--msp-radius, 16px);
   background: var(--kb-bg);
   color: var(--kb-text);
   box-shadow: var(--msp-shadow-soft, 0 2px 12px rgba(11, 33, 56, 0.05));
+}
+
+/* Même retrait que les autres pages (.shellFull) : le fond reste visible autour de la carte. */
+.workspacePage {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: calc(100dvh - 140px);
+  max-height: 100%;
+  padding: 0.85rem 1.25rem 1.25rem;
+  box-sizing: border-box;
 }
 
 .main {
@@ -397,6 +407,39 @@
 
 .navItemActive svg {
   color: var(--kb-accent);
+}
+
+/* Pastille active qui glisse d'une section à l'autre (useFinderNavIndicator). */
+.navSliding {
+  position: relative;
+}
+
+.navSliding .navItem {
+  position: relative;
+  z-index: 1;
+}
+
+.navSliding .navItemActive,
+.navSliding .navItemActive:hover {
+  background: transparent;
+}
+
+.navIndicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: var(--kb-radius);
+  background: var(--kb-accent-soft);
+  pointer-events: none;
+  transition:
+    transform var(--msp-duration, 240ms) var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    width var(--msp-duration, 240ms) var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    height var(--msp-duration, 240ms) var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.indicatorInstant {
+  transition: none !important;
 }
 
 .navCount {
@@ -805,6 +848,27 @@
 .tabActive {
   border-bottom-color: var(--kb-accent);
   color: var(--kb-text);
+}
+
+/* Soulignement qui glisse d'un onglet à l'autre. */
+.tabsSliding {
+  position: relative;
+}
+
+.tabsSliding .tabActive {
+  border-bottom-color: transparent;
+}
+
+.tabIndicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  border-bottom: 2px solid var(--kb-accent);
+  pointer-events: none;
+  transition:
+    transform var(--msp-duration, 240ms) var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    width var(--msp-duration, 240ms) var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .tabCount {
@@ -2759,6 +2823,10 @@
 }
 
 @media (max-width: 767px) {
+  .workspacePage {
+    padding: 0.5rem 0.5rem 0.75rem;
+  }
+
   .workspace {
     position: relative;
     grid-template-columns: 52px minmax(0, 1fr);
@@ -2837,6 +2905,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .navIndicator,
+  .tabIndicator {
+    transition: none;
+  }
+
   .mainPane,
   .treeChildren,
   .docSkeleton,
