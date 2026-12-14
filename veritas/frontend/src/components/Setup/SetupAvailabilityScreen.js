@@ -3,8 +3,6 @@ import AppVersion from "../Misc/AppVersion";
 import SetupLanguageSwitcher from "./SetupLanguageSwitcher";
 import SetupThemeSwitcher from "./SetupThemeSwitcher";
 import styles from "./SetupAvailabilityScreen.module.css";
-import { describeSetupFailure } from "./setupAvailability";
-import { interpolate } from "./setupTranslations";
 
 // Noto Emoji Animation, CC BY 4.0 — https://googlefonts.github.io/noto-emoji-animation/
 const EMOJI_BY_REASON = { timeout: "/assets/emoji/alarm-clock.webp" };
@@ -22,8 +20,6 @@ export default function SetupAvailabilityScreen({
 }) {
   const { reason } = diagnosis;
   const message = copy.reasons?.[reason] || copy.reasons?.refused || {};
-  const body = interpolate(message.body || "", { seconds: diagnosis.seconds });
-  const detail = describeSetupFailure(diagnosis, copy, interpolate);
   const themeAria = theme === "dark" ? copy.themeUseLight : copy.themeUseDark;
 
   return (
@@ -57,8 +53,7 @@ export default function SetupAvailabilityScreen({
             />
           </div>
           <h1 className={styles.title}>{message.title}</h1>
-          <p className={styles.body}>{body}</p>
-          {detail ? <code className={styles.detail}>{detail}</code> : null}
+          <p className={styles.body}>{message.body}</p>
           <button type="button" className={styles.retryBtn} onClick={onRetry} disabled={retrying}>
             <Icon
               icon={retrying ? "mdi:loading" : "mdi:refresh"}

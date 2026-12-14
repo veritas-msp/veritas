@@ -18,16 +18,6 @@ async function parseJson(res) {
 /** Au-delà, l'écran d'indisponibilité dit que le serveur ne répond pas au lieu d'attendre sans fin. */
 export const SETUP_STATUS_TIMEOUT_MS = 15000;
 
-/** Adresse complète lue pour l'état d'installation, telle que l'écran d'indisponibilité l'affiche. */
-export function getSetupStatusUrl() {
-  const url = `${API_BASE_URL}/setup/status`;
-  try {
-    return new URL(url, window.location.href).href;
-  } catch {
-    return url;
-  }
-}
-
 /**
  * Échec de la lecture de l'état d'installation, avec ce qui s'est réellement passé :
  * `failure` vaut "network" (aucune réponse), "timeout", "http" (code d'erreur) ou "notJson" (réponse qui n'est pas l'API).
@@ -36,12 +26,7 @@ function setupStatusFailure(failure, res = null, data = null) {
   const err = new Error(data?.error || (failure === "timeout" ? "Timeout" : "Network error"));
   err.code = data?.code || "NETWORK_ERROR";
   err.failure = failure;
-  err.url = getSetupStatusUrl();
-  if (res) {
-    err.status = res.status;
-    err.statusText = res.statusText || "";
-    err.contentType = (res.headers.get("content-type") || "").split(";")[0].trim();
-  }
+  if (res) err.status = res.status;
   return err;
 }
 

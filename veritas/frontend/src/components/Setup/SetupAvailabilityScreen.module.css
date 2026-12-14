@@ -106,7 +106,7 @@
 }
 
 .body {
-  margin: 0 0 0.85rem;
+  margin: 0 0 1.35rem;
   font-size: 0.95rem;
   line-height: 1.55;
   color: light-dark(#475569, color-mix(in srgb, #475569 30%, var(--msp-text)));
@@ -114,26 +114,6 @@
 
 .shell[data-wizard-theme="dark"] .body {
   color: #94a3b8;
-}
-
-/* Ligne technique : la requête et ce qu'elle a donné, à copier dans un ticket ou un journal. */
-.detail {
-  display: block;
-  margin: 0 0 1.35rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.55rem;
-  background: light-dark(#f1f5f9, color-mix(in srgb, #0f1c2e 40%, var(--msp-surface)));
-  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
-  font-size: 0.78rem;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-  user-select: all;
-  color: light-dark(#64748b, color-mix(in srgb, #64748b 30%, var(--msp-text)));
-}
-
-.shell[data-wizard-theme="dark"] .detail {
-  background: #0b111b;
-  color: #7b8ea8;
 }
 
 .retryBtn {

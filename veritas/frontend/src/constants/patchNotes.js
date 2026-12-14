@@ -5,6 +5,13 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.36",
+    date: "2026-12-14",
+    highlights: [
+      "Écran « serveur injoignable » plus léger : un titre et une petite phrase drôle selon le cas (« Personne au bout du fil — Le serveur Veritas ne décroche pas. Il dort peut-être ? »), sans ligne technique.",
+    ],
+  },
+  {
     version: "2.1.35",
     date: "2026-12-14",
     highlights: [

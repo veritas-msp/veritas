@@ -2,12 +2,8 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getSetupStatus } from "../../../api/platform/setup";
 import SetupAvailabilityScreen from "../SetupAvailabilityScreen";
-import {
-  databaseUnavailable,
-  describeSetupFailure,
-  diagnoseSetupStatusFailure,
-} from "../setupAvailability";
-import { interpolate, setupTranslations } from "../setupTranslations";
+import { databaseUnavailable, diagnoseSetupStatusFailure } from "../setupAvailability";
+import { setupTranslations } from "../setupTranslations";
 
 const REASONS = [
   "offline",
@@ -52,7 +48,6 @@ describe("getSetupStatus", () => {
     });
     const err = await failureOf(getSetupStatus());
     expect(err.failure).toBe("network");
-    expect(err.url).toMatch(/\/setup\/status$/);
   });
 
   it("signale l'attente trop longue", async () => {
@@ -82,17 +77,14 @@ describe("getSetupStatus", () => {
     );
     const err = await failureOf(getSetupStatus());
     expect(err.failure).toBe("notJson");
-    expect(err.contentType).toBe("text/html");
   });
 });
 
 describe("diagnoseSetupStatusFailure", () => {
-  const url = "http://localhost:3001/api/setup/status";
-
   it.each([
     [{ failure: "network" }, "refused"],
     [{ failure: "timeout" }, "timeout"],
-    [{ failure: "notJson", status: 200, contentType: "text/html" }, "notApi"],
+    [{ failure: "notJson", status: 200 }, "notApi"],
     [{ failure: "http", status: 502 }, "gateway"],
     [{ failure: "http", status: 504 }, "gateway"],
     [{ failure: "http", status: 503 }, "unavailable"],
@@ -100,59 +92,44 @@ describe("diagnoseSetupStatusFailure", () => {
     [{ failure: "http", status: 404 }, "notFound"],
     [{ failure: "http", status: 418 }, "unexpected"],
   ])("%o → %s", (err, reason) => {
-    expect(diagnoseSetupStatusFailure({ ...err, url }).reason).toBe(reason);
+    expect(diagnoseSetupStatusFailure(err).reason).toBe(reason);
   });
 
   it("dit d'abord que le navigateur est hors ligne", () => {
-    const diagnosis = diagnoseSetupStatusFailure({ failure: "network", url }, { online: false });
+    const diagnosis = diagnoseSetupStatusFailure({ failure: "network" }, { online: false });
     expect(diagnosis.reason).toBe("offline");
-  });
-
-  it("décrit la requête et ce qu'elle a donné", () => {
-    const copy = setupTranslations.en.availability;
-    const gateway = diagnoseSetupStatusFailure({ failure: "http", status: 502, url });
-    expect(describeSetupFailure(gateway, copy, interpolate)).toBe(
-      `GET ${url} → HTTP 502 Bad Gateway`,
-    );
-    const timeout = diagnoseSetupStatusFailure({ failure: "timeout", url });
-    expect(describeSetupFailure(timeout, copy, interpolate)).toBe(
-      `GET ${url} → no answer after 15 s`,
-    );
   });
 });
 
 describe("textes de l'écran d'indisponibilité", () => {
-  it.each(Object.keys(setupTranslations))("%s : un titre et un texte pour chaque cas", (locale) => {
-    const copy = setupTranslations[locale].availability;
-    for (const reason of REASONS) {
-      expect(copy.reasons[reason]?.title, `${locale}.${reason}.title`).toBeTruthy();
-      expect(copy.reasons[reason]?.body, `${locale}.${reason}.body`).toBeTruthy();
-    }
-    expect(copy.detailNoResponse).toContain("{{request}}");
-    expect(copy.detailTimeout).toContain("{{seconds}}");
-    expect(copy.detailNotJson).toContain("{{contentType}}");
-    expect(copy.hint).toBeUndefined();
-  });
+  it.each(Object.keys(setupTranslations))(
+    "%s : un titre et une petite phrase par cas",
+    (locale) => {
+      const copy = setupTranslations[locale].availability;
+      for (const reason of REASONS) {
+        expect(copy.reasons[reason]?.title, `${locale}.${reason}.title`).toBeTruthy();
+        const body = copy.reasons[reason]?.body || "";
+        expect(body, `${locale}.${reason}.body`).toBeTruthy();
+        expect(body.length, `${locale}.${reason}.body reste court`).toBeLessThanOrEqual(80);
+      }
+      expect(copy.hint).toBeUndefined();
+    },
+  );
 });
 
 describe("SetupAvailabilityScreen", () => {
-  it("affiche le message du cas rencontré et la requête en échec", () => {
+  it("affiche le titre et la phrase du cas rencontré, sans détail technique", () => {
     const copy = setupTranslations.fr.availability;
-    render(
+    const { container } = render(
       <SetupAvailabilityScreen
-        diagnosis={diagnoseSetupStatusFailure({
-          failure: "http",
-          status: 502,
-          url: "https://veritas.test/api/setup/status",
-        })}
+        diagnosis={diagnoseSetupStatusFailure({ failure: "http", status: 502 })}
         copy={copy}
         onRetry={() => {}}
       />,
     );
     expect(screen.getByRole("heading").textContent).toBe(copy.reasons.gateway.title);
-    expect(
-      screen.getByText("GET https://veritas.test/api/setup/status → HTTP 502 Bad Gateway"),
-    ).toBeTruthy();
+    expect(screen.getByText(copy.reasons.gateway.body)).toBeTruthy();
+    expect(container.textContent).not.toMatch(/HTTP|GET|setup\/status/);
   });
 
   it("indique la base de données quand seul PostgreSQL manque", () => {
