@@ -35,11 +35,17 @@ function buildInlineCredentials(req) {
   return null;
 }
 async function getCredentialsFromRequest(req) {
-  await restoreMaskedSecrets(req.body, {
-    MAILINBLACK_API_KEY: "MAILINBLACK_API_KEY",
-    apiKey: "MAILINBLACK_API_KEY",
-    authKey: "MAILINBLACK_API_KEY",
-  });
+  await restoreMaskedSecrets(
+    req.body,
+    {
+      MAILINBLACK_API_KEY: "MAILINBLACK_API_KEY",
+      apiKey: "MAILINBLACK_API_KEY",
+      authKey: "MAILINBLACK_API_KEY",
+    },
+    {
+      boundTo: [{ fields: ["MAILINBLACK_API_URL", "apiUrl"], setting: "MAILINBLACK_API_URL" }],
+    },
+  );
   const inline = buildInlineCredentials(req);
   if (inline) return inline;
   const clientId = req.query.clientId || req.body?.clientId || null;

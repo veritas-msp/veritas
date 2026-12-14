@@ -2,10 +2,17 @@ import express from "express";
 import { body, param, validationResult } from "express-validator";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
+import { requireAnyPermission } from "../../middleware/permissions.js";
 import { ensureSalesTicketCategoriesSchema } from "../../services/schema/ensureSalesTicketCategoriesSchema.js";
 
 const router = express.Router();
 router.use(verifyJWT);
+// Service categories and sections are support settings: reading is open to agents (ticket
+// forms), changing them needs « Paramètres support ».
+const manageSettings = requireAnyPermission("admin_panel.tickets");
+router.use((req, res, next) =>
+  ["GET", "HEAD", "OPTIONS"].includes(req.method) ? next() : manageSettings(req, res, next),
+);
 
 function validationErrorOrNull(req, res) {
   const errors = validationResult(req);

@@ -1381,42 +1381,48 @@ router.get("/:id/memberships", verifyJWT, requirePermission("contacts.view"), as
     return res.status(500).json({ error: err.message || "Error listing memberships" });
   }
 });
-router.delete("/:id/logs", verifyJWT, async (req, res) => {
-  try {
-    const { id } = req.params;
-    const contactId = parseInt(id, 10);
-    const contact = await loadContactById(contactId).catch(() => null);
-    const result = await pool.query(
-      `
+// Purging the activity log erases the audit trail: reserved to who may delete the contact.
+router.delete(
+  "/:id/logs",
+  verifyJWT,
+  requirePermission("contacts_detail.delete"),
+  async (req, res) => {
+    try {
+      const { id } = req.params;
+      const contactId = parseInt(id, 10);
+      const contact = await loadContactById(contactId).catch(() => null);
+      const result = await pool.query(
+        `
       DELETE FROM v_b_contacts_logs
       WHERE contact_id = $1
       RETURNING id
     `,
-      [contactId],
-    );
-    const logsDeleted = result.rows.length;
-    await logContactAction(
-      contactId,
-      contact?.client_id,
-      resolveContactLogUserId(req),
-      "PURGE_LOGS",
-      {
+        [contactId],
+      );
+      const logsDeleted = result.rows.length;
+      await logContactAction(
+        contactId,
+        contact?.client_id,
+        resolveContactLogUserId(req),
+        "PURGE_LOGS",
+        {
+          logs_deleted: logsDeleted,
+          timestamp: new Date().toISOString(),
+        },
+      );
+      res.json({
+        success: true,
+        message: `${logsDeleted} logs deleted`,
         logs_deleted: logsDeleted,
-        timestamp: new Date().toISOString(),
-      },
-    );
-    res.json({
-      success: true,
-      message: `${logsDeleted} logs deleted`,
-      logs_deleted: logsDeleted,
-    });
-  } catch (err) {
-    res.status(500).json({
-      error: "Error purging logs",
-      details: err.message,
-    });
-  }
-});
+      });
+    } catch (err) {
+      res.status(500).json({
+        error: "Error purging logs",
+        details: err.message,
+      });
+    }
+  },
+);
 router.delete("/:id", verifyJWT, requirePermission("contacts_detail.delete"), async (req, res) => {
   try {
     const { id } = req.params;

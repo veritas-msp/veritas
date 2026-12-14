@@ -123,6 +123,7 @@ import mailinblackClientRouter from "./routes/clients/mailinblack-client.js";
 import aiRouter from "./routes/ai/index.js";
 import { checkMaintenanceMode } from "./middleware/maintenance.js";
 import { securityHeaders } from "./middleware/securityHeaders.js";
+import { createCrossSiteWriteGuard } from "./middleware/csrf.js";
 import {
   canRunAutoSchemaMigrations,
   isSetupMarkedComplete,
@@ -195,22 +196,23 @@ function getAllowedOrigins() {
   }
   return getSelfSpaOrigins();
 }
+function isOriginAllowed(origin) {
+  const normalizedOrigin = normalizeOrigin(origin);
+  if (getAllowedOrigins().includes(normalizedOrigin)) return true;
+  return !isSetupMarkedComplete() && isLocalDevOrigin(normalizedOrigin);
+}
 const corsOptions = {
   origin: (origin, callback) => {
     if (!origin) {
       callback(null, true);
       return;
     }
+    if (isOriginAllowed(origin)) {
+      callback(null, true);
+      return;
+    }
     const normalizedOrigin = normalizeOrigin(origin);
     const allowedOrigins = getAllowedOrigins();
-    if (allowedOrigins.includes(normalizedOrigin)) {
-      callback(null, true);
-      return;
-    }
-    if (!isSetupMarkedComplete() && isLocalDevOrigin(normalizedOrigin)) {
-      callback(null, true);
-      return;
-    }
     console.warn(`⚠️  CORS blocked — origin: "${origin}" (normalized: "${normalizedOrigin}")`);
     console.warn("   Allowed origins:", allowedOrigins);
     callback(null, false);
@@ -222,6 +224,7 @@ app.use(requestLogger);
 app.use(cors(corsOptions));
 app.use(securityHeaders);
 app.use(cookieParser());
+app.use(createCrossSiteWriteGuard(isOriginAllowed));
 app.use(bodyParser);
 app.use(checkMaintenanceMode);
 app.use(

@@ -4,7 +4,7 @@ import crypto from "crypto";
 import { pool } from "../../database/db.js";
 import { sendSystemNotification } from "../../services/notifications/systemNotificationService.js";
 import { getPrimaryFrontendBaseUrl } from "../../utils/platform/envFile.js";
-import verifyJWT, { verifyToken } from "../../middleware/auth.js";
+import verifyJWT, { verifyToken, checkSessionAccount } from "../../middleware/auth.js";
 import mfaRoutes from "./mfa.js";
 import {
   validateStrongPassword,
@@ -20,6 +20,7 @@ import {
 import { attachUserAvatar, USER_AVATAR_SETTING_KEY } from "../../utils/auth/userAvatar.js";
 import {
   loginRateLimit,
+  loginAccountFailureLimit,
   forgotPasswordRateLimit,
   resetPasswordRateLimit,
 } from "../../middleware/rateLimit.js";
@@ -51,6 +52,22 @@ function passwordFingerprint(passwordHash) {
     .update(String(passwordHash || ""))
     .digest("hex")
     .slice(0, 16);
+}
+/**
+ * Hash compared against when the e-mail matches no account, so that an unknown address takes
+ * as long to refuse as a wrong password (no account enumeration by response time).
+ */
+let dummyPasswordHash = null;
+function getDummyPasswordHash() {
+  dummyPasswordHash ??= bcrypt.hash(crypto.randomBytes(24).toString("hex"), 12);
+  return dummyPasswordHash;
+}
+function tooManyLoginFailures(res, retryAfter) {
+  res.setHeader("Retry-After", String(retryAfter));
+  return res.status(429).json({
+    error: "Too many login attempts. Please try again later.",
+    code: "RATE_LIMITED",
+  });
 }
 async function getUserByEmail(email) {
   const { rows } = await pool.query(
@@ -87,9 +104,20 @@ router.post("/login", loginRateLimit, async (req, res) => {
       code: "MISSING_FIELDS",
     });
   }
+  if (typeof email !== "string" || typeof password !== "string" || password.length > 1024) {
+    return res.status(400).json({
+      error: "Email and password required.",
+      code: "MISSING_FIELDS",
+    });
+  }
+  const accountKey = email.trim().toLowerCase();
+  const blockedFor = loginAccountFailureLimit.isBlocked(req, accountKey);
+  if (blockedFor) return tooManyLoginFailures(res, blockedFor);
   try {
     const user = await getUserByEmail(email);
     if (!user) {
+      await bcrypt.compare(password, await getDummyPasswordHash());
+      loginAccountFailureLimit.fail(req, accountKey);
       return res.status(401).json({
         error: "Invalid credentials.",
         code: "INVALID_CREDENTIALS",
@@ -103,7 +131,8 @@ router.post("/login", loginRateLimit, async (req, res) => {
         passwordPending: true,
       });
     }
-    if (!(await bcrypt.compare(password, user.password))) {
+    if (!user.password || !(await bcrypt.compare(password, user.password))) {
+      loginAccountFailureLimit.fail(req, accountKey);
       if (isClientRole(user.role) || portal === "client") {
         await logClientPortalAttempt(req, user, PORTAL_LOGIN_STATUS.FAILURE, "invalid_password");
       }
@@ -112,6 +141,7 @@ router.post("/login", loginRateLimit, async (req, res) => {
         code: "INVALID_CREDENTIALS",
       });
     }
+    loginAccountFailureLimit.reset(req, accountKey);
     // Une seule page de connexion : le compte décide où l'on arrive (agent → appli,
     // contact client → portail). L'adresse utilisée (/login ou /portail) ne sert qu'à l'habillage.
     if (user.is_active === false) {
@@ -222,14 +252,16 @@ router.post("/forgot-password", forgotPasswordRateLimit, async (req, res) => {
         },
       },
     });
-    const payload = {
-      success: true,
-    };
-    if (process.env.NODE_ENV !== "production") {
-      payload.devResetLink = resetLink;
-      payload.mailSkipped = Boolean(mailResult?.skipped);
+    // The link is a password: it never goes into the response (anyone could reset any
+    // account by asking for it). Without mail in development it is only written to the log.
+    if (mailResult?.skipped && process.env.NODE_ENV === "development") {
+      console.info(
+        `[auth] Mail not configured; password reset link for ${user.email}: ${resetLink}`,
+      );
     }
-    res.json(payload);
+    res.json({
+      success: true,
+    });
   } catch (err) {
     console.error("Forgot-password error:", err);
     res.status(500).json({
@@ -343,7 +375,7 @@ router.post("/activate-portal", resetPasswordRateLimit, async (req, res) => {
         error: "This link has already been used or is no longer valid.",
       });
     }
-    const hashed = await bcrypt.hash(newPassword, 10);
+    const hashed = await bcrypt.hash(newPassword, 12);
     await pool.query(
       "UPDATE v_b_users SET password_hash = $1, password_pending = false WHERE id = $2",
       [hashed, user.id],
@@ -449,7 +481,12 @@ router.post("/refresh", verifyJWT, async (req, res) => {
       return endSession("Session expired, please sign in again");
     }
     let token;
-    if (isImpersonationPayload(req.user) && req.cookies?.impersonator_token) {
+    // Without the agent's own session to go back to, an impersonation ends: it must never
+    // turn into an ordinary session of the impersonated account (no audit trail).
+    if (isImpersonationPayload(req.user) && !req.cookies?.impersonator_token) {
+      return endSession("Impersonation ended.");
+    }
+    if (isImpersonationPayload(req.user)) {
       // The impersonator must still be allowed to impersonate.
       const { rows: actorRows } = await pool.query(
         `SELECT id, email, role, profile, COALESCE(is_active, true) AS is_active
@@ -568,7 +605,7 @@ router.post("/impersonate/users/:id", verifyJWT, async (req, res) => {
   } catch (err) {
     console.error("POST /auth/impersonate/users/:id:", err);
     res.status(500).json({
-      error: err.message || "Unable to start impersonation.",
+      error: "Unable to start impersonation.",
     });
   }
 });
@@ -581,11 +618,20 @@ router.post("/impersonate/stop", verifyJWT, async (req, res) => {
   }
   try {
     const decoded = verifyToken(restoreToken);
-    if (String(decoded.role || "").toLowerCase() === "client") {
+    // The cookie is under the client's control: it must hold the plain session of the very
+    // agent who started this impersonation (never an MFA, reset or other purpose token,
+    // which would turn a known password into a full session without the second factor).
+    const isAgentSession =
+      !decoded.purpose &&
+      !isImpersonationPayload(decoded) &&
+      String(decoded.role || "").toLowerCase() !== "client" &&
+      decoded.id !== undefined &&
+      String(decoded.id) === String(req.user.impersonated_by ?? "");
+    if (!isAgentSession || (await checkSessionAccount(decoded))) {
       clearSessionCookie(req, res);
       clearImpersonatorCookie(req, res);
-      return res.status(400).json({
-        error: "Invalid Session agent.",
+      return res.status(401).json({
+        error: "Agent session expired. Sign in again.",
       });
     }
     const { rows } = await pool.query(

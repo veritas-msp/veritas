@@ -10,10 +10,16 @@ import {
 const router = express.Router();
 router.use(verifyJWT);
 async function getCredentialsFromRequest(req) {
-  await restoreMaskedSecrets(req.body, {
-    BITDEFENDER_API_KEY: "BITDEFENDER_API_KEY",
-    apiKey: "BITDEFENDER_API_KEY",
-  });
+  await restoreMaskedSecrets(
+    req.body,
+    {
+      BITDEFENDER_API_KEY: "BITDEFENDER_API_KEY",
+      apiKey: "BITDEFENDER_API_KEY",
+    },
+    {
+      boundTo: [{ fields: ["BITDEFENDER_API_URL", "apiUrl"], setting: "BITDEFENDER_API_URL" }],
+    },
+  );
   const bodyUrl = (req.body?.BITDEFENDER_API_URL || req.body?.apiUrl || "").trim();
   const bodyKey = (req.body?.BITDEFENDER_API_KEY || req.body?.apiKey || "").trim();
   if (bodyUrl && bodyKey) {

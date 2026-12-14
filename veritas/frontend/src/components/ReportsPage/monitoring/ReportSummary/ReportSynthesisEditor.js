@@ -17,7 +17,9 @@ import styles from "./ReportSynthesisEditor.module.css";
 function toEditorHtml(value) {
   const raw = String(value || "");
   if (!raw.trim()) return "";
-  if (/<[a-z][\s\S]*>/i.test(raw)) return sanitizeTicketCommentHtml(raw) || raw;
+  // Never fall back on the raw HTML: what the sanitizer rejects entirely is exactly what
+  // must not reach innerHTML.
+  if (/<[a-z][\s\S]*>/i.test(raw)) return sanitizeTicketCommentHtml(raw);
   return raw
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -128,7 +130,7 @@ export default function ReportSynthesisEditor({
         const asHtml = /<[a-z][\s\S]*>/i.test(corrected)
           ? corrected
           : corrected.replace(/\n/g, "<br>");
-        const safeHtml = sanitizeTicketCommentHtml(asHtml) || asHtml;
+        const safeHtml = sanitizeTicketCommentHtml(asHtml);
         if (htmlToPlain(safeHtml) === htmlToPlain(html)) {
           toast.info(toasts.aiCorrectUnchanged || "Le texte est déjà optimal");
           return;

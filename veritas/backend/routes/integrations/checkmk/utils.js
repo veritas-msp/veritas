@@ -293,10 +293,19 @@ export async function getCheckMKSettings() {
 }
 
 export async function getCheckMKCredentialsFromRequest(req) {
-  await restoreMaskedSecrets(req.body, {
-    CHECKMK_PASSWORD: "CHECKMK_PASSWORD",
-    password: "CHECKMK_PASSWORD",
-  });
+  await restoreMaskedSecrets(
+    req.body,
+    {
+      CHECKMK_PASSWORD: "CHECKMK_PASSWORD",
+      password: "CHECKMK_PASSWORD",
+    },
+    {
+      boundTo: [
+        { fields: ["CHECKMK_API_URL", "apiUrl"], setting: "CHECKMK_API_URL" },
+        { fields: ["CHECKMK_USERNAME", "username"], setting: "CHECKMK_USERNAME" },
+      ],
+    },
+  );
   const bodyUrl = (req.body?.CHECKMK_API_URL || req.body?.apiUrl || "").trim();
   const bodyUsername = (req.body?.CHECKMK_USERNAME || req.body?.username || "").trim();
   const bodyPassword = (req.body?.CHECKMK_PASSWORD || req.body?.password || "").trim();

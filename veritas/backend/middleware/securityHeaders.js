@@ -37,7 +37,8 @@ const SPA_CSP = [
   "font-src 'self' data:",
   "connect-src 'self' https://api.iconify.design https://api.simplesvg.com https://api.unisvg.com",
   "worker-src 'self' blob:",
-  "frame-src 'self'",
+  // Knowledge-base embeds (videos, maps, documents): https only, sandboxed by the sanitizer.
+  "frame-src 'self' https:",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -78,8 +79,45 @@ function embedAncestorOrigins() {
   return [...new Set(list)].join(" ");
 }
 
-/** Allow the SPA to embed authenticated files (PDF) in an iframe. */
+/**
+ * Policy for a stored file shown inline. The file type is the one declared by whoever
+ * uploaded it: an HTML or SVG file must never run scripts on the application's origin.
+ * Everything but a PDF is therefore isolated (sandbox, no script); a PDF keeps a plain
+ * policy because browsers refuse to open their PDF viewer in a sandboxed document.
+ */
+export function assetEmbeddingPolicy(contentType) {
+  const ancestors = `frame-ancestors ${embedAncestorOrigins()}`;
+  const type = String(contentType || "")
+    .split(";")[0]
+    .trim()
+    .toLowerCase();
+  if (type === "application/pdf") return `${ancestors}; object-src 'none'; base-uri 'none'`;
+  return [
+    "default-src 'none'",
+    "img-src 'self' data: blob:",
+    "media-src 'self' blob:",
+    "style-src 'unsafe-inline'",
+    "font-src 'self' data:",
+    ancestors,
+    "base-uri 'none'",
+    "form-action 'none'",
+    "sandbox",
+  ].join("; ");
+}
+
+/** Allow the SPA to embed an authenticated file (PDF, image…) in an iframe. */
 export function allowAssetEmbedding(res) {
   res.removeHeader("X-Frame-Options");
-  res.setHeader("Content-Security-Policy", `frame-ancestors ${embedAncestorOrigins()}`);
+  const apply = () => {
+    if (!res.headersSent) {
+      res.setHeader("Content-Security-Policy", assetEmbeddingPolicy(res.getHeader("Content-Type")));
+    }
+  };
+  apply();
+  // Some routes set Content-Type after this call: decide again when the headers go out.
+  const writeHead = res.writeHead;
+  res.writeHead = function writeHeadWithAssetPolicy(...args) {
+    apply();
+    return writeHead.apply(this, args);
+  };
 }

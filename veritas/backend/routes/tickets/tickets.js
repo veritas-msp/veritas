@@ -1716,6 +1716,7 @@ router.post(
 router.post(
   "/notifications/webhooks/custom-send",
   verifyJWT,
+  requireAnyPermission("admin_panel.notifications"),
   [
     body("webhookId").isString().notEmpty(),
     body("message").isString().notEmpty(),
@@ -1873,6 +1874,7 @@ router.post(
 router.post(
   "/notifications/logs/:logId/retry",
   verifyJWT,
+  requireAnyPermission("admin_panel.notifications"),
   [param("logId").isString().notEmpty()],
   async (req, res) => {
     const validationResponse = validationErrorOrNull(req, res);
@@ -3417,6 +3419,7 @@ router.get(
 router.post(
   "/categories",
   verifyJWT,
+  requireAnyPermission("admin_panel.tickets"),
   [
     body("name").isString().notEmpty(),
     body("section").optional().isString(),
@@ -3450,6 +3453,7 @@ router.post(
 router.put(
   "/categories/:categoryId",
   verifyJWT,
+  requireAnyPermission("admin_panel.tickets"),
   [
     param("categoryId").isString().notEmpty(),
     body("name").optional().isString(),
@@ -3512,6 +3516,7 @@ router.put(
 router.delete(
   "/categories/:categoryId",
   verifyJWT,
+  requireAnyPermission("admin_panel.tickets"),
   [param("categoryId").isString().notEmpty()],
   async (req, res) => {
     const validationResponse = validationErrorOrNull(req, res);
@@ -3553,6 +3558,7 @@ router.get("/category-sections", verifyJWT, async (_req, res) => {
 router.post(
   "/category-sections",
   verifyJWT,
+  requireAnyPermission("admin_panel.tickets"),
   [
     body("name").isString().notEmpty(),
     body("description").optional().isString(),
@@ -3584,6 +3590,7 @@ router.post(
 router.put(
   "/category-sections/:sectionId",
   verifyJWT,
+  requireAnyPermission("admin_panel.tickets"),
   [
     param("sectionId").isString().notEmpty(),
     body("name").optional().isString(),
@@ -3655,6 +3662,7 @@ router.put(
 router.delete(
   "/category-sections/:sectionId",
   verifyJWT,
+  requireAnyPermission("admin_panel.tickets"),
   [param("sectionId").isString().notEmpty()],
   async (req, res) => {
     const validationResponse = validationErrorOrNull(req, res);

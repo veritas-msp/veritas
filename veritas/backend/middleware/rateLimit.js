@@ -52,29 +52,32 @@ export function createRateLimiter({
  * `isBlocked(req)` → seconds to wait (0 when allowed); `fail(req)` records a failure.
  */
 export function createFailureLimiter({ windowMs = 15 * 60_000, max = 10, name = "failures" } = {}) {
-  const keyOf = (req) => `${name}:${clientIp(req)}`;
-  const current = (req) => {
-    const bucket = buckets.get(keyOf(req));
+  // `key` (an account id or e-mail…) counts failures per target instead of per client IP,
+  // so an attacker spreading guesses over many addresses is throttled too.
+  const keyOf = (req, key) =>
+    `${name}:${key !== undefined && key !== null ? String(key).toLowerCase() : clientIp(req)}`;
+  const current = (req, key) => {
+    const bucket = buckets.get(keyOf(req, key));
     if (!bucket || Date.now() - bucket.start >= windowMs) return null;
     return bucket;
   };
   return {
-    isBlocked(req) {
-      const bucket = current(req);
+    isBlocked(req, key) {
+      const bucket = current(req, key);
       if (!bucket || bucket.count < max) return 0;
       return Math.max(1, Math.ceil((windowMs - (Date.now() - bucket.start)) / 1000));
     },
-    fail(req) {
-      let bucket = current(req);
+    fail(req, key) {
+      let bucket = current(req, key);
       if (!bucket) {
         bucket = { start: Date.now(), count: 0 };
-        buckets.set(keyOf(req), bucket);
+        buckets.set(keyOf(req, key), bucket);
       }
       bucket.count += 1;
       return bucket.count;
     },
-    reset(req) {
-      buckets.delete(keyOf(req));
+    reset(req, key) {
+      buckets.delete(keyOf(req, key));
     },
   };
 }
@@ -83,6 +86,21 @@ export const rmmEnrollFailureLimit = createFailureLimiter({
   name: "rmm-enroll-fail",
   windowMs: 15 * 60_000,
   max: 10,
+});
+/**
+ * Wrong passwords per account (whatever the client IP): 10 per 15 minutes, then the account
+ * refuses sign-in attempts until the window ends. Stops credential stuffing spread over IPs.
+ */
+export const loginAccountFailureLimit = createFailureLimiter({
+  name: "login-account-fail",
+  windowMs: 15 * 60_000,
+  max: 10,
+});
+/** Wrong MFA codes per account: 8 per 15 minutes, so a 6-digit code cannot be brute-forced. */
+export const mfaAccountFailureLimit = createFailureLimiter({
+  name: "mfa-account-fail",
+  windowMs: 15 * 60_000,
+  max: 8,
 });
 export const loginRateLimit = createRateLimiter({
   name: "login",

@@ -5,6 +5,24 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.37",
+    date: "2026-12-14",
+    highlights: [
+      "Sécurité des sessions : un compte désactivé, rétrogradé ou dont le mot de passe change perd son accès en quelques secondes au lieu de garder sa session jusqu'à 24 h. Les droits sont relus à chaque requête.",
+      "Connexion : après 10 mots de passe faux sur un même compte (quelle que soit l'adresse IP), il faut attendre 15 minutes ; après 8 codes MFA faux, idem. Un code MFA déjà utilisé est refusé, et le secret MFA est désormais chiffré en base.",
+      "Le lien de réinitialisation du mot de passe ne part plus que par e-mail, jamais dans la réponse du serveur. Une installation hors Docker démarre maintenant en mode production.",
+      "Usurpation d'identité : le retour à son propre compte exige sa vraie session d'agent ; une usurpation s'arrête si l'agent qui l'a lancée est désactivé.",
+      "Droits : un profil dont le nom donne tous les droits est traité comme un profil administrateur ; on ne peut plus changer son propre rôle ou profil sans être administrateur ; seuls les administrateurs accordent les droits réservés (actions à distance RMM, utilisateurs, configuration…).",
+      "Paramètres support (catégories ITIL et de services), envois sur les webhooks Teams/Slack et purge du journal d'activité d'un client ou d'un contact demandent maintenant le droit correspondant.",
+      "Fichiers affichés dans l'application (coffre-fort, base de connaissance, émojis) : un fichier HTML ou SVG est ouvert dans un espace isolé et ne peut plus exécuter de script.",
+      "E-mails entrants, modèles de réponse et suggestions IA : le contenu est nettoyé avant affichage dans l'éditeur ; un objet d'e-mail piégé ne peut plus injecter de code. Les cadres intégrés à la base de connaissance sont limités aux pages https et isolés.",
+      "Tests de connexion des intégrations (Bitdefender, Mailinblack, Checkmk, HYCU) : la clé enregistrée n'est réutilisée que pour le serveur enregistré.",
+      "Requêtes venant d'un autre site refusées pour toute modification faite avec la session (protection CSRF), en plus des cookies SameSite.",
+      "Webhook WhatsApp refusé tant que le secret de l'application Meta n'est pas renseigné ; un code d'enrôlement RMM ne peut plus reprendre la machine d'un autre client ni un agent révoqué.",
+      "Image Docker du frontend : en-têtes de sécurité ajoutés (politique de contenu, interdiction d'affichage dans un cadre externe, nosniff…).",
+    ],
+  },
+  {
     version: "2.1.36",
     date: "2026-12-14",
     highlights: [

@@ -545,6 +545,17 @@ router.patch(
         code: "PERMISSION_DENIED",
       });
     }
+    // A user manager does not raise their own access: someone else (an administrator) does.
+    if (
+      changesAccess &&
+      String(req.user?.id) === String(id) &&
+      !(await isAdminLevelActor(req.user))
+    ) {
+      return res.status(403).json({
+        error: "You cannot change your own role, profiles or activation.",
+        code: "PERMISSION_DENIED",
+      });
+    }
     const profileList = Array.isArray(profiles) ? normalizeProfileList(profiles, profile) : null;
     const grantsAdminLevel =
       String(role || "").toLowerCase() === "admin" ||
@@ -634,7 +645,7 @@ router.patch(
       });
     }
     try {
-      const hash = await bcrypt.hash(newPassword, 10);
+      const hash = await bcrypt.hash(newPassword, 12);
       await pool.query("UPDATE v_b_users SET password_hash = $1 WHERE id = $2", [hash, id]);
       // The change ends every session opened before it; keep the one that made it.
       if (String(id) === String(req.user.id) && !isImpersonationPayload(req.user)) {
@@ -722,7 +733,7 @@ router.post(
       if (willBeActive) {
         await assertMspAgentLimit(1);
       }
-      const hash = await bcrypt.hash(password, 10);
+      const hash = await bcrypt.hash(password, 12);
       const usernameValue =
         username !== undefined && username !== null && String(username).trim() !== ""
           ? String(username).trim()

@@ -34,6 +34,7 @@ import {
   buildOtpAuthUrl,
   generateQrDataUrl,
   verifyTotp,
+  sealMfaSecret,
 } from "../../utils/auth/mfa.js";
 const router = express.Router();
 router.use((req, res, next) => {
@@ -125,7 +126,9 @@ router.post(
         ALLOWED_ORIGINS: allowedOrigins,
         FRONTEND_BASE_URL: frontendBaseUrl,
         PORT: String(port),
-        NODE_ENV: process.env.NODE_ENV || "development",
+        // An installation runs in production mode (rate limits on, no debug details) unless
+        // the environment already says otherwise.
+        NODE_ENV: process.env.NODE_ENV || "production",
         VERITAS_EDITION: edition,
       });
       const frontendWrite = writeFrontendEnvFile({
@@ -445,7 +448,10 @@ router.post("/admin/mfa/setup", requireSetupIncomplete, async (req, res) => {
       });
     }
     const secret = generateMfaSecret();
-    await pool.query("UPDATE v_b_users SET mfa_secret = $1 WHERE id = $2", [secret, user.id]);
+    await pool.query("UPDATE v_b_users SET mfa_secret = $1 WHERE id = $2", [
+      sealMfaSecret(secret),
+      user.id,
+    ]);
     const otpauthUrl = buildOtpAuthUrl(user.email, secret);
     const qrCodeDataUrl = await generateQrDataUrl(otpauthUrl);
     res.json({

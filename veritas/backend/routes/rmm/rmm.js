@@ -478,7 +478,18 @@ router.post("/enroll", rmmEnrollRateLimit, async (req, res) => {
     });
     const agentSecret = generateRmmToken(32);
     const secretHash = hashRmmSecret(agentSecret);
-    const existing = await pool.query(`SELECT id, status, agent_version, enrollment_token_id FROM v_b_rmm_agents WHERE machine_id = $1 LIMIT 1`, [String(machineId)]);
+    const existing = await pool.query(`SELECT id, client_id, status, agent_version, enrollment_token_id FROM v_b_rmm_agents WHERE machine_id = $1 LIMIT 1`, [String(machineId)]);
+    // A code only enrolls machines for its own client: re-enrolling a machine known under
+    // another client (or revoked by an administrator) would hand that agent, its queued
+    // jobs and its equipment record to whoever holds any valid code.
+    const known = existing.rows[0];
+    const otherClient = known?.client_id != null && String(known.client_id) !== String(token.client_id ?? "");
+    if (known && (otherClient || known.status === "revoked")) {
+      return res.status(409).json({
+        error: known.status === "revoked" ? "This machine was revoked. An administrator must reactivate or delete it first." : "This machine is already enrolled for another client. An administrator must delete it first.",
+        code: "RMM_MACHINE_ALREADY_ENROLLED"
+      });
+    }
     let agentRow;
     // Request an immediate full sync after enroll so chassis / serial / software land ASAP.
     const familyConfig = JSON.stringify({

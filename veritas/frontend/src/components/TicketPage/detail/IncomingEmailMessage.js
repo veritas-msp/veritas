@@ -71,7 +71,9 @@ function absolutizeUploadUrlsInHtml(html) {
 }
 
 function sanitizeIncomingEmailHtml(html) {
-  return absolutizeUploadUrlsInHtml(sanitizeHtml(html, INCOMING_EMAIL_HTML_CONFIG));
+  // Rewrite the raw mail first, then sanitize: a regex run on sanitized HTML can rebuild
+  // attributes (an event handler hidden in a title) that the sanitizer had neutralised.
+  return sanitizeHtml(absolutizeUploadUrlsInHtml(html), INCOMING_EMAIL_HTML_CONFIG);
 }
 
 function isImageAttachment(attachment) {

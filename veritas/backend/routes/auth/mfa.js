@@ -11,14 +11,23 @@ import {
   buildOtpAuthUrl,
   generateQrDataUrl,
   verifyTotp,
+  sealMfaSecret,
+  isSealedMfaSecret,
 } from "../../utils/auth/mfa.js";
-import { mfaLoginRateLimit } from "../../middleware/rateLimit.js";
+import { mfaLoginRateLimit, mfaAccountFailureLimit } from "../../middleware/rateLimit.js";
 import {
   PORTAL_LOGIN_STATUS,
   recordPortalLoginEvent,
   touchPortalLastLogin,
 } from "../../utils/portal/portalLoginEvents.js";
 const router = express.Router();
+function tooManyMfaFailures(res, retryAfter) {
+  res.setHeader("Retry-After", String(retryAfter));
+  return res.status(429).json({
+    error: "Too many invalid codes. Please try again later.",
+    code: "RATE_LIMITED",
+  });
+}
 async function getUserMfa(userId) {
   const { rows } = await pool.query(
     `SELECT id, email, username, role, profile, client_id, contact_id,
@@ -58,6 +67,8 @@ router.post("/login", mfaLoginRateLimit, async (req, res) => {
         error: "Invalid Token.",
       });
     }
+    const blockedFor = mfaAccountFailureLimit.isBlocked(req, decoded.id);
+    if (blockedFor) return tooManyMfaFailures(res, blockedFor);
     const user = await getUserMfa(decoded.id);
     if (!user?.mfa_enabled || !user.mfa_secret) {
       return res.status(400).json({
@@ -65,11 +76,26 @@ router.post("/login", mfaLoginRateLimit, async (req, res) => {
       });
     }
     if (!verifyTotp(code, user.mfa_secret)) {
+      mfaAccountFailureLimit.fail(req, decoded.id);
       await logClientPortalAttempt(req, user, PORTAL_LOGIN_STATUS.MFA_FAILURE, "invalid_mfa_code");
       return res.status(401).json({
         error: "Invalid Code.",
         code: "INVALID_MFA_CODE",
       });
+    }
+    mfaAccountFailureLimit.reset(req, decoded.id);
+    // Secrets stored before encryption at rest are encrypted on their next use.
+    if (!isSealedMfaSecret(user.mfa_secret)) {
+      const sealed = sealMfaSecret(user.mfa_secret);
+      if (isSealedMfaSecret(sealed)) {
+        await pool
+          .query("UPDATE v_b_users SET mfa_secret = $1 WHERE id = $2 AND mfa_secret = $3", [
+            sealed,
+            user.id,
+            user.mfa_secret,
+          ])
+          .catch((err) => console.warn("[mfa] Secret encryption failed:", err.message));
+      }
     }
     if (user.is_active === false) {
       await logClientPortalAttempt(req, user, PORTAL_LOGIN_STATUS.BLOCKED, "account_disabled");
@@ -112,7 +138,10 @@ router.post("/setup", verifyJWT, async (req, res) => {
       });
     }
     const secret = generateMfaSecret();
-    await pool.query("UPDATE v_b_users SET mfa_secret = $1 WHERE id = $2", [secret, user.id]);
+    await pool.query("UPDATE v_b_users SET mfa_secret = $1 WHERE id = $2", [
+      sealMfaSecret(secret),
+      user.id,
+    ]);
     const otpauthUrl = buildOtpAuthUrl(user.email, secret);
     const qrCodeDataUrl = await generateQrDataUrl(otpauthUrl);
     res.json({
@@ -183,11 +212,15 @@ router.post("/disable", verifyJWT, async (req, res) => {
         error: "MFA is not enabled.",
       });
     }
+    const blockedFor = mfaAccountFailureLimit.isBlocked(req, user.id);
+    if (blockedFor) return tooManyMfaFailures(res, blockedFor);
     if (!verifyTotp(code, user.mfa_secret)) {
+      mfaAccountFailureLimit.fail(req, user.id);
       return res.status(400).json({
         error: "Invalid code",
       });
     }
+    mfaAccountFailureLimit.reset(req, user.id);
     await pool.query("UPDATE v_b_users SET mfa_enabled = false, mfa_secret = NULL WHERE id = $1", [
       user.id,
     ]);

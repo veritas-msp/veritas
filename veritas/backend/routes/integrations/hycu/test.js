@@ -12,12 +12,21 @@ const router = express.Router();
 
 router.post("/test", verifyJWT, async (req, res) => {
   try {
-    await restoreMaskedSecrets(req.body, {
-      HYCU_API_KEY: "HYCU_API_KEY",
-      apiKey: "HYCU_API_KEY",
-      HYCU_PASSWORD: "HYCU_PASSWORD",
-      password: "HYCU_PASSWORD",
-    });
+    await restoreMaskedSecrets(
+      req.body,
+      {
+        HYCU_API_KEY: "HYCU_API_KEY",
+        apiKey: "HYCU_API_KEY",
+        HYCU_PASSWORD: "HYCU_PASSWORD",
+        password: "HYCU_PASSWORD",
+      },
+      {
+        boundTo: [
+          { fields: ["HYCU_API_URL", "apiUrl"], setting: "HYCU_API_URL" },
+          { fields: ["HYCU_USERNAME", "username"], setting: "HYCU_USERNAME" },
+        ],
+      },
+    );
     const fromBody = getHycuCredentialsFromRequest(req);
     const hasBodyCreds =
       Boolean(fromBody.apiUrl) &&

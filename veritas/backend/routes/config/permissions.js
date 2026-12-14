@@ -12,6 +12,7 @@ import {
 } from "../../config/permissionCatalog.js";
 import {
   isSuperAdminPresetProfile,
+  isAdminLevelProfile,
   SUPER_ADMIN_PROFILE_NAME,
   getPresetForProfile,
 } from "../../config/permissionPresets.js";
@@ -27,6 +28,35 @@ import { isCommunity } from "../../utils/platform/edition.js";
 
 const router = express.Router();
 router.use(verifyJWT);
+
+/** Keys of the groups hidden from the matrix (remote actions, users, configuration…). */
+const ADMIN_ONLY_KEYS = new Set(
+  PERMISSION_CATALOG_NORMALIZED.filter((group) => group.adminOnly).flatMap((group) =>
+    group.actions.map((action) => permissionKey(group.group, action.action)),
+  ),
+);
+
+/** Only administrators grant or withdraw the admin-only rights. */
+async function mayEditAdminOnlyKeys(user) {
+  return (await userBypassesMatrix(user)) || isAdminLevelProfile(user?.profile);
+}
+
+/**
+ * For other permission managers the admin-only rights of the profile stay as they are:
+ * whatever the request says, they are neither granted nor removed.
+ */
+async function keepAdminOnlyKeys(client, name, grantedSet) {
+  const { rows } = await client.query(
+    `SELECT permission_key FROM v_b_profile_permissions
+      WHERE profile_name = $1 AND allowed = TRUE`,
+    [name],
+  );
+  const result = new Set([...grantedSet].filter((key) => !ADMIN_ONLY_KEYS.has(key)));
+  for (const { permission_key: key } of rows) {
+    if (ADMIN_ONLY_KEYS.has(key)) result.add(key);
+  }
+  return result;
+}
 
 function moduleFlagsFromGranted(grantedSet) {
   const flags = {};
@@ -165,6 +195,7 @@ router.put("/matrix", requirePermission("admin_panel.permissions"), async (req, 
     await ensurePermissionsSchema();
     const { rows: existing } = await client.query(`SELECT name FROM v_b_users_profiles`);
     const existingNames = new Set(existing.map((r) => r.name));
+    const adminOnlyEditable = await mayEditAdminOnlyKeys(req.user);
     await client.query("BEGIN");
     const saved = {};
     for (const [rawName, perms] of Object.entries(input)) {
@@ -176,7 +207,8 @@ router.put("/matrix", requirePermission("admin_panel.permissions"), async (req, 
         saved[name] = Array.from(all);
         continue;
       }
-      const grantedSet = sanitizeGrantedPermissions(perms);
+      let grantedSet = sanitizeGrantedPermissions(perms);
+      if (!adminOnlyEditable) grantedSet = await keepAdminOnlyKeys(client, name, grantedSet);
       await writeProfilePermissions(client, name, grantedSet);
       saved[name] = Array.from(grantedSet);
       invalidateProfilePermissions(name);
@@ -255,7 +287,8 @@ router.put("/profiles/:name", requirePermission("admin_panel.permissions"), asyn
       error: "'permissions' field required (key → boolean object).",
     });
   }
-  const grantedSet = sanitizeGrantedPermissions(input);
+  let grantedSet = sanitizeGrantedPermissions(input);
+  const adminOnlyEditable = await mayEditAdminOnlyKeys(req.user);
   const client = await pool.connect();
   try {
     const profileExists = await client.query(
@@ -267,6 +300,7 @@ router.put("/profiles/:name", requirePermission("admin_panel.permissions"), asyn
         error: "Profile not found.",
       });
     }
+    if (!adminOnlyEditable) grantedSet = await keepAdminOnlyKeys(client, name, grantedSet);
     await client.query("BEGIN");
     await writeProfilePermissions(client, name, grantedSet);
     await client.query("COMMIT");

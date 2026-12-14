@@ -163,7 +163,12 @@ export function getPresetForProfile(profileName) {
 /** Only Super Admin is immutable (permissions / profile meta). Administrator remains editable. */
 export function isSuperAdminPresetProfile(profileName) {
   const key = normalizeProfileName(profileName);
-  return key === "super admin" || key === "superadmin" || key === "super administrateur";
+  return (
+    key === "super admin" ||
+    key === "superadmin" ||
+    key === "super administrateur" ||
+    key === "superadministrateur"
+  );
 }
 
 /** Admin-level profiles (Super Admin / Administrator): the only ones allowed to grant admin-level access. */
@@ -173,6 +178,8 @@ export function isAdminLevelProfile(profileName) {
     isSuperAdminPresetProfile(profileName) ||
     key === "admin" ||
     key === "administrateur" ||
-    key === "administrator"
+    key === "administrator" ||
+    // Any name whose preset grants every permission is admin-level, whatever its spelling.
+    PRESET_BUILDERS[key] === allKeys
   );
 }

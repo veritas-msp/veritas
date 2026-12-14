@@ -1,4 +1,5 @@
 import DOMPurify from "dompurify";
+import API_BASE_URL from "../config";
 const BASE_ALLOWED_TAGS = [
   "p",
   "br",
@@ -74,7 +75,46 @@ function postProcessLinks(html) {
   tmp.querySelectorAll("img:not([alt])").forEach((img) => {
     img.setAttribute("alt", "Image");
   });
+  tmp.querySelectorAll("iframe").forEach(restrictIframe);
   return tmp.innerHTML;
+}
+
+/** Origins of the application itself (page and API), whose files are isolated server-side. */
+function ownOrigins() {
+  const origins = new Set();
+  if (typeof window !== "undefined") origins.add(window.location.origin);
+  try {
+    origins.add(new URL(API_BASE_URL, window.location.origin).origin);
+  } catch {
+    // relative or empty API base: same origin as the page
+  }
+  return origins;
+}
+
+/**
+ * Embedded frames (knowledge base: videos, maps, documents, PDF files) must point to the
+ * application's own files or to an https page; a third-party page is sandboxed so it can
+ * neither navigate the application away nor reach it.
+ */
+function restrictIframe(frame) {
+  const raw = String(frame.getAttribute("src") || "").trim();
+  let url;
+  try {
+    url = new URL(raw, window.location.origin);
+  } catch {
+    frame.remove();
+    return;
+  }
+  if (ownOrigins().has(url.origin)) return;
+  if (url.protocol !== "https:") {
+    frame.remove();
+    return;
+  }
+  frame.setAttribute(
+    "sandbox",
+    "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation allow-forms",
+  );
+  frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
 }
 export function sanitizeHtml(raw, config = DEFAULT_CONFIG) {
   const source = convertLegacyFontTags(String(raw ?? ""));
@@ -186,4 +226,19 @@ const LOGIN_BRANDING_HTML_CONFIG = {
 
 export function sanitizeLoginBrandingHtml(raw) {
   return sanitizeHtml(raw, LOGIN_BRANDING_HTML_CONFIG);
+}
+
+/** Escapes text for insertion into HTML (template values, plain-text replies…). */
+export function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/** Plain text (line breaks kept) as safe HTML. */
+export function plainTextToHtml(value) {
+  return escapeHtml(value).replace(/\r?\n/g, "<br>");
 }

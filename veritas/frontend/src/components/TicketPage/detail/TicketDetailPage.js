@@ -82,7 +82,9 @@ import {
 import API_BASE_URL from "../../../config";
 import {
   decodeHtmlEntities,
+  escapeHtml,
   normalizeTicketCommentContent,
+  plainTextToHtml,
   sanitizeTicketCommentHtml,
 } from "../../../utils/sanitizeHtml";
 import {
@@ -3516,8 +3518,8 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
           await addTicketComment(ticketId, replacer(action.comment), Boolean(action.isInternal));
         }
         if (action?.type === "open_email") {
-          const emailTo = replacer(action.emailTo || "");
-          const emailCc = replacer(action.emailCc || "");
+          const emailTo = resolveTemplateVariables(action.emailTo || "", { html: false });
+          const emailCc = resolveTemplateVariables(action.emailCc || "", { html: false });
           const emailSubject = replacer(action.emailSubject || "");
           const emailBody = replacer(action.emailBody || "");
           if (emailTo || emailCc || emailSubject || emailBody) {
@@ -3954,7 +3956,9 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
     if (!fallbackName || fallbackName === "-") return "";
     return fallbackName.split(/\s+/)[0] || "";
   }, [requesterContact, requesterDisplayName]);
-  const resolveTemplateVariables = (text) => {
+  // Values come from outside (an e-mail subject becomes the ticket title, contact names…):
+  // in HTML they are escaped, or a subject like <img onerror=…> would run in the editor.
+  const resolveTemplateVariables = (text, { html = true } = {}) => {
     const raw = String(text || "");
     if (isCommunity) return raw;
     const ticketNumber = String(ticket?.ticket_number || ticketId || "");
@@ -4029,7 +4033,10 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
       ["{{equipement.noms}}", material.names],
       ["{{equipement.nombre}}", material.count],
     ];
-    return replacements.reduce((acc, [token, value]) => acc.replaceAll(token, value), raw);
+    return replacements.reduce(
+      (acc, [token, value]) => acc.replaceAll(token, html ? escapeHtml(value) : value),
+      raw,
+    );
   };
   const resolveUserLabel = (userId) => {
     const found = users.find(
@@ -4808,8 +4815,8 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
         toast.error(copy.toasts.aiSuggestError);
         return;
       }
-      const asHtml = /<[a-z][\s\S]*>/i.test(reply) ? reply : reply.replace(/\n/g, "<br>");
-      const safeHtml = sanitizeTicketCommentHtml(asHtml) || asHtml;
+      const asHtml = /<[a-z][\s\S]*>/i.test(reply) ? reply : plainTextToHtml(reply);
+      const safeHtml = sanitizeTicketCommentHtml(asHtml);
       setCommentDraft(safeHtml);
       requestAnimationFrame(() => {
         if (!commentEditorRef.current) return;
@@ -4914,10 +4921,8 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
           toast.error(copy.toasts.aiCorrectError);
           return;
         }
-        const asHtml = /<[a-z][\s\S]*>/i.test(corrected)
-          ? corrected
-          : corrected.replace(/\n/g, "<br>");
-        const safeHtml = sanitizeTicketCommentHtml(asHtml) || asHtml;
+        const asHtml = /<[a-z][\s\S]*>/i.test(corrected) ? corrected : plainTextToHtml(corrected);
+        const safeHtml = sanitizeTicketCommentHtml(asHtml);
         setCommentDraft(safeHtml);
         requestAnimationFrame(() => {
           if (!commentEditorRef.current) return;

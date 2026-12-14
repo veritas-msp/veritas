@@ -2907,63 +2907,72 @@ router.delete(
     }
   },
 );
-router.delete("/:id/logs", verifyJWT, async (req, res) => {
-  try {
-    const { id } = req.params;
-    const originalClientId = id;
-    let numericClientId = id;
-    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-    if (uuidRegex.test(id)) {
-      const clientResult = await pool.query("SELECT id FROM v_b_clients WHERE id::text = $1", [id]);
-      if (clientResult.rows.length === 0) {
-        return res.status(404).json({
-          error: "Client not found",
-        });
+// Purging the activity log erases the audit trail: reserved to who may delete the client.
+router.delete(
+  "/:id/logs",
+  verifyJWT,
+  requirePermission("clients_detail.delete"),
+  async (req, res) => {
+    try {
+      const { id } = req.params;
+      const originalClientId = id;
+      let numericClientId = id;
+      const uuidRegex =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      if (uuidRegex.test(id)) {
+        const clientResult = await pool.query("SELECT id FROM v_b_clients WHERE id::text = $1", [
+          id,
+        ]);
+        if (clientResult.rows.length === 0) {
+          return res.status(404).json({
+            error: "Client not found",
+          });
+        }
+        numericClientId = clientResult.rows[0].id;
+        console.log(`🔄 DELETE logs: UUID conversion ${id} → numeric ID ${numericClientId}`);
       }
-      numericClientId = clientResult.rows[0].id;
-      console.log(`🔄 DELETE logs: UUID conversion ${id} → numeric ID ${numericClientId}`);
-    }
-    const logClientId = originalClientId;
-    const countResult = await pool.query(
-      "SELECT COUNT(*) as total FROM v_b_clients_logs WHERE client_id::text = $1",
-      [logClientId],
-    );
-    const logsCount = parseInt(countResult.rows[0].total) || 0;
-    await pool.query("DELETE FROM v_b_clients_logs WHERE client_id::text = $1", [logClientId]);
-    const rawUserId = req.user?.id || req.user?.user_id || null;
-    const uuidRegexUser =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-    const userId = rawUserId && uuidRegexUser.test(String(rawUserId)) ? String(rawUserId) : null;
-    await pool.query(
-      `INSERT INTO v_b_clients_logs
+      const logClientId = originalClientId;
+      const countResult = await pool.query(
+        "SELECT COUNT(*) as total FROM v_b_clients_logs WHERE client_id::text = $1",
+        [logClientId],
+      );
+      const logsCount = parseInt(countResult.rows[0].total) || 0;
+      await pool.query("DELETE FROM v_b_clients_logs WHERE client_id::text = $1", [logClientId]);
+      const rawUserId = req.user?.id || req.user?.user_id || null;
+      const uuidRegexUser =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      const userId = rawUserId && uuidRegexUser.test(String(rawUserId)) ? String(rawUserId) : null;
+      await pool.query(
+        `INSERT INTO v_b_clients_logs
        (client_id, user_id, action, details, created_at)
        VALUES ($1, $2, $3, $4, NOW())`,
-      [
-        logClientId,
-        userId,
-        "PURGE_LOGS",
-        JSON.stringify({
-          action: "Full log purge",
-          logs_deleted: logsCount,
-          timestamp: new Date().toISOString(),
-        }),
-      ],
-    );
-    res.json({
-      success: true,
-      message: `Logs purged successfully`,
-      logs_deleted: logsCount,
-      client_id: logClientId,
-    });
-  } catch (err) {
-    console.error("Error purging client logs:", err);
-    res.status(500).json({
-      error: "Error purging logs",
-      details: err.message,
-      code: err.code,
-    });
-  }
-});
+        [
+          logClientId,
+          userId,
+          "PURGE_LOGS",
+          JSON.stringify({
+            action: "Full log purge",
+            logs_deleted: logsCount,
+            timestamp: new Date().toISOString(),
+          }),
+        ],
+      );
+      res.json({
+        success: true,
+        message: `Logs purged successfully`,
+        logs_deleted: logsCount,
+        client_id: logClientId,
+      });
+    } catch (err) {
+      console.error("Error purging client logs:", err);
+      res.status(500).json({
+        error: "Error purging logs",
+        details: err.message,
+        code: err.code,
+      });
+    }
+  },
+);
 registerClientMetaRoutes(router);
 router.get("/:id/deletion-check", async (req, res) => {
   try {

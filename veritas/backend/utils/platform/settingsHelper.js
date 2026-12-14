@@ -57,7 +57,24 @@ export function encryptSettingValue(value) {
  * order (e.g. { apiKey: "AI_API_KEY" } or { apiKey: ["NEW_KEY", "LEGACY_KEY"] }).
  * Mutates and returns `body`.
  */
-export async function restoreMaskedSecrets(body, fieldMap = {}) {
+function sameEndpointValue(a, b) {
+  const norm = (value) =>
+    String(value ?? "")
+      .trim()
+      .replace(/\/+$/, "")
+      .toLowerCase();
+  return norm(a) === norm(b);
+}
+
+/**
+ * Swaps the masked secrets the settings form sends back ("••••1234") for the saved ones.
+ *
+ * `options.boundTo` lists the request fields (server URL, user name…) the saved secret
+ * belongs to: [{ fields: ["X_API_URL", "apiUrl"], setting: "X_API_URL" }]. When the request
+ * names another server or user, the saved secret is not reused — otherwise a "connection
+ * test" towards an attacker's address would hand them the stored key.
+ */
+export async function restoreMaskedSecrets(body, fieldMap = {}, options = {}) {
   if (!body || typeof body !== "object") return body;
   const pending = Object.entries(fieldMap)
     .map(([field, keys]) => [field, (Array.isArray(keys) ? keys : [keys]).filter(Boolean)])
@@ -66,7 +83,21 @@ export async function restoreMaskedSecrets(body, fieldMap = {}) {
         keys.length && typeof body[field] === "string" && body[field].startsWith("•"),
     );
   if (!pending.length) return body;
-  const stored = await getSettingsMap([...new Set(pending.flatMap(([, keys]) => keys))]);
+  const bindings = Array.isArray(options.boundTo) ? options.boundTo : [];
+  const stored = await getSettingsMap([
+    ...new Set([...pending.flatMap(([, keys]) => keys), ...bindings.map((b) => b.setting)]),
+  ]);
+  for (const { fields = [], setting } of bindings) {
+    const requested = fields.map((field) => body[field]).find((v) => String(v ?? "").trim());
+    if (requested === undefined) continue;
+    const saved = stored[setting] || process.env[setting] || "";
+    if (!sameEndpointValue(requested, saved)) {
+      throw Object.assign(
+        new Error("Enter the secret again: the server or account differs from the saved one."),
+        { status: 400, code: "SECRET_NOT_REUSABLE" },
+      );
+    }
+  }
   for (const [field, keys] of pending) {
     const storedValue = keys.map((key) => stored[key]).find((value) => value) ?? "";
     body[field] = unmaskSecretValue(body[field], storedValue);

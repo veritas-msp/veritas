@@ -118,7 +118,7 @@ export async function createPortalUserForContact(
   const emailTaken = await findPortalUserByEmail(email, contact.id);
   if (emailTaken) throw new Error("This email address is already used by another account.");
   await ensurePortalTicketRoleSchema();
-  const hash = await bcrypt.hash(password, 10);
+  const hash = await bcrypt.hash(password, 12);
   const username = buildPortalUsername(contact);
   const contactActive = !String(contact.statut || "")
     .toLowerCase()
@@ -347,7 +347,7 @@ export async function deletePortalUserForContact(contactId) {
   return rowCount > 0;
 }
 export async function resetPortalPassword(contactId, newPassword) {
-  const hash = await bcrypt.hash(newPassword, 10);
+  const hash = await bcrypt.hash(newPassword, 12);
   const { rows } = await pool.query(
     `UPDATE v_b_users SET password_hash = $1, password_pending = false
      WHERE contact_id = $2 AND role = 'client'
