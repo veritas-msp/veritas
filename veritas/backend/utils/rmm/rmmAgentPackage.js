@@ -12,7 +12,9 @@ import { readMsiAgentVersion } from "../platform/msiVersion.js";
  *   RMM/Agents/windows/dist/manifest.json → VeritasAgent-Windows-Setup.msi
  *   RMM/Agents/unix/dist/manifest.json    → VeritasAgent-linux-x64.tar.gz, VeritasAgent-macos-arm64.tar.gz…
  * The manifest gives version + SHA-256, so publishing a new agent version is: build, copy dist/, done.
- * Agents check the hash before installing.
+ * Agents check the hash before installing. The hash announced to them is always the one of the
+ * file this server streams: a manifest.json left from another build (same size, other bytes) is
+ * only reported in the logs, never announced, or every update would fail with "checksum mismatch".
  */
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -92,8 +94,24 @@ export function isAgentVersionOlderThan(current, latest) {
 // ---------- manifests ----------
 
 const manifestCache = new Map(); // dir → { mtimeMs, packages }
-const hashCache = new Map(); // file → { mtimeMs, size, sha256 }
-const msiVersionCache = new Map(); // file → { mtimeMs, size, version }
+const hashCache = new Map(); // file → { stamp, sha256 }
+const msiVersionCache = new Map(); // file → { stamp, version }
+const warned = new Set();
+
+/**
+ * Identity of a file's current bytes. ctime and inode change whenever the file is rewritten or
+ * replaced, even by a copy that keeps the original modification time (cp -p, rsync -t, WinSCP).
+ */
+function fileStamp(stat) {
+  return `${stat.size}:${stat.mtimeMs}:${stat.ctimeMs}:${stat.ino}`;
+}
+
+/** Logs a warning once per message (getAgentPackage runs on every agent heartbeat). */
+function warnOnce(message) {
+  if (warned.has(message)) return;
+  warned.add(message);
+  console.warn(message);
+}
 
 function readManifest(dir) {
   const file = path.join(dir, "manifest.json");
@@ -129,21 +147,21 @@ function readManifest(dir) {
 }
 
 function sha256OfFile(filePath) {
-  const stat = fs.statSync(filePath);
+  const stamp = fileStamp(fs.statSync(filePath));
   const cached = hashCache.get(filePath);
-  if (cached && cached.mtimeMs === stat.mtimeMs && cached.size === stat.size) return cached.sha256;
+  if (cached && cached.stamp === stamp) return cached.sha256;
   const hash = crypto.createHash("sha256").update(fs.readFileSync(filePath)).digest("hex");
-  hashCache.set(filePath, { mtimeMs: stat.mtimeMs, size: stat.size, sha256: hash });
+  hashCache.set(filePath, { stamp, sha256: hash });
   return hash;
 }
 
 /** Agent version an MSI really installs (read from its tables), cached per file state. */
 function msiVersionOfFile(filePath) {
-  const stat = fs.statSync(filePath);
+  const stamp = fileStamp(fs.statSync(filePath));
   const cached = msiVersionCache.get(filePath);
-  if (cached && cached.mtimeMs === stat.mtimeMs && cached.size === stat.size) return cached.version;
+  if (cached && cached.stamp === stamp) return cached.version;
   const version = readMsiAgentVersion(filePath);
-  msiVersionCache.set(filePath, { mtimeMs: stat.mtimeMs, size: stat.size, version });
+  msiVersionCache.set(filePath, { stamp, version });
   return version;
 }
 
@@ -176,22 +194,30 @@ export function getAgentPackage(platform, arch) {
     if (!fs.existsSync(filePath)) return null;
     const size = fs.statSync(filePath).size;
     // A package copied without its manifest.json leaves the old entry behind: trust the file.
-    const manifestMatchesFile = !match.size || match.size === size;
     let version = match.version;
     if (match.format === "msi") {
       const embedded = msiVersionOfFile(filePath);
       if (embedded && embedded !== version) {
-        console.warn(
+        warnOnce(
           `[rmm] ${filePath}: manifest.json says ${version}, the MSI installs ${embedded} — serving it as ${embedded}`,
         );
         version = embedded;
       }
     }
+    // Agents compare the bytes they receive with this hash: it must be the served file's own.
+    // Two builds of the same version often have the same size, so the size alone cannot tell a
+    // stale manifest entry from a good one.
+    const sha256 = sha256OfFile(filePath);
+    if (match.sha256 && match.sha256 !== sha256) {
+      warnOnce(
+        `[rmm] ${filePath}: manifest.json announces SHA-256 ${match.sha256.slice(0, 12)}…, the file is ${sha256.slice(0, 12)}… — announcing the file's own hash (copy manifest.json from the same build as the package)`,
+      );
+    }
     return {
       ...match,
       version,
       path: filePath,
-      sha256: (manifestMatchesFile && match.sha256) || sha256OfFile(filePath),
+      sha256,
       size,
     };
   }
@@ -265,6 +291,29 @@ export function listAgentPackages() {
     }
   }
   return out;
+}
+
+/**
+ * Reads an agent's "Package checksum mismatch (expected X…, got Y…)" against the package served
+ * now, so the server log says which side was wrong:
+ * - "stale-hash": the agent received this very file but was given another hash (manifest.json
+ *   from another build, before the server announced the file's own hash): retrying now works;
+ * - "altered-download": the hash was right, the bytes changed on the way (proxy, firewall or
+ *   antivirus inspecting downloads on the machine's network);
+ * - "package-changed": the package was replaced since that attempt.
+ * Null when the error is not a checksum mismatch or no package is published.
+ */
+export function diagnoseChecksumMismatch(error, pkg) {
+  const match = /checksum mismatch \(expected ([0-9a-f]+)\W*, got ([0-9a-f]+)/i.exec(
+    String(error || ""),
+  );
+  const served = String(pkg?.sha256 || "").toLowerCase();
+  if (!match || !served) return null;
+  const expected = match[1].toLowerCase();
+  const got = match[2].toLowerCase();
+  if (served.startsWith(got)) return "stale-hash";
+  if (served.startsWith(expected)) return "altered-download";
+  return "package-changed";
 }
 
 /** Streams a package with its version + hash headers. */

@@ -25,6 +25,7 @@ import {
   Textarea,
 } from "../../AdminPage/AdminUi";
 import { getRmmActionsCopy } from "./rmmActionsI18n";
+import rmmStyles from "./RmmMonitoringPanel.module.css";
 import styles from "./RmmActionsPanel.module.css";
 import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 
@@ -340,7 +341,16 @@ function ScriptCodeModal({ script, copy, onClose }) {
  * Scripts launched on this machine: live state (waiting, running for…, progress against the
  * time limit) and their output as soon as they end. Refreshes on its own while one runs.
  */
-function ScriptRuns({ agentId, copy, locale, refreshKey, focusId, onFocus, limit = 15 }) {
+function ScriptRuns({
+  agentId,
+  copy,
+  locale,
+  refreshKey,
+  focusId,
+  onFocus,
+  limit = 15,
+  heading = true,
+}) {
   const [runs, setRuns] = useState(null);
   const [details, setDetails] = useState({});
   const [now, setNow] = useState(() => Date.now());
@@ -391,11 +401,25 @@ function ScriptRuns({ agentId, copy, locale, refreshKey, focusId, onFocus, limit
 
   return (
     <section className={styles.runs} aria-label={copy.runs.title}>
-      <div className={styles.runsHead}>
-        <h4 className={styles.sectionTitle}>{copy.runs.title}</h4>
-        <BtnIcon icon="mdi:refresh" title={copy.history.refresh} onClick={load} />
-      </div>
-      {runs && runs.length === 0 ? <p className={styles.muted}>{copy.runs.empty}</p> : null}
+      {heading ? (
+        <div className={styles.runsHead}>
+          <h4 className={styles.sectionTitle}>{copy.runs.title}</h4>
+          <BtnIcon icon="mdi:refresh" title={copy.history.refresh} onClick={load} />
+        </div>
+      ) : (
+        <div className={styles.toolbar}>
+          <Btn icon="mdi:refresh" variant="secondary" onClick={load}>
+            {copy.history.refresh}
+          </Btn>
+        </div>
+      )}
+      {runs && runs.length === 0 ? (
+        heading ? (
+          <p className={styles.muted}>{copy.runs.empty}</p>
+        ) : (
+          <EmptyState icon="mdi:clipboard-text-clock-outline" text={copy.runs.empty} />
+        )
+      ) : null}
       <ul className={styles.runList}>
         {(runs || []).map((job) => {
           const state = describeRun(job, now, copy);
@@ -498,6 +522,7 @@ function ScriptResultsTab({ copy, locale, agentId, refreshKey }) {
       focusId={focusId}
       onFocus={setFocusId}
       limit={50}
+      heading={false}
     />
   );
 }
@@ -554,6 +579,14 @@ function ScriptsTab({ copy, locale, platform, canAct, agentId, onJobCreated, acc
     }
   };
 
+  // The run button sits with what it runs: the chosen script's card, or under the free script.
+  const runButton = canAct ? (
+    <Btn icon="mdi:play" disabled={!canRun} onClick={() => setConfirming(true)}>
+      {launching ? <Icon icon="mdi:loading" className={styles.spin} /> : null}
+      {copy.scripts.run}
+    </Btn>
+  ) : null;
+
   return (
     <div className={styles.stack}>
       <div className={styles.toolbar}>
@@ -573,20 +606,21 @@ function ScriptsTab({ copy, locale, platform, canAct, agentId, onJobCreated, acc
             {copy.scripts.free}
           </Btn>
         </div>
-        <span className={styles.toolbarSpacer} />
-        <Btn icon="mdi:play" disabled={!canRun} onClick={() => setConfirming(true)}>
-          {launching ? <Icon icon="mdi:loading" className={styles.spin} /> : null}
-          {copy.scripts.run}
-        </Btn>
       </div>
       <div className={styles.library}>
         {mode === "library" ? (
-          <div className={styles.libraryList}>
+          <div className={`${styles.pane} ${styles.libraryList}`}>
             {scripts.length === 0 ? (
               <EmptyState icon="mdi:script-text-outline" text={copy.scripts.noScript} />
             ) : (
               <>
-                <SearchBox value={filter} onChange={setFilter} placeholder={copy.library.search} />
+                <div className={styles.paneHead}>
+                  <SearchBox
+                    value={filter}
+                    onChange={setFilter}
+                    placeholder={copy.library.search}
+                  />
+                </div>
                 <ul className={styles.scriptList}>
                   {visibleScripts.map((s) => (
                     <li key={s.id} className={styles.scriptRow}>
@@ -619,7 +653,7 @@ function ScriptsTab({ copy, locale, platform, canAct, agentId, onJobCreated, acc
             )}
           </div>
         ) : (
-          <div className={styles.libraryList}>
+          <div className={`${styles.pane} ${styles.libraryList} ${styles.freeScript}`}>
             <FormGrid cols={2}>
               <Field label={copy.scripts.shell}>
                 <Select value={shell} onChange={(e) => setShell(e.target.value)}>
@@ -652,31 +686,32 @@ function ScriptsTab({ copy, locale, platform, canAct, agentId, onJobCreated, acc
                   : copy.scripts.placeholderBash
               }
             />
+            {runButton ? <div className={styles.paneFooter}>{runButton}</div> : null}
           </div>
         )}
-        <div className={styles.libraryPreview}>
+        <div className={`${styles.pane} ${styles.libraryPreview}`}>
           {mode === "library" && selected ? (
             <div className={styles.selectedScript}>
+              <strong className={styles.selectedName}>{selected.name}</strong>
               <div className={styles.previewHead}>
-                <strong>{selected.name}</strong>
                 <Badge variant="muted">{selected.shell}</Badge>
                 <span className={styles.muted}>
                   {interpolate(copy.library.timeout, { n: selected.timeout_seconds })}
                 </span>
-                <span className={styles.toolbarSpacer} />
-                <Btn
-                  size="sm"
-                  variant="secondary"
-                  icon="mdi:magnify"
-                  onClick={() => setViewing(selected)}
-                >
+              </div>
+              {selected.description ? <p className={styles.muted}>{selected.description}</p> : null}
+              <div className={styles.selectedActions}>
+                {runButton}
+                <Btn variant="secondary" icon="mdi:magnify" onClick={() => setViewing(selected)}>
                   {copy.library.view}
                 </Btn>
               </div>
-              {selected.description ? <p className={styles.muted}>{selected.description}</p> : null}
             </div>
-          ) : mode === "library" ? (
-            <p className={styles.muted}>{copy.library.pick}</p>
+          ) : mode === "library" && scripts.length > 0 ? (
+            <div className={`${styles.selectedScript} ${styles.selectedEmpty}`}>
+              <Icon icon="mdi:gesture-tap" className={styles.emptyIcon} aria-hidden />
+              <p className={styles.muted}>{copy.library.pick}</p>
+            </div>
           ) : null}
           <ScriptRuns
             agentId={agentId}
@@ -741,38 +776,44 @@ function ServicesTab({ copy, platform, canAct, runJob }) {
       .map((s) => ({ ...s, id: s.name }));
   }, [services, query, hideSystem]);
 
+  const loadButton = (
+    <Btn
+      icon={services ? "mdi:refresh" : "mdi:cog-play-outline"}
+      variant={services ? "secondary" : "primary"}
+      disabled={loading}
+      onClick={load}
+    >
+      {loading ? <Icon icon="mdi:loading" className={styles.spin} /> : null}
+      {services ? copy.services.refresh : copy.services.load}
+    </Btn>
+  );
+
   return (
     <div className={styles.stack}>
-      <div className={styles.toolbar}>
-        <Btn
-          icon={services ? "mdi:refresh" : "mdi:cog-play-outline"}
-          variant="secondary"
-          disabled={loading}
-          onClick={load}
-        >
-          {loading ? <Icon icon="mdi:loading" className={styles.spin} /> : null}
-          {services ? copy.services.refresh : copy.services.load}
-        </Btn>
-        {services ? (
+      {services ? (
+        <div className={styles.toolbar}>
+          {loadButton}
           <SearchBox value={query} onChange={setQuery} placeholder={copy.services.search} />
-        ) : null}
-        {services && platform === "macos" ? (
-          <label className={styles.check}>
-            <input
-              type="checkbox"
-              checked={hideSystem}
-              onChange={(e) => setHideSystem(e.target.checked)}
-            />
-            {copy.services.hideSystem}
-          </label>
-        ) : null}
-        {services ? <span className={styles.muted}>{rows.length}</span> : null}
-      </div>
+          {platform === "macos" ? (
+            <label className={styles.check}>
+              <input
+                type="checkbox"
+                checked={hideSystem}
+                onChange={(e) => setHideSystem(e.target.checked)}
+              />
+              {copy.services.hideSystem}
+            </label>
+          ) : null}
+          <span className={styles.muted}>{rows.length}</span>
+        </div>
+      ) : null}
       {!services ? (
         <EmptyState
           icon={loadError ? "mdi:alert-circle-outline" : "mdi:cogs"}
           text={loadError || copy.services.empty}
-        />
+        >
+          {loadButton}
+        </EmptyState>
       ) : (
         <div className={styles.tableScroll}>
           <SortableTable
@@ -895,35 +936,39 @@ function ProcessesTab({ copy, canAct, runJob }) {
       .map((p) => ({ ...p, id: String(p.pid) }));
   }, [data, query]);
 
+  const loadButton = (
+    <Btn
+      icon={data ? "mdi:refresh" : "mdi:format-list-bulleted"}
+      variant={data ? "secondary" : "primary"}
+      disabled={loading}
+      onClick={load}
+    >
+      {loading ? <Icon icon="mdi:loading" className={styles.spin} /> : null}
+      {data ? copy.processes.refresh : copy.processes.load}
+    </Btn>
+  );
+
   return (
     <div className={styles.stack}>
-      <div className={styles.toolbar}>
-        <Btn
-          icon={data ? "mdi:refresh" : "mdi:format-list-bulleted"}
-          variant="secondary"
-          disabled={loading}
-          onClick={load}
-        >
-          {loading ? <Icon icon="mdi:loading" className={styles.spin} /> : null}
-          {data ? copy.processes.refresh : copy.processes.load}
-        </Btn>
-        {data ? (
+      {data ? (
+        <div className={styles.toolbar}>
+          {loadButton}
           <SearchBox value={query} onChange={setQuery} placeholder={copy.processes.search} />
-        ) : null}
-        {data ? (
           <span className={styles.muted}>
             {interpolate(copy.processes.summary, {
               count: data.processes?.length || 0,
               cores: data.cores || "?",
             })}
           </span>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
       {!data ? (
         <EmptyState
           icon={loadError ? "mdi:alert-circle-outline" : "mdi:chip"}
           text={loadError || copy.processes.empty}
-        />
+        >
+          {loadButton}
+        </EmptyState>
       ) : (
         <div className={styles.tableScroll}>
           <SortableTable
@@ -1513,15 +1558,17 @@ export default function RmmActionsPanel({
 
   return (
     <section className={styles.panel}>
-      <header className={styles.header}>
-        <div>
-          <h3 className={styles.title}>
-            <Icon icon="mdi:remote-desktop" aria-hidden /> {copy.title}
+      {/* Same header card as the other Agent RMM sections (Historique, Opérations…). */}
+      <header className={rmmStyles.panelHeader}>
+        <div className={rmmStyles.titleBlock}>
+          <h3 className={rmmStyles.title}>
+            <Icon icon="mdi:remote-desktop" className={rmmStyles.titleIcon} aria-hidden />
+            {copy.title}
           </h3>
-          <p className={styles.muted}>{interpolate(copy.subtitle, { account })}</p>
+          <p className={rmmStyles.subtitle}>{interpolate(copy.subtitle, { account })}</p>
         </div>
         {canAct ? (
-          <div className={styles.toolbar}>
+          <div className={styles.headerActions}>
             <Btn icon="mdi:restart" variant="secondary" onClick={() => setPowerAction("reboot")}>
               {copy.power.reboot}
             </Btn>

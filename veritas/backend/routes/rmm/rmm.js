@@ -11,7 +11,7 @@ import { enableMonitoringAlertsForEquipment } from "../../utils/equipment/equipm
 import { isCommunity } from "../../utils/platform/edition.js";
 import { requirePro } from "../../middleware/edition.js";
 import fs from "fs";
-import { streamWindowsSetupMsi, streamWindowsAgentUpdateMsi, getWindowsInstallerFilenames, isAgentVersionOlderThan, getAgentPackage, getLatestAgentVersion, listAgentPackages, streamAgentPackage, normalizePlatform, normalizeArch, getUnixInstallScriptPath, AGENT_PLATFORMS } from "../../utils/rmm/rmmAgentPackage.js";
+import { streamWindowsSetupMsi, streamWindowsAgentUpdateMsi, getWindowsInstallerFilenames, isAgentVersionOlderThan, getAgentPackage, getLatestAgentVersion, listAgentPackages, streamAgentPackage, normalizePlatform, normalizeArch, getUnixInstallScriptPath, AGENT_PLATFORMS, diagnoseChecksumMismatch } from "../../utils/rmm/rmmAgentPackage.js";
 import { registerRmmJobRoutes, claimJobsForAgent } from "./rmmJobs.js";
 import { tryAcquireFullSyncSlot, busyRetryAfterSeconds, postponeAgentSync, acknowledgeFullSync, cachedSettingsForAgent, invalidateRmmSettingsCache, syncDue, requestStaggeredFullSync, COMMAND_POLL_SECONDS } from "../../utils/rmm/rmmFleetSync.js";
 import { mergeRmmInventoryData, readRmmInventoryMode } from "../../utils/rmm/rmmInventory.js";
@@ -108,6 +108,12 @@ function agentArch(agent) {
 function latestVersionForAgent(agent) {
   return getLatestAgentVersion(agentPlatform(agent), agentArch(agent));
 }
+/** Server-log explanation of an agent's "Package checksum mismatch" (see diagnoseChecksumMismatch). */
+const CHECKSUM_MISMATCH_CAUSES = {
+  "stale-hash": "the agent received the published file but was given another hash (manifest.json from another build); the server now announces the file's own hash, retry the update",
+  "altered-download": "the published file and its hash agree, the bytes changed on the way: a proxy, firewall or antivirus on that machine's network alters the download",
+  "package-changed": "the published package was replaced since that attempt, retry the update"
+};
 function latestPackageForAgent(agent) {
   try {
     return getAgentPackage(agentPlatform(agent), agentArch(agent));
@@ -755,6 +761,10 @@ router.post("/heartbeat", verifyAgentAuth, async (req, res) => {
       };
       // A failed update stops the console "force" flag: the admin decides whether to retry.
       stopForcing = status.state === "failed";
+      const mismatch = status.state === "failed" ? diagnoseChecksumMismatch(status.error, pkg) : null;
+      if (mismatch) {
+        console.warn(`[rmm] ${resolvedHostname}: update to ${status.targetVersion || "?"} refused (checksum) — ${CHECKSUM_MISMATCH_CAUSES[mismatch]}`);
+      }
       await pool.query(`UPDATE v_b_rmm_agents
          SET config = (CASE WHEN $3::boolean
                             THEN COALESCE(config, '{}'::jsonb) - 'updateRequestedAt' - 'updateDeliveredAt'
