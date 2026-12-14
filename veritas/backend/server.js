@@ -118,6 +118,10 @@ import {
   startNotificationSoonPoller,
   stopNotificationSoonPoller,
 } from "./services/notificationSoonPoller.js";
+import {
+  startIntegrationAlertPoller,
+  stopIntegrationAlertPoller,
+} from "./services/integrationAlertPoller.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 function resolveFrontendBuildDir() {
   const fromEnv = (process.env.FRONTEND_BUILD_DIR || "").trim();
@@ -492,6 +496,11 @@ const server = app.listen(PORT, "0.0.0.0", () => {
   } catch (err) {
     console.error("[notification-soon-poller] Failed to start:", err?.message || err);
   }
+  try {
+    startIntegrationAlertPoller();
+  } catch (err) {
+    console.error("[integration-alert-poller] Failed to start:", err?.message || err);
+  }
   // Une synchro Checkmk encore « running » au démarrage a été tuée par l'arrêt du serveur :
   // on la ferme, sinon le centre de supervision l'affiche bloquée (ex. 92 %) pour toujours.
   closeStaleCheckmkSyncRuns({ olderThanMs: 0, reason: "Interrompue (redémarrage du serveur)" })
@@ -527,6 +536,7 @@ async function shutdown(signal) {
     stopMailCollectorPoller,
     stopKpiReportPoller,
     stopNotificationSoonPoller,
+    stopIntegrationAlertPoller,
     stopMonitoringAlertPoller,
     stopBackupScheduler,
   ]) {

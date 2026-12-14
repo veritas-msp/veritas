@@ -151,6 +151,9 @@ const SUPERVISION_COPY = {
         backups: "Sauvegardes",
         contracts: "Contrats",
         rmm: "RMM",
+        security: "Sécurité",
+        cloud: "Microsoft 365",
+        network: "Réseau",
       },
       workflow: {
         aria: "Filtrer par statut",
@@ -509,6 +512,9 @@ const SUPERVISION_COPY = {
         backups: "Sauvegardes",
         contracts: "Contrats",
         rmm: "RMM",
+        security: "Sécurité",
+        cloud: "Microsoft 365",
+        network: "Réseau",
       },
       status: {
         all: "Tous statuts",
@@ -866,6 +872,9 @@ const SUPERVISION_COPY = {
         backups: "Backups",
         contracts: "Contracts",
         rmm: "RMM",
+        security: "Security",
+        cloud: "Microsoft 365",
+        network: "Network",
       },
       workflow: {
         aria: "Filter by status",
@@ -1223,6 +1232,9 @@ const SUPERVISION_COPY = {
         backups: "Backups",
         contracts: "Contracts",
         rmm: "RMM",
+        security: "Security",
+        cloud: "Microsoft 365",
+        network: "Network",
       },
       status: {
         all: "All statuses",
@@ -1528,6 +1540,9 @@ const SUPERVISION_COPY = {
         backups: "Backups",
         contracts: "Verträge",
         rmm: "RMM",
+        security: "Sicherheit",
+        cloud: "Microsoft 365",
+        network: "Netzwerk",
       },
       workflow: {
         aria: "Nach Status filtern",
@@ -1679,6 +1694,9 @@ const SUPERVISION_COPY = {
         backups: "Backups",
         contracts: "Verträge",
         rmm: "RMM",
+        security: "Sicherheit",
+        cloud: "Microsoft 365",
+        network: "Netzwerk",
       },
       status: {
         all: "Alle Status",
@@ -1978,6 +1996,9 @@ const SUPERVISION_COPY = {
         backups: "Backup",
         contracts: "Contratti",
         rmm: "RMM",
+        security: "Sicurezza",
+        cloud: "Microsoft 365",
+        network: "Rete",
       },
       workflow: {
         aria: "Filtra per stato",
@@ -2127,6 +2148,9 @@ const SUPERVISION_COPY = {
         backups: "Backup",
         contracts: "Contratti",
         rmm: "RMM",
+        security: "Sicurezza",
+        cloud: "Microsoft 365",
+        network: "Rete",
       },
       status: {
         all: "Tutti gli stati",
@@ -2428,6 +2452,9 @@ const SUPERVISION_COPY = {
         backups: "Backups",
         contracts: "Contratos",
         rmm: "RMM",
+        security: "Seguridad",
+        cloud: "Microsoft 365",
+        network: "Red",
       },
       workflow: {
         aria: "Filtrar por estado",
@@ -2578,6 +2605,9 @@ const SUPERVISION_COPY = {
         backups: "Backups",
         contracts: "Contratos",
         rmm: "RMM",
+        security: "Seguridad",
+        cloud: "Microsoft 365",
+        network: "Red",
       },
       status: {
         all: "Todos los estados",

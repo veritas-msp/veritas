@@ -19,6 +19,7 @@ import {
   CHECKMK_COLUMNS,
   CHECKMK_FAMILIES,
   DEADLINE_ROWS,
+  INTEGRATION_SOURCES,
   RMM_ROWS,
   isAnyEnabled,
   readForm,
@@ -80,6 +81,58 @@ const COPY = {
     },
     daysBefore: "jours avant",
     blockForm: "Formulaire de ticket du bloc",
+    integrationsTitle: "Intégrations",
+    integrationsHint:
+      "Antivirus, antispam, sauvegardes, Microsoft 365 et UniFi. Les alertes se calculent sur les dernières données synchronisées de chaque entreprise ; au-delà du délai « données pas à jour », la source n'est plus évaluée (ses données mentiraient).",
+    sources: {
+      antivirus: "Antivirus (Bitdefender)",
+      antispam: "Antispam (Mailinblack)",
+      sauvegardes: "Sauvegardes (HYCU, Checkmk)",
+      microsoft365: "Microsoft 365",
+      unifi: "Réseau UniFi",
+    },
+    sourceNotes: {
+      sauvegardes: "Synchro des jobs relancée toutes les heures",
+      unifi: "Relevé toutes les 30 min",
+    },
+    integration: {
+      av_threat: { label: "Menace détectée", hint: "Poste infecté ou malware détecté" },
+      av_outdated: {
+        label: "Agent ou signatures pas à jour",
+        hint: "À partir de combien de postes",
+        unit: "postes",
+      },
+      av_unprotected: {
+        label: "Postes non protégés",
+        hint: "Vus par la console mais sans agent · à partir de combien",
+        unit: "postes",
+      },
+      av_policy: { label: "Politique non appliquée", hint: "Sur au moins un poste" },
+      antispam_inactive: { label: "Protection inactive", hint: "Service antispam pas actif" },
+      licences_over: {
+        label: "Plus de licences utilisées qu'achetées",
+        hint: "Licences dépassées",
+      },
+      m365_admin_mfa: {
+        label: "Administrateurs sans MFA",
+        hint: "Comptes admin sans double authentification",
+      },
+      m365_secure_score: { label: "Secure Score bas", hint: "En dessous de", unit: "%" },
+      backup_late: {
+        label: "Sauvegarde en retard",
+        hint: "Pas de sauvegarde depuis",
+        unit: "h",
+      },
+      unifi_offline: {
+        label: "Équipement hors ligne",
+        hint: "Console, passerelle, switch ou borne",
+      },
+      integration_stale: {
+        label: "Données pas à jour",
+        hint: "Plus de synchro depuis · au-delà, les autres alertes de la source sont ignorées",
+        unit: "j",
+      },
+    },
   },
   en: {
     loading: "Loading rules…",
@@ -128,6 +181,51 @@ const COPY = {
     },
     daysBefore: "days before",
     blockForm: "Ticket form for this block",
+    integrationsTitle: "Integrations",
+    integrationsHint:
+      "Antivirus, antispam, backups, Microsoft 365 and UniFi. Alerts are computed from each client's last synchronised data; beyond the “data not up to date” delay, the source is not evaluated any more (its data would lie).",
+    sources: {
+      antivirus: "Antivirus (Bitdefender)",
+      antispam: "Antispam (Mailinblack)",
+      sauvegardes: "Backups (HYCU, Checkmk)",
+      microsoft365: "Microsoft 365",
+      unifi: "UniFi network",
+    },
+    sourceNotes: {
+      sauvegardes: "Job sync rerun every hour",
+      unifi: "Checked every 30 min",
+    },
+    integration: {
+      av_threat: { label: "Threat detected", hint: "Infected endpoint or malware detected" },
+      av_outdated: {
+        label: "Agent or signatures out of date",
+        hint: "From how many endpoints",
+        unit: "endpoints",
+      },
+      av_unprotected: {
+        label: "Unprotected endpoints",
+        hint: "Seen by the console but without agent · from how many",
+        unit: "endpoints",
+      },
+      av_policy: { label: "Policy not applied", hint: "On at least one endpoint" },
+      antispam_inactive: { label: "Protection inactive", hint: "Antispam service not active" },
+      licences_over: {
+        label: "More licences used than purchased",
+        hint: "Licences exceeded",
+      },
+      m365_admin_mfa: {
+        label: "Administrators without MFA",
+        hint: "Admin accounts without two-factor authentication",
+      },
+      m365_secure_score: { label: "Low Secure Score", hint: "Below", unit: "%" },
+      backup_late: { label: "Backup late", hint: "No backup for", unit: "h" },
+      unifi_offline: { label: "Device offline", hint: "Console, gateway, switch or access point" },
+      integration_stale: {
+        label: "Data not up to date",
+        hint: "No sync for · beyond that, the other alerts of the source are ignored",
+        unit: "d",
+      },
+    },
   },
 };
 
@@ -168,7 +266,8 @@ function NumberField({ value, unit, onChange, disabled, min, max }) {
 }
 
 /**
- * Administration › Règles d'alerte, en 3 blocs simples (Checkmk, agents RMM, échéances).
+ * Administration › Règles d'alerte, en 4 blocs simples (Checkmk, agents RMM, échéances,
+ * intégrations).
  * Même stockage qu'avant : chaque réglage écrit les critères correspondants.
  */
 export default function AdminSupervisionAlertRules() {
@@ -370,6 +469,83 @@ export default function AdminSupervisionAlertRules() {
               disabled={saving}
               onChange={(id) =>
                 id !== undefined && setDraft((prev) => setForm(prev, BLOCK_CRITERIA.deadlines, id))
+              }
+            />
+          </label>
+        </div>
+      </SettingsSection>
+      <SettingsSection
+        icon="mdi:puzzle-outline"
+        title={t.integrationsTitle}
+        description={t.integrationsHint}
+      >
+        <div className={s.rows}>
+          {INTEGRATION_SOURCES.map(({ family, rows }) => {
+            const famIcon = SUPERVISION_FAMILIES.find((f) => f.key === family)?.icon;
+            const fams = [family];
+            return (
+              <div key={family} className={s.rows}>
+                <div className={s.sourceTitle}>
+                  <Icon icon={famIcon || "mdi:puzzle-outline"} aria-hidden />
+                  <span>{t.sources[family]}</span>
+                  {t.sourceNotes[family] ? (
+                    <span className={s.sourceNote}>· {t.sourceNotes[family]}</span>
+                  ) : null}
+                </div>
+                {rows.map(({ criterion, param, staleWindow }) => {
+                  const on = isAnyEnabled(draft, [criterion], fams);
+                  const copy = t.integration[criterion] || { label: criterion, hint: "" };
+                  return (
+                    <div key={criterion} className={`${s.row} ${on ? "" : s.rowOff}`}>
+                      <Switch
+                        checked={on}
+                        disabled={saving}
+                        onChange={(value) =>
+                          setDraft((prev) => setEnabled(prev, [criterion], value, fams))
+                        }
+                      />
+                      <span className={s.rowText}>
+                        <span className={s.rowLabel}>{copy.label}</span>
+                        <span className={s.rowHint}>{copy.hint}</span>
+                      </span>
+                      {param ? (
+                        <NumberField
+                          value={readParam(draft, criterion, param, fams)}
+                          unit={copy.unit}
+                          min={1}
+                          max={
+                            criterion === "m365_secure_score"
+                              ? 100
+                              : criterion === "backup_late"
+                                ? 720
+                                : criterion === "integration_stale"
+                                  ? 90
+                                  : 1000
+                          }
+                          disabled={saving || (!on && !staleWindow)}
+                          onChange={(value) =>
+                            setDraft((prev) => setParam(prev, criterion, param, value, fams))
+                          }
+                        />
+                      ) : (
+                        <span />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+          <label className={s.blockForm}>
+            <span>{t.blockForm}</span>
+            <FormSelect
+              value={readForm(draft, BLOCK_CRITERIA.integrations)}
+              forms={forms}
+              t={t}
+              disabled={saving}
+              onChange={(id) =>
+                id !== undefined &&
+                setDraft((prev) => setForm(prev, BLOCK_CRITERIA.integrations, id))
               }
             />
           </label>

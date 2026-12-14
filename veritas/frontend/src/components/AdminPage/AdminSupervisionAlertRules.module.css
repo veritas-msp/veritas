@@ -168,3 +168,27 @@
   font-weight: 600;
   color: var(--msp-muted, #5c6b82);
 }
+
+.sourceTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.6rem 0 0.1rem;
+  font-weight: 700;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.sourceTitle:first-child {
+  margin-top: 0;
+}
+
+.sourceTitle :global(svg) {
+  font-size: 1.15rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.sourceNote {
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--msp-muted, #5c6b82);
+}

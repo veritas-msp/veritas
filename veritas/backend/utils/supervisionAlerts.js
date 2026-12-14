@@ -450,7 +450,13 @@ export async function enrichSupervisionAlertsLiveContext(alerts = []) {
     if (clientSuspended) muteStatus = "client_suspended";
     else if (eqSettings) muteStatus = resolveAlertStatusFromSettings(eqSettings);
     const lastSyncedAt = mk?.last_synced_at || alert.meta?.lastSyncedAt || null;
-    const stale = lastSyncedAt ? isCheckmkSyncStale(lastSyncedAt, mkSettings?.staleAfterMs) : true;
+    // Alertes des intégrations : pas liées à Checkmk, leur fraîcheur est vérifiée à la création.
+    const fromIntegration = alert.meta?.source === "integration_reconcile";
+    const stale = fromIntegration
+      ? false
+      : lastSyncedAt
+        ? isCheckmkSyncStale(lastSyncedAt, mkSettings?.staleAfterMs)
+        : true;
     const family = String(alert.meta?.family || ema?.equipment_family || "").trim() || null;
     const criterionKey = inferLifecycleCriterionKey(alert);
     const ruleEnabled =

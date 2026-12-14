@@ -9,6 +9,7 @@ import {
 } from "../../utils/supervisionAlertRules.js";
 import { reconcileContractSupervisionAlerts } from "../../utils/contractSupervisionReconcile.js";
 import { reconcileEquipmentLifecycleSupervisionAlerts } from "../../utils/equipmentLifecycleSupervisionReconcile.js";
+import { reconcileIntegrationSupervisionAlerts } from "../../utils/integrationSupervisionReconcile.js";
 const router = express.Router();
 router.get(
   "/",
@@ -50,6 +51,12 @@ router.put(
       reconcileEquipmentLifecycleSupervisionAlerts({ force: true }).catch((err) => {
         console.warn(
           "[supervision-alert-rules] lifecycle reconcile after save:",
+          err?.message || err,
+        );
+      });
+      reconcileIntegrationSupervisionAlerts({ force: true }).catch((err) => {
+        console.warn(
+          "[supervision-alert-rules] integration reconcile after save:",
           err?.message || err,
         );
       });

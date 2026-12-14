@@ -5,6 +5,18 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.0.78",
+    date: "2026-12-14",
+    highlights: [
+      "Centre de supervision : nouvelles alertes venant des intégrations, en plus de Checkmk, des agents RMM et des échéances.",
+      "Antivirus (Bitdefender) : menace détectée, agent ou signatures pas à jour, postes non protégés, politique non appliquée, licences dépassées.",
+      "Antispam (Mailinblack) : protection inactive, licences dépassées. Microsoft 365 : licences dépassées, administrateurs sans MFA, Secure Score bas.",
+      "Sauvegardes (HYCU, Checkmk) : alerte quand un job n'a pas sauvegardé depuis le nombre d'heures choisi ; la synchro des jobs est relancée toutes les heures.",
+      "UniFi : console, passerelle, switch ou borne hors ligne, relevé toutes les 30 minutes.",
+      "Administration › Règles d'alerte : nouveau bloc « Intégrations » avec un interrupteur et un réglage par type d'alerte. Des données trop anciennes ne déclenchent pas d'alerte, sauf l'alerte « Données pas à jour » si elle est activée.",
+    ],
+  },
+  {
     version: "2.0.77",
     date: "2026-12-11",
     highlights: [

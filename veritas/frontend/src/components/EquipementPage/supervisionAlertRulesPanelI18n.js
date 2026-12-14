@@ -34,11 +34,46 @@ const CRITERION_KEYS = [
   "license_expiring",
 ];
 const FAMILY_LABEL_OVERRIDES = {
-  fr: { contrats: "Contrats" },
-  en: { contrats: "Contracts" },
-  de: { contrats: "Verträge" },
-  it: { contrats: "Contratti" },
-  es: { contrats: "Contratos" },
+  fr: {
+    contrats: "Contrats",
+    antivirus: "Antivirus",
+    antispam: "Antispam",
+    sauvegardes: "Sauvegardes",
+    microsoft365: "Microsoft 365",
+    unifi: "UniFi",
+  },
+  en: {
+    contrats: "Contracts",
+    antivirus: "Antivirus",
+    antispam: "Antispam",
+    sauvegardes: "Backups",
+    microsoft365: "Microsoft 365",
+    unifi: "UniFi",
+  },
+  de: {
+    contrats: "Verträge",
+    antivirus: "Antivirus",
+    antispam: "Antispam",
+    sauvegardes: "Backups",
+    microsoft365: "Microsoft 365",
+    unifi: "UniFi",
+  },
+  it: {
+    contrats: "Contratti",
+    antivirus: "Antivirus",
+    antispam: "Antispam",
+    sauvegardes: "Backup",
+    microsoft365: "Microsoft 365",
+    unifi: "UniFi",
+  },
+  es: {
+    contrats: "Contratos",
+    antivirus: "Antivirus",
+    antispam: "Antispam",
+    sauvegardes: "Copias de seguridad",
+    microsoft365: "Microsoft 365",
+    unifi: "UniFi",
+  },
 };
 const ALERT_RULES_COPY = {
   fr: {

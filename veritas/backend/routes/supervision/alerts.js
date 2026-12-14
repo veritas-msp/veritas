@@ -24,6 +24,10 @@ import { getCheckmkMonitoringSettings } from "../../utils/checkmkMonitoringSetti
 import { reconcileContractSupervisionAlerts } from "../../utils/contractSupervisionReconcile.js";
 import { reconcileEquipmentLifecycleSupervisionAlerts } from "../../utils/equipmentLifecycleSupervisionReconcile.js";
 import {
+  INTEGRATION_ALERT_SOURCE,
+  reconcileIntegrationSupervisionAlerts,
+} from "../../utils/integrationSupervisionReconcile.js";
+import {
   clearMonitoringExclusion,
   listActiveMonitoringExclusions,
   listEquipmentMonitoringExclusionHistory,
@@ -81,6 +85,9 @@ router.get(
       await reconcileEquipmentLifecycleSupervisionAlerts().catch((err) => {
         console.warn("[supervision-alerts] lifecycle reconcile:", err?.message || err);
       });
+      await reconcileIntegrationSupervisionAlerts().catch((err) => {
+        console.warn("[supervision-alerts] integration reconcile:", err?.message || err);
+      });
       const alerts = await listActiveSupervisionAlerts();
       const surveillanceSuspended = Boolean(mkSettings.surveillanceSuspended);
       const monitoringActive = Boolean(enabled && !surveillanceSuspended);
@@ -90,6 +97,8 @@ router.get(
           : alerts.filter((alert) => {
               const domain = String(alert.domain || "").toLowerCase();
               if (domain === "contracts") return true;
+              // Intégrations (antivirus, sauvegardes, UniFi…) : indépendantes de Checkmk.
+              if (alert.meta?.source === INTEGRATION_ALERT_SOURCE) return true;
               const key = String(alert.meta?.criterionKey || "").trim();
               return [
                 "warranty_expired",

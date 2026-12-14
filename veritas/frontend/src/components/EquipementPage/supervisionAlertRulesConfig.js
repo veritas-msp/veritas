@@ -21,11 +21,26 @@ export const CENTRE_LIFECYCLE_CRITERION_KEYS = [
   "battery_expired",
   "battery_soon",
 ];
+/** Critères des intégrations (antivirus, antispam, sauvegardes, Microsoft 365, UniFi). */
+export const CENTRE_INTEGRATION_CRITERION_KEYS = [
+  "av_threat",
+  "av_outdated",
+  "av_unprotected",
+  "av_policy",
+  "antispam_inactive",
+  "licences_over",
+  "m365_admin_mfa",
+  "m365_secure_score",
+  "backup_late",
+  "unifi_offline",
+  "integration_stale",
+];
 /** Tous les critères du panneau « règles du centre ». */
 export const CENTRE_CRITERION_KEYS = [
   ...CENTRE_MONITORING_CRITERION_KEYS,
   ...CENTRE_LIFECYCLE_CRITERION_KEYS,
   ...CENTRE_CONTRACT_CRITERION_KEYS,
+  ...CENTRE_INTEGRATION_CRITERION_KEYS,
 ];
 
 export const SUPERVISION_ALERT_CRITERIA = [
@@ -319,6 +334,149 @@ export const SUPERVISION_ALERT_CRITERIA = [
       },
     ],
   },
+  // ── Intégrations (antivirus, antispam, sauvegardes, Microsoft 365, UniFi) ──
+  {
+    key: "av_threat",
+    label: "Threat detected",
+    description: "An endpoint is infected or a malware was detected.",
+    families: ["antivirus"],
+    defaultEnabled: true,
+    defaultSeverity: "urgent",
+    parameters: [],
+  },
+  {
+    key: "av_outdated",
+    label: "Agent or signatures out of date",
+    description: "Endpoints whose antivirus agent or signatures are not up to date.",
+    families: ["antivirus"],
+    defaultEnabled: false,
+    defaultSeverity: "normal",
+    parameters: [
+      {
+        key: "minEndpoints",
+        type: "number",
+        label: "From how many endpoints",
+        min: 1,
+        max: 1000,
+        default: 1,
+        unit: "",
+      },
+    ],
+  },
+  {
+    key: "av_unprotected",
+    label: "Unprotected endpoints",
+    description: "Endpoints known by the antivirus console but not managed (no agent).",
+    families: ["antivirus"],
+    defaultEnabled: false,
+    defaultSeverity: "normal",
+    parameters: [
+      {
+        key: "minEndpoints",
+        type: "number",
+        label: "From how many endpoints",
+        min: 1,
+        max: 1000,
+        default: 1,
+        unit: "",
+      },
+    ],
+  },
+  {
+    key: "av_policy",
+    label: "Policy not applied",
+    description: "Endpoints whose security policy is not applied.",
+    families: ["antivirus"],
+    defaultEnabled: false,
+    defaultSeverity: "low",
+    parameters: [],
+  },
+  {
+    key: "antispam_inactive",
+    label: "Protection inactive",
+    description: "The antispam service of the client is not active.",
+    families: ["antispam"],
+    defaultEnabled: true,
+    defaultSeverity: "high",
+    parameters: [],
+  },
+  {
+    key: "licences_over",
+    label: "More licences used than purchased",
+    description: "The client uses more licences than it has.",
+    families: ["antivirus", "antispam", "microsoft365"],
+    defaultEnabled: true,
+    defaultSeverity: "normal",
+    parameters: [],
+  },
+  {
+    key: "m365_admin_mfa",
+    label: "Administrators without MFA",
+    description: "Microsoft 365 administrator accounts without multi-factor authentication.",
+    families: ["microsoft365"],
+    defaultEnabled: false,
+    defaultSeverity: "high",
+    parameters: [],
+  },
+  {
+    key: "m365_secure_score",
+    label: "Low Secure Score",
+    description: "The Microsoft Secure Score is below the threshold.",
+    families: ["microsoft365"],
+    defaultEnabled: false,
+    defaultSeverity: "low",
+    parameters: [
+      {
+        key: "percent",
+        type: "number",
+        label: "Below (%)",
+        min: 1,
+        max: 100,
+        default: 40,
+        unit: "%",
+      },
+    ],
+  },
+  {
+    key: "backup_late",
+    label: "Backup late",
+    description: "No backup since the configured number of hours.",
+    families: ["sauvegardes"],
+    defaultEnabled: true,
+    defaultSeverity: "high",
+    parameters: [
+      {
+        key: "hours",
+        type: "number",
+        label: "Hours without backup",
+        min: 1,
+        max: 720,
+        default: 36,
+        unit: "h",
+      },
+    ],
+  },
+  {
+    key: "unifi_offline",
+    label: "Device offline",
+    description: "A UniFi console, gateway, switch or access point is offline.",
+    families: ["unifi"],
+    defaultEnabled: true,
+    defaultSeverity: "high",
+    parameters: [],
+  },
+  {
+    key: "integration_stale",
+    label: "Data not synchronised",
+    description:
+      "The integration data is older than the configured number of days. Beyond that, the other alerts of the source are not evaluated.",
+    families: ["antivirus", "antispam", "microsoft365"],
+    defaultEnabled: false,
+    defaultSeverity: "low",
+    parameters: [
+      { key: "days", type: "number", label: "Days", min: 1, max: 90, default: 7, unit: "d" },
+    ],
+  },
 ];
 
 export const SUPERVISION_FAMILIES = [
@@ -333,6 +491,11 @@ export const SUPERVISION_FAMILIES = [
   { key: "toip", label: "TOIP", icon: "mdi:phone-voip" },
   { key: "alimentation", label: "Power", icon: "mdi:battery-charging" },
   { key: "contrats", label: "Contracts", icon: "mdi:file-document-alert-outline" },
+  { key: "antivirus", label: "Antivirus", icon: "mdi:shield-bug-outline" },
+  { key: "antispam", label: "Antispam", icon: "mdi:email-lock-outline" },
+  { key: "sauvegardes", label: "Backups", icon: "mdi:backup-restore" },
+  { key: "microsoft365", label: "Microsoft 365", icon: "mdi:microsoft-office" },
+  { key: "unifi", label: "UniFi", icon: "mdi:access-point-network" },
 ];
 
 const criteriaByKey = new Map(SUPERVISION_ALERT_CRITERIA.map((c) => [c.key, c]));

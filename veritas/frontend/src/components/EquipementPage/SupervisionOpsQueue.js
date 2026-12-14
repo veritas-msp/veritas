@@ -53,6 +53,9 @@ const DOMAIN_ICONS = {
   backups: "mdi:backup-restore",
   contracts: "mdi:file-document-alert-outline",
   rmm: "mdi:laptop-off",
+  security: "mdi:shield-alert-outline",
+  cloud: "mdi:microsoft-office",
+  network: "mdi:access-point-network-off",
 };
 
 function alertRowIcon(item) {
@@ -61,6 +64,9 @@ function alertRowIcon(item) {
   if (domain === "backups") return DOMAIN_ICONS.backups;
   if (domain === "contracts") return DOMAIN_ICONS.contracts;
   if (domain === "rmm") return DOMAIN_ICONS.rmm;
+  if (DOMAIN_ICONS[domain] && ["security", "cloud", "network"].includes(domain)) {
+    return DOMAIN_ICONS[domain];
+  }
   if (severity === "critical") return "mdi:alert-octagon";
   if (severity === "warning") return "mdi:alert";
   if (severity === "info") return "mdi:information-outline";
