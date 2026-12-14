@@ -83,6 +83,8 @@ async function refreshHost(hostName, { clientId = null, triggerSync = true } = {
               site: target.site,
               force: true,
               syncMode: "fleet",
+              // Provenance affichée dans le centre : l'alerte arrive par le webhook.
+              channel: "webhook",
             }).catch((err) =>
               console.warn(`[checkmk/webhook] sync ${target.hostName}:`, err?.message || err),
             );

@@ -135,6 +135,11 @@
   height: 0.95rem;
 }
 
+/* Provenance : d'où vient l'alerte (Checkmk par webhook, Bitdefender par API…). */
+.source {
+  margin-top: 0.2rem;
+}
+
 .device {
   font-size: 1.85rem;
   font-weight: 800;

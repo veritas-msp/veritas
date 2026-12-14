@@ -33,6 +33,16 @@ function slugPart(value, max = 80) {
   return slug || "x";
 }
 
+/**
+ * Note sur chaque alerte le canal par lequel Checkmk l'a fait remonter : « webhook »
+ * (notification reçue) ou « sync » (relevé périodique, manuel, fiche). Affiché dans le
+ * centre de supervision comme provenance de l'alerte.
+ */
+export function tagAlertChannel(items = [], channel = "sync") {
+  const value = channel === "webhook" ? "webhook" : "sync";
+  return items.map((item) => ({ ...item, meta: { ...(item?.meta || {}), channel: value } }));
+}
+
 function buildMonitoringAlertQueueItemId(clientId, equipmentId, serviceKey) {
   return `mk:${slugPart(clientId, 40)}:${slugPart(equipmentId, 40)}:${slugPart(serviceKey, 120)}`;
 }
@@ -210,6 +220,8 @@ export async function reconcileEquipmentSupervisionAlerts({
   lastSyncedAt = null,
   mkSettings: mkSettingsArg = null,
   rules: rulesArg = null,
+  /** Canal d'arrivée noté sur les alertes ouvertes : « sync » ou « webhook ». */
+  channel = "sync",
 } = {}) {
   if (!clientId || !equipmentId) {
     return {
@@ -287,7 +299,7 @@ export async function reconcileEquipmentSupervisionAlerts({
   }
 
   const rules = rulesArg || (await getSupervisionAlertRules());
-  const desired = buildDesiredMonitoringAlerts({
+  const candidates = buildDesiredMonitoringAlerts({
     clientId,
     equipmentId,
     family,
@@ -299,7 +311,11 @@ export async function reconcileEquipmentSupervisionAlerts({
     lastSyncedAt,
     mkSettings,
     rules,
-  }).filter((item) => !serviceExcluded(item?.meta?.serviceKey));
+  });
+  const desired = tagAlertChannel(
+    candidates.filter((item) => !serviceExcluded(item?.meta?.serviceKey)),
+    channel,
+  );
   const desiredIds = new Set(desired.map((item) => item.queueItemId));
 
   let created = 0;

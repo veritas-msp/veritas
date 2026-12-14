@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 
 import { interpolate } from "../../../i18n/translate";
 import { resolveQueueClientName } from "./supervisionQueueUtils";
+import SupervisionAlertSource from "./SupervisionAlertSource";
 import styles from "./SupervisionNewAlertPopup.module.css";
 import { alertAnimationClass } from "./alertPopupAnimations";
 
@@ -89,6 +90,11 @@ export default function SupervisionNewAlertPopup({
                         <span>{company}</span>
                       </span>
                     ) : null}
+                    <SupervisionAlertSource
+                      alert={item}
+                      variant="inline"
+                      className={styles.source}
+                    />
                   </span>
                 </span>
 

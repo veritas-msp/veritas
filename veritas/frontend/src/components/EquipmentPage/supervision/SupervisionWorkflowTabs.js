@@ -11,11 +11,13 @@ import { buildAgentPath } from "../../../navigation/agentRoutes";
 import { usePersistedUiState } from "../../../utils/persistedUiState";
 import { ChevronLeftIcon, ChevronRightIcon } from "../../Misc/Icons/AppIcons";
 import layout from "../../EnterprisesPage/EnterprisesPage.module.css";
+import SupervisionAlertSource from "./SupervisionAlertSource";
+import { getAlertSourceCopy } from "./supervisionAlertProvenance";
 import SupervisionInterventionSection, { formatMinutes } from "./SupervisionInterventionSection";
 import styles from "./SupervisionIntervention.module.css";
 
 /** Colonnes du tableau d'historique, chevron compris (largeur de la ligne dépliée). */
-const HISTORY_COLUMNS = 8;
+const HISTORY_COLUMNS = 9;
 /** Durée de l'ouverture / fermeture de la ligne dépliée (identique au CSS). */
 const EXPAND_MS = 260;
 
@@ -273,12 +275,13 @@ export function SupervisionHistoryTab({
                   <span className={layout.srOnly}>{h.columns?.details}</span>
                 </th>
                 <th>{h.columns?.alert}</th>
+                <th className={styles.sourceCol}>{getAlertSourceCopy(locale).column}</th>
                 <th>{h.columns?.device}</th>
                 <th>{h.columns?.company}</th>
                 <th>{h.columns?.opened}</th>
                 <th>{h.columns?.resolved}</th>
-                <th>{h.columns?.duration}</th>
-                <th>{h.columns?.intervention}</th>
+                <th className={styles.nowrapCol}>{h.columns?.duration}</th>
+                <th className={styles.nowrapCol}>{h.columns?.intervention}</th>
               </tr>
             </thead>
             <tbody>
@@ -321,6 +324,9 @@ export function SupervisionHistoryTab({
                           ) : null}
                         </span>
                       </td>
+                      <td className={styles.sourceCol}>
+                        <SupervisionAlertSource alert={alert} />
+                      </td>
                       <td className={styles.cellLinkCol}>
                         {deviceName ? (
                           alert.equipmentId && onOpenDevice ? (
@@ -361,13 +367,13 @@ export function SupervisionHistoryTab({
                         {formatDate(alert.meta?.checkmkAlertAt || alert.createdAt, localeTag)}
                       </td>
                       <td>{formatDate(alert.closedAt, localeTag)}</td>
-                      <td>
+                      <td className={styles.nowrapCol}>
                         {durationBetween(
                           alert.meta?.checkmkAlertAt || alert.createdAt,
                           alert.closedAt,
                         )}
                       </td>
-                      <td>
+                      <td className={styles.nowrapCol}>
                         {it ? (
                           <span className={styles.cellStack}>
                             <span className={styles.cellMain}>

@@ -12,6 +12,7 @@ vi.mock("../../../api/supervision/supervisionAlerts", () => ({
 vi.mock("./SupervisionAlertMetrics", () => ({ default: () => null }));
 vi.mock("./SupervisionAlertSparkline", () => ({ default: () => null }));
 vi.mock("./SupervisionAlertHistorySection", () => ({ default: () => null }));
+vi.mock("../../../hooks/useAppGeneralSettings", () => ({ useAppLocale: () => "fr" }));
 
 const { default: SupervisionAlertDetailPanel } = await import("./SupervisionAlertDetailPanel");
 

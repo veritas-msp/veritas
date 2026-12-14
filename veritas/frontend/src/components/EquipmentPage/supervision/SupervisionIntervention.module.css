@@ -1176,7 +1176,7 @@
 
 /* Historique : l'alerte prend la place, périphérique et entreprise en colonnes. */
 .alertCol {
-  width: 40%;
+  width: 34%;
   max-width: 0;
 }
 
@@ -1188,6 +1188,17 @@
   font-size: 0.8rem;
   font-weight: 500;
   color: color-mix(in srgb, var(--msp-text, #0f1c2e) 82%, transparent);
+}
+
+/* Provenance : logo de l'outil, nom, canal. */
+.sourceCol {
+  width: 8.75rem;
+  max-width: 8.75rem;
+}
+
+/* Durée et suivi : courts, sur une ligne (« 30 min », « Sans suivi »). */
+.nowrapCol {
+  white-space: nowrap;
 }
 
 .cellLinkCol {

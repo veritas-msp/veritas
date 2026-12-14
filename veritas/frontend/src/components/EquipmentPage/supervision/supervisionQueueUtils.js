@@ -1,4 +1,5 @@
 import { SUPERVISION_FAMILIES } from "./supervisionAlertRulesConfig";
+import { alertSourceSearchText } from "./supervisionAlertProvenance";
 
 const SUPERVISION_FAMILY_KEYS = new Set(SUPERVISION_FAMILIES.map((f) => f.key));
 
@@ -270,6 +271,8 @@ function buildSupervisionAlertSearchHaystack(item = {}) {
     meta.serial,
     meta.mac,
     meta.model,
+    // Provenance : « checkmk », « webhook », « synchronisation », « api »…
+    alertSourceSearchText(item),
   ]
     .filter(Boolean)
     .join(" ")

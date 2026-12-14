@@ -78,6 +78,16 @@ function msSince(value) {
   return Date.now() - t;
 }
 
+/**
+ * Meta d'une alerte déjà ouverte qu'un relevé vient rafraîchir. La provenance (webhook,
+ * synchro…) reste celle de l'ouverture : un relevé par un autre canal ne la réécrit pas.
+ */
+export function metaForRefresh(currentMeta, incomingMeta) {
+  const next = { ...(incomingMeta || {}) };
+  if (currentMeta?.channel) delete next.channel;
+  return next;
+}
+
 function sameAlertFingerprint(existingMeta, nextMeta) {
   const a = String(existingMeta?.fingerprint || "").trim();
   const b = String(nextMeta?.fingerprint || "").trim();
@@ -158,6 +168,27 @@ const ALERT_SELECT_WITH_ACTORS = `
   COALESCE(NULLIF(TRIM(cls_u.username), ''), NULLIF(TRIM(cls_u.email), '')) AS closed_by_name
 `;
 
+/**
+ * Provenance en toutes lettres (outil, canal), pour retrouver « checkmk webhook » ou
+ * « bitdefender api » dans l'historique. Même lecture que l'écran (préfixe + meta.channel).
+ */
+const HISTORY_SOURCE_TEXT = `CASE
+    WHEN a.queue_item_id LIKE 'mk:%' THEN CONCAT('checkmk ',
+      CASE WHEN a.meta->>'channel' = 'webhook' THEN 'webhook' ELSE 'synchronisation sync' END)
+    WHEN a.queue_item_id LIKE 'pve:%' THEN 'proxmox synchronisation sync'
+    WHEN a.queue_item_id LIKE 'virt:%' THEN CONCAT(
+      REPLACE(COALESCE(NULLIF(a.meta->>'source', ''), 'hyperv'), 'hyperv', 'hyperv hyper-v'),
+      ' synchronisation sync')
+    WHEN a.queue_item_id LIKE 'bd:%' THEN 'bitdefender api'
+    WHEN a.queue_item_id LIKE 'hycu:%' THEN 'hycu api'
+    WHEN a.queue_item_id LIKE 'unifi:%' THEN 'unifi ubiquiti api'
+    WHEN a.queue_item_id LIKE 'mib:%' THEN 'mailinblack api'
+    WHEN a.queue_item_id LIKE 'ovh:%' THEN 'ovh ovhcloud api'
+    WHEN a.queue_item_id LIKE 'life:%' THEN 'veritas inventaire inventory'
+    WHEN a.queue_item_id LIKE 'rmm-%' OR a.domain = 'rmm' THEN 'veritas agent rmm'
+    ELSE 'veritas'
+  END`;
+
 /** Texte où chercher dans l'historique (alerte, client, intervenants, équipement, Checkmk). */
 const HISTORY_SEARCH_TEXT = `LOWER(CONCAT_WS(' ',
   a.title, a.subtitle, a.label, a.queue_item_id, a.equipment_id, a.ref_key, a.note,
@@ -168,7 +199,8 @@ const HISTORY_SEARCH_TEXT = `LOWER(CONCAT_WS(' ',
   a.meta->>'criterionKey', a.meta->>'family', a.meta->>'fingerprint', a.meta->>'ip',
   ce.name, ce.item_key, ce.data->>'ip', ce.data->>'nom', ce.data->>'name',
   ce.data->>'numeroSerie', ce.data->>'serial', ce.data->>'adresseMac', ce.data->>'mac',
-  ce.data->>'modele', ce.data->>'model', mk.checkmk_host_name, mk.checkmk_site
+  ce.data->>'modele', ce.data->>'model', mk.checkmk_host_name, mk.checkmk_site,
+  ${HISTORY_SOURCE_TEXT}
 ))`;
 
 const ALERT_ACTOR_JOINS = `
@@ -1149,7 +1181,7 @@ export async function ensureSupervisionAlertsSeen(items = []) {
           nextSubtitle,
           nextLabel,
           item.severity,
-          JSON.stringify(item.meta || {}),
+          JSON.stringify(metaForRefresh(current.meta, item.meta)),
           [...ACTIVE_STATUSES],
           item.raisedAt || null,
         ],

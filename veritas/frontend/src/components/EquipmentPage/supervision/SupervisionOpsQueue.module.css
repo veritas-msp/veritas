@@ -517,6 +517,37 @@
   width: 8.5rem;
 }
 
+/* Provenance : logo de l'outil, nom, canal (webhook, synchronisation, API…). */
+.colSource {
+  width: 8.75rem;
+}
+
+/* Panneau de détail ouvert : le logo seul. */
+.tableCompact .colSource {
+  width: 3rem;
+}
+
+.sourceHead {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sourceHeadIcon {
+  font-size: 0.95rem;
+  vertical-align: middle;
+}
+
+.table tbody td.sourceCell {
+  padding-right: 0.75rem;
+  vertical-align: middle;
+}
+
+.sourceSkeleton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .table thead th {
   position: sticky;
   top: 0;
@@ -952,6 +983,8 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  /* Comme le lien du périphérique : une ligne, coupée par « … » plutôt que repliée. */
+  white-space: nowrap;
 }
 
 .domainCell {
@@ -2314,6 +2347,10 @@
 
 .tvMode .colTrend {
   width: 13rem;
+}
+
+.tvMode .colSource {
+  width: 10.75rem;
 }
 
 .tvMode .colWhen {

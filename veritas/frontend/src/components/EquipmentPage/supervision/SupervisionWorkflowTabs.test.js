@@ -62,8 +62,14 @@ describe("SupervisionHistoryTab", () => {
     );
     await waitFor(() => expect(screen.getByText("Critical - Proxmox backup")).toBeTruthy());
     const headers = screen.getAllByRole("columnheader").map((th) => th.textContent);
-    // Le chevron d'ouverture de la ligne, puis l'alerte, le périphérique et l'entreprise.
-    expect(headers.slice(0, 4)).toEqual(["Détail", "Alerte", "Périphérique", "Entreprise"]);
+    // Le chevron d'ouverture de la ligne, l'alerte, sa provenance, le périphérique, l'entreprise.
+    expect(headers.slice(0, 5)).toEqual([
+      "Détail",
+      "Alerte",
+      "Provenance",
+      "Périphérique",
+      "Entreprise",
+    ]);
     expect(screen.getByText("The last backup failed")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("link", { name: "nextcloud" }));

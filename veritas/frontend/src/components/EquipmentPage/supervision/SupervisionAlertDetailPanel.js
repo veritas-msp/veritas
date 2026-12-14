@@ -13,6 +13,9 @@ import { isHandledBy } from "./supervisionViews";
 import SupervisionAlertMetrics from "./SupervisionAlertMetrics";
 import SupervisionAlertSparkline from "./SupervisionAlertSparkline";
 import SupervisionAlertHistorySection from "./SupervisionAlertHistorySection";
+import SupervisionAlertSource from "./SupervisionAlertSource";
+import { getAlertSourceCopy } from "./supervisionAlertProvenance";
+import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { alertLifecycle } from "./SupervisionInterventionSection";
 import styles from "./SupervisionAlertDetailPanel.module.css";
 
@@ -68,6 +71,7 @@ export default function SupervisionAlertDetailPanel({
   onClose,
 }) {
   const d = n2.detail || {};
+  const sourceCopy = getAlertSourceCopy(useAppLocale());
   // « Historique de cette alerte » s'ouvre ici, dans le volet, sans quitter la file.
   const [historyOpen, setHistoryOpen] = useState(false);
   // Alertes déjà fermées sur ce même équipement, demandées au serveur pour cet équipement
@@ -209,6 +213,9 @@ export default function SupervisionAlertDetailPanel({
           )}
         </Fact>
         <Fact label={d.raised}>{raised}</Fact>
+        <Fact label={sourceCopy.column}>
+          <SupervisionAlertSource alert={item} variant="inline" />
+        </Fact>
         <Fact label={d.device}>
           {deviceName ? (
             canOpenDevice ? (

@@ -1275,6 +1275,8 @@ export async function runEquipmentMonitoringSync(
     mkSettings: mkSettingsArg = null,
     availabilityPeriod = "1m",
     prefetched = null,
+    /** Ce qui a déclenché la synchro : « webhook » (notification Checkmk) ou « sync ». */
+    channel = "sync",
   },
 ) {
   if (!equipmentId || !clientId || !family || !hostName) {
@@ -1327,6 +1329,7 @@ export async function runEquipmentMonitoringSync(
             hostDetails: existing.host_details || null,
             lastSyncedAt: existing.last_synced_at,
             mkSettings,
+            channel,
           });
         } catch (err) {
           console.error("[checkmk] reconcile supervision alerts (cached):", err?.message || err);
@@ -1444,6 +1447,7 @@ export async function runEquipmentMonitoringSync(
         hostDetails: hostDetails || updated?.host_details || null,
         lastSyncedAt: nowIso,
         mkSettings,
+        channel,
       });
     } catch (err) {
       console.error("[checkmk] reconcile supervision alerts:", err?.message || err);

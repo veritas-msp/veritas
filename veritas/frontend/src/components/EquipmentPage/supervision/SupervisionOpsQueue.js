@@ -13,6 +13,8 @@ import { useDefaultPageSize } from "../../../hooks/useDefaultPageSize";
 import { SUPERVISION_FAMILIES } from "./supervisionAlertRulesConfig";
 import layout from "../../EnterprisesPage/EnterprisesPage.module.css";
 import SupervisionAlertSparkline from "./SupervisionAlertSparkline";
+import SupervisionAlertSource, { SupervisionAlertSourceGroup } from "./SupervisionAlertSource";
+import { getAlertSourceCopy } from "./supervisionAlertProvenance";
 import styles from "./SupervisionOpsQueue.module.css";
 import { ChevronLeftIcon, ChevronRightIcon } from "../../Misc/Icons/AppIcons";
 import { SkeletonBone } from "../../Misc/Skeleton/PageSkeleton";
@@ -212,7 +214,7 @@ function displayTitle(item) {
 }
 
 /** Lignes skeleton dessinées avec les classes réelles des cellules de la file. */
-function QueueSkeletonRows({ count = 8 }) {
+function QueueSkeletonRows({ count = 8, sourceLogoOnly = false }) {
   return Array.from({ length: count }, (_, index) => (
     <tr key={`skeleton-${index}`} className={styles.dataRow} aria-hidden>
       <td className={styles.severityCell}>
@@ -258,6 +260,14 @@ function QueueSkeletonRows({ count = 8 }) {
             </span>
           </div>
         </div>
+      </td>
+      <td className={styles.sourceCell}>
+        <span className={styles.sourceSkeleton}>
+          <SkeletonBone style={{ width: "1.45rem", height: "1.45rem", borderRadius: "6px" }} />
+          {sourceLogoOnly ? null : (
+            <SkeletonBone style={{ width: `${[4.5, 3.5, 5][index % 3]}rem`, height: "0.65rem" }} />
+          )}
+        </span>
       </td>
       <td className={styles.trendCell}>
         <SkeletonBone
@@ -332,6 +342,9 @@ export default function SupervisionOpsQueue({
   const mergeCopy = copy.merge || {};
   const common = useCommonCopy();
   const locale = useAppLocale();
+  const sourceCopy = getAlertSourceCopy(locale);
+  // File étroite (panneau de détail ouvert) : le logo seul, le détail est dans le panneau.
+  const sourceVariant = compact && !tvMode ? "logo" : "stack";
   // Tri et page conservés par utilisateur : retour sur le centre au même endroit.
   const [sortKey, setSortKey] = usePersistedUiState(UI_SCOPE, currentUserId, "queueSortKey", null);
   const [sortDir, setSortDir] = usePersistedUiState(
@@ -761,6 +774,13 @@ export default function SupervisionOpsQueue({
             </div>
           </div>
         </td>
+        <td className={styles.sourceCell}>
+          <SupervisionAlertSourceGroup
+            alerts={live}
+            size={tvMode ? "lg" : undefined}
+            variant={sourceVariant}
+          />
+        </td>
         <td className={styles.trendCell} />
         <td className={styles.whenCell}>
           <time>{formatAge(oldestAge, n2.age)}</time>
@@ -905,6 +925,7 @@ export default function SupervisionOpsQueue({
                 <colgroup>
                   <col className={styles.colSeverity} />
                   <col className={styles.colAlert} />
+                  <col className={styles.colSource} />
                   <col className={styles.colTrend} />
                   <col className={styles.colWhen} />
                   <col className={styles.colOwner} />
@@ -929,6 +950,14 @@ export default function SupervisionOpsQueue({
                       onSort={handleSort}
                       sortAria={sortAriaFor(n2.columns?.alert)}
                     />
+                    {sourceVariant === "logo" ? (
+                      <th className={styles.sourceHead} title={sourceCopy.column}>
+                        <Icon icon="mdi:import" className={styles.sourceHeadIcon} aria-hidden />
+                        <span className={layout.srOnly}>{sourceCopy.column}</span>
+                      </th>
+                    ) : (
+                      <th className={styles.sourceHead}>{sourceCopy.column}</th>
+                    )}
                     <th className={styles.trendHead}>{n2.columns?.trend || "Trend"}</th>
                     <SortableHeader
                       column="when"
@@ -954,7 +983,7 @@ export default function SupervisionOpsQueue({
                   </tr>
                 </thead>
                 <tbody>
-                  {loading ? <QueueSkeletonRows /> : null}
+                  {loading ? <QueueSkeletonRows sourceLogoOnly={sourceVariant === "logo"} /> : null}
                   {!loading &&
                     renderRows.map((row, renderIndex) => {
                       if (row.kind === "group") return renderGroupRow(row, renderIndex);
@@ -1211,6 +1240,13 @@ export default function SupervisionOpsQueue({
                                 </span>
                               </div>
                             </div>
+                          </td>
+                          <td className={styles.sourceCell}>
+                            <SupervisionAlertSource
+                              alert={item}
+                              size={tvMode ? "lg" : undefined}
+                              variant={sourceVariant}
+                            />
                           </td>
                           <td className={styles.trendCell}>
                             {!isChild &&
