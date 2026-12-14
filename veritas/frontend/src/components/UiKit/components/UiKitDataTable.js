@@ -39,6 +39,8 @@ export default function UiKitDataTable({
   loading = false,
   skeletonRows = 6,
   loadingLabel,
+  /** Pagination (après le tri) : { start, pageSize } ; absent = toutes les lignes. */
+  pageWindow = null,
 }) {
   const [sort, setSort] = useState(
     () => initialSort || { key: columns[0]?.key, direction: columns[0]?.defaultDirection || "asc" },
@@ -58,6 +60,13 @@ export default function UiKitDataTable({
     }
     return pinned.length ? [...pinned, ...rest] : list;
   }, [rows, sort, getSortValue, pinFirst]);
+
+  const shownRows = useMemo(() => {
+    const size = Number(pageWindow?.pageSize);
+    if (!pageWindow || !(size > 0)) return sortedRows;
+    const start = Math.max(0, Number(pageWindow.start) || 0);
+    return sortedRows.slice(start, start + size);
+  }, [sortedRows, pageWindow]);
 
   const handleSort = useCallback(
     (key) => {
@@ -85,7 +94,7 @@ export default function UiKitDataTable({
       <UiKitTable
         fill={fill}
         inset={inset}
-        deps={[sortedRows.length, sort.key, sort.direction]}
+        deps={[shownRows.length, sort.key, sort.direction, pageWindow?.start]}
         empty={
           !loading && !sortedRows.length ? (
             <div className={tableStyles.tableEmpty}>
@@ -149,7 +158,7 @@ export default function UiKitDataTable({
             </tbody>
           ) : sortedRows.length ? (
             <tbody>
-              {sortedRows.map((row, index) => {
+              {shownRows.map((row, index) => {
                 const rendered = renderRow?.(row, index);
                 if (!rendered) return null;
                 if (Array.isArray(rendered)) {

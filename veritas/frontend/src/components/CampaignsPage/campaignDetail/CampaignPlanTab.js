@@ -14,6 +14,7 @@ import {
 import { DetailDrawer, Section, integrationDetailStyles as kit } from "../../IntegrationDetail";
 import { campaignErrorMessage, interpolate } from "../campaignI18n";
 import { STEP_KIND_ICONS, stepKind } from "../campaignModel";
+import AssigneePicker from "./AssigneePicker";
 import styles from "./campaignDetail.module.css";
 
 const KINDS = Object.keys(STEP_KIND_ICONS);
@@ -41,16 +42,9 @@ function StepForm({ step, users, copy, shared, onCancel, onSave, saving }) {
     end_at: toLocalInput(step?.end_at),
     duration_hours: step?.duration_hours ?? "",
     notes: step?.notes || "",
-    assigned_user_ids: (step?.assignees || []).map((a) => a.id),
+    assigned_user_ids: (step?.assignees || []).map((a) => String(a.id)),
   }));
   const set = (key) => (event) => setForm((prev) => ({ ...prev, [key]: event.target.value }));
-  const toggleAssignee = (id) =>
-    setForm((prev) => ({
-      ...prev,
-      assigned_user_ids: prev.assigned_user_ids.includes(id)
-        ? prev.assigned_user_ids.filter((value) => value !== id)
-        : [...prev.assigned_user_ids, id],
-    }));
   const submit = (event) => {
     event.preventDefault();
     if (!form.name.trim()) return;
@@ -118,21 +112,13 @@ function StepForm({ step, users, copy, shared, onCancel, onSave, saving }) {
         </label>
       </div>
       {users.length ? (
-        <div className={styles.field}>
-          {f.assignees}
-          <div className={styles.checkList}>
-            {users.map((user) => (
-              <label key={user.id} className={styles.checkOption}>
-                <input
-                  type="checkbox"
-                  checked={form.assigned_user_ids.includes(String(user.id))}
-                  onChange={() => toggleAssignee(String(user.id))}
-                />
-                {user.username || user.email}
-              </label>
-            ))}
-          </div>
-        </div>
+        <AssigneePicker
+          users={users}
+          value={form.assigned_user_ids}
+          onChange={(ids) => setForm((prev) => ({ ...prev, assigned_user_ids: ids }))}
+          copy={f}
+          label={f.assignees}
+        />
       ) : null}
       <label className={styles.field}>
         {f.notes}

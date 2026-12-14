@@ -19,6 +19,7 @@ export {
   integrationDetailStyles,
 } from "./IntegrationWidgets";
 export { DataView, DetailDrawer, DrawerGroup, MainCell } from "./IntegrationDataView";
+export { ListPager, useListPage } from "./ListPager";
 export {
   daysSince,
   daysUntil,

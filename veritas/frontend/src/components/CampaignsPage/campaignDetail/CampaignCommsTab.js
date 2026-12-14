@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Icon } from "@iconify/react";
 import { UiKitButton } from "../../UiKit";
 import ConfirmModal from "../../Misc/ConfirmModal/ConfirmModal";
 import { useAppFormatters, useAppLocale } from "../../../hooks/useAppGeneralSettings";
@@ -11,6 +12,8 @@ import { getCampaignTemplates, TEMPLATE_AUDIENCE, TEMPLATE_KEYS } from "./campai
 import styles from "./campaignDetail.module.css";
 
 const AUDIENCES = ["allInScope", "pending", "adminsPending", "custom"];
+/** Message sans modèle : objet et texte vides, à écrire soi-même. */
+export const FREE_TEMPLATE = "custom";
 const EMAIL_PATTERN = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/;
 
 function isPending(row) {
@@ -84,11 +87,19 @@ export default function CampaignCommsTab({
   const rows = useMemo(() => usersData?.rows || [], [usersData]);
   const hasAccounts = Boolean(usersData?.available);
 
-  const initial = (key) => ({
-    template: key,
-    audience: hasAccounts ? TEMPLATE_AUDIENCE[key] : "custom",
-    ...fillTemplate(templates[key], { campaign, shared, formatDate }),
-  });
+  const initial = (key) =>
+    key === FREE_TEMPLATE
+      ? {
+          template: key,
+          audience: hasAccounts ? "allInScope" : "custom",
+          subject: "",
+          body: "",
+        }
+      : {
+          template: key,
+          audience: hasAccounts ? TEMPLATE_AUDIENCE[key] : "custom",
+          ...fillTemplate(templates[key], { campaign, shared, formatDate }),
+        };
   const [state, setState] = useState(() => ({ ...initial("announcement"), customText: "" }));
   const [confirming, setConfirming] = useState(false);
   const [sending, setSending] = useState(false);
@@ -101,8 +112,13 @@ export default function CampaignCommsTab({
     [rows, state.audience, state.customText],
   );
 
+  // Le destinataire choisi est gardé en passant au message libre (on change juste de texte).
   const chooseTemplate = (key) =>
-    setState((prev) => ({ ...initial(key), customText: prev.customText }));
+    setState((prev) => ({
+      ...initial(key),
+      ...(key === FREE_TEMPLATE ? { audience: prev.audience } : {}),
+      customText: prev.customText,
+    }));
 
   const copyMessage = async () => {
     try {
@@ -158,12 +174,17 @@ export default function CampaignCommsTab({
 
   return (
     <div className={styles.commsLayout}>
-      <Section title={c.title} description={c.description} icon="mdi:email-edit-outline">
-        <div className={styles.form}>
+      <Section
+        title={c.title}
+        description={c.description}
+        icon="mdi:email-edit-outline"
+        className={styles.commsPanel}
+      >
+        <div className={`${styles.form} ${styles.commsForm}`}>
           <div className={styles.field}>
             {c.template}
             <div className={styles.templateList} role="group" aria-label={c.template}>
-              {TEMPLATE_KEYS.map((key) => (
+              {[...TEMPLATE_KEYS, FREE_TEMPLATE].map((key) => (
                 <button
                   key={key}
                   type="button"
@@ -171,7 +192,10 @@ export default function CampaignCommsTab({
                   aria-pressed={state.template === key}
                   onClick={() => chooseTemplate(key)}
                 >
-                  {c.templates[key]}
+                  {key === FREE_TEMPLATE ? (
+                    <Icon icon="mdi:pencil-outline" aria-hidden className={styles.chipIcon} />
+                  ) : null}
+                  {c.templates[key] || key}
                 </button>
               ))}
             </div>
@@ -215,10 +239,10 @@ export default function CampaignCommsTab({
               onChange={(event) => setState((prev) => ({ ...prev, subject: event.target.value }))}
             />
           </label>
-          <label className={styles.field}>
+          <label className={`${styles.field} ${styles.fieldGrow}`}>
             {c.body}
             <textarea
-              className={`${styles.textarea} ${styles.textareaTall}`}
+              className={`${styles.textarea} ${styles.textareaGrow}`}
               value={state.body}
               onChange={(event) => setState((prev) => ({ ...prev, body: event.target.value }))}
             />
@@ -242,7 +266,7 @@ export default function CampaignCommsTab({
           </div>
         </div>
       </Section>
-      <Section title={c.historyTitle} icon="mdi:email-check-outline">
+      <Section title={c.historyTitle} icon="mdi:email-check-outline" className={styles.commsPanel}>
         <Timeline items={history} emptyLabel={c.historyEmpty} />
       </Section>
       <ConfirmModal

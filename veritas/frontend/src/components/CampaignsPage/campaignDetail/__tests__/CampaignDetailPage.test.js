@@ -17,6 +17,7 @@ beforeAll(() => {
 let locale = "fr";
 vi.mock("../../../../hooks/useAppGeneralSettings", () => ({
   useAppLocale: () => locale,
+  useAppGeneralSettings: () => ({ defaultPageSize: 25, loaded: true }),
   useAppFormatters: () => ({
     formatDate: (value) => (value ? new Date(value).toISOString().slice(0, 10) : ""),
     formatDateTime: (value) => (value ? new Date(value).toISOString().slice(0, 16) : ""),
@@ -466,6 +467,26 @@ describe("CampaignDetailPage", () => {
     );
     await waitFor(() => expect(launchCampaign).toHaveBeenCalledWith(42));
     await screen.findByText(/Suivi de l'adoption|Suivre l'adoption|Taux de protection/);
+  });
+
+  it("writes a free message without a template", async () => {
+    locale = "fr";
+    await renderFor("active");
+    await act(async () => {
+      fireEvent.click(screen.getByRole("tab", { name: /Communication/ }));
+    });
+    const subject = () => screen.getByLabelText("Objet");
+    expect(subject().value).not.toBe("");
+    fireEvent.change(screen.getByLabelText(/^Destinataires/), { target: { value: "pending" } });
+    fireEvent.click(screen.getByRole("button", { name: /Message libre/ }));
+    expect(subject().value).toBe("");
+    expect(screen.getByLabelText("Message").value).toBe("");
+    expect(screen.getByLabelText(/^Destinataires/).value).toBe("pending");
+    const send = screen.getByRole("button", { name: /Envoyer/ });
+    expect(send.disabled).toBe(true);
+    fireEvent.change(subject(), { target: { value: "Point MFA" } });
+    fireEvent.change(screen.getByLabelText("Message"), { target: { value: "Bonjour" } });
+    expect(send.disabled).toBe(false);
   });
 
   it("offers to close on the latest reading when the tenant does not answer", async () => {

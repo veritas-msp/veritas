@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.32",
+    date: "2026-12-14",
+    highlights: [
+      "Campagnes, onglet Comptes : la liste des comptes et celle des exclusions sont paginées (10, 25, 50 ou 100 par page). Les pages suivent le tri, et un filtre ou une recherche ramène en page 1.",
+      "Campagnes, Vue d'ensemble : les indicateurs occupent toute la largeur et les cartes côte à côte ont la même hauteur, sans trou dans la mise en page (aussi sur les pages antivirus, antispam et tenant Microsoft 365).",
+      "Campagnes, Communication : l'onglet prend toute la hauteur de la page, le texte du message s'agrandit avec elle. Nouveau choix « Message libre » pour écrire un message sans modèle, en gardant les destinataires choisis.",
+      "Campagnes, Plan d'action : les intervenants d'une étape se choisissent par recherche (nom ou e-mail) et s'affichent en pastilles retirables, au lieu d'une case par agent.",
+    ],
+  },
+  {
     version: "2.1.31",
     date: "2026-12-14",
     highlights: [

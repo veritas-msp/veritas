@@ -1169,6 +1169,7 @@ export default function CampaignDetailPage({ onNavigate, campaignData }) {
         activeTab={tab}
         onTabChange={setTab}
         tabsLabel={campaign.name}
+        fill={tab === "communication"}
       >
         {tab === "overview" ? (
           <OverviewTab

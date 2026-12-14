@@ -4,6 +4,7 @@ import { Icon } from "@iconify/react";
 import { UiKitDataTable } from "../UiKit";
 import { useIntegrationCopy } from "./IntegrationDetailShell";
 import { interpolate } from "./integrationDetailI18n";
+import { ListPager, useListPage } from "./ListPager";
 import styles from "./integrationDetail.module.css";
 
 const cx = (...parts) => parts.filter(Boolean).join(" ");
@@ -38,6 +39,8 @@ export function DataView({
   toolbarExtra = null,
   searchPlaceholder,
   loading = false,
+  /** Pagine la table (taille de page par défaut de l'application). */
+  paginate = false,
 }) {
   const copy = useIntegrationCopy();
   const [query, setQuery] = useState("");
@@ -100,6 +103,17 @@ export function DataView({
   });
 
   const hasFilter = filterId !== "all" || query.trim();
+  const tableProps = {
+    columns: tableColumns,
+    rows: visibleRows,
+    getSortValue,
+    renderRow,
+    initialSort,
+    sortByLabel: copy.sortBy,
+    emptyIcon,
+    emptyLabel: hasFilter ? copy.noMatch : emptyLabel || copy.noData,
+    loading,
+  };
 
   return (
     <div className={styles.dataView}>
@@ -151,20 +165,33 @@ export function DataView({
         ) : null}
         {toolbarExtra}
       </div>
+      {paginate ? (
+        <PagedTable tableProps={tableProps} resetKeys={[filterId, query, rows]} loading={loading} />
+      ) : (
+        <div className={styles.tableWrap}>
+          <UiKitDataTable {...tableProps} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Table paginée (montée seulement avec `paginate`, pour que les autres listes ne dépendent
+ * pas du réglage de taille de page).
+ */
+function PagedTable({ tableProps, resetKeys, loading }) {
+  const pager = useListPage(tableProps.rows.length, resetKeys);
+  return (
+    <>
       <div className={styles.tableWrap}>
         <UiKitDataTable
-          columns={tableColumns}
-          rows={visibleRows}
-          getSortValue={getSortValue}
-          renderRow={renderRow}
-          initialSort={initialSort}
-          sortByLabel={copy.sortBy}
-          emptyIcon={emptyIcon}
-          emptyLabel={hasFilter ? copy.noMatch : emptyLabel || copy.noData}
-          loading={loading}
+          {...tableProps}
+          pageWindow={{ start: pager.start, pageSize: pager.pageSize }}
         />
       </div>
-    </div>
+      <ListPager pager={pager} disabled={loading} />
+    </>
   );
 }
 

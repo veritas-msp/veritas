@@ -10,6 +10,7 @@ import {
   DrawerGroup,
   IntegrationEmptyState,
   KeyValueGrid,
+  ListPager,
   MainCell,
   Pill,
   Section,
@@ -17,6 +18,7 @@ import {
   formatRelative,
   integrationDetailStyles as kit,
   useIntegrationCopy,
+  useListPage,
 } from "../../IntegrationDetail";
 import { campaignErrorMessage, interpolate } from "../campaignI18n";
 import {
@@ -368,6 +370,11 @@ export default function CampaignAccountsTab({
     filter === "all" || filters.some((entry) => entry.id === filter) ? filter : "actionable";
   const selected = rows.find((row) => row.id === selectedId) || null;
   const exclusions = Object.entries(campaign.config?.scope?.exclusions || {});
+  const exclusionsPager = useListPage(exclusions.length);
+  const shownExclusions = exclusions.slice(
+    exclusionsPager.start,
+    exclusionsPager.start + exclusionsPager.pageSize,
+  );
 
   if (!usersLoading && !usersData?.available) {
     return (
@@ -467,6 +474,7 @@ export default function CampaignAccountsTab({
           initialSort={{ key: "account", direction: "asc" }}
           searchPlaceholder={copy.accounts.searchPlaceholder}
           loading={usersLoading && !rows.length}
+          paginate
           toolbarExtra={
             <UiKitButton
               variant="ghost"
@@ -488,7 +496,7 @@ export default function CampaignAccountsTab({
       >
         {exclusions.length ? (
           <div>
-            {exclusions.map(([id, entry]) => (
+            {shownExclusions.map(([id, entry]) => (
               <div key={id} className={styles.exclusionItem}>
                 <MainCell
                   icon={
@@ -506,6 +514,7 @@ export default function CampaignAccountsTab({
                 ) : null}
               </div>
             ))}
+            <ListPager pager={exclusionsPager} />
           </div>
         ) : (
           <p className={kit.note}>{copy.accounts.exclusionsEmpty}</p>
