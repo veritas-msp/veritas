@@ -1708,6 +1708,15 @@
   display: none;
 }
 
+/* Repère vide après la dernière icône : mesure la place libre pour sortir Recherche et Aide du menu « … ». */
+.navEndMarker {
+  display: block;
+  width: 0;
+  height: 0;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
 .sidebar.sidebarHorizontal .sidebarFooter {
   display: flex;
   flex-direction: row;

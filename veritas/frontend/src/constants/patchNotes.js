@@ -5,6 +5,13 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.34",
+    date: "2026-12-14",
+    highlights: [
+      "Menu en barre horizontale : quand la largeur le permet, Recherche et Aide s'affichent en icônes à droite, à côté des notifications, au lieu d'être rangées dans le menu « … ». Si la fenêtre devient trop étroite, elles y retournent.",
+    ],
+  },
+  {
     version: "2.1.33",
     date: "2026-12-14",
     highlights: [

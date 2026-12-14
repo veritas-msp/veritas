@@ -5,6 +5,7 @@ import styles from "./Sidebar.module.css";
 import { DOCUMENTS_CONFIG } from "../../../utils/constants";
 import SidebarTooltip from "./SidebarTooltip";
 import SidebarAccessNavItem from "./SidebarAccessNavItem";
+import { useInlineUtilitiesFit } from "./useInlineUtilitiesFit";
 import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import { Icon } from "@iconify/react";
 import {
@@ -198,6 +199,10 @@ export default function Sidebar({
   const userIconRef = useRef(null);
   const dotsIconRef = useRef(null);
   const patchNotesIconRef = useRef(null);
+  const navScrollRef = useRef(null);
+  const navEndRef = useRef(null);
+  // Barre horizontale : Recherche et Aide en boutons à droite quand la largeur le permet, sinon dans « … ».
+  const showUtilitiesInline = useInlineUtilitiesFit(isHorizontalDesktop, navScrollRef, navEndRef);
   const closeUserMenu = useCallback(() => {
     setUserMenuOpen(false);
     setProfilesMenuOpen(false);
@@ -205,6 +210,9 @@ export default function Sidebar({
   const closeMoreMenu = useCallback(() => {
     setMoreMenuOpen(false);
   }, []);
+  useEffect(() => {
+    if (showUtilitiesInline) closeMoreMenu();
+  }, [showUtilitiesInline, closeMoreMenu]);
   const { theme, toggleTheme } = useTheme();
   const { isCommunity } = useVeritasEdition();
   const locale = useAppLocale();
@@ -731,7 +739,7 @@ export default function Sidebar({
               <hr className={styles.separator} />
             </div>
 
-            <div className={styles.sidebarNavScroll}>
+            <div className={styles.sidebarNavScroll} ref={navScrollRef}>
               {/* Pastille de l'entrée active : glisse d'une page à l'autre, toutes sections. */}
               <UiKitSlidingIndicator
                 activeClassName={styles.active}
@@ -1245,6 +1253,9 @@ export default function Sidebar({
                   </div>
                 </div>
               ) : null}
+              {isHorizontalDesktop ? (
+                <span ref={navEndRef} className={styles.navEndMarker} aria-hidden />
+              ) : null}
             </div>
 
             {showRailToggle ? (
@@ -1289,13 +1300,76 @@ export default function Sidebar({
             >
               <div className={styles.utilitiesSection} data-sidebar-guide="utilities">
                 <div className={styles.utilitiesBtnRow}>
-                  <div className={styles.moreMenuHost} ref={moreMenuRef}>
-                    {showIconTooltip ? (
+                  {showUtilitiesInline ? (
+                    <>
                       <SidebarTooltip
                         as="span"
-                        content={moreTooltip}
+                        content={searchTooltip}
                         className={styles.moreMenuTooltipHost}
                       >
+                        <button
+                          type="button"
+                          className={`${styles.squareBtn} ${searchOpen ? styles.squareBtnActive : ""}`}
+                          onClick={openSearch}
+                          aria-label={searchAria}
+                          onMouseEnter={() => searchIconRef.current?.startAnimation?.()}
+                          onMouseLeave={() => searchIconRef.current?.stopAnimation?.()}
+                        >
+                          <SearchIcon
+                            ref={searchIconRef}
+                            className={styles.squareBtnIcon}
+                            size={18}
+                          />
+                        </button>
+                      </SidebarTooltip>
+                      <SidebarTooltip
+                        as="span"
+                        content={helpAria}
+                        className={styles.moreMenuTooltipHost}
+                      >
+                        <button
+                          type="button"
+                          className={`${styles.squareBtn} ${sidebarGuideOpen ? styles.squareBtnActive : ""}`}
+                          onClick={startHelp}
+                          aria-label={helpAria}
+                          onMouseEnter={() => helpIconRef.current?.startAnimation?.()}
+                          onMouseLeave={() => helpIconRef.current?.stopAnimation?.()}
+                        >
+                          <CircleHelpIcon
+                            ref={helpIconRef}
+                            className={styles.squareBtnIcon}
+                            size={18}
+                          />
+                        </button>
+                      </SidebarTooltip>
+                    </>
+                  ) : (
+                    <div className={styles.moreMenuHost} ref={moreMenuRef}>
+                      {showIconTooltip ? (
+                        <SidebarTooltip
+                          as="span"
+                          content={moreTooltip}
+                          className={styles.moreMenuTooltipHost}
+                        >
+                          <button
+                            type="button"
+                            ref={moreMenuTriggerRef}
+                            className={`${styles.squareBtn} ${moreMenuOpen || searchOpen || sidebarGuideOpen ? styles.squareBtnActive : ""}`}
+                            onClick={toggleMoreMenu}
+                            aria-expanded={moreMenuOpen}
+                            aria-haspopup="menu"
+                            aria-label={moreAria}
+                            onMouseEnter={() => dotsIconRef.current?.startAnimation?.()}
+                            onMouseLeave={() => dotsIconRef.current?.stopAnimation?.()}
+                          >
+                            <EllipsisIcon
+                              ref={dotsIconRef}
+                              className={styles.squareBtnIcon}
+                              size={20}
+                            />
+                          </button>
+                        </SidebarTooltip>
+                      ) : (
                         <button
                           type="button"
                           ref={moreMenuTriggerRef}
@@ -1313,75 +1387,57 @@ export default function Sidebar({
                             size={20}
                           />
                         </button>
-                      </SidebarTooltip>
-                    ) : (
-                      <button
-                        type="button"
-                        ref={moreMenuTriggerRef}
-                        className={`${styles.squareBtn} ${moreMenuOpen || searchOpen || sidebarGuideOpen ? styles.squareBtnActive : ""}`}
-                        onClick={toggleMoreMenu}
-                        aria-expanded={moreMenuOpen}
-                        aria-haspopup="menu"
-                        aria-label={moreAria}
-                        onMouseEnter={() => dotsIconRef.current?.startAnimation?.()}
-                        onMouseLeave={() => dotsIconRef.current?.stopAnimation?.()}
-                      >
-                        <EllipsisIcon
-                          ref={dotsIconRef}
-                          className={styles.squareBtnIcon}
-                          size={20}
-                        />
-                      </button>
-                    )}
-                    {moreMenuOpen &&
-                      moreMenuFixedStyle &&
-                      createPortal(
-                        <div
-                          ref={moreMenuDropdownRef}
-                          className={styles.userMenuDropdown}
-                          style={moreMenuFixedStyle}
-                          role="menu"
-                          aria-label={copy.more?.menu || moreTooltip}
-                        >
-                          <div className={styles.userMenuDropdownTitle}>
-                            {copy.more?.menu || moreTooltip}
-                          </div>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            className={styles.userMenuItem}
-                            aria-label={searchAria}
-                            onClick={() => runMoreMenuAction(() => setSearchOpen(true))}
-                            onMouseEnter={() => searchIconRef.current?.startAnimation?.()}
-                            onMouseLeave={() => searchIconRef.current?.stopAnimation?.()}
-                          >
-                            <SearchIcon
-                              ref={searchIconRef}
-                              className={styles.userMenuItemIcon}
-                              size={18}
-                            />
-                            {searchTooltip}
-                          </button>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            className={styles.userMenuItem}
-                            aria-label={helpAria}
-                            onClick={() => runMoreMenuAction(startHelp)}
-                            onMouseEnter={() => helpIconRef.current?.startAnimation?.()}
-                            onMouseLeave={() => helpIconRef.current?.stopAnimation?.()}
-                          >
-                            <CircleHelpIcon
-                              ref={helpIconRef}
-                              className={styles.userMenuItemIcon}
-                              size={18}
-                            />
-                            {helpAria}
-                          </button>
-                        </div>,
-                        document.body,
                       )}
-                  </div>
+                      {moreMenuOpen &&
+                        moreMenuFixedStyle &&
+                        createPortal(
+                          <div
+                            ref={moreMenuDropdownRef}
+                            className={styles.userMenuDropdown}
+                            style={moreMenuFixedStyle}
+                            role="menu"
+                            aria-label={copy.more?.menu || moreTooltip}
+                          >
+                            <div className={styles.userMenuDropdownTitle}>
+                              {copy.more?.menu || moreTooltip}
+                            </div>
+                            <button
+                              type="button"
+                              role="menuitem"
+                              className={styles.userMenuItem}
+                              aria-label={searchAria}
+                              onClick={() => runMoreMenuAction(() => setSearchOpen(true))}
+                              onMouseEnter={() => searchIconRef.current?.startAnimation?.()}
+                              onMouseLeave={() => searchIconRef.current?.stopAnimation?.()}
+                            >
+                              <SearchIcon
+                                ref={searchIconRef}
+                                className={styles.userMenuItemIcon}
+                                size={18}
+                              />
+                              {searchTooltip}
+                            </button>
+                            <button
+                              type="button"
+                              role="menuitem"
+                              className={styles.userMenuItem}
+                              aria-label={helpAria}
+                              onClick={() => runMoreMenuAction(startHelp)}
+                              onMouseEnter={() => helpIconRef.current?.startAnimation?.()}
+                              onMouseLeave={() => helpIconRef.current?.stopAnimation?.()}
+                            >
+                              <CircleHelpIcon
+                                ref={helpIconRef}
+                                className={styles.userMenuItemIcon}
+                                size={18}
+                              />
+                              {helpAria}
+                            </button>
+                          </div>,
+                          document.body,
+                        )}
+                    </div>
+                  )}
 
                   <NotificationBell
                     onNavigate={onNavigate || onSelect}
