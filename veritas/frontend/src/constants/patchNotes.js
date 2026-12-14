@@ -5,6 +5,17 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.31",
+    date: "2026-12-14",
+    highlights: [
+      "Centre de supervision : nouvelle colonne « Provenance » avec le logo de l’outil qui a levé l’alerte (Checkmk, Proxmox, Hyper-V, Bitdefender, HYCU, UniFi, Mailinblack, OVHcloud ou Veritas) et le canal par lequel elle est arrivée : webhook, synchronisation, API, inventaire ou agent RMM.",
+      "Checkmk : une alerte remontée par une notification webhook est désormais distinguée d’une alerte relevée par la synchronisation.",
+      "La provenance figure aussi dans le panneau de détail d’une alerte, dans l’historique, en mode TV et sur la fenêtre « Nouvelle alerte ». Panneau de détail ouvert, la file n’affiche que le logo.",
+      "Recherche : « webhook », « api », « checkmk », « bitdefender »… retrouvent les alertes par provenance, dans la file comme dans l’historique.",
+      "Correctifs : le nom d’un périphérique sans fiche ne passe plus à la ligne dans la file ; dans l’historique, la durée et le suivi tiennent sur une ligne.",
+    ],
+  },
+  {
     version: "2.1.30",
     date: "2026-12-13",
     highlights: [
