@@ -794,10 +794,15 @@ export default function CheckmkIntegrationModal({
               ))}
             </nav>
             <div className={formStyles.content}>
-              {/* Monté même caché : l'état du webhook décide du conseil d'intervalle. */}
-              <div hidden={activeSection !== "realtime"}>
+              {/*
+                Monté même caché : l'état du webhook décide du conseil d'intervalle.
+                Une <section> et non une <div> : affichée, c'est le seul enfant du panneau, et
+                la règle partagée « .content > div:only-child » (overflow: hidden) la coupait
+                sans défilement, « Mise en place dans Checkmk » restait illisible.
+              */}
+              <section hidden={activeSection !== "realtime"}>
                 <CheckmkRealtimeSection copy={lot1Copy} onEnabledChange={handleWebhookEnabled} />
-              </div>
+              </section>
               {activeSection === "realtime" ? null : activeSection === "sync" ? (
                 renderMonitoring()
               ) : activeSection === "logs" ? (

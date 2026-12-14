@@ -253,7 +253,13 @@
   overflow: auto;
 }
 
+/*
+ * La liste a une hauteur maximale : sans flex-shrink: 0, chaque carte (overflow: hidden,
+ * donc sans hauteur minimale) était écrasée à sa seule bordure et la liste ne montrait
+ * plus que des traits.
+ */
 .logCard {
+  flex-shrink: 0;
   padding: 0;
   overflow: hidden;
   border-radius: 10px;

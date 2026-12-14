@@ -35,12 +35,15 @@ const COPY = {
       title: "Vérifier",
       button: "Tester le webhook",
       testing: "Test…",
-      ok: (ms) => `Le webhook répond (${ms} ms) : URL, secret et activation sont bons.`,
+      ok: (ms) =>
+        `Veritas répond (${ms} ms) : secret et activation sont bons. Ce test part de Veritas lui-même : seul un appel venu de Checkmk prouve que sa règle de notification fonctionne.`,
       disabled: "Activez d'abord les alertes en temps réel.",
       noSecret: "Aucun secret : réactivez les alertes en temps réel pour en générer un.",
       failed: (reason) => `Le webhook ne répond pas correctement (${reason}).`,
       lastTitle: "Dernier appel",
       never: "Aucun appel reçu de Checkmk.",
+      neverCalled:
+        "Checkmk n'a encore jamais appelé Veritas : sa règle de notification n'est pas en place, ou le serveur Checkmk ne joint pas cette URL. Suivez la mise en place ci-dessous.",
       last: ({ when, host, state }) => `${when} · ${host || "?"}${state ? ` · ${state}` : ""}`,
       count: (n) => `${n} appel(s) sur 24 h`,
       statuses: {
@@ -54,6 +57,7 @@ const COPY = {
         title: "Derniers appels reçus",
         hint: "Une alerte absente ici n'a pas été envoyée par Checkmk : vérifiez sa règle de notification.",
         empty: "Aucun appel reçu de Checkmk.",
+        emptyHint: "La mise en place se trouve dans Temps réel › Mise en place dans Checkmk.",
         received: "Reçu",
         host: "Hôte",
         service: "Service · état",
@@ -73,11 +77,20 @@ const COPY = {
     },
     setupTitle: "Mise en place dans Checkmk",
     setupSteps: [
-      "Copiez le script ci-dessous dans ~/local/share/check_mk/notifications/veritas sur le serveur Checkmk, puis rendez-le exécutable (chmod +x).",
-      "Configuration › Notifications : ajoutez une règle avec la méthode « veritas ».",
-      "Paramètre 1 : l’URL ci-dessus. Paramètre 2 : le secret.",
-      "Activez les changements, puis provoquez une alerte de test.",
+      "Sur le serveur Checkmk, en utilisateur du site (omd su <site>) : enregistrez le script ci-dessous dans ~/local/share/check_mk/notifications/veritas, puis rendez-le exécutable (chmod +x).",
+      "Setup › Events › Notifications : ajoutez une règle de notification avec la méthode « Veritas ».",
+      "Paramètres de la méthode (« Call with the following parameters ») : 1 = l’URL ci-dessus, 2 = le secret.",
+      "Destinataire : un seul utilisateur, sinon Checkmk appelle Veritas une fois par contact. Aucune condition : tous les hôtes.",
+      "Activez les changements, puis Commands › Fake check results › Critical sur un hôte relié : l’appel apparaît dans « Dernier appel » et dans Logs › Webhook.",
     ],
+    checkFromCheckmk: {
+      title: "Rien n’arrive ?",
+      hint: "Lancez cette commande sur le serveur Checkmk : elle appelle Veritas comme le script.",
+      replaceSecret: "Remplacez SECRET par le secret.",
+      expected:
+        'Réponse attendue : {"ok":true,…}, et l’appel apparaît dans Logs › Webhook (« hôte non relié » : normal pour ce test). Erreur réseau ou certificat : le serveur Checkmk ne joint pas cette URL (DNS, pare-feu, proxy).',
+      log: "Côté Checkmk, ~/var/log/notify.log montre chaque appel du script et sa réponse.",
+    },
     logs: {
       tabSyncs: "Synchronisations",
       tabWebhook: "Webhook",
@@ -213,12 +226,15 @@ const COPY = {
       title: "Check",
       button: "Test the webhook",
       testing: "Testing…",
-      ok: (ms) => `The webhook answers (${ms} ms): URL, secret and activation are fine.`,
+      ok: (ms) =>
+        `Veritas answers (${ms} ms): secret and activation are fine. This test starts from Veritas itself: only a call from Checkmk proves its notification rule works.`,
       disabled: "Turn real-time alerts on first.",
       noSecret: "No secret: turn real-time alerts on again to generate one.",
       failed: (reason) => `The webhook does not answer properly (${reason}).`,
       lastTitle: "Last call",
       never: "No call received from Checkmk.",
+      neverCalled:
+        "Checkmk has never called Veritas yet: its notification rule is not in place, or the Checkmk server cannot reach this URL. Follow the setup below.",
       last: ({ when, host, state }) => `${when} · ${host || "?"}${state ? ` · ${state}` : ""}`,
       count: (n) => `${n} call(s) in 24 h`,
       statuses: {
@@ -232,6 +248,7 @@ const COPY = {
         title: "Latest calls received",
         hint: "An alert missing here was not sent by Checkmk: check its notification rule.",
         empty: "No call received from Checkmk.",
+        emptyHint: "The setup is in Real time › Setup in Checkmk.",
         received: "Received",
         host: "Host",
         service: "Service · state",
@@ -251,11 +268,20 @@ const COPY = {
     },
     setupTitle: "Setup in Checkmk",
     setupSteps: [
-      "Copy the script below to ~/local/share/check_mk/notifications/veritas on the Checkmk server and make it executable (chmod +x).",
-      "Setup › Notifications: add a rule using the “veritas” method.",
-      "Parameter 1: the URL above. Parameter 2: the secret.",
-      "Activate changes, then trigger a test alert.",
+      "On the Checkmk server, as the site user (omd su <site>): save the script below as ~/local/share/check_mk/notifications/veritas and make it executable (chmod +x).",
+      "Setup › Events › Notifications: add a notification rule using the “Veritas” method.",
+      "Method parameters (“Call with the following parameters”): 1 = the URL above, 2 = the secret.",
+      "Recipient: a single user, otherwise Checkmk calls Veritas once per contact. No condition: all hosts.",
+      "Activate changes, then Commands › Fake check results › Critical on a linked host: the call shows in “Last call” and in Logs › Webhook.",
     ],
+    checkFromCheckmk: {
+      title: "Nothing arrives?",
+      hint: "Run this command on the Checkmk server: it calls Veritas the way the script does.",
+      replaceSecret: "Replace SECRET with the secret.",
+      expected:
+        'Expected answer: {"ok":true,…}, and the call shows in Logs › Webhook (“host not linked”: normal for this test). A network or certificate error: the Checkmk server cannot reach this URL (DNS, firewall, proxy).',
+      log: "On the Checkmk side, ~/var/log/notify.log shows every call of the script and its answer.",
+    },
     logs: {
       tabSyncs: "Syncs",
       tabWebhook: "Webhook",
@@ -379,11 +405,20 @@ const COPY = {
     copied: "Kopiert",
     setupTitle: "Einrichtung in Checkmk",
     setupSteps: [
-      "Kopieren Sie das Skript nach ~/local/share/check_mk/notifications/veritas auf dem Checkmk-Server und machen Sie es ausführbar (chmod +x).",
-      "Setup › Benachrichtigungen: Regel mit der Methode „veritas“ anlegen.",
-      "Parameter 1: die URL oben. Parameter 2: das Geheimnis.",
-      "Änderungen aktivieren und einen Testalarm auslösen.",
+      "Auf dem Checkmk-Server als Site-Benutzer (omd su <site>): Skript unten als ~/local/share/check_mk/notifications/veritas speichern und ausführbar machen (chmod +x).",
+      "Setup › Events › Notifications: Benachrichtigungsregel mit der Methode „Veritas“ anlegen.",
+      "Parameter der Methode („Call with the following parameters“): 1 = die URL oben, 2 = das Geheimnis.",
+      "Empfänger: ein einziger Benutzer, sonst ruft Checkmk Veritas einmal pro Kontakt auf. Keine Bedingung: alle Hosts.",
+      "Änderungen aktivieren, dann Commands › Fake check results › Critical auf einem verknüpften Host: Der Aufruf erscheint in Logs › Webhook.",
     ],
+    checkFromCheckmk: {
+      title: "Kommt nichts an?",
+      hint: "Diesen Befehl auf dem Checkmk-Server ausführen: Er ruft Veritas wie das Skript auf.",
+      replaceSecret: "SECRET durch das Geheimnis ersetzen.",
+      expected:
+        'Erwartete Antwort: {"ok":true,…}, und der Aufruf erscheint in Logs › Webhook („Host nicht verknüpft“: normal für diesen Test). Netzwerk- oder Zertifikatsfehler: Der Checkmk-Server erreicht diese URL nicht (DNS, Firewall, Proxy).',
+      log: "Auf der Checkmk-Seite zeigt ~/var/log/notify.log jeden Aufruf des Skripts und seine Antwort.",
+    },
     saved: "Webhook-Einstellungen gespeichert",
     loadError: "Webhook-Einstellungen konnten nicht geladen werden",
     mappingTitle: "Zuordnungsassistent",
@@ -438,11 +473,20 @@ const COPY = {
     copied: "Copiato",
     setupTitle: "Configurazione in Checkmk",
     setupSteps: [
-      "Copia lo script in ~/local/share/check_mk/notifications/veritas sul server Checkmk e rendilo eseguibile (chmod +x).",
-      "Setup › Notifiche: aggiungi una regola con il metodo «veritas».",
-      "Parametro 1: l'URL qui sopra. Parametro 2: il segreto.",
-      "Attiva le modifiche e provoca un avviso di prova.",
+      "Sul server Checkmk, come utente del sito (omd su <site>): salva lo script qui sotto in ~/local/share/check_mk/notifications/veritas e rendilo eseguibile (chmod +x).",
+      "Setup › Events › Notifications: aggiungi una regola di notifica con il metodo «Veritas».",
+      "Parametri del metodo («Call with the following parameters»): 1 = l'URL qui sopra, 2 = il segreto.",
+      "Destinatario: un solo utente, altrimenti Checkmk chiama Veritas una volta per contatto. Nessuna condizione: tutti gli host.",
+      "Attiva le modifiche, poi Commands › Fake check results › Critical su un host collegato: la chiamata compare in Logs › Webhook.",
     ],
+    checkFromCheckmk: {
+      title: "Non arriva nulla?",
+      hint: "Esegui questo comando sul server Checkmk: chiama Veritas come lo script.",
+      replaceSecret: "Sostituisci SECRET con il segreto.",
+      expected:
+        'Risposta attesa: {"ok":true,…}, e la chiamata compare in Logs › Webhook («host non collegato»: normale per questo test). Errore di rete o di certificato: il server Checkmk non raggiunge questo URL (DNS, firewall, proxy).',
+      log: "Lato Checkmk, ~/var/log/notify.log mostra ogni chiamata dello script e la sua risposta.",
+    },
     saved: "Impostazioni del webhook salvate",
     loadError: "Impossibile caricare le impostazioni del webhook",
     mappingTitle: "Assistente di mappatura",
@@ -497,11 +541,20 @@ const COPY = {
     copied: "Copiado",
     setupTitle: "Configuración en Checkmk",
     setupSteps: [
-      "Copie el script en ~/local/share/check_mk/notifications/veritas en el servidor Checkmk y hágalo ejecutable (chmod +x).",
-      "Setup › Notificaciones: añada una regla con el método «veritas».",
-      "Parámetro 1: la URL de arriba. Parámetro 2: el secreto.",
-      "Active los cambios y provoque una alerta de prueba.",
+      "En el servidor Checkmk, como usuario del sitio (omd su <site>): guarde el script de abajo en ~/local/share/check_mk/notifications/veritas y hágalo ejecutable (chmod +x).",
+      "Setup › Events › Notifications: añada una regla de notificación con el método «Veritas».",
+      "Parámetros del método («Call with the following parameters»): 1 = la URL de arriba, 2 = el secreto.",
+      "Destinatario: un solo usuario; si no, Checkmk llama a Veritas una vez por contacto. Sin condiciones: todos los hosts.",
+      "Active los cambios y luego Commands › Fake check results › Critical en un host vinculado: la llamada aparece en Logs › Webhook.",
     ],
+    checkFromCheckmk: {
+      title: "¿No llega nada?",
+      hint: "Ejecute este comando en el servidor Checkmk: llama a Veritas igual que el script.",
+      replaceSecret: "Sustituya SECRET por el secreto.",
+      expected:
+        'Respuesta esperada: {"ok":true,…}, y la llamada aparece en Logs › Webhook («host no vinculado»: normal en esta prueba). Error de red o de certificado: el servidor Checkmk no llega a esta URL (DNS, cortafuegos, proxy).',
+      log: "En Checkmk, ~/var/log/notify.log muestra cada llamada del script y su respuesta.",
+    },
     saved: "Ajustes del webhook guardados",
     loadError: "No se pudieron cargar los ajustes del webhook",
     mappingTitle: "Asistente de mapeo",
@@ -542,12 +595,62 @@ export function getCheckmkLot1Copy(locale) {
 }
 
 /** Checkmk notification script: parameter 1 = URL, parameter 2 = secret. */
-export const CHECKMK_NOTIFY_SCRIPT = `#!/bin/bash
+/*
+ * En Python (livré avec chaque site Checkmk) et non en bash : le JSON reste valide quel que
+ * soit le nom du service (guillemets, antislash), et chaque échec est écrit dans
+ * ~/var/log/notify.log. La 2e ligne (« # Veritas ») est le nom de la méthode dans Checkmk.
+ * Code de sortie : 2 = refus définitif (secret, webhook coupé), 1 = réseau, Checkmk peut réessayer.
+ */
+export const CHECKMK_NOTIFY_SCRIPT = `#!/usr/bin/env python3
 # Veritas
 # Checkmk notification script. Rule parameters: 1 = Veritas URL, 2 = secret.
-STATE="\${NOTIFY_SERVICESTATE:-$NOTIFY_HOSTSTATE}"
-curl -fsS -m 10 -X POST "$NOTIFY_PARAMETER_1" \\
-  -H "Content-Type: application/json" \\
-  -H "X-Veritas-Webhook-Secret: $NOTIFY_PARAMETER_2" \\
-  -d "{\\"host_name\\":\\"$NOTIFY_HOSTNAME\\",\\"state\\":\\"$STATE\\",\\"what\\":\\"$NOTIFY_WHAT\\",\\"service\\":\\"$NOTIFY_SERVICEDESC\\"}"
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+
+env = os.environ
+url = env.get("NOTIFY_PARAMETER_1", "").strip()
+secret = env.get("NOTIFY_PARAMETER_2", "").strip()
+if not url or not secret:
+    print("Veritas: parameter 1 (URL) and parameter 2 (secret) are required", file=sys.stderr)
+    sys.exit(2)
+
+what = env.get("NOTIFY_WHAT", "")
+is_service = what == "SERVICE"
+body = {
+    "host_name": env.get("NOTIFY_HOSTNAME", ""),
+    "what": what,
+    "service": env.get("NOTIFY_SERVICEDESC", "") if is_service else "",
+    "state": env.get("NOTIFY_SERVICESTATE" if is_service else "NOTIFY_HOSTSTATE", ""),
+}
+request = urllib.request.Request(
+    url,
+    data=json.dumps(body).encode("utf-8"),
+    headers={"Content-Type": "application/json", "X-Veritas-Webhook-Secret": secret},
+    method="POST",
+)
+try:
+    with urllib.request.urlopen(request, timeout=10) as response:
+        print(f"Veritas: HTTP {response.status}")
+except urllib.error.HTTPError as err:
+    # 401 = wrong secret, 403 = webhook turned off in Veritas: retrying will not help.
+    print(f"Veritas: HTTP {err.code} {err.read()[:200]!r}", file=sys.stderr)
+    sys.exit(2)
+except Exception as err:
+    # DNS, firewall, TLS certificate: Veritas could not be reached.
+    print(f"Veritas: {err}", file=sys.stderr)
+    sys.exit(1)
 `;
+
+/** Commande à lancer sur le serveur Checkmk : prouve qu'il joint Veritas avec ce secret. */
+export function checkmkWebhookCurlTest(url, secret) {
+  const body = JSON.stringify({ host_name: "test-from-checkmk", state: "OK", what: "TEST" });
+  return [
+    `curl -sS -m 10 -X POST "${url}"`,
+    `  -H "Content-Type: application/json"`,
+    `  -H "X-Veritas-Webhook-Secret: ${secret || "SECRET"}"`,
+    `  -d '${body}'`,
+  ].join(" \\\n");
+}

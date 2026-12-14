@@ -96,7 +96,14 @@ export default function CheckmkWebhookCalls({ copy }) {
       </p>
     );
   }
-  if (!calls.length) return <p className={styles.muted}>{c.empty}</p>;
+  if (!calls.length) {
+    return (
+      <p className={styles.muted}>
+        {c.empty}
+        {c.emptyHint ? ` ${c.emptyHint}` : ""}
+      </p>
+    );
+  }
 
   return (
     <div className={styles.calls}>
