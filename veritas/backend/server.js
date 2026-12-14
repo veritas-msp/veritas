@@ -363,6 +363,13 @@ app.use("/api/notifications", notificationsRoutes);
 app.use("/api/subscriptions", subscriptionsRoutes);
 app.use("/api/search", globalSearchRoutes);
 app.use("/api/rmm", rmmRouter);
+// Same router without /api (agents installed with the old address): portal accounts are
+// confined the same way as under /api.
+app.use("/rmm", (req, res, next) => {
+  const scoped = Object.create(req);
+  Object.defineProperty(scoped, "path", { value: `${req.baseUrl}${req.path}` });
+  return restrictPortalAccountsToPortalApi(scoped, res, next);
+});
 app.use("/rmm", rmmRouter);
 app.use("/api", testsRoutes);
 app.use("/api", supportReportRoutes);

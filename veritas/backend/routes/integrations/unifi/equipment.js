@@ -8,11 +8,22 @@ async function createHttpsAgent(rejectUnauthorized) {
     rejectUnauthorized: rejectUnauthorized !== false,
   });
 }
+/**
+ * Controller address → its origin only (scheme, host, port). A path, query or fragment
+ * typed in the field would otherwise let the "test" reach any URL of any internal server.
+ */
 function normalizeUnifiHost(host) {
   let value = String(host || "").trim();
   if (!value) return null;
   if (!/^https?:\/\//i.test(value)) value = `https://${value}`;
-  return value.replace(/\/+$/, "");
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    if (url.username || url.password) return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
 }
 router.post("/equipment-test", verifyJWT, async (req, res) => {
   try {
@@ -34,6 +45,9 @@ router.post("/equipment-test", verifyJWT, async (req, res) => {
         Accept: "application/json",
       },
       agent,
+      // A redirect would send the key elsewhere: a controller answers directly.
+      redirect: "manual",
+      signal: AbortSignal.timeout(10_000),
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -43,10 +57,11 @@ router.post("/equipment-test", verifyJWT, async (req, res) => {
       else if (response.status === 404) {
         errorMessage = "Endpoint not found — check controller URL (UDM Pro / UniFi OS)";
       }
+      // Only the status: the body of whatever server answered is not echoed back.
       return res.status(400).json({
         success: false,
         error: errorMessage,
-        details: payload?.meta?.msg || payload?.message || `HTTP ${response.status}`,
+        details: `HTTP ${response.status}`,
       });
     }
     return res.json({
@@ -62,8 +77,7 @@ router.post("/equipment-test", verifyJWT, async (req, res) => {
     console.error("POST /unifi/equipment-test:", err);
     return res.status(500).json({
       success: false,
-      error: "Error during tis de connection UniFi",
-      details: err.message,
+      error: "UniFi controller unreachable",
     });
   }
 });

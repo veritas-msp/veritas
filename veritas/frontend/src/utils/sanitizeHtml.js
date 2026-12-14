@@ -76,7 +76,22 @@ function postProcessLinks(html) {
     img.setAttribute("alt", "Image");
   });
   tmp.querySelectorAll("iframe").forEach(restrictIframe);
+  tmp.querySelectorAll("[style]").forEach(neutralizeOverlayStyle);
   return tmp.innerHTML;
+}
+
+/**
+ * Inline styles stay (mail layouts need them), but nothing taken from a message may float
+ * above the page: a transparent full-screen link would capture every click (phishing).
+ */
+function neutralizeOverlayStyle(element) {
+  const style = element.style;
+  if (!style) return;
+  if (/^(fixed|absolute|sticky)$/i.test(String(style.position || "").trim())) {
+    style.removeProperty("position");
+  }
+  style.removeProperty("z-index");
+  if (!element.getAttribute("style")?.trim()) element.removeAttribute("style");
 }
 
 /** Origins of the application itself (page and API), whose files are isolated server-side. */

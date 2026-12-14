@@ -2,7 +2,7 @@ import crypto from "crypto";
 import express from "express";
 import { body, param, validationResult } from "express-validator";
 import { pool } from "../database/db.js";
-import { publicKnowledgeRateLimit } from "../middleware/rateLimit.js";
+import { createRateLimiter, publicKnowledgeRateLimit } from "../middleware/rateLimit.js";
 import { normalizeVisibilityRules } from "../services/tickets/salesFormConditions.js";
 import {
   applyFormTicketTargets,
@@ -13,6 +13,40 @@ import {
 
 const router = express.Router();
 router.use(publicKnowledgeRateLimit);
+/** Each submission opens tickets: 10 per 10 minutes and per address. */
+const submitRateLimit = createRateLimiter({
+  name: "public-form-submit",
+  windowMs: 10 * 60_000,
+  max: 10,
+  message: "Too many submissions. Please try again in a few minutes.",
+});
+const MAX_VALUE_LENGTH = 5000;
+
+function boundedText(value, max) {
+  return typeof value === "string" ? value.slice(0, max) : "";
+}
+
+/**
+ * Only values of the form's own fields, as short text. Labels come from the form definition:
+ * whatever the browser claims, an agent reads the labels the administrator wrote.
+ */
+function sanitizeSubmittedValues(form, raw) {
+  const out = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  for (const field of form.fields) {
+    if (!Object.prototype.hasOwnProperty.call(raw, field.fieldKey)) continue;
+    const value = raw[field.fieldKey];
+    if (Array.isArray(value)) {
+      out[field.fieldKey] = value
+        .slice(0, 50)
+        .map((item) => boundedText(String(item ?? ""), MAX_VALUE_LENGTH));
+    } else if (value === null || ["string", "number", "boolean"].includes(typeof value)) {
+      out[field.fieldKey] =
+        typeof value === "string" ? boundedText(value, MAX_VALUE_LENGTH) : value;
+    }
+  }
+  return out;
+}
 
 const SLUG = param("slug")
   .isString()
@@ -103,10 +137,17 @@ async function loadPublicFormBySlug(slug) {
     categorySlug: form.category_slug,
     description: form.description || "",
     publicSlug: form.public_slug,
+    // Server side only: rules hold internal user and team ids (see toPublicForm).
     ticketTargets: parseTicketTargetsFromRow(form),
     fields: (fieldsResult.rows || []).map(mapPublicField).filter(Boolean),
     allowAttachments: false,
   };
+}
+
+/** What an anonymous visitor may see of a form. */
+function toPublicForm(form) {
+  const { ticketTargets: _internal, ...visible } = form;
+  return visible;
 }
 
 function hashAnswer(answer) {
@@ -214,7 +255,7 @@ router.get("/:slug", [SLUG], async (req, res) => {
     const form = await loadPublicFormBySlug(req.params.slug);
     if (!form) return res.status(404).json({ error: "Form not found" });
     res.setHeader("Cache-Control", "public, max-age=30");
-    return res.json({ form });
+    return res.json({ form: toPublicForm(form) });
   } catch (err) {
     console.error("[GET /public/support-forms/:slug]", err);
     return res.status(500).json({ error: "Error loading form" });
@@ -251,6 +292,7 @@ router.get("/:slug/captcha", [SLUG], async (req, res) => {
 
 router.post(
   "/:slug/submit",
+  submitRateLimit,
   [
     SLUG,
     body("captchaChallengeId").isString().notEmpty(),
@@ -272,23 +314,21 @@ router.post(
 
       const challengeId = String(req.body.captchaChallengeId || "").trim();
       const captchaAnswer = String(req.body.captchaAnswer || "").trim();
+      // Taken and consumed in one statement: a challenge serves one submission, even when
+      // several requests race with the same answer. A wrong answer burns it too.
       const challenge = await pool.query(
-        `SELECT *
-           FROM v_b_support_form_captcha_challenges
+        `DELETE FROM v_b_support_form_captcha_challenges
           WHERE id = $1
             AND form_id = $2
             AND expires_at >= NOW()
-          LIMIT 1`,
+          RETURNING answer_hash`,
         [challengeId, form.id],
       );
       if (!challenge.rows[0] || challenge.rows[0].answer_hash !== hashAnswer(captchaAnswer)) {
         return res.status(400).json({ error: "Captcha invalid or expired" });
       }
-      await pool.query(`DELETE FROM v_b_support_form_captcha_challenges WHERE id = $1`, [
-        challengeId,
-      ]);
 
-      const values = req.body.values && typeof req.body.values === "object" ? req.body.values : {};
+      const values = sanitizeSubmittedValues(form, req.body.values);
       // Strip any file-like payloads for safety
       Object.keys(values).forEach((key) => {
         const field = form.fields.find((f) => f.fieldKey === key);
@@ -308,14 +348,14 @@ router.post(
       const tickets = await createTicketFromPublicForm({
         form,
         values,
-        displayValues: req.body.displayValues,
-        fieldLabels: req.body.fieldLabels,
+        displayValues: sanitizeSubmittedValues(form, req.body.displayValues),
+        fieldLabels: Object.fromEntries(form.fields.map((field) => [field.fieldKey, field.label])),
         meta: {
-          title: req.body.title,
-          description: req.body.description,
-          name: req.body.name,
-          email: req.body.email,
-          phone: req.body.phone,
+          title: boundedText(req.body.title, 300),
+          description: boundedText(req.body.description, 20000),
+          name: boundedText(req.body.name, 200),
+          email: boundedText(req.body.email, 320),
+          phone: boundedText(req.body.phone, 50),
         },
       });
 

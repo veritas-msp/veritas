@@ -75,13 +75,34 @@ export async function loadCurrentDatabaseSettings() {
   });
   return config;
 }
+/** Same server, port, account and database: the saved password belongs to these only. */
+export function sameDatabaseTarget(a = {}, b = {}) {
+  const x = normalizeDatabaseConfig(a);
+  const y = normalizeDatabaseConfig(b);
+  return (
+    x.db_host.toLowerCase() === y.db_host.toLowerCase() &&
+    x.db_port === y.db_port &&
+    x.db_user === y.db_user &&
+    x.db_name === y.db_name
+  );
+}
+/**
+ * An empty password in the form means "keep the saved one" — but only towards the saved
+ * server: sent to another host, it would hand the database password to whoever runs it.
+ */
 export function resolveDatabaseCredentials(incoming = {}, current = {}) {
   const next = normalizeDatabaseConfig({
     ...current,
     ...incoming,
   });
-  if (!String(incoming.db_password ?? "").trim() && String(current.db_password ?? "").trim()) {
+  if (
+    !String(incoming.db_password ?? "").trim() &&
+    String(current.db_password ?? "").trim() &&
+    sameDatabaseTarget(next, current)
+  ) {
     next.db_password = current.db_password;
+  } else if (!String(incoming.db_password ?? "").trim()) {
+    next.db_password = "";
   }
   return next;
 }

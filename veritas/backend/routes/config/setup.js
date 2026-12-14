@@ -24,6 +24,7 @@ import { runPostSetupSchemaMigrations } from "../../services/schema/runPostSetup
 import {
   buildDatabaseUrl,
   parseDatabaseUrl,
+  sameDatabaseTarget,
   saveDatabaseSettings,
 } from "../../utils/schema/databaseConfigStore.js";
 import { validateStrongPassword } from "../../utils/auth/passwordPolicy.js";
@@ -64,7 +65,11 @@ router.get("/status", async (_req, res) => {
     if (status.needsSetup) {
       const defaults = parseDatabaseUrl();
       if (defaults) {
-        payload.databaseDefaults = defaults;
+        // This answer is public: the password never leaves the server. Sent back empty, the
+        // form keeps the configured one (see POST /database).
+        const { db_password: savedPassword, ...withoutPassword } = defaults;
+        payload.databaseDefaults = withoutPassword;
+        payload.databasePasswordSaved = Boolean(savedPassword);
         payload.databaseFromEnv = true;
       }
     }
@@ -181,7 +186,15 @@ router.post(
         errors: errors.array(),
       });
     }
-    const { db_host, db_port, db_user, db_password, db_name } = req.body;
+    const { db_host, db_port, db_user, db_name } = req.body;
+    let { db_password } = req.body;
+    // Empty password: keep the one of the configured connection, towards that server only.
+    if (!String(db_password || "")) {
+      const configured = parseDatabaseUrl();
+      if (configured && sameDatabaseTarget(configured, { db_host, db_port, db_user, db_name })) {
+        db_password = configured.db_password;
+      }
+    }
     const testPool = new Pool({
       host: db_host,
       port: parseInt(db_port, 10),

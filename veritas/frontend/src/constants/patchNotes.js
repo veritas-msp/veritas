@@ -5,6 +5,20 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.38",
+    date: "2026-12-14",
+    highlights: [
+      "Fiche ticket : l'ouvrir (avec ses notes internes) demande le droit de consulter les tickets de ce type (support ou services). Sans ce droit, on garde l'accès à ses propres tickets (demandeur, assigné, créateur) et, avec « Ouvrir un ticket depuis l'événement », aux tickets liés au planning.",
+      "Installation : la page publique d'état ne renvoie plus le mot de passe de la base. Laissé vide dans l'assistant, le mot de passe configuré est conservé, et seulement vers le même serveur.",
+      "Tests de connexion PostgreSQL et SMTP : le mot de passe enregistré n'est réutilisé que vers le même serveur et le même compte ; sinon il faut le ressaisir.",
+      "Collecteurs par webhook : le jeton est vérifié avant de lire les pièces jointes, et le nombre de champs est limité.",
+      "Formulaires de support publics : 10 envois par 10 minutes et par adresse, captcha utilisable une seule fois, textes bornés, libellés repris du formulaire, et plus aucun identifiant interne (utilisateurs, équipes) dans la page publique.",
+      "Test d'un contrôleur UniFi : seule l'adresse du contrôleur est utilisée (pas de chemin), sans redirection, et la réponse du serveur distant n'est plus renvoyée.",
+      "Commentaires et e-mails affichés : un élément ne peut plus flotter au-dessus de la page (position fixe, z-index). Les modèles insérés dans l'éditeur sont nettoyés.",
+      "Ancienne adresse /rmm : mêmes contrôles d'accès que /api/rmm.",
+    ],
+  },
+  {
     version: "2.1.37",
     date: "2026-12-14",
     highlights: [

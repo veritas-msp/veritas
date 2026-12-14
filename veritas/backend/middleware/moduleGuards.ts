@@ -226,7 +226,7 @@ function isInternalSystemToken(user: SessionUser): boolean {
 }
 
 /** Legacy mounts without the /api prefix (server.js) share the /api guards. */
-const LEGACY_ALIASES = ["/teams", "/users", "/profiles", "/auth", "/maintenance"];
+const LEGACY_ALIASES = ["/teams", "/users", "/profiles", "/auth", "/maintenance", "/rmm"];
 
 export async function moduleGuard(req: Request, res: Response, next: NextFunction) {
   // Express matches routes case-insensitively: compare in lower case so /API/Email/... cannot

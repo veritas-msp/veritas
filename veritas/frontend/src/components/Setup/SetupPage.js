@@ -83,6 +83,7 @@ export default function SetupPage() {
   const hasInitializedStep = useRef(false);
   const hasPrefillDb = useRef(false);
   const [databaseFromEnv, setDatabaseFromEnv] = useState(false);
+  const [databasePasswordSaved, setDatabasePasswordSaved] = useState(false);
   const stepMeta = useMemo(
     () => [
       {
@@ -130,6 +131,7 @@ export default function SetupPage() {
     }
     setSteps(status.steps);
     setDatabaseFromEnv(Boolean(status.databaseFromEnv));
+    setDatabasePasswordSaved(Boolean(status.databasePasswordSaved));
     if (!hasPrefillDb.current && status.databaseDefaults) {
       hasPrefillDb.current = true;
       setDbForm((prev) => ({
@@ -580,7 +582,10 @@ export default function SetupPage() {
                   <input
                     id="db_password"
                     type="password"
-                    required
+                    // The configured password stays on the server: left empty, it is kept.
+                    required={!databasePasswordSaved}
+                    placeholder={databasePasswordSaved ? "••••••••" : undefined}
+                    autoComplete="new-password"
                     value={dbForm.db_password}
                     onChange={(e) =>
                       setDbForm({

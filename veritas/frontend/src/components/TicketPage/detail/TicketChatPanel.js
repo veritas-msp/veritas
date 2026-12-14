@@ -17,7 +17,11 @@ import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { useVeritasEdition } from "../../../hooks/useVeritasEdition";
 import { emitNotificationsUpdated } from "../../../hooks/useNotifications";
 import { interpolate } from "../../../i18n/translate";
-import { normalizeTicketCommentContent, toRichPreviewHtml } from "../../../utils/sanitizeHtml";
+import {
+  normalizeTicketCommentContent,
+  sanitizeTicketCommentHtml,
+  toRichPreviewHtml,
+} from "../../../utils/sanitizeHtml";
 import IncomingEmailMessage from "./IncomingEmailMessage";
 import { isIncomingEmailContent } from "../../../utils/tickets/incomingEmailContent";
 import { isChatOutboundComment } from "../../../utils/tickets/ticketChatLayout";
@@ -432,7 +436,7 @@ export default function TicketChatPanel({
     setCommentTemplateSelection(templateId);
     const template = templates.find((item) => String(item.id) === String(templateId));
     if (!template || !commentEditorRef.current) return;
-    const content = String(template.content || template.body || "");
+    const content = sanitizeTicketCommentHtml(String(template.content || template.body || ""));
     commentEditorRef.current.innerHTML = content;
     setCommentDraft(content);
     commentEditorRef.current.focus();

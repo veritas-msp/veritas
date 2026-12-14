@@ -422,6 +422,48 @@ async function requireTicketCommentEditPermission(req, res, next) {
     });
   }
 }
+/**
+ * Reading a ticket (with its internal notes): the list right of its kind (support or
+ * services), or a ticket of one's own (requester, assignee, creator), or — with « open the
+ * ticket from the event » — a ticket linked to a planning event. Creating tickets alone
+ * does not open every ticket.
+ */
+async function requireTicketReadAccess(req, res, next) {
+  // Malformed id: the handler answers 400.
+  if (!validationResult(req).isEmpty()) return next();
+  try {
+    const { rows } = await pool.query(
+      `SELECT t.type, t.category, t.requester_user_id, t.assigned_user_id, t.created_by,
+              EXISTS (SELECT 1 FROM v_b_events e WHERE e.ticket_id = t.id) AS has_event
+         FROM v_b_tickets t
+        WHERE t.id = $1`,
+      [req.params.id],
+    );
+    const ticket = rows[0];
+    if (!ticket) return next();
+    const isSales = isSalesTicketRow(ticket);
+    if (await userHasAnyPermission(req.user, [isSales ? "sales.view" : "tickets.view"])) {
+      return next();
+    }
+    const userId = String(req.user?.id ?? "");
+    const ownTicket = [ticket.requester_user_id, ticket.assigned_user_id, ticket.created_by].some(
+      (id) => id != null && String(id) === userId,
+    );
+    if (ownTicket) return next();
+    if (ticket.has_event && (await userHasAnyPermission(req.user, ["planning.open_ticket"]))) {
+      return next();
+    }
+    return res.status(403).json({
+      error: "You do not have permission to perform this action.",
+      code: "PERMISSION_DENIED",
+    });
+  } catch (err) {
+    console.error("[permissions] Ticket read check failed:", err.message);
+    return res.status(500).json({
+      error: "Permission check failed.",
+    });
+  }
+}
 async function requireTicketStatusPermission(req, res, next) {
   try {
     const ticketResult = await pool.query(
@@ -4185,6 +4227,7 @@ router.get(
   "/:id",
   verifyJWT,
   [param("id").isUUID().withMessage("Invalid ID ticket")],
+  requireTicketReadAccess,
   async (req, res) => {
     const validationResponse = validationErrorOrNull(req, res);
     if (validationResponse) return;
@@ -5995,6 +6038,7 @@ router.get(
   "/:id/comments/:commentId/revisions",
   verifyJWT,
   [param("id").isUUID(), param("commentId").isUUID()],
+  requireTicketReadAccess,
   async (req, res) => {
     const validationResponse = validationErrorOrNull(req, res);
     if (validationResponse) return;

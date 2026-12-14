@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import styles from "./MacroFormModal.module.css";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { getMacroEditorCopy } from "./macroEditorI18n";
+import { sanitizeTicketCommentHtml } from "../../../utils/sanitizeHtml";
 export default function MacroCommentActionEditor({
   actionId,
   comment = "",
@@ -23,7 +24,7 @@ export default function MacroCommentActionEditor({
       return;
     }
     if (nextHtml !== lastSyncedComment.current) {
-      editor.innerHTML = nextHtml;
+      editor.innerHTML = sanitizeTicketCommentHtml(nextHtml);
       lastSyncedComment.current = nextHtml;
     }
   }, [actionId, comment]);
@@ -32,7 +33,7 @@ export default function MacroCommentActionEditor({
     if (!templateId) return;
     const template = templates.find((row) => String(row.id) === String(templateId));
     if (!template) return;
-    const html = String(template.content || "");
+    const html = sanitizeTicketCommentHtml(String(template.content || ""));
     if (editorRef.current) {
       editorRef.current.innerHTML = html;
     }

@@ -474,7 +474,7 @@ function escapeTestHtml(value) {
 router.post("/email-test", async (req, res) => {
   try {
     const { BUG_REPORT_EMAIL, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = req.body;
-    const settingsMap = await getSettingsMap(["SMTP_USER", "SMTP_PASS"]);
+    const settingsMap = await getSettingsMap(["SMTP_HOST", "SMTP_USER", "SMTP_PASS"]);
     if (!BUG_REPORT_EMAIL || !SMTP_HOST || !SMTP_PORT) {
       return res.status(400).json({
         success: false,
@@ -482,13 +482,29 @@ router.post("/email-test", async (req, res) => {
         details: "All email settings are required",
       });
     }
-    const smtpUser = SMTP_USER || settingsMap.SMTP_USER || process.env.SMTP_USER || "";
+    const savedUser = settingsMap.SMTP_USER || process.env.SMTP_USER || "";
+    const savedHost = settingsMap.SMTP_HOST || process.env.SMTP_HOST || "";
+    const smtpUser = SMTP_USER || savedUser;
     // The admin form sends back the GET /api/settings mask when the password was not retyped.
-    const smtpPass =
-      unmaskSecretValue(SMTP_PASS || "", settingsMap.SMTP_PASS || "") ||
-      settingsMap.SMTP_PASS ||
-      process.env.SMTP_PASS ||
-      "";
+    // The saved password is only reused towards the saved server and account: a test against
+    // another host would hand it to whoever runs that host.
+    const passwordRetyped = Boolean(SMTP_PASS) && !String(SMTP_PASS).startsWith("•");
+    const sameAccount =
+      String(SMTP_HOST).trim().toLowerCase() === String(savedHost).trim().toLowerCase() &&
+      String(smtpUser).trim().toLowerCase() === String(savedUser).trim().toLowerCase();
+    if (!passwordRetyped && smtpUser && !sameAccount) {
+      return res.status(400).json({
+        success: false,
+        error: "Password required",
+        details: "Enter the SMTP password again: the server or account differs from the saved one.",
+      });
+    }
+    const smtpPass = passwordRetyped
+      ? String(SMTP_PASS)
+      : unmaskSecretValue(SMTP_PASS || "", settingsMap.SMTP_PASS || "") ||
+        settingsMap.SMTP_PASS ||
+        process.env.SMTP_PASS ||
+        "";
     const smtpPort = parseInt(SMTP_PORT, 10);
     const transporter = nodemailer.createTransport({
       host: SMTP_HOST,

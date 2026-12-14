@@ -24,7 +24,13 @@ const MAX_PUSH_BYTES = 25 * 1024 * 1024;
 const router = express.Router();
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: MAX_PUSH_BYTES, files: 30, fieldSize: MAX_PUSH_BYTES },
+  limits: {
+    fileSize: MAX_PUSH_BYTES,
+    files: 30,
+    fieldSize: MAX_PUSH_BYTES,
+    fields: 200,
+    parts: 250,
+  },
 });
 const rateLimit = createRateLimiter({ name: "inbound-push", windowMs: 60_000, max: 120 });
 const badTokenLimit = createFailureLimiter({ name: "inbound-bad-token", max: 20 });
@@ -56,7 +62,11 @@ function parseMultipart(req, res, next) {
   return upload.any()(req, res, next);
 }
 
-router.post("/:token", rateLimit, readRawBody, parseMultipart, async (req, res) => {
+/**
+ * The token is checked before the body is read: an unknown caller must not make the server
+ * buffer megabytes of attachments in memory.
+ */
+async function resolveCollector(req, res, next) {
   const wait = badTokenLimit.isBlocked(req);
   if (wait) {
     res.setHeader("Retry-After", String(wait));
@@ -70,40 +80,54 @@ router.post("/:token", rateLimit, readRawBody, parseMultipart, async (req, res) 
   if (!collector.enabled || !collector.ingestEnabled) {
     return res.status(409).json({ error: "This collector is disabled." });
   }
-  try {
-    const contentType = String(req.headers["content-type"] || "");
-    let sources;
-    if (collector.type === "webhook") {
-      const payloads = Array.isArray(req.body) ? req.body : [req.body || {}];
-      sources = payloads.map((payload) => {
-        const fields = webhookPayloadToFields(payload);
-        if (!fields.from?.address) {
-          const err = new Error("Field 'email' (or 'from') is required.");
-          /** @type {any} */ (err).status = 400;
-          throw err;
-        }
-        return buildRawEmailFromFields(fields, { domain: "webhook.veritas" });
+  res.locals.collector = collector;
+  return next();
+}
+
+router.post(
+  "/:token",
+  rateLimit,
+  resolveCollector,
+  readRawBody,
+  parseMultipart,
+  async (req, res) => {
+    const collector = res.locals.collector;
+    try {
+      const contentType = String(req.headers["content-type"] || "");
+      let sources;
+      if (collector.type === "webhook") {
+        const payloads = Array.isArray(req.body) ? req.body : [req.body || {}];
+        sources = payloads.map((payload) => {
+          const fields = webhookPayloadToFields(payload);
+          if (!fields.from?.address) {
+            const err = new Error("Field 'email' (or 'from') is required.");
+            /** @type {any} */ (err).status = 400;
+            throw err;
+          }
+          return buildRawEmailFromFields(fields, { domain: "webhook.veritas" });
+        });
+      } else {
+        sources = inboundRequestToRawEmails({
+          body: req.body,
+          files: /** @type {any[]} */ (req.files) || [],
+          contentType,
+        });
+      }
+      sources = await Promise.all(sources);
+      if (!sources.length)
+        return res.status(400).json({ error: "No message found in the request." });
+      const stats = await processPushedEmails(collector, sources);
+      return res.status(200).json({
+        received: stats.fetched,
+        tickets: stats.tickets,
+        ignored: stats.ignored,
       });
-    } else {
-      sources = inboundRequestToRawEmails({
-        body: req.body,
-        files: /** @type {any[]} */ (req.files) || [],
-        contentType,
-      });
+    } catch (err) {
+      const status = Number(err?.status) || 500;
+      if (status >= 500) console.error("[inbound] push failed:", err);
+      return res.status(status).json({ error: status >= 500 ? "Processing failed." : err.message });
     }
-    sources = await Promise.all(sources);
-    if (!sources.length) return res.status(400).json({ error: "No message found in the request." });
-    const stats = await processPushedEmails(collector, sources);
-    return res.status(200).json({
-      received: stats.fetched,
-      tickets: stats.tickets,
-      ignored: stats.ignored,
-    });
-  } catch (err) {
-    const status = Number(err?.status) || 500;
-    if (status >= 500) console.error("[inbound] push failed:", err);
-    return res.status(status).json({ error: status >= 500 ? "Processing failed." : err.message });
-  }
-});
+  },
+);
 
 export default router;
