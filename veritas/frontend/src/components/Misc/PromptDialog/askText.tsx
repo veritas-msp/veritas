@@ -9,7 +9,7 @@ import type { JSX } from "react";
 import { createRoot } from "react-dom/client";
 import styles from "./askText.module.css";
 
-export interface AskTextOptions {
+interface AskTextOptions {
   title: string;
   label?: string;
   defaultValue?: string;

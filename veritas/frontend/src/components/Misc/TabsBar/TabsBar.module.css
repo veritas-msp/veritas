@@ -34,7 +34,24 @@
   top: calc(var(--profile-preview-banner-height, 40px) + var(--sidebar-top-height, 56px));
 }
 
+/* Tablette : sous la barre d'app compacte. Téléphone : masquée (place trop rare). */
 @media screen and (max-width: 1023px) {
+  .tabsBar,
+  .tabsBar.sidebarCollapsed,
+  .tabsBar.sidebarTop {
+    left: 0;
+    top: var(--compact-topbar-height, 52px);
+  }
+
+  :global(html[data-profile-preview="1"]) .tabsBar,
+  :global(html[data-agent-impersonation="1"]) .tabsBar,
+  :global(html[data-profile-preview="1"]) .tabsBar.sidebarTop,
+  :global(html[data-agent-impersonation="1"]) .tabsBar.sidebarTop {
+    top: calc(var(--profile-preview-banner-height, 40px) + var(--compact-topbar-height, 52px));
+  }
+}
+
+@media screen and (max-width: 767px) {
   .tabsBar,
   .tabsBar.sidebarCollapsed,
   .tabsBar.sidebarTop {
@@ -94,6 +111,15 @@
   border-bottom-color: transparent;
   box-shadow: inset 0 -2px 0 var(--msp-accent, #2b5fab);
   z-index: 1;
+}
+
+/* Onglet actif dessiné par UiKitSlidingIndicator : même fond, bordure et trait que
+   .tab.active, qui glissent vers l'onglet choisi. */
+.tabIndicator {
+  background-color: var(--msp-page-bg, #d0d9e6);
+  border: 1px solid var(--msp-border, #c5d0df);
+  border-bottom: none;
+  box-shadow: inset 0 -2px 0 var(--msp-accent, #2b5fab);
 }
 
 .tabIcon {
@@ -413,6 +439,12 @@
 }
 
 :global(html.dark) .tab.active {
+  background-color: var(--msp-page-bg, #060a10);
+  border-color: var(--msp-border, #2f4260);
+  box-shadow: inset 0 -2px 0 var(--msp-accent, #4a8fd4);
+}
+
+:global(html.dark) .tabIndicator {
   background-color: var(--msp-page-bg, #060a10);
   border-color: var(--msp-border, #2f4260);
   box-shadow: inset 0 -2px 0 var(--msp-accent, #4a8fd4);

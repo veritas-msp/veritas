@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { useTheme } from "../../../hooks/useTheme";
 import styles from "./SauvegardeSummary.module.css";
 import Icon from "@mdi/react";
@@ -9,7 +9,7 @@ import {
   formatServeurLieLabel,
   jobHasServeurLie,
   normalizeServeurLieList,
-} from "../../EnterprisesPage/backupJobUtils";
+} from "../../EnterprisesPage/solutions/backupJobUtils";
 import {
   AlertCircleIcon,
   CheckCircleIcon,
@@ -452,6 +452,7 @@ const BackupSummary = ({ data, config }) => {
         return <Icon path={mdiNas} size={size} style={iconStyle} />;
     }
   };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- calculateGlobalBackupHealthScore is a local helper recreated on every render; its inputs are listed
   const healthScore = useMemo(() => calculateGlobalBackupHealthScore(), [data, instances]);
   const totalJobs = healthScore?.totalJobs || 0;
   const successJobs = healthScore?.successJobs || 0;

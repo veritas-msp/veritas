@@ -1,4 +1,4 @@
-import { createLocaleGetter, interpolate } from "../../i18n/translate";
+import { createLocaleGetter } from "../../i18n/translate";
 const ADMIN_COMMON = {
   fr: {
     active: "Actif",
@@ -442,6 +442,3 @@ const ADMIN_COMMON = {
   },
 };
 export const getAdminCommonCopy = createLocaleGetter(ADMIN_COMMON);
-export function adminInterpolate(template, params, locale) {
-  return interpolate(template, params);
-}

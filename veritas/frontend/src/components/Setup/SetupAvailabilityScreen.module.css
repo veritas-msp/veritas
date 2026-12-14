@@ -40,7 +40,7 @@
   border-radius: 0.55rem;
   display: grid;
   place-items: center;
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent, #2b5fab));
   color: var(--msp-on-accent, #fff);
   font-weight: 700;
   font-size: 0.95rem;
@@ -136,7 +136,7 @@
   padding: 0 1.15rem;
   border: none;
   border-radius: 0.7rem;
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent, #2b5fab));
   color: var(--msp-on-accent, #fff);
   font-size: 0.9375rem;
   font-weight: 600;

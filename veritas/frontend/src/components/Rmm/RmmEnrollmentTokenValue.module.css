@@ -89,9 +89,3 @@
 .tokenBtn:hover .copyIcon {
   opacity: 1;
 }
-
-.unavailable {
-  font-size: 0.78rem;
-  color: var(--msp-text-muted, #94a3b8);
-  font-style: italic;
-}

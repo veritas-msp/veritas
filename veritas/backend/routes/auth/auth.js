@@ -2,17 +2,22 @@ import express from "express";
 import bcrypt from "bcrypt";
 import crypto from "crypto";
 import { pool } from "../../database/db.js";
-import { sendSystemNotification } from "../../services/systemNotificationService.js";
-import { getPrimaryFrontendBaseUrl } from "../../utils/envFile.js";
+import { sendSystemNotification } from "../../services/notifications/systemNotificationService.js";
+import { getPrimaryFrontendBaseUrl } from "../../utils/platform/envFile.js";
 import verifyJWT, { verifyToken } from "../../middleware/auth.js";
 import mfaRoutes from "./mfa.js";
 import {
   validateStrongPassword,
   validatePortalPassword,
   PORTAL_PASSWORD_MIN_LENGTH,
-} from "../../utils/passwordPolicy.js";
-import { normalizePortal, getPortalAccessError } from "../../utils/authPortal.js";
-import { attachUserAvatar, USER_AVATAR_SETTING_KEY } from "../../utils/userAvatar.js";
+} from "../../utils/auth/passwordPolicy.js";
+import { normalizePortal } from "../../utils/portal/authPortal.js";
+import {
+  completePortalSignup,
+  describePortalSignup,
+  PortalSignupError,
+} from "../../utils/portal/portalSignup.js";
+import { attachUserAvatar, USER_AVATAR_SETTING_KEY } from "../../utils/auth/userAvatar.js";
 import {
   loginRateLimit,
   forgotPasswordRateLimit,
@@ -28,13 +33,15 @@ import {
   setImpersonatorCookie,
   setSessionCookie,
   signSessionToken,
-} from "../../utils/authSession.js";
+  sessionAuthTime,
+  sessionMaxLifetimeMs,
+} from "../../utils/auth/authSession.js";
 import { isSuperAdminPresetProfile } from "../../config/permissionPresets.js";
 import {
   PORTAL_LOGIN_STATUS,
   recordPortalLoginEvent,
   touchPortalLastLogin,
-} from "../../utils/portalLoginEvents.js";
+} from "../../utils/portal/portalLoginEvents.js";
 const router = express.Router();
 const PORTAL_PASSWORD_ERROR = `Password too weak: at least ${PORTAL_PASSWORD_MIN_LENGTH} characters, with at least one letter and one digit.`;
 router.use("/mfa", mfaRoutes);
@@ -77,6 +84,7 @@ router.post("/login", loginRateLimit, async (req, res) => {
   if (!email || !password) {
     return res.status(400).json({
       error: "Email and password required.",
+      code: "MISSING_FIELDS",
     });
   }
   try {
@@ -84,12 +92,14 @@ router.post("/login", loginRateLimit, async (req, res) => {
     if (!user) {
       return res.status(401).json({
         error: "Invalid credentials.",
+        code: "INVALID_CREDENTIALS",
       });
     }
     if (user.password_pending && isClientRole(user.role)) {
       await logClientPortalAttempt(req, user, PORTAL_LOGIN_STATUS.PENDING, "password_pending");
       return res.status(403).json({
         error: "Account not activated. Use the link received by email to set your password.",
+        code: "ACCOUNT_PENDING",
         passwordPending: true,
       });
     }
@@ -99,23 +109,18 @@ router.post("/login", loginRateLimit, async (req, res) => {
       }
       return res.status(401).json({
         error: "Invalid credentials.",
+        code: "INVALID_CREDENTIALS",
       });
     }
-    const portalError = getPortalAccessError(portal, user.role);
-    if (portalError) {
-      if (isClientRole(user.role)) {
-        await logClientPortalAttempt(req, user, PORTAL_LOGIN_STATUS.FAILURE, "wrong_portal");
-      }
-      return res.status(403).json({
-        error: portalError,
-      });
-    }
+    // Une seule page de connexion : le compte décide où l'on arrive (agent → appli,
+    // contact client → portail). L'adresse utilisée (/login ou /portail) ne sert qu'à l'habillage.
     if (user.is_active === false) {
       if (isClientRole(user.role)) {
         await logClientPortalAttempt(req, user, PORTAL_LOGIN_STATUS.BLOCKED, "account_disabled");
       }
       return res.status(403).json({
         error: "This account is disabled. Contact your provider.",
+        code: "ACCOUNT_DISABLED",
       });
     }
     let effectiveRole = user.role;
@@ -374,37 +379,100 @@ router.post("/activate-portal", resetPasswordRateLimit, async (req, res) => {
     });
   }
 });
+/** Inscription au portail par lien de bienvenue : la page affiche d'abord l'entreprise et l'email. */
+router.post("/portal-signup/check", resetPasswordRateLimit, async (req, res) => {
+  try {
+    res.json(await describePortalSignup(req.body?.token));
+  } catch (err) {
+    if (err instanceof PortalSignupError) {
+      return res.status(err.status).json({ error: err.message, code: err.code });
+    }
+    console.error("POST /auth/portal-signup/check:", err);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+router.post("/portal-signup", resetPasswordRateLimit, async (req, res) => {
+  try {
+    const { portal } = await completePortalSignup(req.body?.token, req.body || {});
+    await touchPortalLastLogin(portal.id);
+    await recordPortalLoginEvent({
+      userId: portal.id,
+      contactId: portal.contact_id || null,
+      clientId: portal.client_id || null,
+      email: portal.email,
+      status: PORTAL_LOGIN_STATUS.SUCCESS,
+      failureReason: "signup",
+      req,
+    });
+    setSessionCookie(req, res, signSessionToken(buildSessionPayload(portal)));
+    res.status(201).json({
+      success: true,
+      id: portal.id,
+      email: portal.email,
+      role: portal.role,
+      client_id: portal.client_id ?? null,
+    });
+  } catch (err) {
+    if (err?.code?.startsWith("COMMUNITY_")) {
+      return res.status(403).json({ error: err.message, code: "LIMIT_REACHED" });
+    }
+    if (err instanceof PortalSignupError) {
+      return res.status(err.status).json({ error: err.message, code: err.code });
+    }
+    console.error("POST /auth/portal-signup:", err);
+    res.status(400).json({ error: err.message || "Unable to create the account." });
+  }
+});
 router.post("/refresh", verifyJWT, async (req, res) => {
+  const endSession = (error) => {
+    clearSessionCookie(req, res);
+    clearImpersonatorCookie(req, res);
+    return res.status(401).json({ error });
+  };
   try {
     const { rows } = await pool.query(
-      `SELECT id, email, role, profile, client_id, COALESCE(is_active, true) AS is_active
+      `SELECT id, email, role, profile, client_id, COALESCE(is_active, true) AS is_active,
+              sessions_valid_after
        FROM v_b_users WHERE id = $1`,
       [req.user.id],
     );
     const user = rows[0];
-    if (!user || user.is_active === false) {
-      clearSessionCookie(req, res);
-      clearImpersonatorCookie(req, res);
-      return res.status(401).json({
-        error: "Invalid Session.",
-      });
+    if (!user || user.is_active === false) return endSession("Invalid Session.");
+    const authTime = sessionAuthTime(req.user);
+    // Sliding refresh is bounded: past the maximum lifetime the user signs in again.
+    if (Date.now() - authTime * 1000 > sessionMaxLifetimeMs()) {
+      return endSession("Session expired, please sign in again");
+    }
+    // A password change ends the sessions opened before it.
+    const validAfter = user.sessions_valid_after ? new Date(user.sessions_valid_after) : null;
+    if (validAfter && authTime < Math.floor(validAfter.getTime() / 1000)) {
+      return endSession("Session expired, please sign in again");
     }
     let token;
     if (isImpersonationPayload(req.user) && req.cookies?.impersonator_token) {
-      const impersonator = {
-        id: req.user.impersonated_by,
-        email: req.user.impersonated_by_email,
-      };
-      if (
+      // The impersonator must still be allowed to impersonate.
+      const { rows: actorRows } = await pool.query(
+        `SELECT id, email, role, profile, COALESCE(is_active, true) AS is_active
+         FROM v_b_users WHERE id = $1`,
+        [req.user.impersonated_by],
+      );
+      const actor = actorRows[0];
+      const isAgentImpersonation =
         req.user.purpose === "agent_impersonation" ||
-        String(user.role || "").toLowerCase() !== "client"
-      ) {
-        token = signSessionToken(buildImpersonationAgentPayload(user, impersonator));
-      } else {
-        token = signSessionToken(buildImpersonationClientPayload(user, impersonator));
-      }
+        String(user.role || "").toLowerCase() !== "client";
+      const actorAllowed =
+        actor &&
+        actor.is_active !== false &&
+        String(actor.role || "").toLowerCase() !== "client" &&
+        (!isAgentImpersonation || isSuperAdminPresetProfile(actor.profile));
+      if (!actorAllowed) return endSession("Impersonation ended.");
+      const impersonator = { id: actor.id, email: actor.email };
+      const payload = isAgentImpersonation
+        ? buildImpersonationAgentPayload(user, impersonator)
+        : buildImpersonationClientPayload(user, impersonator);
+      token = signSessionToken({ ...payload, auth_time: authTime });
     } else {
-      token = signSessionToken(buildSessionPayload(user));
+      token = signSessionToken({ ...buildSessionPayload(user), auth_time: authTime });
     }
     setSessionCookie(req, res, token);
     return res.status(204).send();
@@ -533,7 +601,11 @@ router.post("/impersonate/stop", verifyJWT, async (req, res) => {
         error: "Agent session expired. Sign in again.",
       });
     }
-    const token = signSessionToken(buildSessionPayload(agent));
+    // Back to the agent's own session: keep its original sign-in time.
+    const token = signSessionToken({
+      ...buildSessionPayload(agent),
+      auth_time: sessionAuthTime(decoded),
+    });
     setSessionCookie(req, res, token);
     clearImpersonatorCookie(req, res);
     res.json({

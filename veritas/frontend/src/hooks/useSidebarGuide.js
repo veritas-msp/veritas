@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { saveUserSetting } from "../api/userSettings";
+import { saveUserSetting } from "../api/platform/userSettings";
 import {
   readSidebarGuideState,
   writeSidebarGuideState,

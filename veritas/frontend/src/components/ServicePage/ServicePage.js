@@ -2,22 +2,22 @@ import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } fr
 import PageGuideTour from "../PageGuide/PageGuideTour";
 import { getServicePageGuide } from "../PageGuide/servicePageGuideSteps";
 import { useRegisterPageGuide } from "../../hooks/useRegisterPageGuide";
-import React from "react";
+
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import { fetchClientsList } from "../../api/clients";
+import { fetchClientsList } from "../../api/clients/clients";
 import API_BASE_URL from "../../config";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import cyberStyles from "../CybersecuritePage/CybersecuritePage.module.css";
+import cyberStyles from "../CybersecurityPage/CybersecuritePage.module.css";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import DomainMspDashboard from "./DomainMspDashboard";
 import SslMspDashboard from "./SslMspDashboard";
 import MicrosoftTenantMspDashboard from "./MicrosoftTenantMspDashboard";
-import { fetchOffice365Data } from "../../api/office365";
+import { fetchOffice365Data } from "../../api/integrations/office365";
 import { getServicePageCopy } from "./servicePageI18n";
 import { listConfiguredDomainIntegrations } from "./servicePageDomainSync";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
-import { buildMicrosoftTenantDetailNavigationPayload } from "../EnterprisesPage/microsoftTenantSolutionUtils";
+import { buildMicrosoftTenantDetailNavigationPayload } from "../EnterprisesPage/solutions/microsoftTenantSolutionUtils";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import { uiKitLayoutsStyles as finderKit, useFinderNavIndicator } from "../UiKit";
 const MODULE_TABS = ["microsoft", "domain", "ssl"];
@@ -167,6 +167,7 @@ export default function ServicePage({ onNavigate, serviceParams }) {
     if (activeTab === "microsoft") {
       loadO365DataForClients();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loaders are recreated every render; run only when activeTab or clients change
   }, [activeTab, clients]);
   useEffect(() => {
     return () => {

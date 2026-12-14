@@ -1,15 +1,4 @@
 /* —— Menu administration (AdminPanel) —— */
-.adminMenuDemo {
-  display: grid;
-  grid-template-columns: minmax(15rem, 16.25rem) minmax(0, 1fr);
-  gap: 0;
-  height: 28rem;
-  border: 1px solid var(--msp-border-light);
-  border-radius: var(--msp-radius);
-  background: var(--msp-surface);
-  box-shadow: var(--msp-shadow-sm);
-  overflow: hidden;
-}
 
 .adminMenu {
   display: flex;
@@ -320,25 +309,6 @@
   padding: 0.45rem 0.55rem;
 }
 
-.adminMenuContent {
-  padding: 1.25rem 1.35rem;
-  background: var(--msp-bg);
-  min-height: 0;
-}
-
-.adminMenuContentTitle {
-  margin: 0 0 0.25rem;
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--msp-text);
-}
-
-.adminMenuContentHint {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--msp-muted);
-}
-
 /* —— Pro lock (AdminPanel) —— */
 .adminNavItemProLocked {
   opacity: 0.72;
@@ -354,6 +324,31 @@
 }
 .adminNavItemProBadge {
   flex-shrink: 0;
+}
+/* Pastille « à voir » sur une entrée (ex. Mise à jour disponible), comme sur le bouton compte. */
+.adminNavItemDot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  animation: adminNavItemDotPulse 2s ease-out infinite;
+}
+@keyframes adminNavItemDotPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adminNavItemDot {
+    animation: none;
+  }
 }
 
 /* —— Shell layout —— */

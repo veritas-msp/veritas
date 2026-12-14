@@ -5,28 +5,535 @@
  */
 export const PATCH_NOTES = [
   {
-    version: "2.1.0",
+    version: "2.1.33",
     date: "2026-12-14",
     highlights: [
       "Nouveau module Projets (Pro) : les demandes client qui deviennent des projets sont suivies à part des incidents, dans une page Projets et un onglet Projets sur chaque fiche entreprise.",
       "Fiche ticket : « Créer un projet » ouvre un projet pré-rempli (client, titre, description). Le ticket reste ouvert et affiche un badge vers son projet ; « Rattacher à un projet » relie un autre ticket du même client.",
-      "Fiche projet sur le modèle des campagnes : vue d'ensemble, plan d'action (tâches glissables, assignées, datées, retards signalés), communication client par e-mail avec historique, temps passé face au budget, tickets liés.",
+      "Fiche projet : vue d'ensemble, plan d'action (tâches glissables, assignées, datées, retards signalés), communication client par e-mail avec historique, temps passé face au budget, tickets liés.",
       "Documents du projet : dossier dédié dans le coffre-fort, rapport PDF téléchargeable et publiable dans le coffre, visible ou non par le client.",
       "Portail client : rubrique Projets en lecture seule avec l'avancement, le plan d'action et les documents partagés. Le temps, le budget et les notes internes ne sont jamais montrés.",
       "Profils : nouveau droit d'accès « Projets » (consulter / modifier) et nouvel événement de notification « Projet créé ou mis à jour ».",
-      "Campagnes : le plan d'action et le suivi du temps reposent désormais sur les mêmes briques que les projets, sans changement visible.",
+      "Planning : un clic ou un glisser sur le calendrier crée l'événement sur la bonne plage (09:00–12:00 pour un jour, journée entière sur plusieurs jours) ; le numéro du jour ouvre ce jour.",
+      "Tenant Microsoft 365 : les indicateurs MFA filtrent la liste des comptes, colonne MFA dans les comptes.",
+    ],
+  },
+  {
+    version: "2.1.32",
+    date: "2026-12-14",
+    highlights: [
+      "Campagnes, onglet Comptes : la liste des comptes et celle des exclusions sont paginées (10, 25, 50 ou 100 par page). Les pages suivent le tri, et un filtre ou une recherche ramène en page 1.",
+      "Campagnes, Vue d'ensemble : les indicateurs occupent toute la largeur et les cartes côte à côte ont la même hauteur, sans trou dans la mise en page (aussi sur les pages antivirus, antispam et tenant Microsoft 365).",
+      "Campagnes, Communication : l'onglet prend toute la hauteur de la page, le texte du message s'agrandit avec elle. Nouveau choix « Message libre » pour écrire un message sans modèle, en gardant les destinataires choisis.",
+      "Campagnes, Plan d'action : les intervenants d'une étape se choisissent par recherche (nom ou e-mail) et s'affichent en pastilles retirables, au lieu d'une case par agent.",
+    ],
+  },
+  {
+    version: "2.1.31",
+    date: "2026-12-14",
+    highlights: [
+      "Centre de supervision : nouvelle colonne « Provenance » avec le logo de l’outil qui a levé l’alerte (Checkmk, Proxmox, Hyper-V, Bitdefender, HYCU, UniFi, Mailinblack, OVHcloud ou Veritas) et le canal par lequel elle est arrivée : webhook, synchronisation, API, inventaire ou agent RMM.",
+      "Checkmk : une alerte remontée par une notification webhook est désormais distinguée d’une alerte relevée par la synchronisation.",
+      "La provenance figure aussi dans le panneau de détail d’une alerte, dans l’historique, en mode TV et sur la fenêtre « Nouvelle alerte ». Panneau de détail ouvert, la file n’affiche que le logo.",
+      "Recherche : « webhook », « api », « checkmk », « bitdefender »… retrouvent les alertes par provenance, dans la file comme dans l’historique.",
+      "Correctifs : le nom d’un périphérique sans fiche ne passe plus à la ligne dans la file ; dans l’historique, la durée et le suivi tiennent sur une ligne.",
+    ],
+  },
+  {
+    version: "2.1.30",
+    date: "2026-12-13",
+    highlights: [
+      "Apparence : les thèmes s’affichent en grille de tuiles avec aperçu, et le choix Clair / Sombre se fait directement sur la tuile.",
+      "Cinq nouveaux thèmes : Nord, Solarized, Matrix, Arrakis et 2049.",
+      "Revue de toutes les pages dans tous les thèmes : cadres et cartes rétablis, barre supérieure mobile aux couleurs du thème, plus aucun bloc resté en bleu marine (Planning…) dans les thèmes sombres, contrastes corrigés sur les boutons pleins, pastilles et libellés.",
+      "Menus : la sélection glisse désormais d’un élément à l’autre dans la barre latérale et dans environ 80 menus, onglets et sélecteurs de l’application.",
+      "Centre de supervision : dans le panneau d’une alerte, une action par ligne sur toute la largeur.",
+      "Historique de supervision : un chevron indique les alertes dépliables et la ligne dépliée est refaite (suivi à gauche, journal à droite). Un clic molette sur le périphérique ou l’entreprise les ouvre dans un nouvel onglet Veritas.",
+    ],
+  },
+  {
+    version: "2.1.29",
+    date: "2026-12-13",
+    highlights: [
+      "Campagnes MFA refaites de zéro : cadrage en 5 étapes (objectifs, mode d’obligation, méthodes, périmètre), diagnostic Microsoft Graph en lecture seule avec exclusions justifiées, instantané figé au lancement puis relevé quotidien et courbe de progression.",
+      "Suivi de campagne : points d’attention calculés (administrateurs sans second facteur, accès conditionnel en rapport seul, protocoles hérités, SMS autorisé…), plan d’action, e-mails ciblés et journal.",
+      "Clôture et rapport : instantané final, bilan avec décisions et prochaines étapes, rapport détaillé aux couleurs du MSP à exporter en PDF, publier dans les documents du client ou envoyer par e-mail.",
+      "Pages Antivirus, Antispam et Tenant Microsoft 365 reprises sur un socle commun : indicateurs, tableaux filtrables et fiche de détail.",
+      "Nouvelles autorisations Microsoft Graph utilisées (Policy.Read.All, UserAuthenticationMethod.Read.All, AuditLog.Read.All, SecurityEvents.Read.All, Directory.Read.All) : sans elles, le bloc concerné s’affiche « indisponible ».",
+      "Centre de supervision : en mode TV, la file d’alertes s’affiche sans carte ni cadre autour ; le bandeau des clients prioritaires n’a plus de fond blanc ; thème olive : en-têtes de tableau sans arrondi.",
+    ],
+  },
+  {
+    version: "2.1.28",
+    date: "2026-12-13",
+    highlights: [
+      "Téléphone et tablette : barre supérieure fixe (menu, titre de la page, recherche) et menu latéral plus large avec libellés ; les fiches entreprise, contact, prestataire, matériel et tenant Microsoft 365 affichent leurs sections en onglets défilants ; les listes de tickets et de prestations se limitent à l’ID, au sujet et au statut sur téléphone.",
+      "Grand écran : les six domaines du tableau de bord KPI tiennent sur une ligne et la base de connaissances s’élargit ; l’inventaire replie ses filtres sur les écrans étroits.",
+      "Tableau de bord KPI : couleurs apaisées (ambre, sable, vert doux) et défilement des onglets réparé.",
+      "Supervision : un ordinateur, un portable ou un équipement personnalisé peut désormais être relié à Checkmk ; lignes d’alerte plus compactes et mieux séparées.",
+      "Tickets : la fenêtre « Modifier l’alerte » reprend le gabarit commun des fenêtres.",
+      "Base de connaissances : marges alignées sur les autres pages et indicateur qui glisse d’une section à l’autre.",
+      "Allègement du code : styles inutilisés retirés, sans changement visible.",
+    ],
+  },
+  {
+    version: "2.1.27",
+    date: "2026-12-13",
+    highlights: [
+      "Centre de supervision : le bandeau « Clients prioritaires » défile en boucle quand il y a plusieurs clients ou que le texte déborde (pause au survol, fixe si « réduire les animations » est activé) ; vitesse réglable dans Administration → Règles d’alerte → Affichage.",
+      "Couleurs plus apaisées : bandeau et badges prioritaires en lavande, tuiles de l’écran TV en ambre sans fond rouge.",
+      "Chargement des listes (entreprises, contacts…) : le squelette affiché pendant le chargement a désormais les mêmes marges que la page, plus de saut à l’arrivée des données.",
+      "Réorganisation du code par domaine (backend et frontend) pour s’y retrouver plus facilement, sans changement de fonctionnement.",
+    ],
+  },
+  {
+    version: "2.1.26",
+    date: "2026-12-13",
+    highlights: [
+      "Liste des entreprises : un badge « Prioritaire » signale les clients en période prioritaire (motif et date de fin au survol).",
+      "Tickets : le bandeau du mode jeu disparaît ; le bouton « ticket au hasard » reste utilisable en mode jeu, même sur un ticket en lecture seule ou depuis la corbeille.",
+      "Centre de supervision : le bandeau de priorité ne colle plus à la carte des alertes ; le menu d’options d’un ticket s’affiche correctement en thème sombre.",
+      "Ménage du code : environ 12 000 lignes de code mort et 4 dépendances inutilisées retirées, une seule fenêtre de confirmation dans toute l’application (corrige la fermeture de celle de suppression d’un mapping Check MK).",
+    ],
+  },
+  {
+    version: "2.1.25",
+    date: "2026-12-13",
+    highlights: [
+      "Centre de supervision → fenêtre Suivi sur deux colonnes : infos et note à gauche, journal à droite (chaque colonne défile seule).",
+      "File des alertes : toutes les lignes ont la même hauteur, qu’elles aient un message de supervision ou non.",
+    ],
+  },
+  {
+    version: "2.1.24",
+    date: "2026-12-13",
+    highlights: [
+      "Administration → E-mails réunit tout ce que Veritas envoie : Modèles (rangés par thème : compte et accès, tickets, abonnements, échanges…), Apparence avec aperçu en direct, Règles personnalisées et Textes réutilisables.",
+      "Nouvel agent : « Envoyer une invitation par e-mail » (cochée par défaut) ; l’agent choisit lui-même son mot de passe via un lien valable 72 h.",
+      "Notifications ne garde que les connecteurs (Teams, webhooks) et le journal d’envoi ; les règles personnalisées ne proposent plus d’événements qui ne se déclenchent jamais.",
+    ],
+  },
+  {
+    version: "2.1.23",
+    date: "2026-12-13",
+    highlights: [
+      "Fiche entreprise → Inviter au portail : un contact existant reçoit son accès ; une personne sans fiche reçoit un lien d’inscription (/portail/inscription, valable 7 jours) et crée elle-même sa fiche contact.",
+      "Portail client personnalisé par entreprise : logo, couleur, message d’accueil et communication importante affichée aux contacts.",
+      "Administration → E-mails : apparence commune de tous les e-mails (nom affiché, logo, couleurs, signature, pied de page).",
+      "Centre de notifications : nouveaux modèles d’e-mail (invitation d’un agent, bienvenue sur le portail) ; les e-mails indispensables, comme « Mot de passe oublié », ne peuvent plus être désactivés.",
+    ],
+  },
+  {
+    version: "2.1.22",
+    date: "2026-12-13",
+    highlights: [
+      "Centre de supervision : il garde son état quand on part et qu’on revient (onglet, filtres, recherche, alerte ouverte, tri et page), pour chaque utilisateur.",
+      "Volet d’une alerte : un clic molette sur l’entreprise ou le périphérique l’ouvre dans un nouvel onglet, sans quitter le centre. L’entreprise y est désormais cliquable.",
+      "Administration : une pastille rouge signale « Mise à jour » quand une nouvelle version est disponible, comme sur le bouton compte.",
+    ],
+  },
+  {
+    version: "2.1.21",
+    date: "2026-12-13",
+    highlights: [
+      "Connexion : plus de choix « Agent / Espace client » avant de se connecter. On saisit son email et son mot de passe, et chacun arrive au bon endroit (appli pour l’équipe, portail pour les clients).",
+      "Portail client : adresse dédiée /portail, avec l’habillage client, à donner à vos clients. Un client déconnecté y revient automatiquement.",
+      "Invitation au portail : le lien reçu par le contact ouvre désormais la page « Activer mon compte » (/portail/activation) ; il choisit son mot de passe et arrive connecté sur son portail. Ce lien ne menait jusqu’ici à aucune page.",
+      "Messages d’erreur de connexion en français (identifiants incorrects, compte désactivé, compte pas encore activé, code MFA, trop de tentatives).",
+      "Administration → Page de connexion simplifiée : 4 onglets (Modèle, Identité, Textes, Avancé), l’adresse de chaque page avec boutons Copier et Ouvrir, et l’interrupteur d’activation en haut.",
+      "8 modèles de page au choix, avec vignette et aperçu : Classique, Inversé, Moitié-moitié, Carte centrée, Plein écran, Verre, Bandeau et Minimal.",
+    ],
+  },
+  {
+    version: "2.1.20",
+    date: "2026-12-13",
+    highlights: [
+      "Période de priorité client : sur la fiche entreprise (bouton drapeau), indiquez du … au …, un motif (« Vendanges ») et une consigne pour l’équipe. Pendant la période, un bandeau le rappelle en tête de fiche.",
+      "Centre de supervision : les alertes d’un client prioritaire passent en tête de file avec un badge « Prioritaire », la consigne s’affiche dans le détail de l’alerte et un bandeau liste les clients prioritaires du moment.",
+      "Chaque nouvelle alerte d’un client prioritaire est notifiée dans la cloche à toute l’équipe de supervision, avec la consigne : l’info ne dépend plus de qui était là le matin.",
+      "Mode TV : bouton télévision dans le centre de supervision. Plein écran, gros caractères, défilement automatique, l’écran reste allumé. Indicateurs « Maintenant » (à prendre, attente max, en cours) et « 24 dernières heures » (alertes, résolues, délais médians de prise en charge et de résolution), plus les clients prioritaires.",
+      "Alertes regroupées par équipement : quand un même matériel a plusieurs alertes, une seule ligne les résume (nombre, pire sévérité, intervenants) et se déplie au clic.",
+      "Correction : avec plusieurs fiches entreprise ouvertes sur un écran étroit, la barre d’onglets pouvait faire planter l’appli.",
+    ],
+  },
+  {
+    version: "2.1.19",
+    date: "2026-12-13",
+    highlights: [
+      "Droits : un profil qui n’a que « voir la supervision » accède de nouveau au centre de supervision (la page était masquée de son menu).",
+      "Fiabilité : nouveau test de bout en bout qui vérifie qu’un profil en lecture seule consulte la supervision sans pouvoir agir.",
+      "Maintenance : mise en forme automatique à chaque commit et contrôles du CI rejoués avant chaque envoi ; 239 avertissements de code en moins.",
+    ],
+  },
+  {
+    version: "2.1.18",
+    date: "2026-12-13",
+    highlights: [
+      "Maintenance : le contrôle automatique du code (CI) repasse au vert. Mise en forme uniformisée et tests corrigés, sans changement visible dans l’appli.",
+    ],
+  },
+  {
+    version: "2.1.17",
+    date: "2026-12-13",
+    highlights: [
+      "Centre de supervision : lignes d’alerte plus lisibles. La sévérité n’est plus qu’une icône colorée (corail pour critique, ambre pour avertissement, plus de jaune), le titre perd « Warning - » / « Critical - » et le message de la sonde s’affiche juste dessous, en plus grand.",
+      "Le matériel et l’entreprise de chaque alerte sont des liens vers leur fiche (clic molette : onglet en arrière-plan).",
+      "Actions regroupées à droite : la colonne Suivi disparaît, le bouton « Créer un suivi » est remplacé par le suivi une fois créé, et un ticket lié s’ajoute à côté.",
+      "Les lignes n’ont plus de fond coloré selon la sévérité ; une nouvelle alerte clignote en bleu à son arrivée.",
+      "Historique : colonnes Alerte (avec sa description), Périphérique et Entreprise, ces deux dernières cliquables.",
+    ],
+  },
+  {
+    version: "2.1.16",
+    date: "2026-12-13",
+    highlights: [
+      "Menu de gauche : quand une mise à jour est disponible, le bouton compte affiche de nouveau un petit rond rouge dans son coin, au lieu d’un cadre rouge autour du bouton.",
+    ],
+  },
+  {
+    version: "2.1.15",
+    date: "2026-12-13",
+    highlights: [
+      "Centre de supervision : le droit « voir » ne permet plus que la consultation. Prendre une alerte, lier un ticket, mettre en pause ou agir sur un suivi demande désormais le droit « gérer », renommé « Traiter les alertes et gérer les règles ». Les collaborateurs qui traitaient des alertes doivent recevoir ce droit.",
+      "Volet d’alerte : la liste des alertes précédentes vient de l’équipement lui-même, au lieu d’être tirée des 150 dernières alertes du parc.",
+      "Fiabilité : temps réel partagé entre plusieurs serveurs, file d’alertes rechargée moins souvent quand le temps réel fonctionne, recherche de l’historique plus rapide (nouveaux index) et erreurs internes masquées.",
+      "Nettoyage : anciennes actions retirées supprimées, accents corrigés dans les messages de synchronisation Checkmk.",
+    ],
+  },
+  {
+    version: "2.1.14",
+    date: "2026-12-12",
+    highlights: [
+      "Rechargement de la page : un seul écran de chargement, à la forme de l’appli (menu à gauche, carte à droite), au lieu de blocs gris plein écran suivis d’une roue. La page réelle prend sa place sans saut.",
+    ],
+  },
+  {
+    version: "2.1.13",
+    date: "2026-12-12",
+    highlights: [
+      "Centre de supervision : l’onglet Historique est paginé (10, 25, 50 ou 100 par page, Précédent / Suivant). Seule la page affichée est chargée et la barre reste en bas de la carte.",
+      "Volet d’alerte : le chargement des mesures est animé (graphiques fantômes au premier chargement, barre fine au changement de période).",
+    ],
+  },
+  {
+    version: "2.1.12",
+    date: "2026-12-12",
+    highlights: [
+      "Centre de supervision : plus de saut visuel en passant d’Alertes à Historique, les deux onglets ont désormais les mêmes marges.",
+      "Animations : fondu au changement d’onglet, lignes d’alertes et d’historique qui apparaissent en cascade, sections du volet en léger décalage et détail de l’historique qui glisse en place. Elles sont désactivées si le système demande de réduire les mouvements.",
+    ],
+  },
+  {
+    version: "2.1.11",
+    date: "2026-12-12",
+    highlights: [
+      "Administration : menu réorganisé. Tout ce qui touche aux e-mails (envoi SMTP, collecte des e-mails, notifications) est regroupé dans « Messagerie & notifications ».",
+      "« Envoi des e-mails » devient une page à part entière (serveur SMTP, identifiants, expéditeur, e-mail de test) ; « Serveur & sauvegardes » ne garde que la base de données et les sauvegardes.",
+      "La section « Organisation » est renommée « Équipe & accès ». Les adresses des pages ne changent pas, les anciens liens continuent de fonctionner.",
+    ],
+  },
+  {
+    version: "2.1.10",
+    date: "2026-12-12",
+    highlights: [
+      "Règles d’alerte : nouvelle section « Types de matériel surveillés ». Un type coupé (par exemple Alimentation pour les onduleurs) ne crée plus aucune alerte, quelle que soit la source, et ses alertes ouvertes se ferment à l’enregistrement ; ses réglages sont gardés.",
+      "Doublons évités : quand un outil (Checkmk, intégrations) et Veritas signalent le même sujet sur un même périphérique (batterie, licence, garantie, disque, hors ligne, mises à jour), une seule alerte reste dans la file ; l’autre est rattachée et visible dans son volet.",
+      "Centre de supervision : « Règles d’alerte » s’ouvre dans une fenêtre, sans quitter les alertes.",
+      "« Historique de cette alerte » s’affiche dans le volet : journal de cette fois-ci et fois précédentes sur le périphérique. Le volet reste ouvert en revenant de l’historique complet.",
+      "Corrections : le lien vers les règles d’alerte n’ouvre plus les paramètres généraux, et les lignes du tableau Checkmk ne sont plus coupées.",
+    ],
+  },
+  {
+    version: "2.1.9",
+    date: "2026-12-12",
+    highlights: [
+      "Centre de supervision : chaque ligne d’alerte n’a plus que deux icônes, « Créer un suivi » et « Ouvrir le périphérique ». Le menu « … » et le bouton Suivi sont retirés, la colonne Suivi suffit.",
+      "Le volet de l’alerte retrouve toutes ses informations : hôte, adresse IP, alertes fusionnées, actions (ticket, pause, historique), message de la supervision, évolution avec ses graphiques et alertes précédentes.",
+      "La colonne Tendance reste affichée quand le volet est ouvert ; une alerte sans courbe affiche un tiret.",
+      "Fenêtre Suivi revue : statut et temps passé sur une ligne, saisie avec durées en un clic (5 min, 15 min, 30 min, 1 h) et journal regroupé par jour, où les notes ressortent et les événements automatiques restent discrets.",
+    ],
+  },
+  {
+    version: "2.1.8",
+    date: "2026-12-12",
+    highlights: [
+      "Portail client : nouvelle section Supervision. Le client voit les alertes de ses équipements avec leur gravité et leur état (détectée, prise en charge, résolue), sans les notes de l’équipe ni les détails techniques.",
+      "Les alertes en cours apparaissent aussi sur le tableau de bord du portail et dans une colonne Alertes de la liste des équipements.",
+      "Toutes les pages du portail sont refaites sur une même mise en page : tableau de bord, tickets, équipements, services, cybersécurité, contrat, base de connaissances, coffre-fort et profil.",
+      "Tickets du portail : liste triable avec recherche, statut dans l’en-tête de la fiche et bandeau quand une réponse du client est attendue.",
+      "Données corrigées : nombre de tickets ouverts exact, options du contrat de nouveau visibles, totaux d’équipements cohérents, inventaire brut des postes et message interne de cybersécurité plus envoyés au client.",
+    ],
+  },
+  {
+    version: "2.1.7",
+    date: "2026-12-12",
+    highlights: [
+      "Centre de supervision : « Créer un suivi » depuis une alerte ouvre une fenêtre dédiée où l’on note ce que l’on a constaté ou fait, avec le temps passé. Les notes ne sont plus dans l’alerte.",
+      "Colonne Suivi : une pastille indique le nombre de notes du suivi ; un clic ouvre sa fenêtre.",
+      "Les suites (tâche, devis, ticket client, à surveiller) sont retirées : onglets Alertes et Historique seulement.",
+      "Panneau de l’alerte allégé : plus de titre ni d’explications, seulement les infos utiles ; les alertes les plus récentes s’affichent en premier et la colonne Tendance n’est plus rognée.",
+    ],
+  },
+  {
+    version: "2.1.6",
+    date: "2026-12-12",
+    highlights: [
+      "Centre de supervision simplifié : les onglets Alertes, Suites et Historique sont dans la carte, et les alertes forment une seule liste (celles à prendre en tête, filtre « Les miennes »).",
+      "Sur une alerte prise, deux boutons clairs : « Noter » ouvre directement la note, « Suite » propose tâche, devis, ticket client ou à surveiller.",
+      "Panneau de l’alerte réorganisé : l’intervention en une ligne, puis Noter, Et ensuite ? (suites suggérées et 4 choix) et le journal.",
+      "Colonne Suivi en clair (« 1 note », « 2 suites ») et titre d’alerte toujours lisible quand le panneau est ouvert.",
+    ],
+  },
+  {
+    version: "2.1.5",
+    date: "2026-12-12",
+    highlights: [
+      "Entreprises : survoler la colonne Modules affiche toutes les options du contrat, avec leur icône.",
+      "Fiche entreprise : survoler une icône d’option du contrat affiche son nom.",
+    ],
+  },
+  {
+    version: "2.1.4",
+    date: "2026-12-12",
+    highlights: [
+      "Centre de supervision repensé en trois onglets : Alertes (À prendre, En cours, Les miennes), Suites et Historique.",
+      "« Je prends » ouvre une intervention : journal des actions, temps passé ; elle se ferme seule quand toutes ses alertes sont résolues et se rouvre si l’alerte revient.",
+      "Une alerte qui disparaît passe 10 minutes « en observation » avant de se résoudre : fini les alertes qui clignotent.",
+      "Suites suggérées selon l’alerte : faire du tri, demander un devis (disques, licences, domaine), prévenir le client, surveiller.",
+      "Nouvelles sources dans le centre : Bitdefender, HYCU, UniFi, Mailinblack et OVH, relevées en tâche de fond avec un nombre d’appels limité.",
+    ],
+  },
+  {
+    version: "2.1.3",
+    date: "2026-12-12",
+    highlights: [
+      "Base de connaissances ouverte aux profils standards : lecture pour Lecture, rédaction pour Agent et Collaborateur, suppression pour Superviseur.",
+      "Sessions limitées à 7 jours après la connexion ; un changement de mot de passe ferme les autres sessions.",
+      "Réglages : les mots de passe et clés ne sont plus renvoyés en clair à l’interface (affichés masqués, conservés si on ne les retape pas).",
+      "Collecte mail : secrets chiffrés, certificat IMAP vérifié par défaut, et les journaux n’écrasent plus une modification en cours.",
+      "Mise à jour déplacée dans Administration › Plateforme ; Patch notes accessible à tous depuis une 4ᵉ icône en bas du menu.",
+    ],
+  },
+  {
+    version: "2.1.2",
+    date: "2026-12-12",
+    highlights: [
+      "Sécurité : contrôle des droits renforcé (adresses en majuscules, test de webhook réservé aux administrateurs des notifications, accès au portail d’un contact réservé au droit Portail).",
+      "Sécurité : seuls les pièces jointes de tickets et les avatars restent accessibles par lien direct ; les autres fichiers passent par des accès contrôlés.",
+      "Intégrations : délais d’expiration sur l’IA, les webhooks, Checkmk et Microsoft 365 pour ne plus bloquer l’interface.",
+      "Menu latéral regroupé en sections titrées (Clients, Activité, Services managés, Pilotage) et libellés clarifiés.",
+      "Nouvel onglet repensé : recherche immédiate, éléments récents et créations rapides.",
+      "Ticket : l’historique des événements ne renvoie plus d’erreur à l’ouverture.",
+    ],
+  },
+  {
+    version: "2.1.1",
+    date: "2026-12-12",
+    highlights: [
+      "Tableau de bord KPI : les rapports programmés peuvent viser toute l'activité, une entreprise ou un agent. Le PDF et l'objet du mail indiquent la cible.",
+      "Programmations : un clic sur une programmation l'ouvre en modification (formulaire ramené à l'écran, carte mise en évidence), et un bouton la met en pause ou la réactive.",
+      "Générateur de rapport : la synthèse de direction va à l'essentiel (5 priorités, sans graphiques par défaut).",
+      "Graphiques du tableau de bord : axes, graduations et infobulles affichés ; échelle de disponibilité resserrée.",
+      "Cybersécurité : le point « sans protection de base » ne compte plus que les entreprises sans sauvegarde ou sans antivirus.",
+    ],
+  },
+  {
+    version: "2.1.0",
+    date: "2026-12-12",
+    highlights: [
+      "Base de connaissances entièrement refaite, dans l'esprit d'Outline : plusieurs agents peuvent écrire en même temps dans le même document, avec les curseurs et la présence de chacun.",
+      "Éditeur au style Markdown : raccourcis au fil de la frappe (#, -, >, ```, [ ]), menu « / » pour insérer un bloc, « @ » ou « [[ » pour lier un document, import et export en .md.",
+      "Documents imbriqués à volonté dans des collections (couleur, icône, description), réorganisables par glisser-déposer.",
+      "Discussions sur un passage du texte (Ctrl+Alt+M), favoris, modèles, recherche Ctrl+K, sommaire, « Référencé dans » et historique regroupé par tranche de 10 minutes.",
+      "Le portail client, le partage aux entreprises et contacts et les liens publics fonctionnent comme avant.",
+      "Menu « Mise à jour » (compte, administrateurs) : vérifie la dernière version et met Veritas à jour depuis l'interface. Un point signale qu'une mise à jour est disponible.",
+      "Tableau de bord KPI : santé globale par domaine, points d'attention, cockpits Prestations, Cybersécurité, Supervision et Rapports, et génération d'un rapport PDF.",
+    ],
+  },
+  {
+    version: "2.0.99",
+    date: "2026-12-12",
+    highlights: [
+      "Centre de supervision simplifié : une alerte se ferme uniquement automatiquement (retour OK de la supervision). On peut la prendre en charge, créer ou ouvrir son ticket, mettre le service ou le périphérique en maintenance, et consulter l'historique.",
+      "Retirés : la corbeille (mise à la corbeille, restauration, suppression), la résolution manuelle, « Ignorer », « Libérer », la fusion d'alertes, la relance de synchronisation depuis une alerte et la sélection multiple.",
+      "Retirées : les échéances (contrats et licences) ne sont plus des alertes du centre de supervision.",
+      "Graphiques d'une alerte : infobulles lisibles en thème sombre, et l'axe de l'espace disque n'affiche plus des « To » pour quelques Go.",
+    ],
+  },
+  {
+    version: "2.0.98",
+    date: "2026-12-12",
+    highlights: [
+      "Tickets liés à une alerte : quand l'alerte revient à la normale, une note interne est ajoutée au ticket et les techniciens assignés sont notifiés. Le ticket reste ouvert : c'est au technicien de vérifier puis de le fermer.",
+      "Liste des tickets : badge « Alerte résolue » sur les tickets ouverts dont l'alerte de supervision est revenue à la normale.",
+      "Si la même alerte revient alors que son ticket est encore ouvert, elle se rattache à ce ticket (pas de nouveau ticket) et une note « L'alerte est revenue » y est ajoutée.",
+    ],
+  },
+  {
+    version: "2.0.97",
+    date: "2026-12-12",
+    highlights: [
+      "Historique des alertes : trié par défaut du plus récent au plus ancien.",
+      "L'onglet Historique prend toute la largeur, même si une alerte était sélectionnée dans la file.",
+    ],
+  },
+  {
+    version: "2.0.96",
+    date: "2026-12-12",
+    highlights: [
+      "Historique des alertes : le bouton « Réouvrir » est retiré (sur chaque ligne et en sélection multiple). Une alerte se ferme uniquement de façon automatique, quand la supervision la voit revenue à la normale.",
+    ],
+  },
+  {
+    version: "2.0.95",
+    date: "2026-12-12",
+    highlights: [
+      "Centre de supervision : le volet Historique d'une alerte glisse depuis la droite à l'ouverture et repart de la même façon à la fermeture.",
+    ],
+  },
+  {
+    version: "2.0.94",
+    date: "2026-12-12",
+    highlights: [
+      "Rapports : nouveau « Rapport de parc », proposé en premier. Choisissez une entreprise, cochez les matériels (par famille, avec filtre) et Veritas génère l'inventaire : aperçu, PDF, envoi par e-mail et enregistrement dans la bibliothèque et le coffre-fort.",
+      "Centre de supervision : le volet Historique est plus large et aéré ; le tableau tient dans le volet sans couper la colonne de droite.",
+    ],
+  },
+  {
+    version: "2.0.93",
+    date: "2026-12-12",
+    highlights: [
+      "Centre de supervision : les alertes de stockage Proxmox ont leur courbe d'occupation sur 24 h dans la colonne Tendance.",
+      "Les alertes Proxmox, Hyper-V, AWS et Azure ne sont plus marquées « Données périmées » à tort : elles le deviennent seulement si leur synchronisation ne les a pas revues depuis 2 h.",
+      "Le volet Historique d'une alerte s'ouvre en entier par-dessus la page, en-tête et bouton Fermer compris.",
+    ],
+  },
+  {
+    version: "2.0.92",
+    date: "2026-12-12",
+    highlights: [
+      "Intégrations Proxmox, Hyper-V, AWS et Azure : l'entreprise se choisit en tapant son nom, avec suggestions (accents ignorés, navigation au clavier), au lieu d'une liste de toutes les entreprises.",
+    ],
+  },
+  {
+    version: "2.0.91",
+    date: "2026-12-12",
+    highlights: [
+      "Intégrations : nouvelle section « Virtualisation & cloud » avec Proxmox VE, Microsoft Hyper-V, Amazon Web Services et Microsoft Azure.",
+      "Hyper-V : l'agent Veritas installé sur l'hôte lit les VM, la réplication, les points de contrôle, la dernière sauvegarde VSS et les volumes, sans port à ouvrir ni mot de passe.",
+      "AWS : instances EC2 de plusieurs régions, volumes, contrôles d'état et sauvegardes AWS Backup, avec une clé IAM en lecture seule.",
+      "Azure : machines virtuelles d'un abonnement, tailles, disques, IP et sauvegardes Azure Backup, avec une application en rôle Lecteur.",
+      "Les machines sont importées comme serveurs (rattachées par nom puis par IP, sans écraser les valeurs saisies) et ouvrent des alertes : sauvegarde en échec ou trop ancienne, contrôle d'état en échec, volume plein, point de contrôle oublié.",
+    ],
+  },
+  {
+    version: "2.0.90",
+    date: "2026-12-11",
+    highlights: [
+      "Proxmox : un serveur déjà saisi sous un autre nom que sa VM est rattaché par son adresse IP au lieu d'être créé en double.",
+      "Proxmox : vCPU, RAM, stockage et système (Debian, Ubuntu, Linux, Windows…) sont remplis pour les nœuds, VM et conteneurs.",
+      "Proxmox : une valeur saisie à la main n'est jamais écrasée ; une valeur écrite par Proxmox suit les changements de la VM.",
+      "Proxmox : l'IP fixe inscrite dans la configuration est reprise, même pour une VM arrêtée.",
+    ],
+  },
+  {
+    version: "2.0.89",
+    date: "2026-12-11",
+    highlights: [
+      "Proxmox : une sauvegarde en échec ou un stockage qui passe en critique ouvre une alerte critique au lieu de garder l'ancien avertissement.",
+    ],
+  },
+  {
+    version: "2.0.88",
+    date: "2026-12-11",
+    highlights: [
+      "Proxmox : les sauvegardes sont lues dans les journaux des tâches, VM par VM, avec le message d'erreur en cas d'échec. Le rôle en lecture seule suffit.",
+      "Proxmox : la limite d'âge d'une sauvegarde suit le rythme du job (un job hebdomadaire laisse 8 jours).",
+      "Proxmox : formulaire de connexion réorganisé en sections alignées, guide du jeton repliable.",
+      "Proxmox : inventaire revu, colonnes alignées, états traduits, dates de sauvegarde relatives et VM hors job regroupées.",
+    ],
+  },
+  {
+    version: "2.0.87",
+    date: "2026-12-11",
+    highlights: [
+      "Nouvelle intégration Proxmox VE : connexion par jeton API en lecture seule, un ou plusieurs clusters, chacun rattaché à une entreprise.",
+      "Proxmox : les nœuds, VM et conteneurs deviennent des serveurs de l'entreprise (rattachés par nom aux serveurs existants), avec IP, mémoire et état de sauvegarde.",
+      "Proxmox : inventaire des nœuds, VM, stockages et jobs de sauvegarde, et synchronisation automatique toutes les 30 minutes.",
+      "Proxmox : alertes dans le centre de supervision pour un nœud hors ligne, un stockage trop plein et une sauvegarde en échec, trop ancienne ou jamais faite.",
+      "Alertes : nouvelle colonne Tendance avec la mini-courbe, et le message de la supervision en deuxième ligne au lieu du nom du service répété.",
+    ],
+  },
+  {
+    version: "2.0.86",
+    date: "2026-12-11",
+    highlights: [
+      "Alertes Checkmk : chaque ligne de la liste affiche une mini-courbe des 6 dernières heures de la mesure en cause, avec sa valeur actuelle et le seuil d'alerte.",
+      "Volet d'alerte : le graphique suit le type d'alerte, CPU pour une alerte CPU, mémoire pour une alerte mémoire, disque pour une alerte disque, en commençant par la mesure qui dépasse son seuil.",
+      "Volet d'alerte : la vue d'ensemble de l'hôte est retirée.",
+    ],
+  },
+  {
+    version: "2.0.85",
+    date: "2026-12-11",
+    highlights: [
+      "Volet d'alerte : les actions remontent juste sous le message de la supervision.",
+      "Volet d'alerte : nouvelle vue d'ensemble de l'hôte avec processeur, mémoire et chaque disque, leur valeur actuelle et leur courbe sur la période choisie.",
+      "Volet d'alerte : les compteurs du service Memory (active, cached…) s'affichent en Mo au lieu d'octets bruts.",
+    ],
+  },
+  {
+    version: "2.0.84",
+    date: "2026-12-11",
+    highlights: [
+      "Volet d'alerte : les 8 mesures les plus utiles d'abord (celles du graphique et celles avec un seuil), les autres derrière « Afficher les autres mesures ».",
+    ],
+  },
+  {
+    version: "2.0.83",
+    date: "2026-12-11",
+    highlights: [
+      "Centre de supervision : le volet d'une alerte Checkmk affiche maintenant l'évolution des mesures du service (1 h, 6 h, 24 h ou 7 jours) avec les seuils d'alerte et critique en pointillés.",
+      "Le même volet liste toutes les mesures actuelles avec leur jauge (mémoire, disque, CPU…), et les détails complets renvoyés par Checkmk.",
+    ],
+  },
+  {
+    version: "2.0.82",
+    date: "2026-12-11",
+    highlights: [
+      "Checkmk 2.5 : états des hôtes et services de nouveau remontés dans les fiches équipement. Cette version refuse le filtre de site, que Veritas retire désormais de toutes ses requêtes.",
+    ],
+  },
+  {
+    version: "2.0.81",
+    date: "2026-12-11",
+    highlights: [
+      "Checkmk : la synchronisation automatique des équipements fonctionne de nouveau. Ses appels internes n'étaient plus autorisés et chaque hôte finissait en échec.",
+      "Checkmk 2.5 : la lecture groupée des états fonctionne avec cette version, qui refuse le filtre de site. Veritas ne repasse plus hôte par hôte.",
+    ],
+  },
+  {
+    version: "2.0.80",
+    date: "2026-12-11",
+    highlights: [
+      "Administration › Licence : une seule carte claire (offre, client, agents, expiration, clé) avec « Revérifier » à portée de main, qui ne s'étire plus sur toute la largeur de l'écran.",
+    ],
+  },
+  {
+    version: "2.0.79",
+    date: "2026-12-11",
+    highlights: [
+      "Administration › Licence : page simplifiée. L'offre, le client, les agents, l'expiration et la clé en un coup d'œil ; « Changer de clé » et l'activation hors ligne deviennent de simples liens.",
     ],
   },
   {
     version: "2.0.78",
-    date: "2026-12-14",
+    date: "2026-12-11",
     highlights: [
-      "Centre de supervision : nouvelles alertes venant des intégrations, en plus de Checkmk, des agents RMM et des échéances.",
-      "Antivirus (Bitdefender) : menace détectée, agent ou signatures pas à jour, postes non protégés, politique non appliquée, licences dépassées.",
-      "Antispam (Mailinblack) : protection inactive, licences dépassées. Microsoft 365 : licences dépassées, administrateurs sans MFA, Secure Score bas.",
-      "Sauvegardes (HYCU, Checkmk) : alerte quand un job n'a pas sauvegardé depuis le nombre d'heures choisi ; la synchro des jobs est relancée toutes les heures.",
-      "UniFi : console, passerelle, switch ou borne hors ligne, relevé toutes les 30 minutes.",
-      "Administration › Règles d'alerte : nouveau bloc « Intégrations » avec un interrupteur et un réglage par type d'alerte. Des données trop anciennes ne déclenchent pas d'alerte, sauf l'alerte « Données pas à jour » si elle est activée.",
+      "Licence Pro : une nouvelle instance contacte directement le serveur de licences Veritas. Plus aucun secret à copier dans le .env : il suffit de saisir la clé.",
+      "Licence Pro : les réponses du serveur de licences sont signées (Ed25519) et vérifiées par Veritas ; une réponse non signée ou un fichier d'activation modifié est refusé.",
+      "Licence Pro : chaque licence couvre un nombre d'instances défini ; le message indique clairement quand la limite est atteinte ou quand l'instance est bloquée.",
+      "Assistant de démarrage et Administration › Licence : la vraie raison d'un refus d'activation s'affiche au lieu d'un code d'erreur.",
     ],
   },
   {
@@ -73,12 +580,6 @@ export const PATCH_NOTES = [
       "Checkmk : onglet « Temps réel » dédié au webhook, séparé de « Synchronisation », et textes raccourcis.",
       "Checkmk › Logs : vue Synchronisations ou Webhook ; un clic sur une ligne montre le détail (hôtes en échec avec leur erreur, résultat expliqué de chaque appel webhook).",
       "Centre de supervision : la popup d'une vraie alerte affiche bien l'entreprise.",
-    ],
-  },
-  {
-    version: "2.0.73",
-    date: "2026-12-07",
-    highlights: [
       "Paramètres des alertes : nouveaux sons livrés (Alert, Hammond, Marimba, Retro, UwU, Wizz MSN…), choisis pour chaque événement du centre de supervision.",
       "Les sons déposés dans le dossier des sons (MP3, WAV, OGG, M4A ou WebM) apparaissent automatiquement dans la liste, avec le nom du fichier.",
       "Les dix sons générés de la version précédente sont retirés ; un son introuvable joue le son par défaut.",

@@ -157,17 +157,6 @@
   width: 100%;
 }
 
-.healthHeader {
-  display: flex;
-  gap: 1.25rem;
-  flex-wrap: wrap;
-}
-
-.healthSummaryStats {
-  width: 100%;
-  max-width: 200px;
-}
-
 .healthScore {
   width: 80px;
   min-width: 80px;
@@ -213,15 +202,10 @@
   color: #6b7280;
 }
 
-.dark .healthScoreRing {
-  background: rgba(255, 255, 255, 0.03);
-}
-
 .dark .healthScoreValue {
   color: #f9fafb;
 }
 
-.dark .healthScoreUnit,
 .dark .healthScoreLabel {
   color: var(--msp-muted, #9ca3af);
 }
@@ -242,14 +226,6 @@
   justify-content: flex-start;
   width: 100%;
   padding: 0.25rem 2.5rem 0.25rem 0;
-}
-
-.serverTitleMain {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex: 1;
-  min-width: 0;
 }
 
 .serverName {
@@ -475,13 +451,6 @@
   flex-shrink: 0;
 }
 
-.compactStatLabel {
-  font-size: 0.6rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #9ca3af;
-}
-
 .compactStatCard > span:last-child {
   font-size: 0.85rem;
   font-weight: 600;
@@ -518,10 +487,6 @@
   color: #cbd5f5;
 }
 
-.dark .compactStatLabel {
-  color: var(--msp-muted, #94a3b8);
-}
-
 .dark .compactStatCard > span:last-child {
   color: var(--msp-muted, #94a3b8);
 }
@@ -534,36 +499,6 @@
   color: #fbbf24;
 }
 
-.serverSpecs {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  width: 100%;
-  margin-top: 0.25rem;
-}
-
-.serverSpecsRow {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  width: 100%;
-}
-
-.specItem {
-  display: inline-flex;
-  align-items: center;
-  font-size: 0.65rem;
-  color: #9ca3af;
-  white-space: nowrap;
-  text-transform: uppercase;
-  letter-spacing: 0.025em;
-}
-
-.dark .specItem {
-  color: var(--msp-muted, #94a3b8);
-}
-
 .specSeparator {
   display: inline-flex;
   align-items: center;
@@ -574,16 +509,6 @@
 
 .dark .specSeparator {
   color: var(--msp-muted, #94a3b8);
-}
-
-.serverRole {
-  display: flex;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  width: 100%;
-  justify-content: flex-start;
-  margin-top: 0.5rem;
 }
 
 .serverRolesInline {
@@ -657,18 +582,6 @@
   background: transparent;
 }
 
-.serviceStatHeader {
-  font-size: 0.65rem;
-  color: #9ca3af;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.dark .serviceStatHeader {
-  color: var(--msp-muted, #94a3b8);
-}
-
 .serviceStatValues {
   display: flex;
   flex-direction: row;
@@ -703,9 +616,6 @@
 }
 
 @media (max-width: 640px) {
-  .compactStatsGrid {
-    grid-template-columns: repeat(1, minmax(0, 1fr));
-  }
   .modulesSummaryList {
     grid-template-columns: repeat(1, minmax(0, 1fr));
   }

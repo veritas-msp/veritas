@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import {
   LineChart,
@@ -16,6 +16,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import styles from "../TenantDetailPage.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import { UiKitKpiStrip } from "../../UiKit";
 export default function ExchangeTab({ exchangeData, theme, embedded = false }) {
   const [emailActivityViewMode, setEmailActivityViewMode] = useState("day");
@@ -610,7 +611,13 @@ export default function ExchangeTab({ exchangeData, theme, embedded = false }) {
                   marginLeft: "auto",
                 }}
               >
+                <UiKitSlidingIndicator
+                  variant="none"
+                  selector='[aria-pressed="true"]'
+                  className={styles.emailViewIndicator}
+                />
                 <button
+                  aria-pressed={emailActivityViewMode === "day"}
                   onClick={() => setEmailActivityViewMode("day")}
                   style={{
                     padding: "0.375rem 0.75rem",
@@ -629,6 +636,7 @@ export default function ExchangeTab({ exchangeData, theme, embedded = false }) {
                   By day
                 </button>
                 <button
+                  aria-pressed={emailActivityViewMode === "week"}
                   onClick={() => setEmailActivityViewMode("week")}
                   style={{
                     padding: "0.375rem 0.75rem",

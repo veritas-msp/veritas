@@ -1288,3 +1288,241 @@
   margin: 0;
   font-size: 0.95rem;
 }
+
+/* ── Mises en page globales (Administration → Personnalisation de la connexion) ── */
+
+/* Volet de présentation à droite, formulaire à gauche. */
+.layoutSplitRight {
+  flex-direction: row-reverse;
+}
+
+/* Centré : le volet devient le fond de page, le formulaire est seul au centre.
+   Plein écran : même fond, textes du volet conservés, formulaire flottant à droite. */
+.layoutCentered,
+.layoutOverlay {
+  position: relative;
+}
+
+.layoutCentered > .left,
+.layoutOverlay > .left {
+  position: absolute;
+  inset: 0;
+  flex: none;
+  z-index: 0;
+}
+
+.layoutCentered > .right,
+.layoutOverlay > .right {
+  position: relative;
+  z-index: 1;
+}
+
+.layoutCentered > .right,
+.layoutOverlay > .right {
+  flex: 1;
+  background: transparent;
+}
+
+.layoutCentered > .right::before,
+.layoutCentered > .right::after,
+.layoutOverlay > .right::before,
+.layoutOverlay > .right::after {
+  display: none;
+}
+
+.layoutCentered .leftHeadline,
+.layoutCentered .leftSub,
+.layoutCentered .leftFeatures,
+.layoutCentered .loginHtmlBlock {
+  display: none;
+}
+
+.layoutCentered .card,
+.layoutOverlay .card {
+  box-shadow: 0 24px 60px rgba(5, 14, 28, 0.35);
+}
+
+.layoutOverlay > .right {
+  justify-content: flex-end;
+  padding-right: clamp(24px, 7vw, 120px);
+}
+
+.layoutOverlay .leftTop,
+.layoutOverlay .leftBottom {
+  max-width: min(520px, 45vw);
+}
+
+@media (max-width: 720px) {
+  .layoutSplitRight {
+    flex-direction: column;
+  }
+
+  .layoutOverlay > .right {
+    justify-content: center;
+    padding-right: 16px;
+  }
+
+  .layoutCentered > .right,
+  .layoutOverlay > .right {
+    padding-top: 88px;
+  }
+}
+
+/* Moitié-moitié : volet et formulaire à parts égales. */
+.layoutSplitHalf > .left {
+  flex: 0 0 50%;
+  padding-left: clamp(40px, 6vw, 96px);
+  padding-right: clamp(40px, 6vw, 96px);
+}
+
+/* Verre : fond plein écran, carte translucide au centre. */
+.layoutGlass {
+  position: relative;
+}
+
+.layoutGlass > .left {
+  position: absolute;
+  inset: 0;
+  flex: none;
+  z-index: 0;
+}
+
+.layoutGlass > .right {
+  position: relative;
+  z-index: 1;
+}
+
+.layoutGlass > .right {
+  flex: 1;
+  background: transparent;
+}
+
+.layoutGlass > .right::before,
+.layoutGlass > .right::after {
+  display: none;
+}
+
+.layoutGlass .leftHeadline,
+.layoutGlass .leftSub,
+.layoutGlass .leftFeatures,
+.layoutGlass .loginHtmlBlock {
+  display: none;
+}
+
+.layoutGlass .card {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: 0 24px 60px rgba(5, 14, 28, 0.3);
+}
+
+/* Bandeau : volet en en-tête, carte qui chevauche le bandeau. */
+.layoutTopBand {
+  flex-direction: column;
+}
+
+.layoutTopBand > .left {
+  flex: 0 0 auto;
+  min-height: 300px;
+  padding: 40px clamp(24px, 6vw, 96px) 140px;
+}
+
+.layoutTopBand .leftFeatures,
+.layoutTopBand .leftFooterMeta {
+  display: none;
+}
+
+.layoutTopBand > .right {
+  align-items: flex-start;
+  padding-top: 0;
+  overflow: visible;
+  z-index: 1;
+}
+
+.layoutTopBand > .right::before,
+.layoutTopBand > .right::after {
+  display: none;
+}
+
+.layoutTopBand .card {
+  margin-top: -120px;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 20px 50px rgba(5, 14, 28, 0.18);
+}
+
+/* Minimal : page claire, logo au-dessus du formulaire, pas de volet. */
+.layoutMinimal > .left {
+  display: none;
+}
+
+.layoutMinimal > .right {
+  flex-direction: column;
+  gap: 22px;
+}
+
+.layoutMinimal > .right::before,
+.layoutMinimal > .right::after {
+  display: none;
+}
+
+.minimalBrand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.minimalBrandLogo {
+  max-height: 44px;
+  max-width: 200px;
+  object-fit: contain;
+}
+
+.minimalBrandName {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #0f1c2e;
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 720px) {
+  .layoutSplitHalf > .left {
+    flex: none;
+    padding: 20px;
+  }
+
+  .layoutGlass > .right {
+    padding-top: 88px;
+  }
+
+  .layoutTopBand > .left {
+    min-height: 0;
+    padding: 20px 20px 90px;
+  }
+
+  .layoutTopBand .card {
+    margin-top: -70px;
+  }
+}
+
+/* Inscription au portail : deux champs côte à côte. */
+.signupRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.signupHint {
+  margin: -4px 0 0;
+  font-size: 0.78rem;
+  color: #5a6b80;
+}
+
+@media (max-width: 720px) {
+  .signupRow {
+    grid-template-columns: 1fr;
+  }
+}

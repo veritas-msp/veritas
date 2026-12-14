@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
-import { fetchActiveUsers } from "../../api/users";
-import { fetchClientsList, fetchContactsList } from "../../api/clients";
-import { normalizeClientSites, getSiteDisplayName, getSiteId } from "../../utils/clientSites";
+import { fetchActiveUsers } from "../../api/platform/users";
+import { fetchClientsList, fetchContactsList } from "../../api/clients/clients";
 import {
-  DEFAULT_SCOPE_FILTER,
-  normalizeScopeFilter,
-  parseScopeFilter,
-} from "./dashboardScopeUtils";
+  normalizeClientSites,
+  getSiteDisplayName,
+  getSiteId,
+} from "../../utils/clients/clientSites";
+import { DEFAULT_SCOPE_FILTER, parseScopeFilter } from "./dashboardScopeUtils";
 import styles from "./DashboardScopeFilter.module.css";
 function getUserLabel(user) {
   return (
@@ -279,29 +279,4 @@ export default function DashboardScopeFilter({
       ) : null}
     </div>
   );
-}
-export function getScopeFilterSummary(
-  scopeFilter,
-  copy,
-  { agents = [], clients = [], contacts = [] } = {},
-) {
-  const normalized = normalizeScopeFilter(scopeFilter);
-  if (normalized.type === "all") return null;
-  if (normalized.type === "agent") {
-    const match = agents.find((row) => String(row.id) === String(normalized.agentId));
-    const label = match ? getUserLabel(match) : normalized.agentId;
-    return copy.activeAgent.replace("{name}", label);
-  }
-  if (normalized.type === "client") {
-    const match = clients.find((row) => String(row.id) === String(normalized.clientId));
-    const label = match ? getClientLabel(match) : normalized.clientId;
-    const site = normalized.siteId
-      ? getClientSiteOptions(match).find((opt) => String(opt.value) === String(normalized.siteId))
-      : null;
-    const base = copy.activeClient.replace("{name}", label);
-    return site?.label ? `${base} · ${site.label}` : base;
-  }
-  const match = contacts.find((row) => String(row.id) === String(normalized.contactId));
-  const label = match ? getContactLabel(match) : normalized.contactId;
-  return copy.activeContact.replace("{name}", label);
 }

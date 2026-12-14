@@ -7,12 +7,13 @@ import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import {
   groupNotificationsByPriority,
   groupArchivedNotifications,
-} from "../../utils/notificationGroups";
+} from "../../utils/notifications/notificationGroups";
 import { getNotificationBellCopy, formatNotificationRelativeTime } from "./notificationBellI18n";
 import { interpolate } from "../../i18n/translate";
-import { fetchTicket } from "../../api/tickets";
-import { isSalesTicket } from "../../utils/salesTicketUtils";
+import { fetchTicket } from "../../api/tickets/tickets";
+import { isSalesTicket } from "../../utils/tickets/salesTicketUtils";
 import styles from "./NotificationBell.module.css";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 import { SIDEBAR_FLYOUT_GAP_PX } from "../../utils/sidebarFlyoutPosition";
 function NotificationItem({
   item,
@@ -204,6 +205,11 @@ export default function NotificationBell({
       await markRead(notification.id);
     }
     setOpen(false);
+    // Alerte d'un client prioritaire : direction le centre de supervision.
+    if (notification?.type === "supervision_priority_alert" && onNavigate) {
+      onNavigate("Hardware", {});
+      return;
+    }
     if (notification?.ticketId && onNavigate) {
       let family = String(notification.payload?.ticketFamily || "").toLowerCase();
       let ticketNumber =
@@ -312,6 +318,11 @@ export default function NotificationBell({
               <div className={styles.dropdownHeaderTop}>
                 <span className={styles.dropdownTitle}>{copy.title}</span>
                 <div className={styles.viewToggle} role="group" aria-label={copy.filterAria}>
+                  <UiKitSlidingIndicator
+                    selector='[aria-pressed="true"]'
+                    variant="none"
+                    className={styles.viewToggleIndicator}
+                  />
                   <button
                     type="button"
                     className={`${styles.viewToggleBtn} ${!showArchived ? styles.viewToggleBtnActive : ""}`.trim()}

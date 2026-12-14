@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTheme } from "../../../hooks/useTheme";
 import SortIcon from "../../Misc/SortableHeader/SortIcon";
 import { cycleSortState } from "../../Misc/SortableHeader/cycleSortState";

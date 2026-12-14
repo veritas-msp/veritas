@@ -1,0 +1,831 @@
+.root {
+  --overview-card-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+  flex: 1 1 auto;
+  min-height: min-content;
+  height: auto;
+  padding: 0.85rem 1rem 1.15rem;
+  box-sizing: border-box;
+  overflow: visible;
+  background: transparent;
+}
+
+.paneSwitch {
+  display: inline-flex;
+  align-self: flex-start;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  padding: 0.22rem;
+  border-radius: var(--msp-radius, 16px);
+  background: var(--msp-surface, #fff);
+  border: 1px solid var(--msp-border, #d0dae8);
+  box-shadow:
+    0 1px 2px rgba(15, 28, 46, 0.06),
+    0 8px 24px rgba(15, 28, 46, 0.08);
+  flex: 0 0 auto;
+}
+
+.paneSwitchBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.85rem;
+  border: none;
+  border-radius: var(--msp-radius-sm, 10px);
+  background: transparent;
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--msp-muted, #64748b);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.paneSwitchBtn:hover {
+  background: var(--msp-surface-2, #f4f7fb);
+  color: var(--msp-text, #0f172a);
+}
+
+.paneSwitchBtnActive {
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
+}
+
+.paneSwitchBtnActive:hover {
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
+}
+
+/* Aplat d'accent glissant (UiKitSlidingIndicator) : même rendu que .paneSwitchBtnActive.
+   Le texte change de couleur au rythme de la pastille. */
+.paneSwitchIndicator {
+  background: var(--msp-accent-fill, var(--msp-accent));
+}
+
+.paneSwitch[data-slide-ready] .paneSwitchBtn {
+  transition:
+    background 0.15s,
+    color var(--msp-duration, 240ms) var(--msp-ease, ease-out);
+}
+
+.paneGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.metricsRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  min-width: 0;
+  flex: 0 0 auto;
+}
+
+.columnFill > .paneGridFill {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+.metricsRow > .card {
+  min-height: 0;
+  height: auto;
+}
+
+.metricCardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-width: 0;
+  height: 100%;
+}
+
+.metricFacts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.metricFacts li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.45rem;
+  align-items: baseline;
+  font-size: 0.72rem;
+  min-width: 0;
+}
+
+.metricFacts li span {
+  color: var(--msp-muted, #64748b);
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.metricFacts li strong {
+  font-weight: 650;
+  color: var(--msp-text, #0f172a);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.ringBlockCompact {
+  gap: 0.25rem;
+}
+
+.ringWrapCompact {
+  max-width: 112px;
+}
+
+.ramSlotsBoard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  padding-top: 0.15rem;
+  border-top: 1px solid var(--msp-border-light, #e2e8f0);
+}
+
+.ramSlotsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.ramSlot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 1.55rem;
+  padding: 0.18rem 0.45rem;
+  border-radius: 999px;
+  border: none;
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 14%, transparent);
+}
+
+.ramSlotFilled {
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 16%, transparent);
+}
+
+.ramSlotEmpty {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--msp-border, #cbd5e1);
+  opacity: 0.9;
+}
+
+.ramSlotIndex {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--msp-muted, #64748b);
+  text-transform: uppercase;
+}
+
+.ramSlotCap {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--msp-text, #0f172a);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.ramSlotsMeta {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--msp-muted, #64748b);
+}
+
+.netStatMuted {
+  font-weight: 550;
+  color: var(--msp-muted, #64748b);
+  font-size: 0.8rem;
+}
+
+.netIfList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.netIfList li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.45rem;
+  align-items: center;
+  font-size: 0.72rem;
+  min-width: 0;
+}
+
+.netIfName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--msp-text, #0f172a);
+  font-weight: 550;
+}
+
+@media (max-width: 1280px) {
+  .metricsRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .metricsRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fichePane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-width: 0;
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.fichePane > :global([class*="panelBare"]),
+.fichePane > :global([class*="panel"]) {
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.supervisionGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.columnFill {
+  flex: 0 0 auto;
+  min-height: 0;
+  height: auto;
+  overflow: visible;
+  gap: 0.85rem;
+}
+
+.paneGridFill {
+  flex: 0 0 auto;
+  min-height: 0;
+  height: auto;
+  align-content: start;
+  grid-auto-rows: auto;
+}
+
+.paneGridFill > .card {
+  min-height: 0;
+  height: auto;
+}
+
+.columnGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  min-width: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--msp-border-light, #e2e8f0);
+  border-radius: var(--overview-card-radius, 14px);
+  background: var(--msp-surface, #fff);
+  box-shadow: 0 1px 2px rgba(15, 28, 46, 0.04);
+  overflow: hidden;
+}
+
+.spanFull {
+  grid-column: 1 / -1;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.9rem 1.1rem;
+  border-bottom: 1px solid var(--msp-border-light, #e2e8f0);
+  background: var(--msp-surface);
+  flex-shrink: 0;
+}
+
+.cardTitle {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--msp-muted, #64748b);
+  min-width: 0;
+}
+
+.cardTitleIcon {
+  font-size: 1rem;
+  color: var(--msp-accent, #2b5fab);
+  opacity: 0.9;
+  flex-shrink: 0;
+}
+
+.cardBody {
+  flex: 1 1 auto;
+  padding: 0.85rem 1.1rem 1.1rem;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  overflow: visible;
+}
+
+.cardBody > :global([class*="emptyState"]) {
+  flex: 1 1 0;
+  align-self: stretch;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.chartWrap {
+  width: 100%;
+  min-height: 200px;
+  flex: 1;
+}
+
+.chartWrapSm {
+  min-height: 160px;
+}
+
+.donutLayout {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(110px, 0.9fr);
+  gap: 0.75rem 1rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.donutWrap {
+  position: relative;
+  width: 100%;
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.donutCenter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+  gap: 0.1rem;
+  padding: 0 1rem;
+}
+
+.donutCenter strong {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--msp-text, #0f172a);
+  line-height: 1.05;
+}
+
+.donutCenter span {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--msp-muted, #64748b);
+}
+
+.ringBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  text-align: center;
+}
+
+.ringWrap {
+  position: relative;
+  width: 100%;
+  max-width: 140px;
+  aspect-ratio: 1;
+}
+
+.ringLabel {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--msp-muted, #64748b);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ringSub {
+  font-size: 0.72rem;
+  font-weight: 550;
+  color: var(--msp-muted-light, #64748b);
+}
+
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.legend li {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.78rem;
+}
+
+.legendDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legendLabel {
+  color: var(--msp-muted, #64748b);
+  font-weight: 550;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.legendValue {
+  font-weight: 700;
+  color: var(--msp-text, #0f172a);
+  font-variant-numeric: tabular-nums;
+}
+
+.driveLegend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.driveLegend li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.driveLegendTop {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  gap: 0.45rem;
+  align-items: center;
+  font-size: 0.78rem;
+}
+
+.driveBar {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--msp-surface-3, #e8eef5);
+  overflow: hidden;
+}
+
+.driveBarFill {
+  height: 100%;
+  border-radius: inherit;
+}
+
+.tableWrap {
+  overflow: auto;
+  min-width: 0;
+  max-height: 220px;
+}
+
+.paneGridFill .tableWrap {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: none;
+}
+
+.paneGridFill .donutLayout {
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.paneGridFill .donutWrap {
+  min-height: 0;
+  height: 100%;
+}
+
+.paneGridFill .chartWrap,
+.paneGridFill .chartWrapSm {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.table th {
+  text-align: left;
+  padding: 0.4rem 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--msp-muted-light, #64748b);
+  border-bottom: 1px solid var(--msp-border-light, #e2e8f0);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 0.48rem 0.35rem;
+  border-bottom: 1px solid var(--msp-border-light, #e8eef5);
+  color: var(--msp-text, #0f172a);
+  vertical-align: middle;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+.typeDot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 0.35rem;
+  vertical-align: middle;
+}
+
+.actorCell {
+  color: var(--msp-muted, #64748b);
+  font-weight: 500;
+  white-space: nowrap;
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.statusUp {
+  background: rgba(34, 197, 94, 0.14);
+  color: #15803d;
+}
+
+.statusDown {
+  background: rgba(239, 68, 68, 0.12);
+  color: #dc2626;
+}
+
+.statusWarn {
+  background: rgba(245, 158, 11, 0.14);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 30%, var(--msp-text)));
+}
+
+.statusInfo {
+  background: rgba(59, 130, 246, 0.12);
+  color: light-dark(#2563eb, color-mix(in srgb, #2563eb 30%, var(--msp-text)));
+}
+
+.processList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.processItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.35rem 0.65rem;
+  align-items: center;
+}
+
+.processName {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--msp-text, #0f172a);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.processPct {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--msp-muted, #64748b);
+  font-variant-numeric: tabular-nums;
+}
+
+.processBar {
+  grid-column: 1 / -1;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--msp-surface-3, #e8eef5);
+  overflow: hidden;
+}
+
+.processBarFill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--msp-accent-fill, var(--msp-accent));
+}
+
+.empty {
+  margin: 0;
+  padding: 1.25rem 0.5rem;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 550;
+  color: var(--msp-muted, #64748b);
+}
+
+.availHero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.availValue {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--msp-text, #0f172a);
+  line-height: 1;
+}
+
+.availHint {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--msp-muted, #64748b);
+}
+
+.deltaUp {
+  color: #16a34a;
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+.deltaDown {
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+@media (max-width: 1200px) {
+  .spanFull {
+    grid-column: span 12;
+  }
+
+  .columnGrid,
+  .paneGrid,
+  .supervisionGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1200px) {
+  .columnGrid,
+  .paneGrid,
+  .supervisionGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .spanFull {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .donutLayout,
+  .columnGrid,
+  .paneGrid,
+  .supervisionGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+:global(html.dark) .card,
+:global(body.dark) .card {
+  background: var(--msp-surface, #1a2540);
+  border-color: var(--msp-border, #2a3a55);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+
+:global(html.dark) .cardHead,
+:global(body.dark) .cardHead {
+  background: var(--msp-surface, #1a2540);
+  border-bottom-color: var(--msp-border, #2a3a55);
+}
+
+:global(html.dark) .ramSlotsBoard,
+:global(body.dark) .ramSlotsBoard,
+:global(html.dark) .table th,
+:global(body.dark) .table th,
+:global(html.dark) .table td,
+:global(body.dark) .table td {
+  border-color: var(--msp-border, #2a3a55);
+}
+
+:global(html.dark) .ramSlotEmpty,
+:global(body.dark) .ramSlotEmpty {
+  box-shadow: inset 0 0 0 1px var(--msp-border, #3d5478);
+}
+
+:global(html.dark) .driveBar,
+:global(body.dark) .driveBar,
+:global(html.dark) .processBar,
+:global(body.dark) .processBar {
+  background: color-mix(in srgb, var(--msp-surface, #1a2540) 70%, var(--msp-surface, #0b1220));
+}
+
+:global(html.dark) .statusUp,
+:global(body.dark) .statusUp {
+  background: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+}
+
+:global(html.dark) .statusDown,
+:global(body.dark) .statusDown {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+}
+
+:global(html.dark) .paneSwitch,
+:global(body.dark) .paneSwitch {
+  background: var(--msp-surface, #1a2540);
+  border-color: var(--msp-border, #2a3a55);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+:global(html.dark) .paneSwitchBtn:hover,
+:global(body.dark) .paneSwitchBtn:hover {
+  background: color-mix(in srgb, var(--msp-surface, #1a2540) 82%, var(--msp-surface, #0b1220));
+}

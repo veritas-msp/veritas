@@ -1,0 +1,976 @@
+/*
+ * Assistant de création / cadrage des campagnes MFA.
+ * Uniquement des tokens var(--msp-*) : le thème sombre suit theme.css.
+ */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: color-mix(in srgb, #0a1422 32%, transparent);
+  animation: wizardFade var(--msp-duration) var(--msp-ease);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(980px, 100%);
+  height: min(760px, calc(100vh - 2.5rem));
+  background: var(--msp-surface);
+  color: var(--msp-text);
+  border: 1px solid var(--msp-border-light);
+  border-radius: var(--msp-radius-md, 14px);
+  box-shadow: var(--msp-shadow-lg);
+  font-family: var(--msp-font);
+  overflow: hidden;
+  animation: wizardRise var(--msp-duration) var(--msp-ease);
+}
+
+@keyframes wizardFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes wizardRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- En-tête ---------- */
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid var(--msp-border-light);
+}
+
+.headerIcon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 11px;
+  background: var(--msp-accent-soft);
+  color: var(--msp-accent);
+  font-size: 1.3rem;
+}
+
+.headerText {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.subtitle {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  color: var(--msp-muted);
+}
+
+.closeButton {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--msp-muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.closeButton:hover:not(:disabled) {
+  background: var(--msp-surface-2);
+  color: var(--msp-text);
+}
+
+.closeButton:focus-visible {
+  outline: 2px solid var(--msp-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Corps : étapes + contenu ---------- */
+
+.main {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.stepper {
+  padding: 0.9rem 0.7rem;
+  border-right: 1px solid var(--msp-border-light);
+  background: var(--msp-surface-2);
+  overflow-y: auto;
+}
+
+.stepper ol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepButton {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.5rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--msp-text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: background var(--msp-duration-fast) var(--msp-ease);
+}
+
+.stepButton:hover:not(:disabled) {
+  background: var(--msp-surface);
+}
+
+.stepButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.stepButton:focus-visible {
+  outline: 2px solid var(--msp-accent);
+  outline-offset: 1px;
+}
+
+.stepButtonCurrent {
+  background: var(--msp-surface);
+  border-color: var(--msp-border-light);
+  box-shadow: var(--msp-shadow-sm);
+}
+
+/* Carte de l'étape courante (UiKitSlidingIndicator) : glisse d'une étape à l'autre. */
+.stepIndicator {
+  background: var(--msp-surface);
+  border: 1px solid var(--msp-border-light);
+  box-shadow: var(--msp-shadow-sm);
+}
+
+.stepBullet {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 50%;
+  background: var(--msp-surface-3);
+  color: var(--msp-muted);
+  font-size: 1rem;
+}
+
+.stepButtonCurrent .stepBullet {
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
+}
+
+.stepButtonDone .stepBullet {
+  background: var(--msp-success-soft);
+  color: var(--msp-success);
+}
+
+.stepText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stepLabel {
+  font-size: 0.82rem;
+  font-weight: 620;
+}
+
+.stepHint {
+  font-size: 0.72rem;
+  color: var(--msp-muted);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-height: 0;
+  padding: 1.1rem 1.35rem 1.4rem;
+  overflow-y: auto;
+}
+
+.stepHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.stepCounter {
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--msp-muted);
+}
+
+.stepTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  outline: none;
+}
+
+.stepBody {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.lead {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--msp-muted);
+}
+
+.row2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--msp-border-light);
+  border-radius: var(--msp-radius);
+  min-width: 0;
+}
+
+.legend {
+  padding: 0 0.35rem;
+  font-size: 0.84rem;
+  font-weight: 680;
+}
+
+.fieldsetHint {
+  margin: -0.35rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--msp-muted);
+}
+
+.inlineNote {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--msp-muted);
+}
+
+.inlineNote svg {
+  flex: 0 0 auto;
+}
+
+.inlineNoteWarn {
+  color: var(--msp-warn);
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.74rem;
+  color: var(--msp-muted);
+}
+
+.linkButton {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--msp-accent);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.linkButton:hover {
+  text-decoration: underline;
+}
+
+.linkButton:focus-visible {
+  outline: 2px solid var(--msp-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.select {
+  appearance: auto;
+}
+
+.spin {
+  animation: wizardSpin 0.9s linear infinite;
+}
+
+@keyframes wizardSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Client ---------- */
+
+.combo {
+  position: relative;
+}
+
+.comboList {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 260px;
+  margin: 0;
+  padding: 0.3rem;
+  list-style: none;
+  overflow-y: auto;
+  background: var(--msp-surface);
+  border: 1px solid var(--msp-border);
+  border-radius: 10px;
+  box-shadow: var(--msp-shadow);
+}
+
+.comboOption {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 7px;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.comboOption svg {
+  color: var(--msp-muted);
+}
+
+.comboOptionActive {
+  background: var(--msp-accent-soft);
+}
+
+.comboEmpty {
+  padding: 0.55rem;
+  font-size: 0.8rem;
+  color: var(--msp-muted);
+}
+
+.pickedClient {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--msp-border-light);
+  border-radius: 10px;
+  background: var(--msp-surface-2);
+  font-size: 0.86rem;
+}
+
+.pickedClient strong {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pickedIcon {
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 8px;
+  background: var(--msp-accent-soft);
+  color: var(--msp-accent);
+}
+
+/* ---------- Tenant ---------- */
+
+.tenantList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.tenantCard {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--msp-border);
+  border-radius: 10px;
+  background: var(--msp-surface);
+  color: var(--msp-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tenantCard:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--msp-accent) 45%, var(--msp-border));
+}
+
+.tenantCard:disabled {
+  cursor: default;
+}
+
+.tenantCard:focus-visible {
+  outline: 2px solid var(--msp-accent);
+  outline-offset: 1px;
+}
+
+.tenantCardSelected {
+  border-color: var(--msp-accent);
+  background: var(--msp-accent-soft);
+}
+
+.tenantIcon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  background: var(--msp-surface-2);
+  color: var(--msp-accent);
+  font-size: 1.1rem;
+}
+
+.tenantText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0.84rem;
+}
+
+.tenantCheck {
+  color: var(--msp-accent);
+  font-size: 1.15rem;
+}
+
+/* ---------- Objectifs ---------- */
+
+.rateField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.rateHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.rateInputWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.rateInput {
+  width: 4.6rem;
+  text-align: right;
+}
+
+.rateUnit {
+  font-size: 0.82rem;
+  color: var(--msp-muted);
+}
+
+.rateSlider {
+  width: 100%;
+  accent-color: var(--msp-accent);
+}
+
+/* ---------- Interrupteurs ---------- */
+
+.toggleList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.toggle {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--msp-border-light);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.toggle:hover {
+  background: var(--msp-surface-2);
+}
+
+.toggleDisabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.toggleInput {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.toggleTrack {
+  position: relative;
+  flex: 0 0 auto;
+  width: 2.3rem;
+  height: 1.3rem;
+  margin-top: 0.05rem;
+  border-radius: 999px;
+  background: var(--msp-surface-3);
+  border: 1px solid var(--msp-border);
+  transition: background var(--msp-duration-fast) var(--msp-ease);
+}
+
+.toggleThumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1.3rem - 6px);
+  height: calc(1.3rem - 6px);
+  border-radius: 50%;
+  background: var(--msp-surface);
+  box-shadow: var(--msp-shadow-sm);
+  transition: transform var(--msp-duration-fast) var(--msp-ease);
+}
+
+.toggleInput:checked + .toggleTrack {
+  background: var(--msp-accent);
+  border-color: var(--msp-accent);
+}
+
+.toggleInput:checked + .toggleTrack .toggleThumb {
+  transform: translateX(1rem);
+}
+
+.toggleInput:focus-visible + .toggleTrack {
+  outline: 2px solid var(--msp-accent);
+  outline-offset: 2px;
+}
+
+.toggleText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.toggleLabel {
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.toggleHint {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--msp-muted);
+}
+
+/* ---------- Mode d'application ---------- */
+
+.modeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.modeCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.75rem 0.8rem;
+  border: 1px solid var(--msp-border);
+  border-radius: 12px;
+  background: var(--msp-surface);
+  color: var(--msp-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--msp-duration-fast) var(--msp-ease),
+    background var(--msp-duration-fast) var(--msp-ease);
+}
+
+.modeCard:hover {
+  border-color: color-mix(in srgb, var(--msp-accent) 45%, var(--msp-border));
+}
+
+.modeCard:focus-visible {
+  outline: 2px solid var(--msp-accent);
+  outline-offset: 1px;
+}
+
+.modeCardSelected {
+  border-color: var(--msp-accent);
+  background: var(--msp-accent-soft);
+}
+
+.modeHead {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+}
+
+.modeIcon {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 8px;
+  background: var(--msp-surface-2);
+  color: var(--msp-accent);
+  font-size: 1rem;
+}
+
+.modeText {
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--msp-muted);
+}
+
+.tag {
+  margin-left: auto;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--msp-success-soft);
+  color: var(--msp-success);
+  font-size: 0.66rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ---------- Force ---------- */
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 10px;
+  background: var(--msp-surface-2);
+  border: 1px solid var(--msp-border-light);
+  align-self: flex-start;
+}
+
+.segment {
+  padding: 0.4rem 0.75rem;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--msp-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.segment:hover {
+  color: var(--msp-text);
+}
+
+.segment:focus-visible {
+  outline: 2px solid var(--msp-accent);
+  outline-offset: 1px;
+}
+
+.segmentSelected {
+  background: var(--msp-surface);
+  color: var(--msp-text);
+  box-shadow: var(--msp-shadow-sm);
+}
+
+/* ---------- Méthodes ---------- */
+
+.methodGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.methodCard {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--msp-border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.methodCard:hover {
+  border-color: color-mix(in srgb, var(--msp-accent) 45%, var(--msp-border));
+}
+
+.methodCardChecked {
+  border-color: var(--msp-accent);
+  background: var(--msp-accent-soft);
+}
+
+.methodCheckbox {
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--msp-accent);
+}
+
+.methodIcon {
+  display: grid;
+  place-items: center;
+  color: var(--msp-accent);
+  font-size: 1.05rem;
+}
+
+.methodLabel {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.levelTag {
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.levelTag_phishingResistant {
+  background: var(--msp-success-soft);
+  color: var(--msp-success);
+}
+
+.levelTag_app {
+  background: var(--msp-accent-soft);
+  color: var(--msp-accent);
+}
+
+.levelTag_phone {
+  background: var(--msp-warn-soft);
+  color: var(--msp-warn);
+}
+
+.unitField {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  color: var(--msp-muted);
+}
+
+.graceInput {
+  width: 5.5rem;
+}
+
+/* ---------- Encadré ---------- */
+
+.calloutInfo {
+  display: flex;
+  gap: 0.7rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 25%, var(--msp-border-light));
+  background: var(--msp-accent-soft);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.calloutInfo > svg {
+  flex: 0 0 auto;
+  margin-top: 0.1rem;
+  color: var(--msp-accent);
+  font-size: 1.2rem;
+}
+
+.calloutInfo p {
+  margin: 0.2rem 0 0;
+  color: var(--msp-text);
+}
+
+.calloutMeta {
+  font-weight: 650;
+}
+
+/* ---------- Récapitulatif ---------- */
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.summaryBlock {
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--msp-border-light);
+  border-radius: 12px;
+  background: var(--msp-surface-2);
+  min-width: 0;
+}
+
+.summaryHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.summaryTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.84rem;
+  font-weight: 680;
+}
+
+.summaryTitle svg {
+  color: var(--msp-accent);
+}
+
+.summaryList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.summaryItem {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+  gap: 0.6rem;
+  font-size: 0.78rem;
+}
+
+.summaryItem dt {
+  color: var(--msp-muted);
+}
+
+.summaryItem dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Pied ---------- */
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.15rem;
+  border-top: 1px solid var(--msp-border-light);
+  background: var(--msp-surface);
+}
+
+.footerSpacer {
+  flex: 1 1 auto;
+}
+
+@media (max-width: 760px) {
+  .overlay {
+    padding: 0;
+  }
+
+  .dialog {
+    height: 100%;
+    border-radius: 0;
+  }
+
+  .main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .stepper {
+    border-right: none;
+    border-bottom: 1px solid var(--msp-border-light);
+    padding: 0.5rem;
+    overflow-x: auto;
+  }
+
+  .stepper ol {
+    flex-direction: row;
+  }
+
+  .stepHint,
+  .stepLabel {
+    display: none;
+  }
+
+  .stepButtonCurrent .stepLabel {
+    display: inline;
+  }
+
+  .row2,
+  .modeGrid,
+  .methodGrid,
+  .summaryGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .dialog,
+  .spin,
+  .toggleThumb,
+  .toggleTrack {
+    animation: none;
+    transition: none;
+  }
+}

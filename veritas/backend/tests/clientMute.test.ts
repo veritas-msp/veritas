@@ -5,14 +5,14 @@ vi.mock("../database/db.js", () => ({ pool: { query: (...args: unknown[]) => que
 
 const sync = vi.fn(async (..._args: unknown[]) => ({}));
 const scan = vi.fn(async (..._args: unknown[]) => ({}));
-vi.mock("../services/checkmkFleetSync.js", () => ({
+vi.mock("../services/integrations/checkmkFleetSync.js", () => ({
   listMappedCheckmkTargets: async () => [
     { equipmentId: "eq-1", clientId: 7, family: "servers", hostName: "srv-a", site: "s" },
     { equipmentId: "eq-2", clientId: 8, family: "servers", hostName: "srv-b", site: "s" },
     { equipmentId: "eq-3", clientId: 7, family: "switch", hostName: "sw-a", site: "s" },
   ],
 }));
-vi.mock("../services/equipmentMonitoringAlertScan.js", () => ({
+vi.mock("../services/supervision/equipmentMonitoringAlertScan.js", () => ({
   runEquipmentMonitoringAlertScan: (...args: unknown[]) => scan(...args),
 }));
 vi.mock("../routes/integrations/checkmk/equipmentMonitoringSync.js", () => ({
@@ -20,8 +20,9 @@ vi.mock("../routes/integrations/checkmk/equipmentMonitoringSync.js", () => ({
   runEquipmentMonitoringSync: (...args: unknown[]) => sync(...args),
 }));
 
-const { listMutedClients } = await import("../utils/clientMonitoringAlerts.js");
-const { refreshClientMonitoring } = await import("../services/clientMonitoringRefresh.js");
+const { listMutedClients } = await import("../utils/supervision/clientMonitoringAlerts.js");
+const { refreshClientMonitoring } =
+  await import("../services/supervision/clientMonitoringRefresh.js");
 
 describe("Company mute", () => {
   beforeEach(() => {

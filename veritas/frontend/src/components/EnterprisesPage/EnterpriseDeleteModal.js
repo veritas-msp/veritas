@@ -2,7 +2,7 @@ import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
-import { getEnterpriseConfigModalsCopy } from "./enterpriseConfigModalsI18n";
+import { getEnterpriseConfigModalsCopy } from "./solutions/enterpriseConfigModalsI18n";
 import styles from "./EnterpriseDeleteModal.module.css";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
 export default function EnterpriseDeleteModal({

@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { useTheme } from "../../../hooks/useTheme";
 import Icon from "@mdi/react";
 import { Icon as IconifyIcon } from "@iconify/react";
@@ -290,7 +290,10 @@ const renderPieChart = (ok, warn, crit, size = 32, isGreyed = false) => {
 };
 const WifiSummaryCards = ({ config, data, selectedSites = [] }) => {
   const { theme } = useTheme();
-  const wifis = config?.client?.equipements?.BorneWifi || [];
+  const wifis = useMemo(
+    () => config?.client?.equipements?.BorneWifi || [],
+    [config?.client?.equipements?.BorneWifi],
+  );
   const wifisData = data || {};
   const filteredWifis = useMemo(() => {
     if (selectedSites.length > 0) {

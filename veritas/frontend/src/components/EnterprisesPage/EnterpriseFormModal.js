@@ -3,44 +3,44 @@ import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import ActivitySectorSelect from "../Misc/ActivitySectorSelect";
-import { fetchActiveUsers, createUser } from "../../api/users";
-import { normalizeLegalIdentifier } from "../../utils/siret";
+import { fetchActiveUsers, createUser } from "../../api/platform/users";
+import { normalizeLegalIdentifier } from "../../utils/clients/siret";
 import {
   fetchContactsList,
   addContact,
   updateContact,
   addContactMembership,
   setContactPrimaryForClient,
-} from "../../api/clients";
+} from "../../api/clients/clients";
 import API_BASE_URL from "../../config";
-import AgentFormModal from "../AdminPage/AgentFormModal";
+import AgentFormModal from "../AdminPage/users/AgentFormModal";
 import SmartTooltip from "../SmartTooltip";
 import {
   buildDefaultAgentDraft,
   resolveAgentProfileName,
-} from "../AdminPage/adminOrgFormConstants";
+} from "../AdminPage/clients/adminOrgFormConstants";
 import { getEnterpriseFormModalCopy } from "./enterpriseFormModalI18n";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { localizeContractModules } from "../../i18n/contractModuleLabels";
-import SitesModal from "./SitesModal";
-import SiteMapPreview from "./SiteMapPreview";
+import SitesModal from "./sites/SitesModal";
+import SiteMapPreview from "./sites/SiteMapPreview";
 import {
   buildSiteAddress,
   getSiteDisplayName,
   getSiteId,
   normalizeClientSites,
-} from "../../utils/clientSites";
-import { createDefaultClientSla } from "../../utils/ticketSlaUtils";
+} from "../../utils/clients/clientSites";
+import { createDefaultClientSla } from "../../utils/tickets/ticketSlaUtils";
 import ContactFormModal from "../ContactsPage/ContactFormModal";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
-import MultiSuggestPicker from "../AdminPage/MultiSuggestPicker";
+import MultiSuggestPicker from "../AdminPage/tickets/MultiSuggestPicker";
 import IconPicker from "../AdminPage/IconPicker";
 import {
   getPrimaryCommunicationValue,
   normalizeContactCommunications,
   primaryContactToFormInitial,
   buildContactApiPayload,
-} from "../../utils/contactCommunications";
+} from "../../utils/clients/contactCommunications";
 import {
   emptyPrimaryContact,
   formatPrimaryContactLabel,
@@ -182,6 +182,7 @@ export default function EnterpriseFormModal({
     if (primary?.nom?.trim()) {
       setContactSearch(formatPrimaryContactLabel(primary));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-sync the label only when primary contact fields change
   }, [
     open,
     form?.primaryContact?.id,
@@ -482,7 +483,7 @@ export default function EnterpriseFormModal({
     } finally {
       setLoadingAgentProfiles(false);
     }
-  }, [agentProfiles.length, copy.toasts.agentProfilesLoadError]);
+  }, [agentProfiles, copy.toasts.agentProfilesLoadError]);
   const openCreateAgentModal = useCallback(async () => {
     const profiles = await loadAgentProfiles();
     const defaultProfile = resolveAgentProfileName(profiles);

@@ -1,7 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { addContact, updateContact } from "../../api/clients";
+import { addContact, updateContact } from "../../api/clients/clients";
 import { showError, showSuccess } from "../../utils/toast";
 import {
   buildContactFormFromInitial,
@@ -33,11 +33,15 @@ import {
   normalizeContactCommunications,
   getPrimaryCommunicationValue,
   createCommunicationEntry,
-} from "../../utils/contactCommunications";
-import { getPortalStatusFromContact } from "../../api/contactPortal";
+} from "../../utils/clients/contactCommunications";
+import { getPortalStatusFromContact } from "../../api/portal/contactPortal";
 import ContactCommunicationsEditor from "./ContactCommunicationsEditor";
 import ContactPortalEmailChangeModal from "./ContactPortalEmailChangeModal";
-import { getSiteDisplayName, getSiteId, normalizeClientSites } from "../../utils/clientSites";
+import {
+  getSiteDisplayName,
+  getSiteId,
+  normalizeClientSites,
+} from "../../utils/clients/clientSites";
 
 const ENTERPRISE_DROPDOWN_MAX_HEIGHT = 220;
 function resolvePrimaryEmail(source) {

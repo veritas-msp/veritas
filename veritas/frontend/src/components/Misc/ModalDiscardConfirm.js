@@ -1,4 +1,3 @@
-import React from "react";
 import { ConfirmModal } from "../AdminPage/AdminUi";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 export default function ModalDiscardConfirm({

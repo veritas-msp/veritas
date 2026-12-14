@@ -95,23 +95,41 @@ export async function fetchBulkLiveStatus({
   const missing = new Set();
   let requests = 0;
 
+  // Checkmk 2.5 rejects the `site` filter on these collections ("Unknown field"): drop it
+  // for the rest of the run after the first refusal.
+  let siteFilter = site;
+  const fetchChunk = async (chunk) => {
+    const hostUrl = new URL(`${apiUrl}/domain-types/host/collections/all`);
+    appendCheckmkColumns(hostUrl, CHECKMK_HOST_COLUMNS);
+    hostUrl.searchParams.set("query", JSON.stringify(buildAnyOfQuery("name", chunk)));
+    if (siteFilter) hostUrl.searchParams.set("site", siteFilter);
+
+    const serviceUrl = new URL(`${apiUrl}/domain-types/service/collections/all`);
+    appendCheckmkColumns(serviceUrl, CHECKMK_SERVICE_COLUMNS);
+    serviceUrl.searchParams.set("query", JSON.stringify(buildAnyOfQuery("host_name", chunk)));
+    if (siteFilter) serviceUrl.searchParams.set("site", siteFilter);
+
+    requests += 2;
+    return Promise.all([
+      getCollection(fetchImpl, hostUrl, authHeader),
+      getCollection(fetchImpl, serviceUrl, authHeader),
+    ]);
+  };
+
   for (const chunk of chunkHostNames(unique)) {
     try {
-      const hostUrl = new URL(`${apiUrl}/domain-types/host/collections/all`);
-      appendCheckmkColumns(hostUrl, CHECKMK_HOST_COLUMNS);
-      hostUrl.searchParams.set("query", JSON.stringify(buildAnyOfQuery("name", chunk)));
-      if (site) hostUrl.searchParams.set("site", site);
-
-      const serviceUrl = new URL(`${apiUrl}/domain-types/service/collections/all`);
-      appendCheckmkColumns(serviceUrl, CHECKMK_SERVICE_COLUMNS);
-      serviceUrl.searchParams.set("query", JSON.stringify(buildAnyOfQuery("host_name", chunk)));
-      if (site) serviceUrl.searchParams.set("site", site);
-
-      requests += 2;
-      const [hostRows, serviceRows] = await Promise.all([
-        getCollection(fetchImpl, hostUrl, authHeader),
-        getCollection(fetchImpl, serviceUrl, authHeader),
-      ]);
+      let hostRows;
+      let serviceRows;
+      try {
+        [hostRows, serviceRows] = await fetchChunk(chunk);
+      } catch (err) {
+        const message = String(err?.message || "");
+        if (!siteFilter || !message.startsWith("Checkmk 400") || !message.includes('"site"')) {
+          throw err;
+        }
+        siteFilter = "";
+        [hostRows, serviceRows] = await fetchChunk(chunk);
+      }
 
       for (const row of hostRows) {
         const attributes = rowAttributes(row);

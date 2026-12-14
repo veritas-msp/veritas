@@ -1,0 +1,17 @@
+#!/bin/sh
+# Rejoue en local les contrôles du CI avant d'envoyer sur GitHub :
+# mise en forme, lint, types et tests. Un échec bloque le push.
+# Contourner exceptionnellement : git push --no-verify
+root=$(git rev-parse --show-toplevel) || exit 0
+cd "$root/veritas" || exit 0
+if [ ! -d node_modules ]; then
+  echo "pre-push : dépendances absentes (npm install dans veritas/), contrôles ignorés."
+  exit 0
+fi
+echo "pre-push : contrôles du CI (mise en forme, lint, types, tests)…"
+if ! npm run check --silent; then
+  echo ""
+  echo "pre-push : un contrôle a échoué, rien n'a été envoyé."
+  echo "Mise en forme : npm run format (dans veritas/). Forcer quand même : git push --no-verify"
+  exit 1
+fi

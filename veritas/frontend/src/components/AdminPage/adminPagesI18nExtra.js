@@ -65,6 +65,9 @@ const EXTRA = {
       fieldStatus: "Statut",
       fieldAgents: "Agents",
       fieldExpiration: "Expiration",
+      fieldKey: "Clé",
+      changeKey: "Changer de clé",
+      cancelChange: "Annuler",
       fieldCheck: "Dernière vérif.",
       onlineCheck: "En ligne",
       noExpiration: "Aucune date",
@@ -72,8 +75,6 @@ const EXTRA = {
       refreshedOnline: "Licence confirmée par le serveur billing.",
       refreshStillOffline: "Billing n'a pas confirmé la licence. Le bail hors ligne reste utilisé.",
       offlineActivateSuccess: "Activation hors ligne appliquée. Rechargez l'application.",
-      leaseSecretMissingHint:
-        "Secret de bail absent sur ce backend (VERITAS_LICENSE_LEASE_SECRET). Le navigateur n'atteint peut-être pas la bonne instance.",
       status: {
         active: "Active",
         trialing: "Essai",
@@ -83,6 +84,9 @@ const EXTRA = {
         invalid: "Invalide",
         canceled: "Annulée",
         billing_unconfigured: "Billing non configuré",
+        instance_limit: "Limite d'instances atteinte",
+        instance_blocked: "Instance bloquée",
+        unsigned: "Réponse non signée",
         billing_unauthorized: "Secret billing refusé",
         network_error: "Erreur réseau",
         offline_lease: "Bail hors ligne",
@@ -107,6 +111,12 @@ const EXTRA = {
           "La réponse du serveur de licences n'est pas signée par Veritas. Elle est ignorée.",
         NETWORK:
           "Impossible de joindre le serveur billing. Le bail signé reste utilisé en attendant.",
+        instance_limit:
+          "Cette licence est déjà utilisée sur le nombre maximal d'instances. Libérez une instance ou contactez le support Veritas.",
+        instance_blocked:
+          "Cette instance a été bloquée pour cette licence. Contactez le support Veritas.",
+        unsigned:
+          "La réponse du serveur de licences n'est pas signée par Veritas : l'édition Pro reste désactivée.",
         billing_unauthorized: "Le serveur billing a refusé le secret de cette instance.",
         network_error: "Impossible de joindre le service de validation licence.",
         error: "Erreur lors de la validation de la licence.",
@@ -167,6 +177,53 @@ const EXTRA = {
       statLocales: "Langues",
     },
     loginBranding: {
+      simple: {
+        tabs: {
+          agent: "Connexion des agents",
+          client: "Portail client",
+        },
+        sections: {
+          template: "Modèle",
+          identity: "Identité",
+          texts: "Textes",
+          advanced: "Avancé",
+        },
+        pageUrl: "Adresse de la page",
+        copyLink: "Copier le lien",
+        openPage: "Ouvrir",
+        linkCopied: "Lien copié",
+        agentUrlHint: "Page de connexion de votre équipe.",
+        clientUrlHint:
+          "À donner à vos clients (site, signature, emails). Le lien d'invitation au portail y mène aussi.",
+        enabledHintShort: "Désactivée : la page garde l'apparence Veritas par défaut.",
+        templateTitle: "Modèle de page",
+        templateDescription:
+          "Choisissez la disposition générale. Les couleurs, le logo et les textes s'adaptent au modèle.",
+        canvasActive:
+          "Le placement libre (onglet Avancé) est actif : choisir un modèle le désactive.",
+        templates: {
+          split_left: ["Classique", "Présentation à gauche, formulaire à droite."],
+          split_right: ["Inversé", "Formulaire à gauche, présentation à droite."],
+          split_half: ["Moitié-moitié", "Écran partagé en deux parts égales."],
+          centered: ["Carte centrée", "Formulaire seul au centre, sur votre fond."],
+          overlay: ["Plein écran", "Image en grand, textes à gauche, formulaire flottant."],
+          glass: ["Verre", "Carte translucide sur votre image de fond."],
+          top_band: ["Bandeau", "En-tête coloré, formulaire en dessous."],
+          minimal: ["Minimal", "Page claire, logo au-dessus du formulaire."],
+        },
+        identityTitle: "Logo et couleurs",
+        identityDescription: "L'essentiel pour reconnaître votre marque.",
+        backgroundTitle: "Fond",
+        backgroundDescription:
+          "Couleurs ou image du volet de présentation (ou de toute la page selon le modèle).",
+        textsTitle: "Textes",
+        textsDescription: "Laissez un champ vide pour garder le texte par défaut.",
+        typoTitle: "Typographie",
+        alignTitle: "Alignement du volet",
+        htmlTitle: "Blocs HTML",
+        canvasTitle: "Placement libre (expert)",
+        canvasSwitch: "Placer chaque élément au pixel près dans l'aperçu",
+      },
       loadError: "Impossible de charger la personnalisation",
       saveSuccess: "Personnalisation enregistrée",
       saveError: "Erreur lors de l'enregistrement",
@@ -447,6 +504,9 @@ const EXTRA = {
       fieldStatus: "Status",
       fieldAgents: "Agents",
       fieldExpiration: "Expiration",
+      fieldKey: "Key",
+      changeKey: "Change key",
+      cancelChange: "Cancel",
       fieldCheck: "Last check",
       onlineCheck: "Online",
       noExpiration: "No date",
@@ -455,8 +515,6 @@ const EXTRA = {
       refreshStillOffline:
         "Billing did not confirm the license. The offline lease is still in use.",
       offlineActivateSuccess: "Offline activation applied. Reload the application.",
-      leaseSecretMissingHint:
-        "Offline lease secret missing on this backend (VERITAS_LICENSE_LEASE_SECRET). The browser may be hitting the wrong instance.",
       status: {
         active: "Active",
         trialing: "Trial",
@@ -466,6 +524,9 @@ const EXTRA = {
         invalid: "Invalid",
         canceled: "Canceled",
         billing_unconfigured: "Billing not configured",
+        instance_limit: "Instance limit reached",
+        instance_blocked: "Instance blocked",
+        unsigned: "Unsigned answer",
         billing_unauthorized: "Billing secret rejected",
         network_error: "Network error",
         offline_lease: "Offline lease",
@@ -488,6 +549,10 @@ const EXTRA = {
         UNAUTHORIZED: "The Veritas license server rejected this instance credential.",
         UNSIGNED: "The license server response is not signed by Veritas and was ignored.",
         NETWORK: "Unable to reach the billing server. The signed lease stays in use until then.",
+        instance_limit:
+          "This license is already in use on the maximum number of instances. Release an instance or contact Veritas support.",
+        instance_blocked: "This instance was blocked for this license. Contact Veritas support.",
+        unsigned: "The license server answer is not signed by Veritas: Pro stays disabled.",
         billing_unauthorized: "The billing server rejected this instance secret.",
         network_error: "Unable to reach the license validation service.",
         error: "An error occurred while validating the license.",
@@ -547,6 +612,51 @@ const EXTRA = {
       statLocales: "Languages",
     },
     loginBranding: {
+      simple: {
+        tabs: {
+          agent: "Agent sign-in",
+          client: "Client portal",
+        },
+        sections: {
+          template: "Template",
+          identity: "Identity",
+          texts: "Texts",
+          advanced: "Advanced",
+        },
+        pageUrl: "Page address",
+        copyLink: "Copy link",
+        openPage: "Open",
+        linkCopied: "Link copied",
+        agentUrlHint: "Your team's sign-in page.",
+        clientUrlHint:
+          "Share it with your clients (website, signature, emails). Portal invitation links lead there too.",
+        enabledHintShort: "Off: the page keeps the default Veritas look.",
+        templateTitle: "Page template",
+        templateDescription: "Pick the overall layout. Colors, logo and texts adapt to it.",
+        canvasActive: "Free placement (Advanced tab) is on: picking a template turns it off.",
+        templates: {
+          split_left: ["Classic", "Presentation on the left, form on the right."],
+          split_right: ["Reversed", "Form on the left, presentation on the right."],
+          split_half: ["Half & half", "Screen split into two equal parts."],
+          centered: ["Centered card", "Form alone in the middle, on your background."],
+          overlay: ["Full screen", "Large image, texts on the left, floating form."],
+          glass: ["Glass", "Translucent card over your background image."],
+          top_band: ["Banner", "Colored header, form below."],
+          minimal: ["Minimal", "Light page, logo above the form."],
+        },
+        identityTitle: "Logo and colors",
+        identityDescription: "The essentials to recognize your brand.",
+        backgroundTitle: "Background",
+        backgroundDescription:
+          "Colors or image of the presentation panel (or the whole page, depending on the template).",
+        textsTitle: "Texts",
+        textsDescription: "Leave a field empty to keep the default text.",
+        typoTitle: "Typography",
+        alignTitle: "Panel alignment",
+        htmlTitle: "HTML blocks",
+        canvasTitle: "Free placement (expert)",
+        canvasSwitch: "Place each element precisely in the preview",
+      },
       loadError: "Unable to load customization",
       saveSuccess: "Customization saved",
       saveError: "Error while saving",
@@ -826,6 +936,9 @@ const EXTRA = {
         revoked: "Widerrufen",
         suspended: "Ausgesetzt",
         banned: "Gesperrt",
+        instance_limit: "Instanzlimit erreicht",
+        instance_blocked: "Instanz gesperrt",
+        unsigned: "Nicht signierte Antwort",
         billing_unauthorized: "Billing-Geheimnis abgelehnt",
         offline_lease: "Offline-Lease",
       },
@@ -846,6 +959,12 @@ const EXTRA = {
           "Die Antwort des Lizenzservers ist nicht von Veritas signiert und wurde ignoriert.",
         NETWORK:
           "Billing-Server nicht erreichbar. Die signierte Lease wird bis dahin weiter verwendet.",
+        instance_limit:
+          "Diese Lizenz wird bereits auf der maximalen Anzahl von Instanzen genutzt. Geben Sie eine Instanz frei oder wenden Sie sich an den Veritas-Support.",
+        instance_blocked:
+          "Diese Instanz wurde für diese Lizenz gesperrt. Wenden Sie sich an den Veritas-Support.",
+        unsigned:
+          "Die Antwort des Lizenzservers ist nicht von Veritas signiert: Pro bleibt deaktiviert.",
         billing_unauthorized: "Der Billing-Server hat das Geheimnis dieser Instanz abgelehnt.",
       },
       apiErrors: {
@@ -876,6 +995,9 @@ const EXTRA = {
       fieldStatus: "Status",
       fieldAgents: "Agenten",
       fieldExpiration: "Ablauf",
+      fieldKey: "Schlüssel",
+      changeKey: "Schlüssel ändern",
+      cancelChange: "Abbrechen",
       fieldCheck: "Letzte Prüfung",
       onlineCheck: "Online",
       noExpiration: "Kein Datum",
@@ -884,8 +1006,6 @@ const EXTRA = {
       refreshStillOffline:
         "Billing hat die Lizenz nicht bestätigt. Die Offline-Lease wird weiter verwendet.",
       offlineActivateSuccess: "Offline-Aktivierung angewendet. Laden Sie die Anwendung neu.",
-      leaseSecretMissingHint:
-        "Lease-Geheimnis auf diesem Backend nicht vorhanden (VERITAS_LICENSE_LEASE_SECRET). Der Browser erreicht möglicherweise nicht die richtige Instanz.",
     },
     techNewsFeeds: {
       loadError: "Feeds konnten nicht geladen werden",
@@ -927,6 +1047,51 @@ const EXTRA = {
       statLocales: "Sprachen",
     },
     loginBranding: {
+      simple: {
+        tabs: {
+          agent: "Agenten-Anmeldung",
+          client: "Kundenportal",
+        },
+        sections: {
+          template: "Vorlage",
+          identity: "Identität",
+          texts: "Texte",
+          advanced: "Erweitert",
+        },
+        pageUrl: "Seitenadresse",
+        copyLink: "Link kopieren",
+        openPage: "Öffnen",
+        linkCopied: "Link kopiert",
+        agentUrlHint: "Your team's sign-in page.",
+        clientUrlHint:
+          "Share it with your clients (website, signature, emails). Portal invitation links lead there too.",
+        enabledHintShort: "Off: the page keeps the default Veritas look.",
+        templateTitle: "Seitenvorlage",
+        templateDescription: "Pick the overall layout. Colors, logo and texts adapt to it.",
+        canvasActive: "Free placement (Advanced tab) is on: picking a template turns it off.",
+        templates: {
+          split_left: ["Klassisch", "Presentation on the left, form on the right."],
+          split_right: ["Umgekehrt", "Form on the left, presentation on the right."],
+          split_half: ["Halb-halb", "Screen split into two equal parts."],
+          centered: ["Zentrierte Karte", "Form alone in the middle, on your background."],
+          overlay: ["Vollbild", "Large image, texts on the left, floating form."],
+          glass: ["Glas", "Translucent card over your background image."],
+          top_band: ["Banner", "Colored header, form below."],
+          minimal: ["Minimal", "Light page, logo above the form."],
+        },
+        identityTitle: "Logo und Farben",
+        identityDescription: "The essentials to recognize your brand.",
+        backgroundTitle: "Hintergrund",
+        backgroundDescription:
+          "Colors or image of the presentation panel (or the whole page, depending on the template).",
+        textsTitle: "Texte",
+        textsDescription: "Leave a field empty to keep the default text.",
+        typoTitle: "Typografie",
+        alignTitle: "Ausrichtung",
+        htmlTitle: "HTML-Blöcke",
+        canvasTitle: "Freie Platzierung (Experte)",
+        canvasSwitch: "Place each element precisely in the preview",
+      },
       loadError: "Anpassung konnte nicht geladen werden",
       saveSuccess: "Anpassung gespeichert",
       saveError: "Fehler beim Speichern",
@@ -1234,6 +1399,9 @@ const EXTRA = {
         revoked: "Revocata",
         suspended: "Sospesa",
         banned: "Bannata",
+        instance_limit: "Limite di istanze raggiunto",
+        instance_blocked: "Istanza bloccata",
+        unsigned: "Risposta non firmata",
         billing_unauthorized: "Segreto billing rifiutato",
         offline_lease: "Lease offline",
       },
@@ -1255,6 +1423,12 @@ const EXTRA = {
           "La risposta del server delle licenze non è firmata da Veritas ed è stata ignorata.",
         NETWORK:
           "Impossibile raggiungere il server di billing. Nel frattempo si usa il lease firmato.",
+        instance_limit:
+          "Questa licenza è già in uso sul numero massimo di istanze. Libera un'istanza o contatta il supporto Veritas.",
+        instance_blocked:
+          "Questa istanza è stata bloccata per questa licenza. Contatta il supporto Veritas.",
+        unsigned:
+          "La risposta del server di licenze non è firmata da Veritas: Pro resta disattivato.",
         billing_unauthorized: "Il server di billing ha rifiutato il segreto di questa istanza.",
       },
       apiErrors: {
@@ -1284,6 +1458,9 @@ const EXTRA = {
       fieldStatus: "Stato",
       fieldAgents: "Agenti",
       fieldExpiration: "Scadenza",
+      fieldKey: "Chiave",
+      changeKey: "Cambia chiave",
+      cancelChange: "Annulla",
       fieldCheck: "Ultima verifica",
       onlineCheck: "Online",
       noExpiration: "Nessuna data",
@@ -1292,8 +1469,6 @@ const EXTRA = {
       refreshStillOffline:
         "Il billing non ha confermato la licenza. Si continua a usare il lease offline.",
       offlineActivateSuccess: "Attivazione offline applicata. Ricarica l'applicazione.",
-      leaseSecretMissingHint:
-        "Segreto del lease assente su questo backend (VERITAS_LICENSE_LEASE_SECRET). Il browser potrebbe non raggiungere l'istanza corretta.",
     },
     techNewsFeeds: {
       loadError: "Impossibile caricare i feed",
@@ -1335,6 +1510,51 @@ const EXTRA = {
       statLocales: "Lingue",
     },
     loginBranding: {
+      simple: {
+        tabs: {
+          agent: "Accesso agenti",
+          client: "Portale clienti",
+        },
+        sections: {
+          template: "Modello",
+          identity: "Identità",
+          texts: "Testi",
+          advanced: "Avanzate",
+        },
+        pageUrl: "Indirizzo della pagina",
+        copyLink: "Copia link",
+        openPage: "Apri",
+        linkCopied: "Link copiato",
+        agentUrlHint: "Your team's sign-in page.",
+        clientUrlHint:
+          "Share it with your clients (website, signature, emails). Portal invitation links lead there too.",
+        enabledHintShort: "Off: the page keeps the default Veritas look.",
+        templateTitle: "Modello di pagina",
+        templateDescription: "Pick the overall layout. Colors, logo and texts adapt to it.",
+        canvasActive: "Free placement (Advanced tab) is on: picking a template turns it off.",
+        templates: {
+          split_left: ["Classico", "Presentation on the left, form on the right."],
+          split_right: ["Invertito", "Form on the left, presentation on the right."],
+          split_half: ["Metà e metà", "Screen split into two equal parts."],
+          centered: ["Scheda centrata", "Form alone in the middle, on your background."],
+          overlay: ["Schermo intero", "Large image, texts on the left, floating form."],
+          glass: ["Vetro", "Translucent card over your background image."],
+          top_band: ["Banner", "Colored header, form below."],
+          minimal: ["Minimale", "Light page, logo above the form."],
+        },
+        identityTitle: "Logo e colori",
+        identityDescription: "The essentials to recognize your brand.",
+        backgroundTitle: "Sfondo",
+        backgroundDescription:
+          "Colors or image of the presentation panel (or the whole page, depending on the template).",
+        textsTitle: "Testi",
+        textsDescription: "Leave a field empty to keep the default text.",
+        typoTitle: "Tipografia",
+        alignTitle: "Allineamento",
+        htmlTitle: "Blocchi HTML",
+        canvasTitle: "Posizionamento libero (esperto)",
+        canvasSwitch: "Place each element precisely in the preview",
+      },
       loadError: "Impossibile caricare la personalizzazione",
       saveSuccess: "Personalizzazione salvata",
       saveError: "Errore durante il salvataggio",
@@ -1644,6 +1864,9 @@ const EXTRA = {
         revoked: "Revocada",
         suspended: "Suspendida",
         banned: "Bloqueada",
+        instance_limit: "Límite de instancias alcanzado",
+        instance_blocked: "Instancia bloqueada",
+        unsigned: "Respuesta sin firmar",
         billing_unauthorized: "Secreto de facturación rechazado",
         offline_lease: "Lease sin conexión",
       },
@@ -1665,6 +1888,12 @@ const EXTRA = {
           "La respuesta del servidor de licencias no está firmada por Veritas y se ha ignorado.",
         NETWORK:
           "No se puede contactar con el servidor de facturación. Mientras tanto se usa el lease firmado.",
+        instance_limit:
+          "Esta licencia ya se usa en el número máximo de instancias. Libere una instancia o contacte con el soporte de Veritas.",
+        instance_blocked:
+          "Esta instancia ha sido bloqueada para esta licencia. Contacte con el soporte de Veritas.",
+        unsigned:
+          "La respuesta del servidor de licencias no está firmada por Veritas: Pro sigue desactivado.",
         billing_unauthorized:
           "El servidor de facturación ha rechazado el secreto de esta instancia.",
       },
@@ -1696,6 +1925,9 @@ const EXTRA = {
       fieldStatus: "Estado",
       fieldAgents: "Agentes",
       fieldExpiration: "Vencimiento",
+      fieldKey: "Clave",
+      changeKey: "Cambiar clave",
+      cancelChange: "Cancelar",
       fieldCheck: "Última comprobación",
       onlineCheck: "En línea",
       noExpiration: "Sin fecha",
@@ -1704,8 +1936,6 @@ const EXTRA = {
       refreshStillOffline:
         "La facturación no ha confirmado la licencia. Se sigue usando el lease sin conexión.",
       offlineActivateSuccess: "Activación sin conexión aplicada. Recarga la aplicación.",
-      leaseSecretMissingHint:
-        "Falta el secreto del lease en este backend (VERITAS_LICENSE_LEASE_SECRET). Puede que el navegador no llegue a la instancia correcta.",
     },
     techNewsFeeds: {
       loadError: "No se pudieron cargar los feeds",
@@ -1747,6 +1977,51 @@ const EXTRA = {
       statLocales: "Idiomas",
     },
     loginBranding: {
+      simple: {
+        tabs: {
+          agent: "Acceso de agentes",
+          client: "Portal cliente",
+        },
+        sections: {
+          template: "Plantilla",
+          identity: "Identidad",
+          texts: "Textos",
+          advanced: "Avanzado",
+        },
+        pageUrl: "Dirección de la página",
+        copyLink: "Copiar enlace",
+        openPage: "Abrir",
+        linkCopied: "Enlace copiado",
+        agentUrlHint: "Your team's sign-in page.",
+        clientUrlHint:
+          "Share it with your clients (website, signature, emails). Portal invitation links lead there too.",
+        enabledHintShort: "Off: the page keeps the default Veritas look.",
+        templateTitle: "Plantilla de página",
+        templateDescription: "Pick the overall layout. Colors, logo and texts adapt to it.",
+        canvasActive: "Free placement (Advanced tab) is on: picking a template turns it off.",
+        templates: {
+          split_left: ["Clásico", "Presentation on the left, form on the right."],
+          split_right: ["Invertido", "Form on the left, presentation on the right."],
+          split_half: ["Mitad y mitad", "Screen split into two equal parts."],
+          centered: ["Tarjeta centrada", "Form alone in the middle, on your background."],
+          overlay: ["Pantalla completa", "Large image, texts on the left, floating form."],
+          glass: ["Vidrio", "Translucent card over your background image."],
+          top_band: ["Banda", "Colored header, form below."],
+          minimal: ["Minimalista", "Light page, logo above the form."],
+        },
+        identityTitle: "Logo y colores",
+        identityDescription: "The essentials to recognize your brand.",
+        backgroundTitle: "Fondo",
+        backgroundDescription:
+          "Colors or image of the presentation panel (or the whole page, depending on the template).",
+        textsTitle: "Textos",
+        textsDescription: "Leave a field empty to keep the default text.",
+        typoTitle: "Tipografía",
+        alignTitle: "Alineación",
+        htmlTitle: "Bloques HTML",
+        canvasTitle: "Colocación libre (experto)",
+        canvasSwitch: "Place each element precisely in the preview",
+      },
       loadError: "No se pudo cargar la personalización",
       saveSuccess: "Personalización guardada",
       saveError: "Error al guardar",
@@ -1993,11 +2268,4 @@ const EXTRA = {
   },
 };
 export const getAdminPagesExtra = createLocaleGetter(EXTRA);
-export function mergeAdminPageCopy(basePages, locale, pageKey) {
-  const extra = getAdminPagesExtra(locale);
-  return {
-    ...(basePages[pageKey] || {}),
-    ...(extra[pageKey] || {}),
-  };
-}
 export { interpolate };

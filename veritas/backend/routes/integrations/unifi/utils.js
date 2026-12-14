@@ -4,7 +4,7 @@ import {
   resolveCarrierApiKey,
   resolveNetworkApiKey,
   resolveSiteManagerApiKey,
-} from "../../../utils/unifiIntegrationStatus.js";
+} from "../../../utils/integrations/unifiIntegrationStatus.js";
 
 export const UI_API_BASE = "https://api.ui.com";
 
@@ -74,14 +74,14 @@ export function extractUiList(payload) {
   return asArray(payload);
 }
 
-export function normalizeMac(mac) {
+function normalizeMac(mac) {
   return String(mac || "")
     .trim()
     .toLowerCase()
     .replace(/[^a-f0-9]/g, "");
 }
 
-export function classifyUnifiDevice(device = {}) {
+function classifyUnifiDevice(device = {}) {
   const model = String(
     device.model ||
       device.productModel ||
@@ -249,7 +249,7 @@ export async function listDevicesForHost(apiKey, hostId) {
   return items;
 }
 
-export async function listNetworkSitesViaConnector({ networkApiKey, hostId }) {
+async function listNetworkSitesViaConnector({ networkApiKey, hostId }) {
   if (!networkApiKey || !hostId) return [];
   const path = `/v1/connector/consoles/${encodeURIComponent(hostId)}/proxy/network/integration/v1/sites`;
   try {

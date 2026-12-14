@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const query = vi.fn();
 vi.mock("../database/db.js", () => ({ pool: { query: (...args: unknown[]) => query(...args) } }));
-vi.mock("../services/ensureCheckmkSyncRunsSchema.js", () => ({
+vi.mock("../services/schema/ensureCheckmkSyncRunsSchema.js", () => ({
   ensureCheckmkSyncRunsSchema: async () => true,
 }));
 
 const { closeStaleCheckmkSyncRuns, getLatestRunningCheckmkSyncRun, updateCheckmkSyncRunProgress } =
-  await import("../utils/checkmkSyncRuns.js");
+  await import("../utils/integrations/checkmkSyncRuns.js");
 
 describe("Checkmk sync runs that stop moving", () => {
   beforeEach(() => {

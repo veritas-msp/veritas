@@ -11,8 +11,14 @@ import OnboardingHoursForm from "./OnboardingHoursForm";
 import OnboardingLicenseForm from "./OnboardingLicenseForm";
 import OnboardingAgentsStep from "./OnboardingAgentsStep";
 import { useOnboardingSetup } from "./useOnboardingSetup";
-import { activateLicense, activateOfflineLicense, getLicenseStatus } from "../../api/license";
+import {
+  activateLicense,
+  activateOfflineLicense,
+  getLicenseStatus,
+} from "../../api/platform/license";
 import { showError } from "../../utils/toast";
+import { getAdminPagesExtra } from "../AdminPage/adminPagesI18nExtra";
+import { resolveLicenseApiError } from "../AdminPage/platform/licensePageUtils";
 import {
   ONBOARDING_SAVE_STEP_KEYS,
   ONBOARDING_WIDE_CARD_KEYS,
@@ -20,7 +26,7 @@ import {
   filterActiveMspAgents,
 } from "./onboardingSetupShared";
 import { getEmployeeRangeOptions } from "../../constants/organizationEmployeeRanges";
-import { fetchUsers } from "../../api/users";
+import { fetchUsers } from "../../api/platform/users";
 import { useTheme } from "../../hooks/useTheme";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { getCommunityMspAgentsLimit } from "../../config/edition";
@@ -220,7 +226,18 @@ export default function OnboardingWizard({ step, onStepChange, onComplete }) {
         setLicenseValid(true);
         requestStepChange(displayStep + 1);
       } catch (err) {
-        showError(err.message || forms.license.activateError);
+        showError(
+          resolveLicenseApiError(
+            err,
+            {
+              ...getAdminPagesExtra(locale).license,
+              ...(forms.license.activateError
+                ? { activateError: forms.license.activateError }
+                : {}),
+            },
+            "activateError",
+          ),
+        );
       } finally {
         setActivatingLicense(false);
       }

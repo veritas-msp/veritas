@@ -1,12 +1,4 @@
-import React, {
-  memo,
-  startTransition,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
 import {
   DndContext,
@@ -27,7 +19,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { toast } from "react-toastify";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import styles from "./TicketPage.module.css";
-import PageSkeleton from "../Misc/Skeleton/PageSkeleton";
+import CrmListTableSkeleton from "../Misc/Skeleton/CrmListTableSkeleton";
 import SortIcon from "../Misc/SortableHeader/SortIcon";
 import SmartTooltip from "../SmartTooltip";
 import {
@@ -42,9 +34,9 @@ import {
   bulkUpdateTickets,
   updateTicketView,
   fetchTicketTableColumns,
-} from "../../api/tickets";
-import { fetchUsers } from "../../api/users";
-import { fetchClientsList, fetchContactsList } from "../../api/clients";
+} from "../../api/tickets/tickets";
+import { fetchUsers } from "../../api/platform/users";
+import { fetchClientsList, fetchContactsList } from "../../api/clients/clients";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
@@ -58,8 +50,8 @@ import {
   applyBuiltinViewOverrides,
   DEFAULT_TICKET_VIEW_ID,
   canUserEditTicketView,
-} from "../../utils/ticketViewConstants";
-import { usePersistedTicketViewId } from "../../utils/ticketLastViewStorage";
+} from "../../utils/tickets/ticketViewConstants";
+import { usePersistedTicketViewId } from "../../utils/tickets/ticketLastViewStorage";
 import TicketViewModal from "./TicketViewModal";
 import TicketColumnsModal from "./TicketColumnsModal";
 import { buildTicketSubjectTooltip } from "./ticketSubjectTooltip";
@@ -67,7 +59,7 @@ import {
   DEFAULT_TICKET_TABLE_COLUMNS,
   TICKET_TABLE_COLUMN_SORT_KEYS,
   filterColumnsForEdition,
-} from "../../utils/ticketTableColumns";
+} from "../../utils/tickets/ticketTableColumns";
 import TicketBulkActionModal from "./TicketBulkActionModal";
 import TicketConfirmModal from "./TicketConfirmModal";
 import playModeStyles from "./ticketPlayMode.module.css";
@@ -76,8 +68,11 @@ import {
   navigateToRandomTicket,
   setTicketPlayModeEnabled,
 } from "./ticketPlayModeUtils";
-import { getTicketSlaDisplay } from "../../utils/ticketSlaUtils";
-import { ensureSlaSettingsLoaded, getCachedSlaSettings } from "../../utils/slaSettingsCache";
+import { getTicketSlaDisplay } from "../../utils/tickets/ticketSlaUtils";
+import {
+  ensureSlaSettingsLoaded,
+  getCachedSlaSettings,
+} from "../../utils/tickets/slaSettingsCache";
 import ClientOnboardingBadge from "../Misc/ClientOnboardingBadge/ClientOnboardingBadge";
 import {
   TICKET_SATISFACTION_VIEWS,
@@ -85,12 +80,12 @@ import {
   isTicketSatisfactionViewId,
   resolveTicketSatisfactionScope,
   localizeTicketSatisfactionViews,
-} from "../../utils/ticketSatisfactionViewConstants";
-import TicketSatisfactionsPanel from "./TicketSatisfactionsPanel";
+} from "../../utils/tickets/ticketSatisfactionViewConstants";
+import TicketSatisfactionsPanel from "./detail/TicketSatisfactionsPanel";
 import { getTicketPageCopy } from "./ticketPageI18n";
 import { formatTicketCategoryDisplay } from "./ticketCategoryDisplay";
 import ContextMenu from "../Misc/ContextMenu/ContextMenu";
-import mspStyles from "../CybersecuritePage/CybersecuritePage.module.css";
+import mspStyles from "../CybersecurityPage/CybersecuritePage.module.css";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import { buildAgentPath } from "../../navigation/agentRoutes";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
@@ -107,12 +102,26 @@ import {
 import ActivityStatusSegmented from "../shared/ActivityStatusSegmented/ActivityStatusSegmented";
 import useResizableTableColumns from "../../hooks/useResizableTableColumns";
 import ResizableTableHeaderCell from "./ResizableTableHeaderCell";
-import { saveTicketNavList } from "../../utils/ticketNavList";
+import usePhoneTicketColumns from "./usePhoneTicketColumns";
+import { saveTicketNavList } from "../../utils/tickets/ticketNavList";
 import { AddIcon, ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
 const VIEW_SECTION_KEYS = ["public", "assigned", "private"];
 const PAGE_SCOPE = "ticket";
 const VIEWS_PANE_COLLAPSED_KEY = "veritas_ticket_views_collapsed";
 const VIEWS_SECTIONS_COLLAPSED_KEY = "veritas_ticket_views_sections_collapsed";
+/** Forme des cellules skeleton, calquée sur le rendu réel de chaque colonne. */
+const TICKET_SKELETON_CELL_KINDS = Object.freeze({
+  ticket_number: "num",
+  channel: "icon",
+  type: "text",
+  tags: "badge",
+  status: "pill",
+  priority: "iconBox",
+  sla: "pill",
+  created_at: "datetime",
+  updated_at: "datetime",
+});
+
 const TICKET_COLUMN_WIDTHS_KEY = "veritas_ticket_table_column_widths_v1";
 /** Largeurs de départ (px) ; la place en trop est répartie entre les colonnes. */
 const TICKET_COLUMN_DEFAULT_WIDTHS = Object.freeze({
@@ -446,7 +455,6 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
     () => filterColumnsForEdition(visibleTableColumns, { isCommunity }),
     [visibleTableColumns, isCommunity],
   );
-  const tableColSpan = tableColumns.length + 1 + (viewMode === "trash" ? 1 : 0);
   const {
     isResizing: isResizingColumns,
     getColumnStyle,
@@ -456,6 +464,12 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
     storageKey: TICKET_COLUMN_WIDTHS_KEY,
     defaultWidths: TICKET_COLUMN_DEFAULT_WIDTHS,
   });
+  const { displayColumns, getDisplayColumnStyle, showSelectionColumn } = usePhoneTicketColumns(
+    tableColumns,
+    getColumnStyle,
+  );
+  const tableColSpan =
+    displayColumns.length + (showSelectionColumn ? 1 : 0) + (viewMode === "trash" ? 1 : 0);
   const getTableColumnLabel = useCallback(
     (columnId) => {
       const labelMap = {
@@ -560,7 +574,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
     if (!ticketViews.some((view) => String(view.id) === String(activeViewId))) {
       setActiveViewId(DEFAULT_TICKET_VIEW_ID);
     }
-  }, [ticketViews, activeViewId, builtinTicketViews, viewsLoaded]);
+  }, [ticketViews, activeViewId, builtinTicketViews, viewsLoaded, setActiveViewId]);
   useEffect(() => {
     if (!canAllCustomerFeedback && activeViewId === TICKET_SATISFACTION_VIEW_IDS.ALL) {
       setActiveViewId(
@@ -569,7 +583,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
     } else if (!canCustomerFeedback && activeViewId === TICKET_SATISFACTION_VIEW_IDS.MINE) {
       setActiveViewId(DEFAULT_TICKET_VIEW_ID);
     }
-  }, [canAllCustomerFeedback, canCustomerFeedback, activeViewId]);
+  }, [canAllCustomerFeedback, canCustomerFeedback, activeViewId, setActiveViewId]);
   useEffect(() => {
     if (!canTrash && viewMode === "trash") {
       setViewMode("active");
@@ -583,6 +597,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
     if (nextViewMode === "trash" && canTrash) setViewMode("trash");
     else if (nextViewMode === "active") setViewMode("active");
     onPageParamsConsumed?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- apply pageParams only when they change
   }, [pageParams, onPageParamsConsumed, canTrash]);
   const loadViewCounts = useCallback(async (signal) => {
     try {
@@ -738,6 +753,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
         setRefreshing(false);
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- activeView.id and activeViewRulesKey intentionally retrigger the reload when the view changes
   }, [
     bootReady,
     activeView?.id,
@@ -1265,6 +1281,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
       }
     }
     return items;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- menu handlers are plain functions; the menu rebuilds on the listed state
   }, [
     contextMenu?.ticket,
     pageCopy.contextMenu,
@@ -1391,7 +1408,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
         setViewsOrderSaving(false);
       }
     },
-    [customViewsOrder, persistCustomViewsOrder],
+    [customViewsOrder, persistCustomViewsOrder, pageCopy.toasts.reorderViews],
   );
   const renderViewItem = (view, { reorderMode = false } = {}) => {
     const isActive = String(activeViewId) === String(view.id);
@@ -1679,12 +1696,6 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
       setLoadingRandom(false);
     }
   };
-  const handleDisablePlayMode = () => {
-    if (!playMode) return;
-    setTicketPlayModeEnabled(false);
-    setPlayMode(false);
-    toast.info(pageCopy.playModeDisabled);
-  };
   const viewModeOptions = useMemo(
     () => [
       { id: "active", label: pageCopy.viewModeActive },
@@ -1721,25 +1732,12 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
           ariaLabel={pageCopy.viewModeAria || pageCopy.trashSwitchAria || "Mode d'affichage"}
         />
       ) : null}
-      {playMode && canRandomMode ? (
-        <button
-          type="button"
-          className={playModeStyles.playModeBanner}
-          onClick={handleDisablePlayMode}
-          title={pageCopy.playModeDisableTooltip}
-          aria-label={pageCopy.playModeDisableAria}
-        >
-          <Icon icon="mdi:dice-5" aria-hidden />
-          {pageCopy.playModeBanner}
-          <Icon icon="mdi:close" className={playModeStyles.playModeBannerClose} aria-hidden />
-        </button>
-      ) : null}
       {canRandomMode ? (
         <button
           type="button"
           className={`${kit.btnSquare} ${kit.btnSquareSecondary} ${playMode ? playModeStyles.diceBtnActive : ""}`.trim()}
           onClick={handleRandomTicketClick}
-          disabled={loadingRandom || viewMode === "trash"}
+          disabled={loadingRandom || (!playMode && viewMode === "trash")}
           title={playMode ? pageCopy.playModeDisableTooltip : pageCopy.playModeTooltip}
           aria-label={playMode ? pageCopy.playModeDisableAria : pageCopy.playModeAria}
           aria-pressed={playMode}
@@ -2003,9 +2001,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                       />
                     ) : (
                       <>
-                        {loading ? (
-                          <PageSkeleton variant="list" rows={8} label={pageCopy.loadingTickets} />
-                        ) : (
+                        {
                           <div className={layout.listBody}>
                             <div className={layout.listArea}>
                               <div
@@ -2037,7 +2033,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                   }
                                 />
 
-                                {totalCount === 0 && !refreshing ? (
+                                {!loading && totalCount === 0 && !refreshing ? (
                                   <div className={layout.emptyStateInCard}>
                                     <UiKitEmptyState
                                       bare
@@ -2078,37 +2074,43 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                         deps={[
                                           tickets.length,
                                           pageSize,
-                                          tableColumns.join("|"),
+                                          displayColumns.join("|"),
                                           viewMode,
                                           activeViewId,
                                         ]}
                                       >
                                         <table
                                           className={`${tableKit.table} ${tableKit.tableList} ${styles.table} ${styles.tableResizable} ${isResizingColumns ? styles.isResizing : ""}`.trim()}
+                                          aria-busy={loading || undefined}
+                                          aria-label={loading ? pageCopy.loadingTickets : undefined}
                                         >
                                           <colgroup>
-                                            <col className={styles.checkboxCell} />
-                                            {tableColumns.map((columnId) => (
+                                            {showSelectionColumn ? (
+                                              <col className={styles.checkboxCell} />
+                                            ) : null}
+                                            {displayColumns.map((columnId) => (
                                               <col
                                                 key={columnId}
-                                                style={getColumnStyle(columnId)}
+                                                style={getDisplayColumnStyle(columnId)}
                                               />
                                             ))}
                                             {viewMode === "trash" ? <col /> : null}
                                           </colgroup>
                                           <thead>
                                             <tr>
-                                              <th className={styles.checkboxCell}>
-                                                <input
-                                                  type="checkbox"
-                                                  className={styles.rowCheckbox}
-                                                  checked={allOnPageSelected}
-                                                  onChange={toggleSelectAllOnPage}
-                                                  onClick={(e) => e.stopPropagation()}
-                                                  aria-label={pageCopy.table.selectAll}
-                                                />
-                                              </th>
-                                              {tableColumns.map((columnId) => {
+                                              {showSelectionColumn ? (
+                                                <th className={styles.checkboxCell}>
+                                                  <input
+                                                    type="checkbox"
+                                                    className={styles.rowCheckbox}
+                                                    checked={allOnPageSelected}
+                                                    onChange={toggleSelectAllOnPage}
+                                                    onClick={(e) => e.stopPropagation()}
+                                                    aria-label={pageCopy.table.selectAll}
+                                                  />
+                                                </th>
+                                              ) : null}
+                                              {displayColumns.map((columnId) => {
                                                 const sortKey =
                                                   TICKET_TABLE_COLUMN_SORT_KEYS[columnId] ||
                                                   columnId;
@@ -2123,7 +2125,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                                   <ResizableTableHeaderCell
                                                     key={columnId}
                                                     onClick={() => handleSort(sortKey)}
-                                                    style={getColumnStyle(columnId)}
+                                                    style={getDisplayColumnStyle(columnId)}
                                                     resizeLabel={resizeLabel}
                                                     onResizeStart={(event) =>
                                                       beginColumnResize(event, columnId)
@@ -2146,7 +2148,19 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                             </tr>
                                           </thead>
                                           <tbody>
-                                            {tickets.length === 0 && refreshing ? (
+                                            {loading ? (
+                                              <CrmListTableSkeleton
+                                                preset="generic"
+                                                columns={displayColumns}
+                                                rows={pageSize || 25}
+                                                showCheckbox={showSelectionColumn}
+                                                checkboxClassName={styles.checkboxCell}
+                                                cellKinds={TICKET_SKELETON_CELL_KINDS}
+                                                trailingCells={viewMode === "trash" ? 1 : 0}
+                                                showFavorite={false}
+                                                showChevron={false}
+                                              />
+                                            ) : tickets.length === 0 && refreshing ? (
                                               <tr>
                                                 <td colSpan={tableColSpan} className={styles.empty}>
                                                   {pageCopy.table.loading}
@@ -2181,26 +2195,28 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                                       }
                                                     }}
                                                   >
-                                                    <td
-                                                      className={styles.checkboxCell}
-                                                      onClick={(e) => e.stopPropagation()}
-                                                    >
-                                                      <input
-                                                        type="checkbox"
-                                                        className={styles.rowCheckbox}
-                                                        checked={isSelected}
-                                                        onChange={(e) =>
-                                                          toggleTicketSelection(
-                                                            t.id,
-                                                            e.target.checked,
-                                                          )
-                                                        }
-                                                        aria-label={pageCopy.formatSelectTicketAria(
-                                                          t.ticket_number || t.id,
-                                                        )}
-                                                      />
-                                                    </td>
-                                                    {tableColumns.map((columnId) => {
+                                                    {showSelectionColumn ? (
+                                                      <td
+                                                        className={styles.checkboxCell}
+                                                        onClick={(e) => e.stopPropagation()}
+                                                      >
+                                                        <input
+                                                          type="checkbox"
+                                                          className={styles.rowCheckbox}
+                                                          checked={isSelected}
+                                                          onChange={(e) =>
+                                                            toggleTicketSelection(
+                                                              t.id,
+                                                              e.target.checked,
+                                                            )
+                                                          }
+                                                          aria-label={pageCopy.formatSelectTicketAria(
+                                                            t.ticket_number || t.id,
+                                                          )}
+                                                        />
+                                                      </td>
+                                                    ) : null}
+                                                    {displayColumns.map((columnId) => {
                                                       if (columnId === "ticket_number") {
                                                         return (
                                                           <td key={columnId}>
@@ -2274,6 +2290,32 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                                                       aria-hidden
                                                                     />
                                                                     {pageCopy.table.majorBadge}
+                                                                  </span>
+                                                                ) : null}
+                                                                {t.supervision_alert_state ===
+                                                                  "resolved" &&
+                                                                !["resolved", "closed"].includes(
+                                                                  String(
+                                                                    t.status || "",
+                                                                  ).toLowerCase(),
+                                                                ) ? (
+                                                                  <span
+                                                                    className={
+                                                                      styles.alertResolvedBadge
+                                                                    }
+                                                                    title={
+                                                                      pageCopy.table
+                                                                        .alertResolvedHint ||
+                                                                      "L'alerte de supervision liée est revenue à la normale."
+                                                                    }
+                                                                  >
+                                                                    <Icon
+                                                                      icon="mdi:check-circle-outline"
+                                                                      aria-hidden
+                                                                    />
+                                                                    {pageCopy.table
+                                                                      .alertResolvedBadge ||
+                                                                      "Alerte résolue"}
                                                                   </span>
                                                                 ) : null}
                                                                 <span
@@ -2592,7 +2634,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                       </UiKitTable>
                                     </div>
 
-                                    {totalCount > 0 ? (
+                                    {totalCount > 0 || loading ? (
                                       <div
                                         className={`${layout.pagination} ${layout.paginationEmbedded}`}
                                       >
@@ -2604,6 +2646,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                             className={layout.paginationSelect}
                                             value={pageSize}
                                             onChange={(e) => setPageSize(Number(e.target.value))}
+                                            disabled={loading}
                                           >
                                             <option value={10}>10</option>
                                             <option value={25}>25</option>
@@ -2611,16 +2654,18 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                             <option value={100}>100</option>
                                           </select>
                                           <span className={layout.paginationInfo}>
-                                            {interpolate(
-                                              commonCopy.rangeInfo || "{start}–{end} / {total}",
-                                              {
-                                                start: String((currentPage - 1) * pageSize + 1),
-                                                end: String(
-                                                  Math.min(currentPage * pageSize, totalCount),
-                                                ),
-                                                total: String(totalCount),
-                                              },
-                                            )}
+                                            {loading
+                                              ? "—"
+                                              : interpolate(
+                                                  commonCopy.rangeInfo || "{start}–{end} / {total}",
+                                                  {
+                                                    start: String((currentPage - 1) * pageSize + 1),
+                                                    end: String(
+                                                      Math.min(currentPage * pageSize, totalCount),
+                                                    ),
+                                                    total: String(totalCount),
+                                                  },
+                                                )}
                                           </span>
                                         </div>
                                         <div className={layout.paginationRight}>
@@ -2630,13 +2675,15 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                             onClick={() =>
                                               setCurrentPage((prev) => Math.max(1, prev - 1))
                                             }
-                                            disabled={currentPage <= 1}
+                                            disabled={loading || currentPage <= 1}
                                             aria-label={commonCopy.prevPage}
                                           >
                                             <ChevronLeftIcon />
                                           </button>
                                           <span className={layout.paginationInfo}>
-                                            {formatPageInfo(locale, currentPage, totalPages)}
+                                            {loading
+                                              ? "—"
+                                              : formatPageInfo(locale, currentPage, totalPages)}
                                           </span>
                                           <button
                                             type="button"
@@ -2646,7 +2693,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                                                 Math.min(totalPages, prev + 1),
                                               )
                                             }
-                                            disabled={currentPage >= totalPages}
+                                            disabled={loading || currentPage >= totalPages}
                                             aria-label={commonCopy.nextPage}
                                           >
                                             <ChevronRightIcon />
@@ -2729,7 +2776,7 @@ export default function TicketPage({ onNavigate, pageParams = null, onPageParams
                               </div>
                             )}
                           </div>
-                        )}
+                        }
                       </>
                     )}
                   </div>

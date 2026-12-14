@@ -94,6 +94,8 @@ Then open **http://SERVER_IP:3000/setup** (secrets and database are configured i
 
 Data is stored in Docker volumes `veritas-db` and `veritas-uploads`.
 
+**Updating:** administrators can update from the web UI (account menu → **Update**). The `veritas-updater` container pulls the sources from GitHub and rebuilds/restarts the backend and frontend. It needs the Docker socket and the checkout mounted at the same path as on the host (set `VERITAS_HOST_DIR` in `.env` if you run `docker compose` from another folder). Servers installed before this menu existed need one last manual `git pull && docker compose up -d --build`.
+
 If the frontend build runs out of memory on a small VPS, add 2–4 GB of swap, then rebuild:
 
 ```bash

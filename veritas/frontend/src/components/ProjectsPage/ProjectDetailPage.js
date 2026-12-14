@@ -14,23 +14,23 @@ import {
   updateProject,
   updateProjectStep,
 } from "../../api/projects";
-import { fetchUsers } from "../../api/users";
+import { fetchUsers } from "../../api/platform/users";
 import { useAppFormatters, useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import { toDateInputValue } from "../../utils/dateInputValue";
 import ActionPlanSteps from "../shared/ActionPlan/ActionPlanSteps";
-import EnterpriseVaultPanel from "../EnterprisesPage/EnterpriseVaultPanel";
+import EnterpriseVaultPanel from "../EnterprisesPage/vault/EnterpriseVaultPanel";
 import { EnterpriseQuickActionButton } from "../EnterprisesPage/EnterpriseFinderTabIcon";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
 import StatusDot from "../shared/StatusDot/StatusDot";
 import { useFinderNavIndicator, UiKitEmptyState } from "../UiKit";
-import campaignStyles from "../CybersecuritePage/CampaignDetailPage.module.css";
+import campaignStyles from "./ProjectDetailLayout.module.css";
 import enterpriseStyles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
-import ticketStyles from "../TicketPage/TicketDetailPage.module.css";
-import ticketFs from "../TicketPage/TicketCreatePage.module.css";
+import ticketStyles from "../TicketPage/detail/TicketDetailPage.module.css";
+import ticketFs from "../TicketPage/create/TicketCreatePage.module.css";
 import ProjectCommunicationPanel from "./ProjectCommunicationPanel";
 import ProjectFormModal from "./ProjectFormModal";
 import ProjectReportPublishModal from "./ProjectReportPublishModal";

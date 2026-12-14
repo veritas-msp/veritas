@@ -84,12 +84,6 @@
   }
 }
 
-.empty {
-  margin: 0;
-  font-size: 0.82rem;
-  color: var(--msp-muted, #5c6b82);
-}
-
 .body {
   display: flex;
   flex-direction: column;

@@ -3,7 +3,7 @@ import {
   ADMIN_PASSWORD_MIN_LENGTH,
   getPasswordRuleStatuses,
   getPasswordStrength,
-} from "../../utils/passwordPolicy";
+} from "../../utils/auth/passwordPolicy";
 import styles from "./SetupPasswordStrength.module.css";
 export default function SetupPasswordStrength({ password, copy }) {
   const rules = useMemo(() => getPasswordRuleStatuses(password), [password]);

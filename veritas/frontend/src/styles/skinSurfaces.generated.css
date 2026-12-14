@@ -1,0 +1,491 @@
+/*
+ * Fichier généré par frontend/scripts/skinSurfaces.mjs : ne pas modifier à la main.
+ * Blocs dont le fond est écrit en dur dans Classique : les autres thèmes les repeignent
+ * en couleur de carte. Les blocs sans fond ou déjà sur les jetons du thème n'y sont pas.
+ */
+html[data-skinned]
+  :is(#root, #modal-root)
+  :is(
+    .AdminIntegrations_logoWrap__5Onfq,
+    .AdminLoginBranding_previewCard__XXKJ5,
+    .AdminLoginBranding_thumbCard__HQkQW,
+    .AdminPanel_modalBody__Btjug,
+    .AdminPanel_modalHeader__xlOCj,
+    .AdminReports_previewBodyCard__eK6pk,
+    .AdminReports_previewShell__k-kYs,
+    .AntispamSummary_chartCard__Ad-Kz,
+    .Antispam_antispamCard__pxcbi,
+    .Antispam_editModalFooter__vxfKw,
+    .Antispam_editModalHeader__R8rb0,
+    .Antispam_emptyState__IX49N,
+    .AntivirusConfigModal_emptyState__BxOvJ,
+    .AntivirusSummary_chartCard__P8FEp,
+    .AntivirusSummary_endpointSection__iDaqS,
+    .AntivirusSummary_threatsSection__ZQalG,
+    .Antivirus_antivirusCard__JBTHH,
+    .Antivirus_chartCard__LDlwu,
+    .Antivirus_complianceCard__QQqjr,
+    .Antivirus_emptyState__TrKN_,
+    .Antivirus_reportTypeCard__RJ8iQ,
+    .Antivirus_reportsSection__eQHcw,
+    .Antivirus_scoreTooltip__ohiRm,
+    .Antivirus_syncSkeletonCard__qeLzg,
+    .Antivirus_threatsSection__pbkHf,
+    .Antivirus_totalThreatsSection__Ai5XV,
+    .AuthPage_card__xm9Sn,
+    .AuthPage_statusPanel__4rz38,
+    .BackupConfigModal_card__3Zpx5,
+    .CheckmkIntegrationModal_logCard__QrHNr,
+    .ClientDashboard_actionRequiredPanel__5Ush4,
+    .ClientPortalFleetStats_alertPanel__qHEw6,
+    .ClientPortalTickets_portalValidationPanel__E1Wr0,
+    .CybersecuritePage_configSection__XAR0u,
+    .CybersecuritePage_emptyState__uUrTJ,
+    .CybersecuritePage_licenseProgressBarWrapper__3Yazj,
+    .CybersecuritePage_progressBarWrapper__eKzq_,
+    .CybersecuritePage_tableSection__i6_oU,
+    .EnterpriseDetailPage_heroKpiCard__KkavS,
+    .EnterprisesPage_dataTableWrap__k0PqH,
+    .EnterprisesPage_emptyStateInCard__g2pF8,
+    .EnterprisesPage_panelCard__qbieI,
+    .EquipmentDetailAside_maintenanceSection__PrQmG,
+    .EquipmentPage_columnSettingsModal__8Y8WT,
+    .FirewallRegles_alarmTooltip__2lPzQ,
+    .FirewallRegles_editModalFooter__CmgBs,
+    .FirewallRegles_editModalHeader__WB7k_,
+    .FirewallRegles_firewallCard__jJK3l,
+    .Firewalls_editModalFooter__jBYVh,
+    .Firewalls_editModalHeader__brorz,
+    .Firewalls_emptyState__Ao-8F,
+    .Firewalls_firewallCard__A08tP,
+    .Firewalls_scoreTooltip__v2-XM,
+    .HomePage_pageWrapper__u8JUi,
+    .Internet_editModalFooter__Tnt8U,
+    .Internet_editModalHeader__UBe7L,
+    .Internet_emptyState__4iUjO,
+    .Internet_internetCard__Xovky,
+    .ModuleCommon_emptyState__btIUq,
+    .MonitoringHeader_headerSection__Ztg_s,
+    .MonitoringHeader_leftPanel__C0Ymk,
+    .MonitoringHeader_rightPanel__nloGv,
+    .MonitoringSummary_modalBody__glvvU,
+    .MonitoringSummary_modalHeader__YjQ2E,
+    .MonitoringSummary_ssidCard__Ydc-S,
+    .MonitoringSummary_summaryFooter__fTJOg,
+    .MultiStepModal_footer__nhOZC,
+    .MultiStepModal_header__iFTS_,
+    .MultiStepModal_modal__u7TmI,
+    .NDDSummary_emptyState__57ET3,
+    .NDDSummary_nddCard__76ukM,
+    .NDD_emptyState__Mn1si,
+    .NDD_nddCard__wPEG6,
+    .O365_o365Card__V0uc2,
+    .OnboardingWizard_teamInviteCard__j5EAs,
+    .PageSkeleton_crmCard__TAsn8,
+    .PatchNotesPage_entryHeader__OlhQH,
+    .PlanningPage_agentAddDropdown__SKWBp,
+    .PrestataireDetailPage_sidebarContactCard__MOCgs,
+    .ProFeaturePromoModal_footer__cCogL,
+    .RapportMonitoringBuilder_antivirusCard__9thHT,
+    .RapportMonitoringBuilder_commentComposerCard__cr4U9,
+    .RapportMonitoringBuilder_commentsDrawer__HDHC-,
+    .RapportMonitoringBuilder_equipmentTableSection___wA9l,
+    .RapportMonitoringBuilder_exchangeKpiCard__xp-1b,
+    .RapportMonitoringBuilder_o365SyncSkeletonCard__DDYwZ,
+    .RapportMonitoringBuilder_o365SyncSkeletonTableHeader__4HW8X,
+    .RapportMonitoringBuilder_reportCommentCard__HAShm,
+    .RapportMonitoringBuilder_timelineCard__QuVbg,
+    .RmmMetricHistoryPanel_chartTooltip__Brr1a,
+    .SalesCreditDebitFields_packPanel__oxqEK,
+    .SalesCreditDebitModal_footer__BS_I6,
+    .SalesCreditDebitModal_header__ifmjx,
+    .SalesFormBuilder_previewWrap__nmOA5,
+    .SalesTaskReportCapture_card__J4GT9,
+    .SalesTaskReportCapture_statsCard__B-y95,
+    .SauvegardeSummary_emptyState__ELhMZ,
+    .SauvegardeSummary_instanceCard__KF74V,
+    .SauvegardeSummary_jobCard__aOpR-,
+    .SauvegardeSummary_jobsListHeader__HFMa7,
+    .Sauvegarde_backupCard__Qa8du,
+    .Sauvegarde_emptyState__EXv3v,
+    .Sauvegarde_jobCard__R-StM,
+    .Sauvegarde_jobsListHeader__X_AUN,
+    .ServersSummaryCards_compactStatCard__V2FYH,
+    .ServersSummaryCards_serverHealthCard__Mdpgd,
+    .Serveurs_editModalFooter__7QYXk,
+    .Serveurs_editModalHeader__vrOwN,
+    .Serveurs_serverCard__o7MEE,
+    .SetupAvailabilityScreen_card__3Lbbp,
+    .SetupAvailabilityScreen_shell__Tan0S,
+    .SetupMfaStep_qrWrap__nhZAY,
+    .SetupWizard_fieldTooltip__fNslB,
+    .SetupWizard_setupShell__DN49k,
+    .SmartTooltip_portalTooltip__Mr_sL,
+    .Stockage_editModalFooter__LqlaM,
+    .Stockage_editModalHeader__tiHQY,
+    .Stockage_emptyState__LK_DH,
+    .Stockage_storageCard__GqAlF,
+    .Switch_editModalFooter___Pm2K,
+    .Switch_editModalHeader__tvYAx,
+    .Switch_emptyState__nixCS,
+    .Switch_switchCard__qwHgq,
+    .SystemOutagePage_card__l4YVA,
+    .TicketDetailPage_footerSubmitChevronWrap__lmWVm,
+    .TicketDetailPage_orphanChoiceShell__QOpXq,
+    .TicketLinkRequesterEmailModal_footer___4xUM,
+    .TicketLinkRequesterEmailModal_header__Sfqyl,
+    .TicketLinkRequesterEmailModal_shell__Ssksx,
+    .TicketResolveModal_creditPanel__0x-wZ,
+    .TicketResolveModal_validationCard__axngv,
+    .TicketSalesDetailPage_taskGlpiCard__zS8On,
+    .UnifiApiConfigModal_footer__r1Nf2,
+    .UnifiApiConfigModal_header__SQnJN,
+    .UnifiApiConfigModal_modal__G6Q1r,
+    .UpdatePage_versionCard__wO8rU,
+    .UserProfile_layoutChoiceCard__NDghr,
+    .VaultDocumentPreviewModal_footer__Ed5vD,
+    .VaultDocumentPreviewModal_header__0WJMx,
+    .VaultDocumentPreviewModal_shell__85RcP,
+    .WifiApSsidEditor_card__qiWP0,
+    .Wifi_editModalFooter__ChiIG,
+    .Wifi_editModalHeader__uCdXw,
+    .Wifi_emptyState__T82at,
+    .Wifi_wifiCard__c29r5,
+    .uiKitHome_modalFooter__TQtfv,
+    .uiKitHome_newsPanel__KD-0h,
+    .uiKitHome_stackBlock__tPb6l
+  ):not([data-sidebar-guide="sidebar-root"] *):not([data-portal-guide="sidebar-root"] *):not(
+    [data-report-export] *
+  ):not([data-report-pdf-capture] *):not([data-vex-report] *):not([class*="Badge"]):not(
+    [class*="badge"]
+  ):not([class*="Chip"]):not([class*="chip"]):not([class*="Pill"]):not([class*="pill"]):not(
+    [class*="Icon"]
+  ):not([class*="icon"]):not([class*="Avatar"]):not([class*="StatusDot"]):not(
+    [class*="InputWrap__"]
+  ):not([class*="fieldShell__"]):not([class*="tooltipWrapper__"]) {
+  background-color: var(--msp-surface) !important;
+  color: var(--msp-text) !important;
+}
+
+/*
+ * Règles « html.dark » de Classique sombre dont le fond ou la bordure est un bleu marine
+ * écrit en dur : dans les autres thèmes, la surface du thème de même rang.
+ */
+
+/* src/index.css */
+html.dark[data-skinned]:not([data-skinned]) {
+  background-color: var(--msp-bg);
+}
+html.dark[data-skinned]::-webkit-scrollbar-track {
+  background: var(--msp-surface-2);
+}
+html.dark[data-skinned]::-webkit-scrollbar-thumb {
+  background: var(--msp-surface-3);
+}
+
+/* src/styles/theme.css */
+html.dark[data-skinned]:not([data-skinned]) {
+  background-color: var(--msp-bg);
+}
+html.dark[data-skinned]:not([data-skinned])::-webkit-scrollbar-track {
+  background: var(--msp-surface-2);
+}
+
+/* src/components/AdminPage/clients/ClientSearchInput.module.css */
+html.dark[data-skinned] .ClientSearchInput_list__63Jpu {
+  background: var(--msp-surface-2);
+}
+
+/* src/components/AdminPage/tickets/AdminSlaSettings.module.css */
+html.dark[data-skinned] .AdminSlaSettings_timeInput__2HHAH {
+  background: var(--msp-surface-2);
+}
+
+/* src/components/Authentication/MfaEnrollmentModal.module.css */
+html.dark[data-skinned] .MfaEnrollmentModal_overlay__YUALo {
+  background: var(--msp-bg);
+}
+
+/* src/components/CybersecurityPage/AntivirusMspDashboard.module.css */
+html.dark[data-skinned] .AntivirusMspDashboard_rowSyncBtn__vUiiy {
+  background: var(--msp-surface-2);
+  border-color: var(--msp-border-light);
+}
+html.dark[data-skinned] .AntivirusMspDashboard_viewSwitch__iyAc4 {
+  background: var(--msp-surface-2);
+  border-color: var(--msp-border-light);
+}
+
+/* src/components/CybersecurityPage/CybersecuritePage.module.css */
+:is(html[data-skinned].dark, html[data-skinned] .dark) .CybersecuritePage_infoBox__y0vzK {
+  background: var(--msp-surface-3);
+}
+:is(html[data-skinned].dark, html[data-skinned] .dark) .CybersecuritePage_configSection__XAR0u,
+:is(html[data-skinned].dark, html[data-skinned] .dark) .CybersecuritePage_tableSection__i6_oU {
+  background: var(--msp-surface);
+  border-color: var(--msp-border-light);
+}
+:is(html[data-skinned].dark, html[data-skinned] .dark) .CybersecuritePage_input__VTZR5 {
+  background: var(--msp-surface);
+  border-color: var(--msp-border-light);
+}
+:is(html[data-skinned].dark, html[data-skinned] .dark) .CybersecuritePage_table__WDvvk thead {
+  background: var(--msp-surface);
+}
+:is(html[data-skinned].dark, html[data-skinned] .dark) .CybersecuritePage_table__WDvvk th {
+  border-bottom-color: var(--msp-border-light);
+}
+:is(html[data-skinned].dark, html[data-skinned] .dark) .CybersecuritePage_table__WDvvk td {
+  border-bottom-color: var(--msp-border-light);
+}
+:is(html[data-skinned].dark, html[data-skinned] .dark) .CybersecuritePage_tableRow___WT7-:hover {
+  background: var(--msp-surface);
+}
+:is(html[data-skinned].dark, html[data-skinned] .dark) .CybersecuritePage_emptyState__uUrTJ {
+  background: var(--msp-surface);
+  border-color: var(--msp-border-light);
+}
+:is(html[data-skinned].dark, html[data-skinned] .dark) .CybersecuritePage_tabBar__RTUAq {
+  border-bottom-color: var(--msp-border-light);
+}
+:is(html[data-skinned].dark, html[data-skinned] .dark) .CybersecuritePage_comingSoonMessage__KVRTl {
+  background-color: var(--msp-surface);
+  border-color: var(--msp-border-light);
+}
+
+/* src/components/EnterprisesPage/EnterpriseDetailPage.module.css */
+html.dark[data-skinned]
+  .EnterpriseDetailPage_enterpriseDetailPage__DqbhH
+  .EnterpriseDetailPage_heroKpiCard__KkavS {
+  background: var(--msp-surface);
+}
+
+/* src/components/EnterprisesPage/EnterpriseFormModal.module.css */
+html.dark[data-skinned] .EnterpriseFormModal_overlay__gjDwC {
+  background: var(--msp-bg);
+}
+
+/* src/components/EnterprisesPage/EnterprisesPage.module.css */
+html.dark[data-skinned] .EnterprisesPage_bulkBar__4eJIO {
+  background: var(--msp-bg);
+  border-color: var(--msp-border-light);
+}
+html.dark[data-skinned] .EnterprisesPage_bulkBtnGhost__YutiI {
+  border-color: var(--msp-border-light);
+}
+
+/* src/components/EnterprisesPage/impactMap/InfrastructureMap.module.css */
+html.dark[data-skinned] .InfrastructureMap_backupViewSwitch__ZJrM2 {
+  background: var(--msp-surface-2);
+}
+html.dark[data-skinned] .InfrastructureMap_backupViewBtnActive__cLsW0 {
+  background: var(--msp-surface);
+}
+html.dark[data-skinned] .InfrastructureMap_backupViewIndicator__Ky_OI {
+  background: var(--msp-surface);
+}
+
+/* src/components/EnterprisesPage/sites/SitesModal.module.css */
+html.dark[data-skinned] .SitesModal_overlay__rMbVT {
+  background: var(--msp-bg);
+}
+
+/* src/components/EnterprisesPage/solutions/AntivirusOverviewModal.module.css */
+html.dark[data-skinned] .AntivirusOverviewModal_pageToolbar__DdTDM,
+html.dark[data-skinned] .AntivirusOverviewModal_backButton__O2Zn0 {
+  border-color: var(--msp-border-light);
+}
+html.dark[data-skinned] .AntivirusOverviewModal_paneSwitch__u32Nq {
+  background: var(--msp-surface-2);
+}
+html.dark[data-skinned] .AntivirusOverviewModal_paneSwitchBtnActive__C7GbZ {
+  background: var(--msp-surface);
+}
+
+/* src/components/EnterprisesPage/solutions/BackupConfigModal.module.css */
+html.dark[data-skinned] .BackupConfigModal_card__3Zpx5 {
+  background: var(--msp-surface);
+}
+html.dark[data-skinned] .BackupConfigModal_iconBtn__0F8r9 {
+  background: var(--msp-surface-2);
+}
+html.dark[data-skinned] .BackupConfigModal_typeLogo__jl4uG {
+  background: var(--msp-surface-2);
+}
+html.dark[data-skinned] .BackupConfigModal_productCardLogo__p-Vro {
+  background: var(--msp-surface-2);
+}
+
+/* src/components/EnterprisesPage/stats/ComputerFleetStatsPage.module.css */
+html.dark[data-skinned] .ComputerFleetStatsPage_textBtn__dQsIt {
+  border-color: var(--msp-border-light);
+}
+
+/* src/components/EquipmentPage/EquipmentColumnsModal.module.css */
+html.dark[data-skinned] .EquipmentColumnsModal_overlay__i36Wk {
+  background: var(--msp-bg);
+}
+
+/* src/components/EquipmentPage/detail/EquipmentDetailPage.module.css */
+html.dark[data-skinned] .EquipmentDetailPage_heroAvailWidget__YL3FP {
+  background: var(--msp-surface);
+}
+
+/* src/components/EquipmentPage/form/ServerSpecFields.module.css */
+html.dark[data-skinned] .ServerSpecFields_presetBtn__4ui7R {
+  background: var(--msp-surface-2);
+}
+html.dark[data-skinned] .ServerSpecFields_removeBtn__S1M0s {
+  background: var(--msp-surface-2);
+}
+
+/* src/components/EquipmentPage/rmm/RmmMonitoringPanel.module.css */
+html.dark[data-skinned] .RmmMonitoringPanel_syncPendingFloat__eQoXT,
+html.dark[data-skinned] .RmmMonitoringPanel_syncPendingHero__AKU5A {
+  background: var(--msp-surface-2);
+}
+
+/* src/components/Misc/ConfirmModal/ConfirmModal.module.css */
+html.dark[data-skinned] .ConfirmModal_overlay__73TQt {
+  background: var(--msp-bg);
+}
+
+/* src/components/Monitoring/MonitoringRenderContent.module.css */
+:is(html[data-skinned].dark, html[data-skinned] .dark)
+  .MonitoringRenderContent_modalContent__SLHG7 {
+  background: var(--msp-surface-2);
+}
+:is(html[data-skinned].dark, html[data-skinned] .dark)
+  .MonitoringRenderContent_modalActions__huoV8
+  button.MonitoringRenderContent_cancel__lVC0X {
+  background-color: var(--msp-surface-3);
+}
+
+/* src/components/PlanningPage/PlanningEventHoverCard.module.css */
+html.dark[data-skinned] .PlanningEventHoverCard_header__jEH6o {
+  border-bottom-color: var(--msp-border-light);
+}
+html.dark[data-skinned] .PlanningEventHoverCard_objectItem__0O_3d,
+html.dark[data-skinned] .PlanningEventHoverCard_noteItem__R7uV3 {
+  background: var(--msp-surface-2);
+}
+html.dark[data-skinned] .PlanningEventHoverCard_section__-ebgm {
+  border-top-color: var(--msp-border-light);
+}
+
+/* src/components/PlanningPage/PlanningPage.module.css */
+:is(html[data-skinned].dark, html[data-skinned] .dark) .PlanningPage_agentAddDropdown__SKWBp {
+  background: var(--msp-surface-2);
+  border-color: var(--msp-border-light);
+}
+:is(html[data-skinned].dark, html[data-skinned] .dark) .PlanningPage_agentAddSearch__IxwQP {
+  border-bottom-color: var(--msp-border-light);
+}
+:is(html[data-skinned].dark, html[data-skinned] .dark) .PlanningPage_teamAddOption__zBATZ {
+  border-bottom-color: var(--msp-border-light);
+}
+:is(html[data-skinned].dark, html[data-skinned] .dark) .PlanningPage_agentFilterRow__zUiTm:hover {
+  border-color: var(--msp-border-light);
+}
+:is(html[data-skinned].dark, html[data-skinned] .dark) .PlanningPage_teamFilterGroup__yXz2h {
+  border-bottom-color: var(--msp-border-light);
+}
+:is(html[data-skinned].dark, html[data-skinned] .dark) .PlanningPage_clientFilterSearch__8v5US {
+  background: var(--msp-bg);
+  border-color: var(--msp-border-light);
+}
+:is(html[data-skinned].dark, html[data-skinned] .dark) .PlanningPage_agentFilterCheck__KKqR3 {
+  background: var(--msp-bg);
+  border-color: var(--msp-border-light);
+}
+
+/* src/components/PlanningPage/PlanningWeekResourceView.module.css */
+html.dark[data-skinned] .PlanningWeekResourceView_wrap__0j0gs {
+  background: var(--msp-surface-2);
+}
+html.dark[data-skinned] .PlanningWeekResourceView_cornerCell__Xt4my,
+html.dark[data-skinned] .PlanningWeekResourceView_resourceCell__zMvHL,
+html.dark[data-skinned] .PlanningWeekResourceView_weekBanner__Olb2F,
+html.dark[data-skinned] .PlanningWeekResourceView_dayHeaderCell__8GDm8 {
+  background: var(--msp-surface);
+}
+html.dark[data-skinned] .PlanningWeekResourceView_headerGrid__tBWX_,
+html.dark[data-skinned] .PlanningWeekResourceView_hourHeaderCell__m4M-2 {
+  background: var(--msp-surface-2);
+}
+
+/* src/components/ReportsPage/monitoring/ReportSyncProgressModal.module.css */
+html.dark[data-skinned]
+  .ReportSyncProgressModal_overlay__SzfQB:not([data-report-export] *):not(
+    [data-report-pdf-capture] *
+  ):not([data-vex-report] *) {
+  background: var(--msp-bg);
+}
+html.dark[data-skinned]
+  .ReportSyncProgressModal_progressTrack__n-Fn2:not([data-report-export] *):not(
+    [data-report-pdf-capture] *
+  ):not([data-vex-report] *) {
+  background: var(--msp-surface-2);
+}
+
+/* src/components/TicketPage/TicketColumnsModal.module.css */
+html.dark[data-skinned] .TicketColumnsModal_overlay__4vg0W {
+  background: var(--msp-bg);
+}
+
+/* src/components/TicketPage/TicketConfirmModal.module.css */
+html.dark[data-skinned] .TicketConfirmModal_overlay__cuiJU {
+  background: var(--msp-bg);
+}
+
+/* src/components/TicketPage/create/TicketCreatePage.module.css */
+html.dark[data-skinned] .TicketCreatePage_pageDropOverlay__MMT4c {
+  background: var(--msp-surface-2);
+}
+html.dark[data-skinned] .TicketCreatePage_confirmOverlay__ZsX4d {
+  background: var(--msp-bg);
+}
+
+/* src/components/TicketPage/detail/TicketDetailPage.module.css */
+html.dark[data-skinned] .TicketDetailPage_orphanChoiceShell__QOpXq {
+  background: var(--msp-surface-2);
+}
+html.dark[data-skinned] .TicketDetailPage_timelineScrollTopBtn__4BA7T {
+  background: var(--msp-surface-2);
+}
+html.dark[data-skinned] .TicketDetailPage_timelineScrollTopBtn__4BA7T:hover {
+  background: var(--msp-surface-2);
+}
+
+/* src/components/TicketPage/detail/TicketInsertLinkModal.module.css */
+html.dark[data-skinned] .TicketInsertLinkModal_overlay__6Fuu9 {
+  background: var(--msp-bg);
+}
+
+/* src/components/TicketPage/detail/TicketLinkRequesterEmailModal.module.css */
+html.dark[data-skinned] .TicketLinkRequesterEmailModal_shell__Ssksx {
+  background: var(--msp-surface-2);
+}
+html.dark[data-skinned] .TicketLinkRequesterEmailModal_header__Sfqyl,
+html.dark[data-skinned] .TicketLinkRequesterEmailModal_footer___4xUM {
+  background: var(--msp-surface-2);
+}
+
+/* src/components/TicketPage/sales/TicketSalesDetailPage.module.css */
+html.dark[data-skinned] .TicketSalesDetailPage_taskGlpiTag__Df1zN {
+  background: var(--msp-surface-2);
+}
+
+/* src/components/UiKit/uiKitHome.module.css */
+html.dark[data-skinned] .uiKitHome_modalOverlay__PR3N- {
+  background: var(--msp-bg);
+}
+html.dark[data-skinned] .uiKitHome_modalDialog__PfV7y {
+  background: var(--msp-surface);
+}
+
+/* src/components/UpdatePage/UpdatePage.module.css */
+html.dark[data-skinned] .UpdatePage_log__GbLaa,
+html.dark[data-skinned] .UpdatePage_command__aGkCR {
+  background: var(--msp-bg);
+}

@@ -7,13 +7,13 @@ import { requirePermission } from "../../../middleware/permissions.js";
 import {
   getMonitoringAutomationConfig,
   saveMonitoringAutomationConfig,
-} from "../../../utils/monitoringAutomationConfig.js";
+} from "../../../utils/supervision/monitoringAutomationConfig.js";
 import {
   recordMonitoringEvent,
   setMonitoringEventStatus,
-} from "../../../services/monitoringEventQueue.js";
-import { runEquipmentMonitoringAlertScan } from "../../../services/equipmentMonitoringAlertScan.js";
-import { listMappedCheckmkTargets } from "../../../services/checkmkFleetSync.js";
+} from "../../../services/supervision/monitoringEventQueue.js";
+import { runEquipmentMonitoringAlertScan } from "../../../services/supervision/equipmentMonitoringAlertScan.js";
+import { listMappedCheckmkTargets } from "../../../services/integrations/checkmkFleetSync.js";
 import { buildSystemCheckmkReq, runEquipmentMonitoringSync } from "./equipmentMonitoringSync.js";
 import { hostKey } from "./bulkLiveStatus.js";
 
@@ -83,6 +83,8 @@ async function refreshHost(hostName, { clientId = null, triggerSync = true } = {
               site: target.site,
               force: true,
               syncMode: "fleet",
+              // Provenance affichée dans le centre : l'alerte arrive par le webhook.
+              channel: "webhook",
             }).catch((err) =>
               console.warn(`[checkmk/webhook] sync ${target.hostName}:`, err?.message || err),
             );
@@ -193,7 +195,7 @@ router.post("/webhook", async (req, res) => {
 });
 
 /** Corps envoyé par le bouton « Tester » : reconnu et exclu du « dernier appel reçu ». */
-export const WEBHOOK_TEST_BODY = Object.freeze({
+const WEBHOOK_TEST_BODY = Object.freeze({
   host_name: "veritas-webhook-test",
   state: "OK",
   what: "TEST",

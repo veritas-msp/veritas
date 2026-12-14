@@ -3,7 +3,7 @@ import express from "express";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
-import { ensureReportTemplatesSchema } from "../../services/ensureReportTemplatesSchema.js";
+import { ensureReportTemplatesSchema } from "../../services/schema/ensureReportTemplatesSchema.js";
 
 // Modèles de rapports personnalisés : étapes (sections) et champs, construits dans
 // Administration > Rapports > Modèles, puis remplis depuis la page Rapports.
@@ -16,7 +16,7 @@ router.use(async (_req, res, next) => {
 
 const requireReportsAdmin = requirePermission("admin_panel.reports");
 
-export const REPORT_FIELD_TYPES = new Set([
+const REPORT_FIELD_TYPES = new Set([
   // Données Veritas
   "client",
   "site",
@@ -156,7 +156,7 @@ function pruneConditions(sections) {
   }));
 }
 
-export function sanitizeTemplateSections(rawSections) {
+function sanitizeTemplateSections(rawSections) {
   return pruneConditions(sanitizeSectionsShape(rawSections));
 }
 

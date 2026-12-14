@@ -1,13 +1,13 @@
 import { TICKET_SATISFACTION_CRITERION_KEYS } from "../../i18n/ticketSatisfactionCriteriaI18n";
 import { interpolate, normalizeLocale, pickLocaleMessages } from "../../i18n/translate";
-import { VAULT_CATEGORIES } from "../../api/clientPortalVault";
+import { VAULT_CATEGORIES } from "../../api/portal/clientPortalVault";
 import copyDe from "./clientPortalI18n.de.js";
 import copyEn from "./clientPortalI18n.en.js";
 import copyEs from "./clientPortalI18n.es.js";
 import copyFr from "./clientPortalI18n.fr.js";
 import copyIt from "./clientPortalI18n.it.js";
-export const PORTAL_OPEN_STATUSES = new Set(["new", "open", "pending", "in_progress"]);
-export const ATTACHMENT_FORMATS_LABEL =
+const PORTAL_OPEN_STATUSES = new Set(["new", "open", "pending", "in_progress"]);
+const ATTACHMENT_FORMATS_LABEL =
   "PDF, JPG, PNG, DOC, DOCX, CSV, XLS, XLSX, MP4, 3GP, MP3, OGG, AAC, AMR, M4A";
 const FLEET_LABEL_KEY_MAP = {
   "Non renseigné": "notSpecified",

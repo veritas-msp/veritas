@@ -639,7 +639,7 @@ export const ENTERPRISE_ICON_CHOICES = [
 ];
 
 export const DEFAULT_ENTERPRISE_ICON = "mdi:office-building-outline";
-export const DEFAULT_ENTERPRISE_ICON_COLOR = "#2b5fab";
+const DEFAULT_ENTERPRISE_ICON_COLOR = "#2b5fab";
 export const ENTERPRISE_ICON_COLOR_PRESETS = [
   "#2b5fab",
   "#15803d",

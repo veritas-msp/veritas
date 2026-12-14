@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
@@ -8,15 +8,15 @@ import {
   deletePrestataire,
   getPrestataireLogs,
   purgePrestataireLogs,
-} from "../../api/prestataires";
+} from "../../api/clients/prestataires";
 import ActivityJournalPanel from "../shared/ActivityJournalPanel/ActivityJournalPanel";
-import { fetchClientsList } from "../../api/clients";
+import { fetchClientsList } from "../../api/clients/clients";
 import styles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
-import equipStyles from "../EquipementPage/EquipmentPage.module.css";
+import equipStyles from "../EquipmentPage/EquipmentPage.module.css";
 import localStyles from "./PrestataireDetailPage.module.css";
 import { InfoAsideToggle, useInfoAside } from "../EnterprisesPage/InfoAside";
 import StatusDot from "../shared/StatusDot/StatusDot";
-import { getClientNumber, getClientNameWithoutCode } from "../../utils/clientDisplay";
+import { getClientNumber, getClientNameWithoutCode } from "../../utils/clients/clientDisplay";
 import PrestataireFormModal from "./PrestataireFormModal";
 import {
   EnterpriseOverviewTabButton,
@@ -37,8 +37,8 @@ import {
   interpolate,
 } from "./prestataireDetailI18n";
 import { getTicketStatusLabel } from "../EnterprisesPage/enterpriseDetailI18n";
-import { formatRelativeFrench } from "../EquipementPage/checkmkMonitoringUtils";
-import { isSalesTicket } from "../../utils/salesTicketUtils";
+import { formatRelativeFrench } from "../EquipmentPage/integrations/checkmkMonitoringUtils";
+import { isSalesTicket } from "../../utils/tickets/salesTicketUtils";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import {
   DETAIL_CACHE_NS,
@@ -396,6 +396,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
       activityControllerRef.current?.abort();
       clientsListControllerRef.current?.abort();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loaders are recreated every render; reload only when the prestataire id changes
   }, [urlPrestataireId, prestataireData?.prestataireId, prestataireData?.id]);
 
   const ensureClientsLoaded = async () => {
@@ -560,12 +561,15 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
         className={`${styles.prestataireDetailPage} ${localStyles.prestataireDetailPage}`}
         loadingAria={copy.loading || "Chargement…"}
         titleHint={prestataireData?.nom || ""}
-        showTitleIcon
+        showTitleStatus
+        titleMinHeight={13}
+        metaCount={2}
         tabCount={2}
         secondaryCount={2}
         body="activity"
-        showAside
-        asideSections={2}
+        asideSections={3}
+        asideTitleCount
+        asideHeaderActions={[true, false, true]}
         asideActionCount={4}
       />
     );

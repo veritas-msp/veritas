@@ -2,15 +2,15 @@ import express from "express";
 import { pool, isDatabaseConfigured } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
-import { decryptSetting } from "../../utils/settingsHelper.js";
+import { decryptSetting } from "../../utils/platform/settingsHelper.js";
 import {
   DEFAULT_GENERAL_SETTINGS,
   GENERAL_SETTINGS_LABELS,
   GENERAL_SETTING_KEYS,
   GENERAL_SETTINGS_SECTION,
   normalizeGeneralSettings,
-} from "../../utils/generalSettings.js";
-import { seedSolutionCatalogIfEmpty } from "../../services/ensureTicketSolutionCatalogSchema.js";
+} from "../../utils/platform/generalSettings.js";
+import { seedSolutionCatalogIfEmpty } from "../../services/schema/ensureTicketSolutionCatalogSchema.js";
 const router = express.Router();
 function inferOnboardingCompletedFromLegacySettings(fromDb = {}) {
   return Boolean(

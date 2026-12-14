@@ -521,13 +521,6 @@
 }
 
 /* —— Toolbar recherche —— */
-.inputsToolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.55rem;
-  width: 100%;
-}
 
 .searchBox {
   display: flex;
@@ -640,15 +633,6 @@
 .searchClear:hover {
   color: var(--msp-accent);
   background: var(--msp-accent-soft);
-}
-
-.searchActions {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  flex: 1 1 auto;
-  min-width: 0;
-  justify-content: flex-end;
 }
 
 /* —— Boutons carrés toolbar —— */

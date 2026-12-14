@@ -1,4 +1,3 @@
-import React from "react";
 import SortIcon from "./SortIcon";
 import styles from "./SortableHeader.module.css";
 
@@ -53,4 +52,4 @@ export default function SortableHeader({
 }
 
 export { SortIcon };
-export { cycleSortState, applyCycleSort } from "./cycleSortState";
+export { cycleSortState } from "./cycleSortState";

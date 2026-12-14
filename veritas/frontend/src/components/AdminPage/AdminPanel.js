@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { toast } from "react-toastify";
 import { usePermissions } from "../../contexts/PermissionsContext";
-import { canAccessAdminPanel, canAccessAdminNavKey } from "../../utils/adminPanelPermissions";
+import { canAccessAdminPanel, canAccessAdminNavKey } from "../../utils/auth/adminPanelPermissions";
 import { COMMUNITY_ADMIN_KEYS } from "../../config/edition";
 import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
@@ -9,39 +9,43 @@ import { setProFeaturePromoHandler } from "../Misc/ProFeature/proFeatureUtils";
 import { UiKitAdminNav, UiKitAdminShell, uiKitAdminStyles } from "../UiKit";
 import layout from "./AdminPanelLayout.module.css";
 import AdminAccessDenied from "./AdminAccessDenied";
-import AdminGeneralSettings from "./AdminGeneralSettings";
-import AdminLoginBranding from "./AdminLoginBranding";
-import AdminReports from "./AdminReports";
-import AdminTechNewsFeeds from "./AdminTechNewsFeeds";
-import AdminFicheConfigPage from "./AdminFicheConfigPage";
-import AdminPlanning from "./AdminPlanning";
-import AdminUsers from "./AdminUsers";
-import AdminProfilesRights from "./AdminProfilesRights";
-import AdminClients from "./AdminClients";
-import AdminTickets from "./AdminTickets";
-import AdminInterconnections from "./AdminInterconnections";
-import AdminRmm from "./AdminRmm";
-import AdminMaintenance from "./AdminMaintenance";
-import AdminServerSettings from "./AdminServerSettings";
-import AdminClientPortal from "./AdminClientPortal";
-import AdminLicense from "./AdminLicense";
-import AdminTeams from "./AdminTeams";
-import AdminSlaSettings from "./AdminSlaSettings";
-import AdminSupervisionAlertRules from "./AdminSupervisionAlertRules";
-import AdminNotificationSounds from "./AdminNotificationSounds";
-import AdminSupportCreditsPage from "./AdminSupportCreditsPage";
-import AdminServiceSettingsPage from "./AdminServiceSettingsPage";
-import AdminNotificationsHub from "./AdminNotificationsHub";
-import AdminMailCollectPage from "./AdminMailCollectPage";
-import AdminInjection from "./AdminInjection";
-import AdminEquipmentPurge from "./AdminEquipmentPurge";
+import AdminGeneralSettings from "./platform/AdminGeneralSettings";
+import AdminLoginBranding from "./platform/AdminLoginBranding";
+import AdminReports from "./reports/AdminReports";
+import AdminTechNewsFeeds from "./techNews/AdminTechNewsFeeds";
+import AdminFicheConfigPage from "./clients/AdminFicheConfigPage";
+import AdminPlanning from "./planning/AdminPlanning";
+import AdminUsers from "./users/AdminUsers";
+import AdminProfilesRights from "./users/AdminProfilesRights";
+import AdminClients from "./clients/AdminClients";
+import AdminTickets from "./tickets/AdminTickets";
+import AdminInterconnections from "./integrations/AdminInterconnections";
+import AdminRmm from "./rmm/AdminRmm";
+import AdminMaintenance from "./platform/AdminMaintenance";
+import AdminServerSettings from "./platform/AdminServerSettings";
+import AdminSmtpSettings from "./notifications/AdminSmtpSettings";
+import AdminClientPortal from "./clients/AdminClientPortal";
+import AdminLicense from "./platform/AdminLicense";
+import UpdatePage from "../UpdatePage/UpdatePage";
+import AdminEmailsHub from "./notifications/AdminEmailsHub";
+import { useUpdateAvailable } from "../../hooks/useUpdateAvailable";
+import AdminTeams from "./users/AdminTeams";
+import AdminSlaSettings from "./tickets/AdminSlaSettings";
+import AdminSupervisionAlertRules from "./supervision/AdminSupervisionAlertRules";
+import AdminNotificationSounds from "./notifications/AdminNotificationSounds";
+import AdminSupportCreditsPage from "./tickets/AdminSupportCreditsPage";
+import AdminServiceSettingsPage from "./tickets/AdminServiceSettingsPage";
+import AdminNotificationsHub from "./notifications/AdminNotificationsHub";
+import AdminMailCollectPage from "./mail/AdminMailCollectPage";
+import AdminInjection from "./injection/AdminInjection";
+import AdminEquipmentPurge from "./equipment/AdminEquipmentPurge";
 import {
   buildAdminNavSections,
   findParentGroupKey,
   flattenNavItems,
   getAdminPanelCopy,
 } from "./adminPanelI18n";
-import { getAdminInjectionCopy } from "./adminInjectionI18n";
+import { getAdminInjectionCopy } from "./injection/adminInjectionI18n";
 import { interpolate } from "../../i18n/translate";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { disableAdminToastPosition, enableAdminToastPosition } from "../../utils/toastPosition";
@@ -61,9 +65,11 @@ const TAB_COMPONENTS = {
   tickets: AdminTickets,
   sla: AdminSlaSettings,
   "service-settings": AdminServiceSettingsPage,
+  smtp: AdminSmtpSettings,
   "mail-collect": AdminMailCollectPage,
   "notifications-inapp": AdminNotificationsHub,
   notifications: AdminNotificationsHub,
+  emails: AdminEmailsHub,
   integrations: AdminInterconnections,
   rmm: AdminRmm,
   injection: AdminInjection,
@@ -73,6 +79,7 @@ const TAB_COMPONENTS = {
   "supervision-alerts": AdminSupervisionAlertRules,
   "notification-sounds": AdminNotificationSounds,
   license: AdminLicense,
+  updates: UpdatePage,
 };
 const ADMIN_PANEL_PRO_PROMO = {
   "login-branding": "adminLoginBranding",
@@ -122,10 +129,10 @@ function resolveLegacyNavigation(parsed) {
     };
   if (fromTickets("notifications")) {
     return {
-      tab: "notifications",
+      tab: "emails",
       hub: {
-        hub: "notifications",
-        view: "system",
+        hub: "emails",
+        view: "templates",
       },
     };
   }
@@ -202,12 +209,12 @@ function resolveLegacyNavigation(parsed) {
       },
     };
   }
-  if (tab === "notifications-inapp" || tab === "notifications") {
+  if (tab === "notifications-inapp") {
     return {
-      tab: "notifications",
+      tab: "emails",
       hub: {
-        hub: "notifications",
-        view: "system",
+        hub: "emails",
+        view: "templates",
       },
     };
   }
@@ -263,7 +270,13 @@ export default function AdminPanel({
     return () => disableAdminToastPosition();
   }, []);
   useEffect(() => () => onInjectionRunningChange?.(false), [onInjectionRunningChange]);
+  // Même détection que la pastille du bouton compte : on la retrouve sur « Mise à jour ».
+  const updateAvailable = useUpdateAvailable(canAccessAdminNavKey(can, "updates", isAdmin));
   const navSections = useMemo(() => {
+    const markUpdate = (item) =>
+      item.key === "updates" && updateAvailable
+        ? { ...item, badgeLabel: panelCopy.updateAvailable || "Mise à jour disponible" }
+        : item;
     const applyProOnly = (item) => {
       if (item.children) {
         return {
@@ -310,10 +323,15 @@ export default function AdminPanel({
     return base
       .map((section) => ({
         ...section,
-        items: section.items.map(filterByPermission).filter(Boolean),
+        items: section.items
+          .map(filterByPermission)
+          .filter(Boolean)
+          .map((item) =>
+            item.children ? { ...item, children: item.children.map(markUpdate) } : markUpdate(item),
+          ),
       }))
       .filter((section) => section.items.length > 0);
-  }, [isCommunity, locale, can, isAdmin]);
+  }, [isCommunity, locale, can, isAdmin, updateAvailable, panelCopy.updateAvailable]);
   const visibleItems = useMemo(
     () => navSections.flatMap((section) => flattenNavItems(section.items)),
     [navSections],
@@ -471,7 +489,9 @@ export default function AdminPanel({
       onRouteTabChange?.("permissions");
       return;
     }
-    if (routeTab === "backups" || routeTab === "smtp" || routeTab === "database") {
+    // Anciens liens vers les onglets de Serveur & sauvegardes. « smtp » est désormais
+    // une page à part entière (Messagerie & notifications) et se résout directement.
+    if (routeTab === "backups" || routeTab === "database") {
       try {
         sessionStorage.setItem("veritas_admin_server_view", routeTab);
       } catch {}

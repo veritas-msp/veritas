@@ -36,7 +36,7 @@ export function parseMfaMethods(raw) {
   }
 }
 
-export function asMfaBool(value) {
+function asMfaBool(value) {
   if (value === true || value === 1 || value === "1") return true;
   if (typeof value === "string") {
     const normalized = value.trim().toLowerCase();
@@ -54,7 +54,7 @@ function addIdentityKey(set, value) {
   if (key) set.add(key);
 }
 
-export function collectMfaIdentityKeys(entry) {
+function collectMfaIdentityKeys(entry) {
   const keys = new Set();
   if (!entry) return keys;
   addIdentityKey(keys, entry.userPrincipalName);
@@ -65,7 +65,7 @@ export function collectMfaIdentityKeys(entry) {
   return keys;
 }
 
-export function normalizeMfaRecord(raw) {
+function normalizeMfaRecord(raw) {
   if (!raw || typeof raw !== "object") return null;
   const methods = parseMfaMethods(raw.mfa_methods || raw.mfaMethods || raw.methods);
   const hasMfa =

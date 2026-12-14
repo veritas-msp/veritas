@@ -5,11 +5,11 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 // The fleet helpers only touch the database in their async SQL helpers, not tested here.
 vi.mock("../database/db.js", () => ({ pool: { query: vi.fn() } }));
-vi.mock("../utils/rmmSettings.js", () => ({ fetchRmmSettingsForAgent: vi.fn() }));
+vi.mock("../utils/rmm/rmmSettings.js", () => ({ fetchRmmSettingsForAgent: vi.fn() }));
 
-const fleet = await import("../utils/rmmFleetSync.js");
-const packages = await import("../utils/rmmAgentPackage.js");
-const msi = await import("../utils/msiVersion.js");
+const fleet = await import("../utils/rmm/rmmFleetSync.js");
+const packages = await import("../utils/rmm/rmmAgentPackage.js");
+const msi = await import("../utils/platform/msiVersion.js");
 const { buildFakeMsi } = await import("./fixtures/fakeMsi.ts");
 
 describe("synchro RMM du parc", () => {
@@ -224,8 +224,8 @@ describe("version lue dans le MSI", () => {
   });
 });
 
-const codes = await import("../utils/rmmEnrollmentCode.js");
-const { hashRmmSecret, generateRmmToken } = await import("../utils/rmmCrypto.js");
+const codes = await import("../utils/rmm/rmmEnrollmentCode.js");
+const { hashRmmSecret, generateRmmToken } = await import("../utils/rmm/rmmCrypto.js");
 const { createFailureLimiter } = await import("../middleware/rateLimit.js");
 
 describe("codes d'enrôlement courts", () => {

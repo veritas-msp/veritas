@@ -9,10 +9,10 @@ import {
 } from "../UiKit";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import eventStyles from "./PlanningEventFormModal.module.css";
-import pickerStyles from "../EquipementPage/EquipmentAddFlowModal.module.css";
+import pickerStyles from "../EquipmentPage/form/EquipmentAddFlowModal.module.css";
 import EquipmentHoverIcon, {
   PLANNING_EVENT_TYPE_ANIMATED,
-} from "../EquipementPage/EquipmentHoverIcon";
+} from "../EquipmentPage/EquipmentHoverIcon";
 import NumberStepperInput from "../Misc/NumberStepperInput/NumberStepperInput";
 import { getLinkedItemIcon } from "./planningEventFormConfig";
 

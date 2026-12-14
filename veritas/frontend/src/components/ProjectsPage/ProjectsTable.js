@@ -6,7 +6,7 @@ import SortableHeader from "../Misc/SortableHeader/SortableHeader";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
 import { ChevronLeftIcon, ChevronRightIcon } from "../Misc/Icons/AppIcons";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
-import tableStyles from "../CybersecuritePage/AntivirusMspDashboard.module.css";
+import tableStyles from "../CybersecurityPage/AntivirusMspDashboard.module.css";
 import styles from "./Projects.module.css";
 import { formatProjects, PROJECT_STATUS_META, PROJECT_STATUS_ORDER } from "./projectsI18n";
 import {

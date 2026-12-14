@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import styles from "../MonitoringSummary.module.css";
 import Icon from "@mdi/react";
 import { mdiBug } from "@mdi/js";

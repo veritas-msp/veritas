@@ -1,12 +1,13 @@
 import express from "express";
 import verifyJWT from "../../middleware/auth.js";
 import { requireAnyPermission } from "../../middleware/permissions.js";
+import { sendRouteError } from "../../utils/routeErrors.js";
 import {
   captureParkSnapshots,
   getParkAvailabilityTrend,
   listParkSnapshots,
   upsertParkSnapshot,
-} from "../../utils/supervisionParkSnapshots.js";
+} from "../../utils/supervision/supervisionParkSnapshots.js";
 
 const router = express.Router();
 
@@ -21,8 +22,7 @@ router.get(
       const snapshots = await listParkSnapshots({ clientId, weeks });
       res.json({ snapshots });
     } catch (err) {
-      console.error("[park-snapshots] GET /:", err.message);
-      res.status(500).json({ error: err.message || "Server error" });
+      sendRouteError(res, "[park-snapshots] GET /", err);
     }
   },
 );
@@ -37,37 +37,30 @@ router.get(
       const trend = await getParkAvailabilityTrend({ clientId });
       res.json(trend);
     } catch (err) {
-      console.error("[park-snapshots] GET /trend:", err.message);
-      res.status(500).json({ error: err.message || "Server error" });
+      sendRouteError(res, "[park-snapshots] GET /trend", err);
     }
   },
 );
 
-router.post(
-  "/capture",
-  verifyJWT,
-  requireAnyPermission("supervision.manage", "supervision.view"),
-  async (req, res) => {
-    try {
-      const clientId = req.body?.clientId ?? req.body?.client_id ?? null;
-      const includeClients = Boolean(req.body?.includeClients);
-      if (clientId != null && clientId !== "") {
-        const snapshot = await upsertParkSnapshot({
-          clientId,
-          source: "manual",
-        });
-        return res.json({ snapshot });
-      }
-      const result = await captureParkSnapshots({
-        includeClients,
+router.post("/capture", verifyJWT, requireAnyPermission("supervision.manage"), async (req, res) => {
+  try {
+    const clientId = req.body?.clientId ?? req.body?.client_id ?? null;
+    const includeClients = Boolean(req.body?.includeClients);
+    if (clientId != null && clientId !== "") {
+      const snapshot = await upsertParkSnapshot({
+        clientId,
         source: "manual",
       });
-      res.json(result);
-    } catch (err) {
-      console.error("[park-snapshots] POST /capture:", err.message);
-      res.status(500).json({ error: err.message || "Server error" });
+      return res.json({ snapshot });
     }
-  },
-);
+    const result = await captureParkSnapshots({
+      includeClients,
+      source: "manual",
+    });
+    res.json(result);
+  } catch (err) {
+    sendRouteError(res, "[park-snapshots] POST /capture", err);
+  }
+});
 
 export default router;

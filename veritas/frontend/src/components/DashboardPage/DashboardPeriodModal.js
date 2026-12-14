@@ -9,6 +9,7 @@ import {
   normalizeAppliedFilter,
 } from "./dashboardPeriodUtils";
 import styles from "./DashboardPeriodModal.module.css";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
 export default function DashboardPeriodModal({ open, copy, initialFilter, onClose, onApply }) {
   const [draftPreset, setDraftPreset] = useState("365d");
@@ -129,6 +130,7 @@ export default function DashboardPeriodModal({ open, copy, initialFilter, onClos
             role="tablist"
             aria-label={copy.periodModal.modeSwitchAria}
           >
+            <UiKitSlidingIndicator variant="none" className={styles.modeIndicator} />
             <button
               type="button"
               role="tab"

@@ -6,11 +6,18 @@ import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getAuthCopy } from "./authI18n";
 import API_BASE_URL from "../../config";
 import styles from "./AuthPage.module.css";
-export default function ResetPassword() {
+/**
+ * Réinitialisation du mot de passe, ou activation du portail client (mode "activate") :
+ * le lien d'invitation envoyé au contact mène ici, il choisit son mot de passe et arrive
+ * connecté sur son portail.
+ */
+export default function ResetPassword({ mode = "reset" }) {
+  const isActivation = mode === "activate";
   useForceLightTheme();
   const locale = useAppLocale();
   const copy = useMemo(() => getAuthCopy(locale), [locale]);
-  const reset = copy.reset;
+  const reset = isActivation ? { ...copy.reset, ...copy.activate } : copy.reset;
+  const loginPath = isActivation ? "/portail" : "/login";
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [token, setToken] = useState(null);
@@ -23,12 +30,16 @@ export default function ResetPassword() {
       new URLSearchParams(window.location.search).get("token");
     if (!t) {
       showError(reset.invalidLink);
-      navigate("/login");
+      navigate(loginPath);
     } else {
       setToken(t);
     }
-  }, [navigate, reset.invalidLink]);
+  }, [navigate, reset.invalidLink, loginPath]);
   const isStrongPassword = (value) =>
+    isActivation
+      ? value.length >= 10 && /[a-zA-Z]/.test(value) && /[0-9]/.test(value)
+      : isStrongAgentPassword(value);
+  const isStrongAgentPassword = (value) =>
     value.length >= 12 &&
     /[a-z]/.test(value) &&
     /[A-Z]/.test(value) &&
@@ -38,26 +49,36 @@ export default function ResetPassword() {
     e.preventDefault();
     if (!isStrongPassword(password)) {
       return showError(
-        reset.passwordTooWeak ||
+        (isActivation && reset.tooWeak) ||
+          reset.passwordTooWeak ||
           "Password is too weak: at least 12 characters, including uppercase, lowercase, a number, and a special character.",
       );
     }
     if (password !== confirm) return showError(reset.passwordMismatch);
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/auth/reset-password`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const res = await fetch(
+        `${API_BASE_URL}/auth/${isActivation ? "activate-portal" : "reset-password"}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify({
+            token,
+            newPassword: password,
+          }),
         },
-        body: JSON.stringify({
-          token,
-          newPassword: password,
-        }),
-      });
+      );
       if (res.ok) {
         showSuccess(reset.success);
-        navigate("/login");
+        if (isActivation) {
+          // Le serveur a ouvert la session : rechargement complet pour la prendre en compte.
+          window.location.assign("/client");
+          return;
+        }
+        navigate(loginPath);
       } else {
         const data = await res.json();
         showError(data.error || reset.error);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Icon as IconifyIcon } from "@iconify/react";
 import { useTheme } from "../../../hooks/useTheme";
 import styles from "./O365.module.css";
@@ -6,7 +6,7 @@ import commonStyles from "./ModuleCommon.module.css";
 import { toast } from "react-toastify";
 import API_BASE_URL from "../../../config";
 import { getIconPath } from "../../../utils/assetHelper";
-import { getClientMfaDetails } from "../../../api/clientOffice365";
+import { getClientMfaDetails } from "../../../api/integrations/clientOffice365";
 import { normalizeMfaList } from "../../ServicePage/mfaDetailsUtils";
 import DashboardTab from "./O365Tabs/DashboardTab";
 import LicensesTab from "./O365Tabs/LicencesTab";
@@ -32,7 +32,7 @@ const DASHBOARD_METRIC_KEYS = [
 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 const O365 = ({ config, data, setData }) => {
   const { theme } = useTheme();
-  const o365 = data || {};
+  const o365 = useMemo(() => data || {}, [data]);
   const clientId = config?.client?.id;
   const isBrowser = typeof window !== "undefined";
   useEffect(() => {

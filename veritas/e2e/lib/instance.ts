@@ -32,6 +32,8 @@ export interface Account {
 export interface Accounts {
   admin: Account;
   support: Account;
+  /** Pro only: a collaborator who may only view the supervision centre. */
+  viewer?: Account;
   /** "pro" or "community": custom permissions are a Pro feature. */
   edition: string;
 }

@@ -1,0 +1,149 @@
+/* Provenance d'une alerte : tuile du logo de l'outil, nom de l'outil, canal d'arrivée. */
+
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  max-width: 100%;
+  vertical-align: middle;
+  line-height: 1.2;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tool,
+.channel {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tool {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--msp-text, #e8edf5);
+}
+
+.channel {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--msp-muted, #5c6b82);
+}
+
+/* Une seule ligne : « [logo] Checkmk · Webhook » (panneau de détail). */
+.inline .text {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.inline .channel::before {
+  content: "·";
+  margin-right: 0.35rem;
+}
+
+.compact {
+  gap: 0.35rem;
+}
+
+.compact .channel {
+  font-size: 0.74rem;
+}
+
+/* Tuile du logo : glyphe blanc sur la couleur de la marque, lisible sur tous les thèmes. */
+.logo {
+  --source-tile: 1.45rem;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--source-tile);
+  height: var(--source-tile);
+  border-radius: 6px;
+  background: var(--source-color, var(--msp-surface-3, #334155));
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  overflow: hidden;
+}
+
+.logo svg {
+  width: 62%;
+  height: 62%;
+}
+
+.logoSm {
+  --source-tile: 1.2rem;
+  border-radius: 5px;
+}
+
+.logoLg {
+  --source-tile: 1.75rem;
+  border-radius: 7px;
+}
+
+.logoImage {
+  background: transparent;
+  box-shadow: none;
+}
+
+.logoImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.logoVeritas {
+  background: var(--msp-accent-fill, var(--msp-accent, #2b5fab));
+  color: var(--msp-on-accent, #ffffff);
+}
+
+.logoVeritas svg {
+  width: 74%;
+  height: 74%;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Groupe d'alertes venues de plusieurs outils : logos côte à côte, légèrement superposés. */
+.logos {
+  display: inline-flex;
+  align-items: center;
+}
+
+.logos > .logo + .logo {
+  margin-left: -0.25rem;
+  box-shadow: 0 0 0 2px var(--msp-surface, #1e293b);
+}
+
+.group {
+  gap: 0;
+}
+
+/* Mode TV : lisible de loin. */
+.large {
+  gap: 0.7rem;
+}
+
+.large .tool {
+  font-size: 1.05rem;
+}
+
+.large .channel {
+  font-size: 0.92rem;
+}

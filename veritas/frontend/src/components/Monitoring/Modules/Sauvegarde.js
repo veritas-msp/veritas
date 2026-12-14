@@ -1,8 +1,9 @@
-import React, { useEffect, useState, useCallback, useRef } from "react";
+import React, { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import Icon from "@mdi/react";
 import { mdiNas, mdiServerNetworkOutline, mdiHarddisk, mdiVhs } from "@mdi/js";
 import { Icon as IconifyIcon } from "@iconify/react";
 import styles from "./Sauvegarde.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import { useTheme } from "../../../hooks/useTheme";
 import API_BASE_URL, { withApiQuery } from "../../../config";
 import { toast } from "react-toastify";
@@ -14,7 +15,7 @@ import {
   formatServeurLieLabel,
   jobHasServeurLie,
   normalizeServeurLieList,
-} from "../../EnterprisesPage/backupJobUtils";
+} from "../../EnterprisesPage/solutions/backupJobUtils";
 import {
   AlertCircleIcon,
   CheckCircleIcon,
@@ -32,7 +33,7 @@ const toastOptions = {
 const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => {
   const { theme } = useTheme();
   const sauvegarde = config?.client?.equipements?.Sauvegarde;
-  const instances = sauvegarde?.instances || [];
+  const instances = useMemo(() => sauvegarde?.instances || [], [sauvegarde?.instances]);
   const [checkmkMappings, setCheckmkMappings] = useState({});
   const [checkmkData, setCheckmkData] = useState({});
   const [checkmkEvents, setCheckmkEvents] = useState({});
@@ -150,7 +151,7 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
     };
     loadBackupFromDb();
     return () => controller.abort();
-  }, [config?.client?.id]);
+  }, [config?.client?.id, setConfig]);
   const handleInputFocus = (e) => {
     e.target.select();
   };
@@ -756,6 +757,7 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
       });
     }
     hasRestoredDataRef.current = dataKey;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadCheckMKEvents is declared below this effect (adding it would hit the TDZ); restore runs on data/mapping changes
   }, [data, instances, checkmkMappings]);
   useEffect(() => {
     onSyncAllCheckMKReadyRef.current = onSyncAllCheckMKReady;
@@ -847,6 +849,7 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
         });
       }
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load missing events only when instances or mappings change, not on every events update
   }, [instances, checkmkMappings]);
   const loadCheckMKDataMemo = useCallback(
     async (jobName, checkmkHostName, checkmkServiceName, showToasts = true) => {
@@ -1045,6 +1048,7 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
         }, warningDuration / warningSteps);
       }
     }, 200);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- calculateGlobalBackupHealthScore is a local helper recreated on every render
   }, [instances, checkmkMappings, loadCheckMKDataMemo]);
   useEffect(() => {
     syncAllCheckMKRef.current = syncAllCheckMK;
@@ -1084,6 +1088,7 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
       });
     });
     setData(initializedData);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- setData from parent is not memoized
   }, [instances, data]);
   useEffect(() => {
     if (activeTab === "dashboard") return;
@@ -1646,7 +1651,15 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
                 flexWrap: "wrap",
               }}
             >
+              <UiKitSlidingIndicator
+                variant="none"
+                selector='[aria-pressed="true"]'
+                className={
+                  theme === "dark" ? styles.viewSwitchIndicatorDark : styles.viewSwitchIndicator
+                }
+              />
               <button
+                aria-pressed={activeTab === "dashboard" || !activeTab}
                 onClick={() => setActiveTab("dashboard")}
                 title="Dashboard"
                 style={{
@@ -1713,6 +1726,7 @@ const Backup = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => 
                 }
                 return (
                   <button
+                    aria-pressed={activeTab === `instance-${index}`}
                     key={`instance-${index}`}
                     onClick={() => setActiveTab(`instance-${index}`)}
                     title={instance.nom || `${instance.logiciel} #${index + 1}`}

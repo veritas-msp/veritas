@@ -1563,6 +1563,22 @@
   min-width: 0;
 }
 
+.priorityBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  flex-shrink: 0;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .onboardingBadge {
   display: inline-flex;
   align-items: center;
@@ -1655,6 +1671,46 @@
 .tableModulesClip {
   display: block;
   min-width: 0;
+}
+
+.modulesTooltip {
+  text-align: left;
+}
+
+.modulesTooltipBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.modulesTooltipTitle {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
+.modulesTooltipList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.modulesTooltipList li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+
+.modulesTooltipList li svg {
+  flex-shrink: 0;
+  font-size: 1rem;
+  opacity: 0.8;
 }
 
 .tableTags {
@@ -2171,6 +2227,12 @@
     width: 1.75rem;
   }
 
+  /* Tableau à disposition fixe : la colonne « Entreprise » prend tout le reste,
+     sinon la place libérée gonfle Statut et N° client. */
+  .colCompany {
+    width: auto;
+  }
+
   .colCompanyStatus {
     width: 3.25rem;
   }
@@ -2185,7 +2247,7 @@
   }
 
   .colClientNumber {
-    width: 4rem;
+    width: 5.25rem;
   }
 
   .dataTable thead th,
@@ -2200,6 +2262,29 @@
     gap: 0.65rem;
   }
 
+  /* Barre d'outils des listes : les actions passent sous la recherche quand elles ne tiennent plus. */
+  .tableSearchBar {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
+  .tableSearchBar [class*="embeddedSearchBox"],
+  .tableSearchBar .searchWrap {
+    min-width: 10rem;
+  }
+
+  .tableSearchBar .toolbarActions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 0.5rem;
+  }
+
+  .toolbarGroupedActions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 0.4rem;
+  }
+
   .toolbar {
     padding: 0;
   }
@@ -2210,12 +2295,12 @@
   }
 
   .colClientNumber {
-    width: 3.75rem;
+    width: 4.75rem;
     font-size: 0.75rem;
   }
 
   .colCompanyStatus {
-    width: 3rem;
+    width: 2.75rem;
   }
 
   .dataTable thead th,
@@ -2341,7 +2426,7 @@
 }
 
 :global(html.dark) .page .statusChipActive .statusChipIcon {
-  background: var(--msp-accent, #5a8fd4);
+  background: var(--msp-accent-fill, var(--msp-accent, #5a8fd4));
   color: var(--msp-on-accent, #fff);
 }
 
@@ -2432,6 +2517,11 @@
 :global(html.dark) .dataTable tbody td.expiryDate_suspended,
 :global(html.dark) .expiryDate.expiryDate_suspended {
   color: #fbbf24;
+}
+
+:global(html.dark) .priorityBadge {
+  background: rgba(248, 113, 113, 0.16);
+  color: #fca5a5;
 }
 
 :global(html.dark) .onboardingBadge {

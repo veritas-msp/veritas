@@ -10,7 +10,7 @@ function parseActivityDate(value) {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-export function resolveReportPeriodBounds(reportPeriod, client = null) {
+function resolveReportPeriodBounds(reportPeriod, client = null) {
   const startRaw =
     reportPeriod?.startTime ||
     reportPeriod?.start ||
@@ -39,7 +39,7 @@ function getActivityDayDate(day) {
   );
 }
 
-export function filterDailyActivityByPeriod(daily, bounds) {
+function filterDailyActivityByPeriod(daily, bounds) {
   if (!Array.isArray(daily)) return [];
   if (!bounds) return daily;
   const startTs = bounds.startDate.getTime();

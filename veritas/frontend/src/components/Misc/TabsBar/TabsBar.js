@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import {
@@ -18,14 +18,15 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { getTabTooltip } from "../../../utils/tabLabels";
-import { getFleetFamilyIcon } from "../../../utils/equipmentFamilyStats";
+import { getFleetFamilyIcon } from "../../../utils/equipment/equipmentFamilyStats";
 import { groupTabsIntoFolders, shouldUseFolderMode } from "../../../utils/tabSort";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../../hooks/useCommonCopy";
 import { interpolate } from "../../../i18n/translate";
 import styles from "./TabsBar.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import { CloseIcon } from "../Icons/AppIcons";
-function getTabIcon(type, tabData) {
+export function getTabIcon(type, tabData) {
   switch (type) {
     case "Contrat":
       return "mdi:office-building-outline";
@@ -483,6 +484,12 @@ export default function TabsBar({
   const [openFolderKey, setOpenFolderKey] = useState(null);
   const tabsContainerRef = useRef(null);
   const [widthForcedFolder, setWidthForcedFolder] = useState(false);
+  /**
+   * Largeur et nombre d'onglets au moment du regroupement forcé. Sans ce repère, l'estimation
+   * « à plat » pouvait juger qu'il y a la place alors que les vrais onglets débordent : regroupé,
+   * à plat, regroupé… jusqu'à planter l'appli (4 fiches entreprise vers 1000 px de large).
+   */
+  const forcedAtRef = useRef(null);
   const [compactFolders, setCompactFolders] = useState(false);
   const countFolderMode = shouldUseFolderMode(tabs);
   const folderMode = countFolderMode || widthForcedFolder;
@@ -509,6 +516,7 @@ export default function TabsBar({
       if (!countFolderMode && !widthForcedFolder) {
         // Flat layout: switch to regroup before any clipping/scrollbar.
         if (contentOverflows) {
+          forcedAtRef.current = { width: available, tabCount };
           setWidthForcedFolder(true);
           setCompactFolders(false);
         }
@@ -518,7 +526,15 @@ export default function TabsBar({
       if (widthForcedFolder && !countFolderMode) {
         const estimatedFlat =
           tabCount * FLAT_TAB_ESTIMATE_PX + Math.max(0, tabCount - 1) * TAB_GAP_PX;
-        if (estimatedFlat + FOLDER_EXIT_SLACK_PX < available) {
+        // On ne revient à plat que si la place a vraiment changé depuis le regroupement :
+        // barre élargie, ou onglets fermés.
+        const forcedAt = forcedAtRef.current;
+        const roomChanged =
+          !forcedAt ||
+          available > forcedAt.width + FOLDER_EXIT_SLACK_PX ||
+          tabCount < forcedAt.tabCount;
+        if (roomChanged && estimatedFlat + FOLDER_EXIT_SLACK_PX < available) {
+          forcedAtRef.current = null;
           setWidthForcedFolder(false);
           setCompactFolders(false);
           return;
@@ -618,6 +634,9 @@ export default function TabsBar({
           strategy={horizontalListSortingStrategy}
         >
           <div ref={tabsContainerRef} className={styles.tabsContainer}>
+            {/* Onglet actif : le fond « page » et le trait d'accent glissent d'un onglet à
+                l'autre. Hors SortableContext items, il ne se déplace pas au glisser-déposer. */}
+            <UiKitSlidingIndicator variant="none" className={styles.tabIndicator} />
             {renderTabs()}
           </div>
         </SortableContext>

@@ -75,7 +75,7 @@
 | **Support tickets** | **Unlimited** | Unlimited |
 | **Windows RMM agents** (`v_b_rmm_agents`, active) | **25 max** | Per plan |
 
-**"MSP agent" definition:** any internal user of the provider (admin, supervisor, technician), excluding contacts with client portal access. Aligned with the existing backend count in `routes/utils/stats.js`.
+**"MSP agent" definition:** any internal user of the provider (admin, supervisor, technician), excluding contacts with client portal access. Aligned with the existing backend count in `routes/reporting/stats.js`.
 
 **Behavior at limit:** HTTP `403` on create or reactivation beyond the cap, with a dedicated error code:
 
@@ -221,7 +221,7 @@ REACT_APP_VERITAS_EDITION=community
 
 ### Phase 2 checklist
 
-- [x] `utils/edition.js`: read `VERITAS_EDITION`, default `community`, `/api/edition` payload
+- [x] `utils/platform/edition.js`: read `VERITAS_EDITION`, default `community`, `/api/edition` payload
 - [x] `middleware/edition.js`: `requirePro` (403 + `PRO_FEATURE_REQUIRED`) and `requireProAuth` (JWT + Pro)
 - [x] `GET /api/edition`: public endpoint
 - [x] Pro mounts in `server.js`: §5.2 prefixes protected by `requirePro*`
@@ -254,10 +254,10 @@ Expected behavior:
 
 ### Phase 3 checklist
 
-- [x] `utils/communityLimits.js`: MSP, portal, company, contact, RMM quotas + `COMMUNITY_*` codes
-- [x] `utils/ticketEditionGuard.js`: exclude professional services / deployment tickets
+- [x] `utils/platform/communityLimits.js`: MSP, portal, company, contact, RMM quotas + `COMMUNITY_*` codes
+- [x] `utils/tickets/ticketEditionGuard.js`: exclude professional services / deployment tickets
 - [x] Limit routes: `users`, `clients`, `contacts`, `rmm` (create / reactivate)
-- [x] SLA disabled: no `buildSlaInfoForTicket` in Community (`routes/utils/tickets.js`)
+- [x] SLA disabled: no `buildSlaInfoForTicket` in Community (`routes/tickets/tickets.js`)
 - [x] `GET /api/stats/home-kpis` → `403` in Community; lightweight `home-dashboard` (§2.6)
 - [x] Frontend sidebar / admin: `config/edition.js`, `useVeritasEdition`, `AdminPanel`, `AdminTickets`
 - [x] Community home: essential KPIs + quick links to Companies / Contacts / Support
@@ -326,12 +326,12 @@ Flow: **Stripe checkout** → key `VRT-PRO-XXXX-XXXX-XXXX-XXXX` (billing) → **
 
 - [x] `veritas-billing`: `POST /api/license/validate` (secret `BILLING_LICENSE_API_SECRET`)
 - [x] `veritas/backend/constants/billing.js`: billing URL + secret via env (`VERITAS_BILLING_*`)
-- [x] `veritas/backend/utils/proLicense.js`: cache, refresh, dev bypass
+- [x] `veritas/backend/utils/platform/proLicense.js`: cache, refresh, dev bypass
 - [x] `veritas/backend/routes/config/license.js`: `GET/POST /api/license`, `POST /api/license/refresh` (admin JWT)
 - [x] `GET /api/edition`: `license` field (public status, no full key)
 - [x] Cron: license re-check every 15 min
 - [x] `veritas/frontend`: admin **Pro License** tab (visible in Community)
-- [x] `.env.example` backend: `VERITAS_LICENSE_KEY`; billing URL and secret embedded in `constants/billing.js`
+- [x] `.env.example` backend: `VERITAS_LICENSE_KEY`; billing URL and public key embedded in `constants/billing.js` and `constants/licenseTrust.js`
 - [x] Marketing site: success page hint (Administration → Pro License)
 - [x] Script `node scripts/verify-phase5b.mjs`
 - [x] Billing super-admin `/admin`: key & customer management
@@ -342,8 +342,8 @@ Flow: **Stripe checkout** → key `VRT-PRO-XXXX-XXXX-XXXX-XXXX` (billing) → **
 
 | Service | Variables |
 |---------|-----------|
-| **veritas-billing** | `BILLING_LICENSE_API_SECRET` (must match `VERITAS_BILLING_LICENSE_SECRET` on the app) |
-| **veritas/backend** | `VERITAS_LICENSE_KEY` (client key, Administration → Pro License) + optional `VERITAS_BILLING_LICENSE_SECRET` |
+| **veritas-billing** | `BILLING_LICENSE_SIGNING_KEY` (Ed25519 private key; its public key is pinned in `veritas/backend/constants/licenseTrust.js`) |
+| **veritas/backend** | `VERITAS_LICENSE_KEY` only (client key, Administration → Pro License). No shared secret: every instance reaches the license server and verifies its signed leases. |
 
 Billing statuses considered **active**: `active`, `trialing`, `past_due`. Admin revocation: `suspended`, `revoked`, `banned`.
 

@@ -12,6 +12,15 @@ veritas/
 docker-compose.yml
 ```
 
+Inside `backend/`, `routes/` holds the HTTP endpoints. `services/` and `utils/` are grouped by
+domain: `ai`, `auth`, `clients`, `equipment`, `integrations`, `knowledge`, `mail`,
+`notifications`, `platform` (settings, edition, license, setup, updates, backups), `portal`,
+`reporting`, `rmm`, `schema` (database schema and migrations), `supervision`, `techNews` and
+`tickets`. Generic helpers such as the logger stay at the root of `utils/`.
+
+In `frontend/src/`, `components/` has one folder per page or area, while `api/` and `utils/` use
+the same domain subfolders. Put a new file in the folder of its domain.
+
 ## Development setup
 
 1. Install Node.js 24+ and PostgreSQL 15+.

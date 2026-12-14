@@ -7,7 +7,7 @@ import {
   EQUIPMENT_FAMILY_ICON_CHOICES,
   SALES_FORM_ICON_CHOICES,
 } from "../AdminPage/IconPicker";
-import { PLANNING_EVENT_TYPE_ICON_CHOICES } from "../AdminPage/planningEventTypeConstants";
+import { PLANNING_EVENT_TYPE_ICON_CHOICES } from "../AdminPage/planning/planningEventTypeConstants";
 import { ENTERPRISE_ICON_CHOICES } from "../EnterprisesPage/enterpriseIconChoices";
 import { showError, showInfo, showSuccess, showWarning } from "../../utils/toast";
 import {
@@ -16,7 +16,7 @@ import {
   subscribeToastPosition,
 } from "../../utils/toastPosition";
 import { getAvatarPath } from "../../utils/assetHelper";
-import { PRESET_AVATARS } from "../../utils/userAvatarUtils";
+import { PRESET_AVATARS } from "../../utils/auth/userAvatarUtils";
 import UserAvatar from "../shared/UserAvatar/UserAvatar";
 import UiKitEventsWeek from "./components/UiKitEventsWeek";
 import UiKitKpiStrip from "./components/UiKitKpiStrip";

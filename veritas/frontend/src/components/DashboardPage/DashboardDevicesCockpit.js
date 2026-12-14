@@ -12,6 +12,7 @@ import {
 } from "./dashboardWidgets";
 import { buildDistributionItems } from "./DashboardCharts";
 import styles from "./DashboardPage.module.css";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 
 const NAV = [
   {
@@ -192,7 +193,7 @@ export default function DashboardDevicesCockpit({ data, copy, locale, scopeHint 
   const lifecycle = cockpit.lifecycle || {};
   const renewal = cockpit.renewalHorizon || {};
   const familyActivity = cockpit.familyActivity || {};
-  const familyRows = familyActivity.families || [];
+  const familyRows = useMemo(() => familyActivity.families || [], [familyActivity.families]);
   const selectedFamily = useMemo(
     () => familyRows.find((row) => String(row.key) === String(selectedFamilyKey)) || null,
     [familyRows, selectedFamilyKey],
@@ -1200,6 +1201,11 @@ export default function DashboardDevicesCockpit({ data, copy, locale, scopeHint 
   return (
     <div className={styles.cockpitLayout}>
       <aside className={styles.cockpitNav} aria-label={t.navAria}>
+        <UiKitSlidingIndicator
+          activeClassName={styles.cockpitNavItemActive}
+          variant="none"
+          className={styles.cockpitNavIndicator}
+        />
         {NAV.map((item) => (
           <button
             key={item.key}

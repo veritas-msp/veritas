@@ -12,12 +12,12 @@ import {
   hasVisibleToClientColumn,
   parseVisibleToClient,
   visibilitySelectSql,
-} from "../../utils/clientFilesVisibility.js";
+} from "../../utils/clients/clientFilesVisibility.js";
 import {
   ensureClientFileFoldersSchema,
   hasClientFileFoldersTable,
-} from "../../services/ensureClientFileFoldersSchema.js";
-import { notifyVaultDocumentShared } from "../../services/systemNotificationService.js";
+} from "../../services/schema/ensureClientFileFoldersSchema.js";
+import { notifyVaultDocumentShared } from "../../services/notifications/systemNotificationService.js";
 import { allowAssetEmbedding } from "../../middleware/securityHeaders.js";
 import {
   decodeMulterFilename,

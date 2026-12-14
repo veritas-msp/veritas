@@ -13,7 +13,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { readRequestToken, verifyToken, isSessionPurpose } from "./auth.js";
 import type { SessionUser } from "../types/session.ts";
-import { userHasAnyPermission } from "../services/permissionService.ts";
+import { userHasAnyPermission } from "../services/auth/permissionService.ts";
 
 const CLIENT_EDIT = [
   "clients.create",
@@ -81,7 +81,7 @@ const SETTINGS_DB = ["admin_panel.general", "admin_panel.maintenance"];
 
 /** Longest prefix wins. */
 /** Permission keys allowed to read / write a prefix; null = any signed-in collaborator. */
-export interface ModuleGuard {
+interface ModuleGuard {
   read: readonly string[] | null;
   write: readonly string[] | null;
 }
@@ -170,7 +170,12 @@ export const MODULE_GUARDS: Record<string, ModuleGuard> = {
   },
   "/api/notifications/email-preview-test": { read: null, write: ["admin_panel.notifications"] },
   "/api/notifications/email-assets": { read: null, write: ["admin_panel.notifications"] },
-  // Admin connection tests (routes/utils/tests.js): requireSetupOrAdmin accepts any
+  "/api/notifications/email-appearance": {
+    read: ["admin_panel.notifications"],
+    write: ["admin_panel.notifications"],
+  },
+  "/api/notifications/email-render-preview": { read: null, write: ["admin_panel.notifications"] },
+  // Admin connection tests (routes/config/connectionTests.js): requireSetupOrAdmin accepts any
   // admin_panel key, these need the matching settings right.
   "/api/db-test": { read: SETTINGS_DB, write: SETTINGS_DB },
   "/api/db-apply": { read: SETTINGS_DB, write: SETTINGS_DB },
@@ -211,16 +216,30 @@ function sessionUser(req: Request): SessionUser | null {
   }
 }
 
+function isInternalSystemToken(user: SessionUser): boolean {
+  const record = user as SessionUser & { username?: unknown };
+  return (
+    String(user.role || "").toLowerCase() === "system" &&
+    String(user.id) === "0" &&
+    record.username === "system-checkmk"
+  );
+}
+
 /** Legacy mounts without the /api prefix (server.js) share the /api guards. */
 const LEGACY_ALIASES = ["/teams", "/users", "/profiles", "/auth", "/maintenance"];
 
 export async function moduleGuard(req: Request, res: Response, next: NextFunction) {
-  let url = req.originalUrl.split("?")[0] ?? "";
+  // Express matches routes case-insensitively: compare in lower case so /API/Email/... cannot
+  // slip past a guard declared for /api/email.
+  let url = (req.originalUrl.split("?")[0] ?? "").toLowerCase();
   if (LEGACY_ALIASES.some((a) => url === a || url.startsWith(`${a}/`))) url = `/api${url}`;
   const guard = findGuard(url);
   if (!guard) return next();
   const user = sessionUser(req);
   if (!user || String(user.role || "").toLowerCase() === "client") return next();
+  // Server-signed token of the Checkmk sync's own internal calls (system role, no user):
+  // it has no permission profile, the sync itself is already restricted.
+  if (isInternalSystemToken(user)) return next();
   const keys = READ_METHODS.has(req.method) ? guard.read : guard.write;
   if (keys === null) return next();
   try {

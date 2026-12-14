@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   fetchClientAlertPolicy,
   updateClientAlertPolicy,
-} from "../../api/equipmentMonitoringAlerts";
+} from "../../api/equipment/equipmentMonitoringAlerts";
 
 /** Longest delay setTimeout accepts; later end dates are re-checked when it fires. */
 const MAX_TIMER_MS = 2 ** 31 - 1;

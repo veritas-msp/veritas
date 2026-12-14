@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useEffect, useLayoutEffect } from "react";
+import { useState, useRef, useCallback, useEffect, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 import useSmartTooltip from "../hooks/useSmartTooltip";
 import styles from "./SmartTooltip.module.css";
@@ -202,7 +202,7 @@ const SmartTooltip = ({
       }
       setVisible(false);
     }, delay);
-  }, [interactive, isPopoverTrigger, isInteractiveSurface]);
+  }, [isPopoverTrigger, isInteractiveSurface]);
   const handleMouseEnter = () => {
     if (isPopoverTrigger) return;
     triggerHoveredRef.current = true;

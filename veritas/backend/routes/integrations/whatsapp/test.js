@@ -1,5 +1,5 @@
 import express from "express";
-import { testWhatsAppConnection } from "../../../services/whatsappService.js";
+import { testWhatsAppConnection } from "../../../services/mail/whatsappService.js";
 const router = express.Router();
 router.post("/test", async (req, res) => {
   try {

@@ -31,11 +31,3 @@ export function abortInFlightPageLoads() {
     window.dispatchEvent(new CustomEvent(PAGE_ABORT_EVENT));
   }
 }
-
-export function onPageLoadAbort(handler) {
-  if (typeof window === "undefined") {
-    return () => {};
-  }
-  window.addEventListener(PAGE_ABORT_EVENT, handler);
-  return () => window.removeEventListener(PAGE_ABORT_EVENT, handler);
-}

@@ -1,24 +1,24 @@
 import { useMemo, useState } from "react";
-import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import styles from "./ClientDashboard.module.css";
-import pageStyles from "./ClientPortalPages.module.css";
+import { UiKitButton } from "../UiKit";
 import ClientPortalFleetStats from "./ClientPortalFleetStats";
 import ClientDevicesListTab from "./ClientDevicesListTab";
-import EquipmentCsvExportModal from "../EquipementPage/EquipmentCsvExportModal";
-import MspPageHero from "../Misc/MspPageHero/MspPageHero";
-import PortalTabBar from "./PortalTabBar";
+import EquipmentCsvExportModal from "../EquipmentPage/EquipmentCsvExportModal";
 import { getClientPortalCopy } from "./clientPortalI18n";
+import { getPortalSupervisionCopy } from "./clientPortalSupervisionI18n";
 import { mapPortalComputers, usePortalDashboard } from "./usePortalDashboard";
 import {
   buildPortalCsvContent,
   downloadPortalCsv,
   getPortalCsvDefaultKeys,
+  getPortalEquipmentField,
   getPortalExportType,
   getPortalTableColumns,
   slugifyPortalCsvName,
 } from "./portalEquipmentTables";
+import { PortalPage, PortalState, PortalStats, PortalTabs } from "./kit/PortalKit";
+import styles from "./ClientDevicesPage.module.css";
 
 function mapWorkstationItem(item) {
   return {
@@ -28,13 +28,7 @@ function mapWorkstationItem(item) {
     type: item.type || "Ordinateurs",
     active: item.is_active !== false && item.active !== false,
     is_active: item.is_active !== false && item.active !== false,
-    monitored: Boolean(
-      item.monitored ||
-      item.agentManaged ||
-      item.checkmk_host_name ||
-      item.agent_id ||
-      item.agentId,
-    ),
+    monitored: Boolean(item.monitored || item.agentManaged),
   };
 }
 
@@ -51,28 +45,42 @@ function mapInfraItem(item) {
   };
 }
 
+/** Alertes en cours indexées par équipement (pour la pastille dans le tableau). */
+function alertsByEquipment(supervision) {
+  const map = new Map();
+  for (const alert of supervision?.alerts || []) {
+    if (!alert.equipmentId) continue;
+    const key = String(alert.equipmentId);
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(alert);
+  }
+  return map;
+}
+
 export default function ClientDevicesPage() {
   const { dashboard: rawData, scopedDashboard, loading, error } = usePortalDashboard();
   const data = scopedDashboard || rawData;
   const locale = useAppLocale();
   const copy = useMemo(() => getClientPortalCopy(locale), [locale]);
+  const sup = useMemo(() => getPortalSupervisionCopy(locale), [locale]);
   const t = copy.devices;
-  const [activeTab, setActiveTab] = useState("tables");
+  const [view, setView] = useState("list");
   const [activeFamilyKey, setActiveFamilyKey] = useState(null);
   const [csvExport, setCsvExport] = useState(null);
   const mappedComputers = useMemo(() => mapPortalComputers(data), [data]);
+  const alertIndex = useMemo(() => alertsByEquipment(data?.supervision), [data?.supervision]);
 
   const categories = useMemo(() => {
     if (!data) return [];
     const list = [];
-    const workstationSource = mappedComputers.length ? mappedComputers : data.computers || [];
-    if (workstationSource.length > 0) {
+    const workstations = mappedComputers.length ? mappedComputers : data.computers || [];
+    if (workstations.length) {
       list.push({
         key: "workstations",
         label: t.typeWorkstations,
         icon: "mdi:laptop",
-        items: workstationSource.map(mapWorkstationItem),
-        count: workstationSource.length,
+        items: workstations.map(mapWorkstationItem),
+        count: workstations.length,
       });
     }
     (data.infrastructure || []).forEach((group) => {
@@ -90,37 +98,11 @@ export default function ClientDevicesPage() {
     return list;
   }, [data, mappedComputers, t.typeWorkstations]);
 
-  const resolvedFamilyKey =
+  const familyKey =
     activeFamilyKey && categories.some((cat) => cat.key === activeFamilyKey)
       ? activeFamilyKey
       : categories[0]?.key || null;
-
-  const familyTabs = useMemo(
-    () =>
-      categories.map((cat) => ({
-        key: cat.key,
-        label: cat.label,
-        icon: cat.icon,
-        count: cat.count,
-      })),
-    [categories],
-  );
-
-  const viewTabs = useMemo(
-    () => [
-      {
-        key: "tables",
-        label: t.tabTables,
-        icon: "mdi:table",
-      },
-      {
-        key: "fleet",
-        label: t.tabFleet,
-        icon: "mdi:chart-box-outline",
-      },
-    ],
-    [t.tabTables, t.tabFleet],
-  );
+  const activeCategory = categories.find((cat) => cat.key === familyKey) || null;
 
   const handleExport = (category, visibleKeys) => {
     if (!category?.items?.length) {
@@ -155,104 +137,144 @@ export default function ClientDevicesPage() {
     setCsvExport(null);
   };
 
+  const header = {
+    icon: "mdi:devices",
+    title: t.pageTitle,
+  };
+
   if (loading && !data) {
     return (
-      <div className={`${styles.mainScrollFill} ${styles.portalPage}`}>
-        <div className={styles.loadingInline}>
-          <span className={styles.spinner} />
-          <span>{copy.common.loading}</span>
-        </div>
-      </div>
+      <PortalPage {...header}>
+        <PortalState kind="loading" text={copy.common.loading} />
+      </PortalPage>
     );
   }
   if (error && !data) {
     return (
-      <div className={`${styles.mainScrollFill} ${styles.portalPage}`}>
-        <div className={styles.emptyState}>
-          <Icon icon="mdi:alert-circle-outline" className={styles.emptyStateIcon} aria-hidden />
-          <p className={styles.emptyStateTitle}>{copy.layout.loadError}</p>
-        </div>
-      </div>
+      <PortalPage {...header}>
+        <PortalState kind="error" title={copy.layout.loadError} />
+      </PortalPage>
     );
   }
   if (!data) return null;
 
-  const { stats } = data;
-  const isEmpty = categories.length === 0;
+  const allItems = categories.flatMap((cat) => cat.items);
+  const monitoredCount = allItems.filter(
+    (item) =>
+      getPortalEquipmentField(item, "monitoring") ||
+      getPortalEquipmentField(item, "agentStatus") !== "none",
+  ).length;
+  const alertCount = data.supervision?.active || 0;
+  const workstationCount = categories.find((cat) => cat.key === "workstations")?.count || 0;
 
   return (
-    <div className={`${styles.mainScrollFill} ${styles.portalPage}`}>
-      <div className={`${styles.mainContent} ${styles.portalShell}`}>
-        <MspPageHero
-          className={pageStyles.portalPageHero}
-          eyebrow={t.eyebrow}
-          title={t.pageTitle}
-          subtitle={copy.formatEquipmentCount(stats?.totalEquipment ?? 0)}
-          icon="mdi:devices"
-        />
+    <PortalPage
+      {...header}
+      subtitle={copy.formatEquipmentCount(allItems.length)}
+      actions={
+        activeCategory && view === "list" ? (
+          <UiKitButton
+            icon="mdi:file-delimited-outline"
+            onClick={() => handleExport(activeCategory)}
+            disabled={!activeCategory.items?.length}
+          >
+            {t.exportCsv}
+          </UiKitButton>
+        ) : null
+      }
+    >
+      {!categories.length ? (
+        <PortalState kind="empty" icon="mdi:devices" title={t.emptyTitle} text={t.emptyDesc} />
+      ) : (
+        <>
+          <PortalStats
+            items={[
+              {
+                key: "total",
+                icon: "mdi:devices",
+                value: allItems.length,
+                label: t.statTotal,
+                tone: "accent",
+              },
+              workstationCount
+                ? {
+                    key: "workstations",
+                    icon: "mdi:laptop",
+                    value: workstationCount,
+                    label: t.typeWorkstations,
+                    tone: "neutral",
+                    onClick: () => setActiveFamilyKey("workstations"),
+                  }
+                : null,
+              {
+                key: "monitored",
+                icon: "mdi:radar",
+                value: monitoredCount,
+                label: t.supervised,
+                tone: monitoredCount ? "success" : "neutral",
+                hint: allItems.length
+                  ? `${Math.round((monitoredCount / allItems.length) * 100)} %`
+                  : null,
+              },
+              {
+                key: "alerts",
+                to: "/client/supervision",
+                icon: alertCount ? "mdi:bell-ring-outline" : "mdi:shield-check-outline",
+                value: alertCount,
+                label: sup.stats.active,
+                tone:
+                  data.supervision?.state === "critical"
+                    ? "danger"
+                    : alertCount
+                      ? "warn"
+                      : "success",
+              },
+            ]}
+          />
 
-        {isEmpty ? (
-          <section className={styles.panel}>
-            <div className={styles.emptyState}>
-              <Icon icon="mdi:devices" className={styles.emptyStateIcon} aria-hidden />
-              <p className={styles.emptyStateTitle}>{t.emptyTitle}</p>
-              <p className={styles.empty}>{t.emptyDesc}</p>
-            </div>
-          </section>
-        ) : (
-          <>
-            <div className={pageStyles.tabStack}>
-              <PortalTabBar
-                items={familyTabs}
-                activeKey={resolvedFamilyKey}
-                onChange={setActiveFamilyKey}
-                ariaLabel={t.filterByType}
-              />
-              <PortalTabBar
-                items={viewTabs}
-                activeKey={activeTab}
-                onChange={setActiveTab}
-                ariaLabel={t.tabTables}
-              />
-            </div>
+          <div className={styles.tabsRow}>
+            <PortalTabs
+              ariaLabel={t.filterByType}
+              value={familyKey}
+              onChange={setActiveFamilyKey}
+              items={categories.map((cat) => ({
+                key: cat.key,
+                label: cat.label,
+                icon: cat.icon,
+                count: cat.count,
+              }))}
+            />
+            <PortalTabs
+              ariaLabel={t.viewAria}
+              value={view}
+              onChange={setView}
+              items={[
+                { key: "list", label: t.tabTables, icon: "mdi:table" },
+                { key: "fleet", label: t.tabFleet, icon: "mdi:chart-box-outline" },
+              ]}
+            />
+          </div>
 
-            {activeTab === "fleet" ? (
-              (() => {
-                const activeCategory = categories.find((cat) => cat.key === resolvedFamilyKey);
-                const fleetItems =
-                  resolvedFamilyKey === "workstations"
-                    ? mappedComputers
-                    : activeCategory?.items || [];
-                return fleetItems.length > 0 ? (
-                  <ClientPortalFleetStats
-                    items={fleetItems}
-                    computers={resolvedFamilyKey === "workstations" ? mappedComputers : fleetItems}
-                    familyKey={activeCategory?.key || resolvedFamilyKey || "workstations"}
-                    clientSsids={data?.client?.ssids || []}
-                  />
-                ) : (
-                  <section className={styles.panel}>
-                    <div className={styles.emptyState}>
-                      <Icon
-                        icon="mdi:chart-box-outline"
-                        className={styles.emptyStateIcon}
-                        aria-hidden
-                      />
-                      <p className={styles.empty}>{t.noFleetData || t.noWorkstationsData}</p>
-                    </div>
-                  </section>
-                );
-              })()
+          {view === "fleet" ? (
+            activeCategory?.items?.length ? (
+              <ClientPortalFleetStats
+                items={familyKey === "workstations" ? mappedComputers : activeCategory.items}
+                computers={familyKey === "workstations" ? mappedComputers : activeCategory.items}
+                familyKey={familyKey || "workstations"}
+                clientSsids={data?.client?.ssids || []}
+              />
             ) : (
-              <ClientDevicesListTab
-                categories={categories}
-                activeFamilyKey={resolvedFamilyKey}
-                onExport={handleExport}
-              />
-            )}
-          </>
-        )}
-      </div>
+              <PortalState kind="empty" icon="mdi:chart-box-outline" text={t.noFleetData} />
+            )
+          ) : (
+            <ClientDevicesListTab
+              category={activeCategory}
+              alertIndex={alertIndex}
+              alertCopy={sup}
+            />
+          )}
+        </>
+      )}
 
       <EquipmentCsvExportModal
         open={Boolean(csvExport)}
@@ -264,6 +286,6 @@ export default function ClientDevicesPage() {
         onClose={() => setCsvExport(null)}
         onExport={handleCsvExport}
       />
-    </div>
+    </PortalPage>
   );
 }

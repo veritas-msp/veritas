@@ -3,6 +3,7 @@ import Icon from "@mdi/react";
 import { Icon as IconifyIcon } from "@iconify/react";
 import { mdiWeb, mdiWallFire, mdiWifiMarker, mdiBug } from "@mdi/js";
 import SmartTooltip from "../SmartTooltip";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 import styles from "./MonitoringHeader.module.css";
 import {
   EthernetIcon,
@@ -219,6 +220,13 @@ export default function MonitoringHeader({
                   return (
                     <>
                       <nav className={styles.moduleNav}>
+                        {/* Cadre du module actif : glisse d'un module à l'autre, tous groupes. */}
+                        <UiKitSlidingIndicator
+                          variant="none"
+                          selector="[data-slide-target]"
+                          matchRadius={false}
+                          className={styles.moduleFrameIndicator}
+                        />
                         {infrastructureModules.length > 0 && (
                           <div className={`${styles.moduleGroup} ${styles.infrastructureGroup}`}>
                             <div className={styles.groupHeader}>
@@ -246,9 +254,11 @@ export default function MonitoringHeader({
                                     style={{
                                       display: "inline-flex",
                                     }}
+                                    data-slide-target={isActive ? "" : undefined}
                                   >
                                     <button
                                       className={`${styles.moduleBtn} ${isActive ? styles.active : ""} ${styles.infrastructure}`}
+                                      aria-pressed={isActive}
                                       title={formatModuleLabel(m)}
                                       onClick={() => onSelectModule && onSelectModule(m)}
                                     >
@@ -285,9 +295,11 @@ export default function MonitoringHeader({
                                     style={{
                                       display: "inline-flex",
                                     }}
+                                    data-slide-target={isActive ? "" : undefined}
                                   >
                                     <button
                                       className={`${styles.moduleBtn} ${isActive ? styles.active : ""} ${styles.cybersecurite}`}
+                                      aria-pressed={isActive}
                                       title={formatModuleLabel(m)}
                                       onClick={() => onSelectModule && onSelectModule(m)}
                                     >
@@ -324,9 +336,11 @@ export default function MonitoringHeader({
                                     style={{
                                       display: "inline-flex",
                                     }}
+                                    data-slide-target={isActive ? "" : undefined}
                                   >
                                     <button
                                       className={`${styles.moduleBtn} ${isActive ? styles.active : ""} ${styles.services}`}
+                                      aria-pressed={isActive}
                                       title={formatModuleLabel(m)}
                                       onClick={() => onSelectModule && onSelectModule(m)}
                                     >
@@ -358,9 +372,11 @@ export default function MonitoringHeader({
                                 style={{
                                   display: "inline-flex",
                                 }}
+                                data-slide-target={currentModule === summaryModule ? "" : undefined}
                               >
                                 <button
                                   className={`${styles.moduleBtn} ${currentModule === summaryModule ? styles.active : ""} ${styles.summary}`}
+                                  aria-pressed={currentModule === summaryModule}
                                   title={formatModuleLabel(summaryModule)}
                                   onClick={() => onSelectModule && onSelectModule(summaryModule)}
                                 >
@@ -388,6 +404,12 @@ export default function MonitoringHeader({
                       ></div>
                     </div>
                     <div className={styles.moduleButtonsRow}>
+                      <UiKitSlidingIndicator
+                        variant="none"
+                        selector="[data-slide-target]"
+                        matchRadius={false}
+                        className={styles.siteFrameIndicator}
+                      />
                       {sites.map((site) => {
                         const isActive = currentSite === site;
                         return (
@@ -398,9 +420,11 @@ export default function MonitoringHeader({
                             style={{
                               display: "inline-flex",
                             }}
+                            data-slide-target={isActive ? "" : undefined}
                           >
                             <button
                               className={`${styles.sitePill} ${isActive ? styles.active : ""}`}
+                              aria-pressed={isActive}
                               title={`Go to site ${site}`}
                               onClick={(e) => {
                                 e.preventDefault();

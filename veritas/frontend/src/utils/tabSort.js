@@ -1,5 +1,5 @@
-export const FOLDER_MODE_THRESHOLD = 8;
-export const TAB_FOLDER_GROUPS = [
+const FOLDER_MODE_THRESHOLD = 8;
+const TAB_FOLDER_GROUPS = [
   {
     key: "enterprise",
     types: ["ContratDetail", "Contrat"],
@@ -88,13 +88,8 @@ const OTHER_FOLDER = {
   key: "other",
   icon: "mdi:folder-outline",
 };
-export function getTabFolderKey(tabType) {
+function getTabFolderKey(tabType) {
   return TYPE_TO_FOLDER.get(tabType) || OTHER_FOLDER.key;
-}
-export function getTabFolderMeta(tabType) {
-  const key = getTabFolderKey(tabType);
-  if (key === OTHER_FOLDER.key) return OTHER_FOLDER;
-  return TAB_FOLDER_GROUPS.find((g) => g.key === key) || OTHER_FOLDER;
 }
 export function shouldUseFolderMode(tabs) {
   return Array.isArray(tabs) && tabs.length >= FOLDER_MODE_THRESHOLD;

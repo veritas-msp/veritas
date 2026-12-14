@@ -2,7 +2,7 @@ import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import ReportSaveVisibilitySwitch from "../shared/ReportSaveVisibilitySwitch";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
-import publishStyles from "../CybersecuritePage/CampaignReportPublishModal.module.css";
+import publishStyles from "./ProjectPublishModal.module.css";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
 import styles from "./Projects.module.css";
 

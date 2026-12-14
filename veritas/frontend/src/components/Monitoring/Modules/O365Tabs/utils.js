@@ -1,4 +1,4 @@
-export const licenseNameMapping = {
+const licenseNameMapping = {
   ENTERPRISEPACK: "Microsoft 365 E3",
   ENTERPRISEPREMIUM: "Microsoft 365 E5",
   ENTERPRISEWITHSCAL: "Microsoft 365 E3 with telephony",
@@ -80,95 +80,6 @@ export const getLicenseDisplayName = (licenseId) => {
     .join(" ");
   return formatted;
 };
-export const recommendationStateLabels = {
-  terminé: "Completed",
-  resolved: "Completed",
-  completed: "Completed",
-  "en cours": "In progress",
-  inprogress: "In progress",
-  "in-progress": "In progress",
-  actif: "Active",
-  active: "Active",
-  acknowledged: "Reconnu",
-  todo: "To process",
-  notstarted: "To process",
-  unknown: "Unknown",
-};
-export const priorityLevelLabelMap = {
-  3: "High",
-  2: "Moyenne",
-  1: "Faible",
-  0: "Unclassified",
-};
-export const priorityColorMap = {
-  High: "#ef4444",
-  Moyenne: "#f59e0b",
-  Faible: "#6b7280",
-  Unclassified: "#9ca3af",
-};
-export const stateBadgeStyles = {
-  Completed: {
-    background: "#dcfce7",
-    color: "#166534",
-  },
-  "In progress": {
-    background: "#fef3c7",
-    color: "#92400e",
-  },
-  Active: {
-    background: "#dbeafe",
-    color: "#1e40af",
-  },
-  Reconnu: {
-    background: "#e0e7ff",
-    color: "#3730a3",
-  },
-  "To process": {
-    background: "#fee2e2",
-    color: "#991b1b",
-  },
-  Unknown: {
-    background: "#e5e7eb",
-    color: "#374151",
-  },
-};
-export const translateRecommendationStateLabel = (state) => {
-  if (!state) return "Unknown";
-  const normalized = state.toString().toLowerCase();
-  return recommendationStateLabels[normalized] || "Unknown";
-};
-export const computePriorityLevel = (rec) => {
-  const rank = typeof rec?.rank === "number" ? rec.rank : null;
-  const maxScore = typeof rec?.maxScore === "number" ? rec.maxScore : 0;
-  if (rec?.priorityLevel !== undefined && rec.priorityLevel !== null) {
-    return rec.priorityLevel;
-  }
-  if (rank !== null) {
-    if (rank <= 20) return 3;
-    if (rank <= 60) return 2;
-    if (rank > 0) return 1;
-  }
-  if (maxScore >= 15) return 3;
-  if (maxScore >= 8) return 2;
-  if (maxScore > 0) return 1;
-  return 0;
-};
-export const getPriorityLabelFromLevel = (level) => {
-  return priorityLevelLabelMap[level] || "Unclassified";
-};
-export const getPriorityColorValue = (label) => {
-  return priorityColorMap[label] || priorityColorMap["Unclassified"];
-};
-export const getStateBadgeStyle = (label) => {
-  return stateBadgeStyles[label] || stateBadgeStyles["Unknown"];
-};
-export const getPriorityLabel = (rec) => {
-  if (rec?.priorityLabel) return rec.priorityLabel;
-  return getPriorityLabelFromLevel(computePriorityLevel(rec));
-};
-export const getStateLabel = (rec) => {
-  return rec?.stateLabel || translateRecommendationStateLabel(rec?.state);
-};
 export const formatDate = (dateString) => {
   if (!dateString) return "N/A";
   try {
@@ -181,28 +92,6 @@ export const formatDate = (dateString) => {
   } catch {
     return dateString;
   }
-};
-export const formatDateTime = (dateString) => {
-  if (!dateString) return "N/A";
-  try {
-    const date = new Date(dateString);
-    return date.toLocaleString("en-US", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  } catch {
-    return dateString;
-  }
-};
-export const formatBytes = (bytes) => {
-  if (!bytes || bytes === 0) return "0 B";
-  const k = 1024;
-  const sizes = ["B", "KB", "MB", "GB", "TB"];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + " " + sizes[i];
 };
 export const getSortedUsers = (users, sortColumn, sortDirection) => {
   if (!sortColumn) return users;

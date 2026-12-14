@@ -5,20 +5,19 @@ import {
   buildSessionPayload,
   setSessionCookie,
   signSessionToken,
-} from "../../utils/authSession.js";
+} from "../../utils/auth/authSession.js";
 import {
   generateMfaSecret,
   buildOtpAuthUrl,
   generateQrDataUrl,
   verifyTotp,
-} from "../../utils/mfa.js";
-import { normalizePortal, getPortalAccessError } from "../../utils/authPortal.js";
+} from "../../utils/auth/mfa.js";
 import { mfaLoginRateLimit } from "../../middleware/rateLimit.js";
 import {
   PORTAL_LOGIN_STATUS,
   recordPortalLoginEvent,
   touchPortalLastLogin,
-} from "../../utils/portalLoginEvents.js";
+} from "../../utils/portal/portalLoginEvents.js";
 const router = express.Router();
 async function getUserMfa(userId) {
   const { rows } = await pool.query(
@@ -69,20 +68,14 @@ router.post("/login", mfaLoginRateLimit, async (req, res) => {
       await logClientPortalAttempt(req, user, PORTAL_LOGIN_STATUS.MFA_FAILURE, "invalid_mfa_code");
       return res.status(401).json({
         error: "Invalid Code.",
-      });
-    }
-    const portal = normalizePortal(decoded.portal);
-    const portalError = getPortalAccessError(portal, user.role);
-    if (portalError) {
-      await logClientPortalAttempt(req, user, PORTAL_LOGIN_STATUS.FAILURE, "wrong_portal");
-      return res.status(403).json({
-        error: portalError,
+        code: "INVALID_MFA_CODE",
       });
     }
     if (user.is_active === false) {
       await logClientPortalAttempt(req, user, PORTAL_LOGIN_STATUS.BLOCKED, "account_disabled");
       return res.status(403).json({
         error: "This account is disabled. Contact your provider.",
+        code: "ACCOUNT_DISABLED",
       });
     }
     if (isClientRole(user.role)) {

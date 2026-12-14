@@ -2,8 +2,8 @@ import {
   getSslCertStatus,
   getSslHostLabel,
   SSL_STATUS_ORDER,
-} from "../EnterprisesPage/sslCertificateUtils";
-export function buildSslStatusLabels(statusMeta = {}) {
+} from "../EnterprisesPage/solutions/sslCertificateUtils";
+function buildSslStatusLabels(statusMeta = {}) {
   return {
     error: statusMeta.error || "Error",
     unknown: statusMeta.unknown || "Not checked",
@@ -13,7 +13,7 @@ export function buildSslStatusLabels(statusMeta = {}) {
     active: statusMeta.active || "Valid",
   };
 }
-export function buildSslFleetRow(cert, statusLabels) {
+function buildSslFleetRow(cert, statusLabels) {
   const labels = statusLabels || buildSslStatusLabels();
   const status = getSslCertStatus(cert, labels);
   return {
@@ -37,7 +37,7 @@ export function buildSslFleetRow(cert, statusLabels) {
 export function buildSslFleetFromList(certs = [], statusLabels) {
   return (Array.isArray(certs) ? certs : []).map((cert) => buildSslFleetRow(cert, statusLabels));
 }
-export function isSslFleetIssue(statusKey) {
+function isSslFleetIssue(statusKey) {
   return statusKey === "error" || statusKey === "expired" || statusKey === "warning";
 }
 export function buildSslFleetStats(rows = []) {

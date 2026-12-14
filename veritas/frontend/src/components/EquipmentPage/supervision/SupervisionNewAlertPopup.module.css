@@ -1,0 +1,257 @@
+.stack {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.85rem;
+  width: min(520px, calc(100vw - 2.5rem));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/*
+ * Carte centrée, calme : la couleur de la sévérité reste une touche (icône, en-tête à peine
+ * teinté, barre de temps). Titre et entreprise en tête, puis le périphérique en grand, le
+ * service et le détail du contrôle. L'animation d'apparition se choisit dans Administration ›
+ * Paramètres des alertes (alertPopupAnimations.module.css, fondu par défaut).
+ */
+.card {
+  --tone: #d97706;
+  position: relative;
+  border-radius: 18px;
+  border: 1px solid var(--msp-border, #d7e0ec);
+  background: var(--msp-surface, #fff);
+  box-shadow: 0 20px 50px -24px rgba(15, 28, 46, 0.3);
+  color: var(--msp-text, #0f1c2e);
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.critical {
+  --tone: #c2410c;
+}
+
+.warning {
+  --tone: #d97706;
+}
+
+.body {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* En-tête : cloche, « Nouvelle alerte ! », pastille de sévérité. */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.85rem 3.2rem 0.85rem 1.1rem;
+  background: color-mix(in srgb, var(--tone) 5%, var(--msp-surface, #fff));
+  border-bottom: 1px solid var(--msp-border, #e3e9f1);
+}
+
+.badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tone) 12%, var(--msp-surface, #fff));
+  color: var(--tone);
+  font-size: 1.25rem;
+}
+
+.kicker {
+  line-height: 1.2;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--msp-text, #0f1c2e);
+}
+
+/* Contenu : icône dans une colonne fixe, pour que les textes soient alignés. */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1.1rem 1.3rem 1.35rem;
+}
+
+.device,
+.service {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+  align-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.device > svg,
+.service > svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.headText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+/* Entreprise : sous-titre de l'alerte. */
+.company {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--msp-text, #0f1c2e);
+  opacity: 0.75;
+  overflow-wrap: anywhere;
+}
+
+.company > svg {
+  flex: none;
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+/* Provenance : d'où vient l'alerte (Checkmk par webhook, Bitdefender par API…). */
+.source {
+  margin-top: 0.2rem;
+}
+
+.device {
+  font-size: 1.85rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.device > svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.service {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--msp-text, #0f1c2e);
+}
+
+/* Détail du contrôle (sortie CheckMK) : l'information utile, affichée en entier. */
+.output {
+  margin-top: 0.4rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--msp-border, #e3e9f1);
+  background: var(--msp-surface-2, #f6f8fb);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--msp-text, #0f1c2e);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 10.5em;
+  overflow-y: auto;
+}
+
+.close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.7rem;
+  appearance: none;
+  display: inline-flex;
+  padding: 0.35rem;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--msp-muted, #5c6b82);
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--msp-surface-2, #f1f5f9);
+}
+
+.timer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--tone);
+  opacity: 0.35;
+  transform-origin: left;
+  animation-name: popupTimer;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.more {
+  align-self: flex-end;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  background: var(--msp-surface, #fff);
+  box-shadow: 0 8px 20px -10px rgba(15, 28, 46, 0.4);
+  font-size: 0.9rem;
+  font-weight: 700;
+  pointer-events: auto;
+}
+
+/* Sortie : la carte repart vers la droite en se réduisant. */
+.leaving {
+  animation: popupOut 360ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards !important;
+}
+
+@keyframes popupTimer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes popupOut {
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+
+:global(html.dark) .card,
+:global(body.dark) .card {
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .critical,
+  .badge,
+  .leaving {
+    animation: none !important;
+  }
+}

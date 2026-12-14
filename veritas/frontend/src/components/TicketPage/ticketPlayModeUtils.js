@@ -1,5 +1,5 @@
 import { toast } from "react-toastify";
-import { fetchRandomTicket } from "../../api/tickets";
+import { fetchRandomTicket } from "../../api/tickets/tickets";
 const PLAY_MODE_STORAGE_KEY = "veritas_ticket_play_mode";
 export function isTicketPlayModeEnabled() {
   try {

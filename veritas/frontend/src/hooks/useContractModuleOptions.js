@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { fetchContractModuleOptions } from "../api/contractModuleOptions";
+import { fetchContractModuleOptions } from "../api/clients/contractModuleOptions";
 import { FALLBACK_CONTRACT_MODULES } from "../constants/contractModules";
 export function useContractModuleOptions({ includeDisabled = false } = {}) {
   const [modules, setModules] = useState(FALLBACK_CONTRACT_MODULES);

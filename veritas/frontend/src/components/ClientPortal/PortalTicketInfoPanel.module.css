@@ -1,0 +1,77 @@
+/* Panneau d'informations d'un ticket (portail client). */
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--msp-surface);
+  border: 1px solid var(--msp-border-light);
+  border-radius: var(--msp-radius, 12px);
+  overflow-y: auto;
+  box-shadow: var(--msp-shadow-panel, 0 8px 22px -12px rgba(15, 28, 46, 0.2));
+}
+
+.block {
+  padding: 1rem 1.1rem;
+  border-bottom: 1px solid var(--msp-border-light);
+}
+
+.block:last-child {
+  border-bottom: none;
+}
+
+.blockTitle {
+  margin: 0 0 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--msp-muted);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.84rem;
+}
+
+.row dt {
+  color: var(--msp-muted);
+  flex-shrink: 0;
+}
+
+.row dd {
+  margin: 0;
+  color: var(--msp-text);
+  font-weight: 600;
+  text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.star {
+  color: var(--msp-warn);
+  font-size: 1.1rem;
+}
+
+@media (max-width: 960px) {
+  .aside {
+    order: -1;
+    overflow: visible;
+  }
+}

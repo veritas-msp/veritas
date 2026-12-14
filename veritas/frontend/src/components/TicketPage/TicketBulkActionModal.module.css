@@ -96,14 +96,7 @@
   gap: 0.55rem;
 }
 
-.fieldRow {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.45rem;
-}
-
 .select,
-.input,
 .searchInput {
   width: 100%;
   padding: 0.55rem 0.65rem;
@@ -116,7 +109,6 @@
 }
 
 .select:focus,
-.input:focus,
 .searchInput:focus {
   outline: none;
   border-color: var(--msp-accent, #2b5fab);
@@ -217,7 +209,7 @@
 }
 
 .btnPrimary {
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent, #2b5fab));
   color: var(--msp-on-accent, #fff);
 }
 

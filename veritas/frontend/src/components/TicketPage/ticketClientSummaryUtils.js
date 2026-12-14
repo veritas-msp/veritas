@@ -1,84 +1,3 @@
-export function formatContractDate(dateString) {
-  if (!dateString) return "-";
-  try {
-    return new Intl.DateTimeFormat("en-GB", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    }).format(new Date(dateString));
-  } catch {
-    return String(dateString);
-  }
-}
-export function formatContractDateShort(dateString) {
-  if (!dateString) return null;
-  try {
-    return new Intl.DateTimeFormat("en-GB", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    }).format(new Date(dateString));
-  } catch {
-    return null;
-  }
-}
-export function capitalizeFirstChar(text) {
-  if (!text) return text;
-  const value = String(text);
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
-export function getContractFactLabel(validity, { startDate, expirationDate } = {}) {
-  const expiration = formatContractDateShort(expirationDate);
-  const start = formatContractDateShort(startDate);
-  const status = validity?.status || "unknown";
-  if (status === "expired") {
-    return expiration
-      ? capitalizeFirstChar(`expired on ${expiration}`)
-      : capitalizeFirstChar("expired");
-  }
-  if (status === "pending") {
-    return start
-      ? capitalizeFirstChar(`starts on ${start}`)
-      : capitalizeFirstChar("not started yet");
-  }
-  if (status === "expiring" || status === "active") {
-    return expiration
-      ? capitalizeFirstChar(`valid until ${expiration}`)
-      : capitalizeFirstChar("active");
-  }
-  return capitalizeFirstChar("no contract");
-}
-export function getContractValidityAlert(validity, contractFactLabel = "") {
-  const status = validity?.status;
-  if (status !== "expired" && status !== "expiring") return null;
-  const days = Number(validity?.daysUntilExpiration);
-  if (status === "expired") {
-    const daysAgo = Number.isFinite(days) ? Math.abs(days) : null;
-    return {
-      status: "expired",
-      title: "Contract expired",
-      detail:
-        daysAgo != null && daysAgo > 0
-          ? `Expired ${daysAgo} day${daysAgo > 1 ? "s" : ""} ago`
-          : contractFactLabel || "The client contract is no longer active",
-      shortLabel: "Expired",
-      icon: "mdi:alert-circle-outline",
-    };
-  }
-  const daysLeft = Number.isFinite(days) ? days : null;
-  return {
-    status: "expiring",
-    title: "Contract expiring soon",
-    detail:
-      daysLeft != null
-        ? daysLeft <= 0
-          ? "Expires today"
-          : `Expires in ${daysLeft} day${daysLeft > 1 ? "s" : ""}`
-        : contractFactLabel || "Renewal required",
-    shortLabel: "Expiring soon",
-    icon: "mdi:clock-alert-outline",
-  };
-}
 export function computeSupportCreditTotals(balance, packs = []) {
   const remaining = Number(balance ?? 0);
   const packList = Array.isArray(packs) ? packs : [];
@@ -141,7 +60,7 @@ function parseDateOnly(value) {
   date.setHours(0, 0, 0, 0);
   return date;
 }
-export function getContractValidity(contrat = {}) {
+function getContractValidity(contrat = {}) {
   const start = parseDateOnly(contrat.debut);
   const end = parseDateOnly(contrat.expiration);
   const today = new Date();

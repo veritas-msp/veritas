@@ -2,7 +2,7 @@
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
-import { decryptSetting, encryptSettingValue } from "../../utils/settingsHelper.js";
+import { decryptSetting, encryptSettingValue } from "../../utils/platform/settingsHelper.js";
 import fs from "fs/promises";
 import path from "path";
 import { execFile } from "child_process";
@@ -18,7 +18,7 @@ import {
   readBackupPlan,
   readLastRun,
   saveBackupPlan,
-} from "../../services/databaseBackup.ts";
+} from "../../services/platform/databaseBackup.ts";
 const execFileAsync = promisify(execFile);
 const router = express.Router();
 const DEFAULT_MAINTENANCE_STATUS = {

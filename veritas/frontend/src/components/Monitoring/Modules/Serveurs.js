@@ -1,15 +1,16 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 
 import { Icon as IconifyIcon } from "@iconify/react";
 import styles from "./Serveurs.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import commonStyles from "./ModuleCommon.module.css";
 import API_BASE_URL from "../../../config";
-import { getCheckMKReportPeriodData } from "../../../api/checkmkReportPeriod";
+import { getCheckMKReportPeriodData } from "../../../api/supervision/checkmkReportPeriod";
 import { toast } from "react-toastify";
 import { scoreToLetter, scoreToColor, letterToScore } from "../../../utils/gradeUtils";
 import LetterScale from "../common/LetterScale";
-import CheckMKMappingModal from "../../AdminPage/MonitoringClientSkeleton/ClientSteps/CheckMKMappingModal";
-import { SERVER_ROLE_OPTIONS } from "../../EquipementPage/constants/serverRoleOptions";
+import CheckMKMappingModal from "../../AdminPage/supervision/MonitoringClientSkeleton/ClientSteps/CheckMKMappingModal";
+import { SERVER_ROLE_OPTIONS } from "../../EquipmentPage/constants/serverRoleOptions";
 import {
   AlertCircleIcon,
   CubeIcon,
@@ -251,7 +252,10 @@ const MultiSelectDropdown = ({ options, selectedValues, onChange, placeholder })
   );
 };
 const Servers = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => {
-  const serveurs = config?.client?.equipements?.Serveurs || [];
+  const serveurs = useMemo(
+    () => config?.client?.equipements?.Serveurs || [],
+    [config?.client?.equipements?.Serveurs],
+  );
   const roleOptions = SERVER_ROLE_OPTIONS;
   const [checkmkMappings, setCheckmkMappings] = useState({});
   const [checkmkData, setCheckmkData] = useState({});
@@ -1536,6 +1540,7 @@ const Servers = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
     } catch (error) {
       toast.error(`Error during synchronization`, toastOptions);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadCheckMKData is a plain function recreated on every render
   }, [serveurs, checkmkMappings]);
   useEffect(() => {
     syncAllCheckMKRef.current = syncAllCheckMK;
@@ -1651,7 +1656,7 @@ const Servers = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
     };
     loadServersFromDb();
     return () => controller.abort();
-  }, [config?.client?.id]);
+  }, [config?.client?.id, setConfig]);
   useEffect(() => {
     if (serveurs.length > 0) {
       setSyncMode((prev) => {
@@ -2576,6 +2581,11 @@ const Servers = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
                           <div className={styles.footerButtonsContainer}>
                             {}
                             <div className={styles.viewTabsContainer}>
+                              <UiKitSlidingIndicator
+                                variant="none"
+                                activeClassName={styles.viewTabButtonActive}
+                                className={styles.viewTabIndicator}
+                              />
                               {hasWarningOrCritical(srv.nom) && (
                                 <AlertCircleIcon className={styles.problemIcon} />
                               )}

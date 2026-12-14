@@ -27,11 +27,6 @@ export const reportDescriptionMap = {
   cybersecurite: "Protection, backup, and threat control.",
   services: "Visibility into managed services and the SaaS layer.",
 };
-export const reportSubtitleMap = {
-  infrastructure: "INFRASTRUCTURE",
-  cybersecurite: "CYBERSECURITY",
-  services: "MANAGED SERVICES",
-};
 export const SECTION_ID_MAP = {
   internet: "internet-section",
   serveurs: "serveurs-section",

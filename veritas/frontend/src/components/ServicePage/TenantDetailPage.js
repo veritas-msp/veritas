@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import API_BASE_URL from "../../config";
 import styles from "./TenantDetailPage.module.css";
 import enterpriseDetailStyles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
 import pageLayout from "../EnterprisesPage/EnterprisesPage.module.css";
-import SolutionDetailPageLayout from "../EnterprisesPage/SolutionDetailPageLayout";
+import SolutionDetailPageLayout from "../EnterprisesPage/solutions/SolutionDetailPageLayout";
 import SmartTooltip from "../SmartTooltip";
 import LicensesTab from "./TenantDetailTabs/LicencesTab";
 import UsersTab from "./TenantDetailTabs/UtilisateursTab";
@@ -19,10 +19,10 @@ import {
   deleteClientOffice365Credentials,
   listClientOffice365Credentials,
   unwrapOffice365CredentialsList,
-} from "../../api/clientOffice365";
-import { fetchClientModules, updateClient } from "../../api/clients";
+} from "../../api/integrations/clientOffice365";
+import { fetchClientModules, updateClient } from "../../api/clients/clients";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { getEnterpriseConfigModalsCopy } from "../EnterprisesPage/enterpriseConfigModalsI18n";
+import { getEnterpriseConfigModalsCopy } from "../EnterprisesPage/solutions/enterpriseConfigModalsI18n";
 import { interpolate } from "../../i18n/translate";
 import { getLicenseDisplayName } from "./TenantDetailTabs/utils";
 import { getTenantDetailCopy } from "./tenantDetailPageI18n";
@@ -179,6 +179,7 @@ export default function TenantDetailPage({
       abortControllerRef.current.abort();
     }
     abortControllerRef.current = createTrackedAbortController();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset only when the tenant identity changes
   }, [tenantData?.clientId, tenantData?.azureCredentialId, tenantData?.tenantId]);
 
   useEffect(() => {
@@ -193,6 +194,7 @@ export default function TenantDetailPage({
     if (targetKey && targetKey === tenantTargetKey(tenantData)) {
       loadStoredTenantData();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load stored data only when the tenant identity changes
   }, [
     detailData?.clientId,
     detailData?.azureCredentialId,
@@ -431,8 +433,11 @@ export default function TenantDetailPage({
     }
   };
 
-  const licences = statistics?.licences || statistics?.licenses || [];
-  const users = statistics?.users || [];
+  const licences = useMemo(
+    () => statistics?.licences || statistics?.licenses || [],
+    [statistics?.licences, statistics?.licenses],
+  );
+  const users = useMemo(() => statistics?.users || [], [statistics?.users]);
 
   const dashboardMetrics = useMemo(() => {
     if (!users || users.length === 0) return null;

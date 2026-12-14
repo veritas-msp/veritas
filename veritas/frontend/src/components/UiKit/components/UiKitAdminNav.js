@@ -158,6 +158,14 @@ export default function UiKitAdminNav({
     <span className={styles.adminNavItemLabelRow}>
       <span className={styles.adminNavItemLabel}>{item.label}</span>
       {item.proOnly && renderProBadge ? renderProBadge(item) : null}
+      {item.badgeLabel ? (
+        <span
+          className={styles.adminNavItemDot}
+          role="status"
+          aria-label={item.badgeLabel}
+          title={item.badgeLabel}
+        />
+      ) : null}
     </span>
   );
 

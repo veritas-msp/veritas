@@ -1,8 +1,8 @@
 import { useRef } from "react";
 import { Page } from "./AdminUi";
 import { useFinderNavIndicator } from "../UiKit";
-import platform from "./AdminGeneralSettingsPlatform.module.css";
-import AdminGeneralSettingsLoading from "./AdminGeneralSettingsLoading";
+import platform from "./platform/AdminGeneralSettingsPlatform.module.css";
+import AdminGeneralSettingsLoading from "./platform/AdminGeneralSettingsLoading";
 import AdminAnimatedIcon from "./AdminAnimatedIcon";
 
 function AdminShellTab({ item, isActive, onSelect, disabled }) {
@@ -110,5 +110,4 @@ export default function AdminPlatformShell({
 }
 
 export { platform as adminPlatformStyles };
-export { default as AdminPlatformLoading } from "./AdminGeneralSettingsLoading";
 export { AdminShellTab };

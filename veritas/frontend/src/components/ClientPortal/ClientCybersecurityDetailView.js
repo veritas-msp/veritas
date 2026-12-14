@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { interpolate } from "../../i18n/translate";
-import { AntivirusOverviewPanel } from "../EnterprisesPage/AntivirusOverviewModal";
-import { ANTIVIRUS_OVERVIEW_SECTIONS } from "../EnterprisesPage/antivirusOverviewSections";
-import { AntispamOverviewPanel } from "../EnterprisesPage/AntispamOverviewModal";
-import { ANTISPAM_OVERVIEW_SECTIONS } from "../EnterprisesPage/antispamOverviewSections";
+import { AntivirusOverviewPanel } from "../EnterprisesPage/solutions/AntivirusOverviewModal";
+import { ANTIVIRUS_OVERVIEW_SECTIONS } from "../EnterprisesPage/solutions/antivirusOverviewSections";
+import { AntispamOverviewPanel } from "../EnterprisesPage/solutions/AntispamOverviewModal";
+import { ANTISPAM_OVERVIEW_SECTIONS } from "../EnterprisesPage/solutions/antispamOverviewSections";
 import portalStyles from "./ClientDashboard.module.css";
 import listStyles from "./ClientDevicesListTab.module.css";
 import serviceStyles from "./ClientServicesDetailView.module.css";
@@ -131,7 +131,7 @@ function PortalAntivirusView({ items, copy, formatDate }) {
   ];
 
   if (!hasApi) {
-    return <ManualSolutionCard title={copy.antivirusTitle} facts={facts} hint={copy.manualHint} />;
+    return <ManualSolutionCard title={copy.antivirusTitle} facts={facts} />;
   }
 
   return (
@@ -230,7 +230,7 @@ function PortalAntispamView({ items, copy, formatDate }) {
   ];
 
   if (!hasApi) {
-    return <ManualSolutionCard title={copy.antispamTitle} facts={facts} hint={copy.manualHint} />;
+    return <ManualSolutionCard title={copy.antispamTitle} facts={facts} />;
   }
 
   return (

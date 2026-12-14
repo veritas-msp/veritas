@@ -1,15 +1,4 @@
 import moment from "moment";
-export const AGENDA_TYPE_LABELS = {
-  intervention: "Intervention",
-  presentation: "Presentation",
-  maintenance_preventive: "Preventive maintenance",
-  maintenance: "Maintenance",
-  mise_a_jour: "Update",
-  conge: "Leave",
-  campagne: "Campagne",
-  integration_monitoring: "Monitoring",
-  other: "Other",
-};
 export function getAgendaWeekRange(currentDate) {
   const anchor = moment(currentDate);
   return {
@@ -28,7 +17,7 @@ function inferAllDay(event) {
     (end.format("HH:mm") === "23:59" || end.format("HH:mm") === "00:00")
   );
 }
-export function formatAgendaTimeLabel(event, dayMoment, timeCopy = {}) {
+function formatAgendaTimeLabel(event, dayMoment, timeCopy = {}) {
   const labels = {
     allDay: "All day",
     startUntil: "Start · until {date}",

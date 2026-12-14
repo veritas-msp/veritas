@@ -1,0 +1,267 @@
+.bone {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--msp-surface-3, #eef2f7) 25%,
+    var(--msp-surface-2, #f7f9fc) 50%,
+    var(--msp-surface-3, #eef2f7) 75%
+  );
+  background-size: 200% 100%;
+  animation: ticketSkeletonShimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes ticketSkeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.headerIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+
+.inlineBone {
+  display: inline-block;
+  vertical-align: middle;
+  border-radius: 4px;
+}
+
+/* Groupe « précédent · position · suivant » (ticketNavGroup). */
+.headerNavGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 6px;
+}
+
+.headerNavPos {
+  width: 51px;
+  height: 0.75rem;
+  border-radius: 4px;
+}
+
+.familyIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.numberBar {
+  width: 4.5rem;
+  height: 0.85rem;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.titleBar {
+  width: min(100%, 16rem);
+  height: 0.9rem;
+  border-radius: 4px;
+}
+
+.badgePill {
+  width: 4.2rem;
+  height: 1.55rem;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+/* Même encombrement que .contactInputWrap / .select (34px). */
+.fieldInput {
+  width: 100%;
+  height: 34px;
+  border-radius: 10px;
+}
+
+/* Barre des canaux (channelIconBar, 38px). */
+.channelBar {
+  width: 100%;
+  height: 38px;
+  border-radius: 10px;
+}
+
+/* Barre de réponse repliée : résumé + bouton de mode (28px). */
+.replySummary {
+  width: 9rem;
+  height: 1.45rem;
+  border-radius: 6px;
+}
+
+.replyModeBtn {
+  width: 8.25rem;
+  height: 28px;
+  margin-left: auto;
+  border-radius: 10px;
+}
+
+.chatBubbleRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  max-width: min(92%, 22rem);
+}
+
+.chatBubbleRowOut {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+  margin-left: auto;
+}
+
+.chatAvatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.chatBubble {
+  flex: 1;
+  min-width: 8rem;
+  height: 4.2rem;
+  border-radius: 14px;
+}
+
+.chatBubbleTall {
+  height: 6.5rem;
+}
+
+/* Même taille que .sidebarActionBtn (34px). */
+.railBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.footerMacroIcon {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.footerBtn {
+  width: 136px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.footerBtnSm {
+  width: 80px;
+}
+
+.footerActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.footerBtnWide {
+  width: 11rem;
+  height: 36px;
+}
+
+.footerBtnSubmit {
+  width: 13rem;
+  height: 36px;
+}
+
+:global(html.dark) .bone {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.06) 25%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(255, 255, 255, 0.06) 75%
+  );
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bone {
+    animation: none;
+  }
+}
+
+/* ── Variante prestation ── */
+.badgePillSm {
+  width: 76px;
+  height: 21px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.badgePillWide {
+  width: 105px;
+}
+
+.centerTabIcon {
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.replyControls {
+  flex: 0 1 348px;
+  min-width: 0;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.editorFill {
+  width: 100%;
+  height: 122px;
+  border-radius: 6px;
+}
+
+.footerBtnValidation,
+.footerBtnSend,
+.footerBtnSquare,
+.reportBtn {
+  height: 36px;
+}
+
+.footerBtnValidation {
+  width: 194px;
+}
+
+.footerBtnSend {
+  width: 148px;
+}
+
+.footerBtnSquare {
+  width: 36px;
+}
+
+.fillBone {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.sectionCount {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  vertical-align: middle;
+}
+
+.contextBody {
+  width: 100%;
+  height: 127px;
+  border-radius: 10px;
+}
+
+.reportBtn {
+  flex: 1 1 0;
+  min-width: 0;
+}

@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import moment from "moment";
 import { toast } from "react-toastify";
-import { createEvent, updateEvent, deleteEvent } from "../../api/events";
-import { fetchUsers } from "../../api/users";
-import { formatPlanningDateTime, planningMoment } from "../../utils/planningDateTime";
-import { syncSalesPmTaskFromPlanningEvent } from "../../utils/salesTaskPlanningEvent";
+import { createEvent, updateEvent, deleteEvent } from "../../api/planning/events";
+import { fetchUsers } from "../../api/platform/users";
+import { formatPlanningDateTime, planningMoment } from "../../utils/planning/planningDateTime";
+import { syncSalesPmTaskFromPlanningEvent } from "../../utils/tickets/salesTaskPlanningEvent";
 import API_BASE_URL from "../../config";
 import {
   parseEventDescription,

@@ -1,23 +1,8 @@
-import { getDnsProvider, inferProviderIdFromDomain } from "../EnterprisesPage/dnsFormConfig";
-export const DOMAIN_STATUS_META = {
-  actif: {
-    label: "Active",
-    tone: "good",
-  },
-  expire_bientot: {
-    label: "Expiring soon",
-    tone: "warn",
-  },
-  expiré: {
-    label: "Expired",
-    tone: "bad",
-  },
-  unknown: {
-    label: "Not specified",
-    tone: "neutral",
-  },
-};
-export function computeDomainExpirationStatus(expiration) {
+import {
+  getDnsProvider,
+  inferProviderIdFromDomain,
+} from "../EnterprisesPage/solutions/dnsFormConfig";
+function computeDomainExpirationStatus(expiration) {
   if (!expiration) return "actif";
   const expirationDate = new Date(expiration);
   if (Number.isNaN(expirationDate.getTime())) return "unknown";
@@ -34,7 +19,7 @@ function normalizeRegistrarId(registrar) {
   if (raw.includes("ovh")) return "ovh";
   return raw.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "manual";
 }
-export function buildDomainFleetRow(domain) {
+function buildDomainFleetRow(domain) {
   const providerId = inferProviderIdFromDomain(domain) || normalizeRegistrarId(domain?.registrar);
   const provider = getDnsProvider(providerId);
   const registrarLabel = domain?.registrar && domain.registrar !== "N/A" ? domain.registrar : null;
@@ -85,27 +70,6 @@ export function buildDomainFleetStats(rows = []) {
     healthScore,
     statusCounts,
   };
-}
-export function groupDomainFleetByRegistrar(rows = []) {
-  const groups = new Map();
-  (Array.isArray(rows) ? rows : []).forEach((row) => {
-    const key = row.providerId || "manual";
-    if (!groups.has(key)) {
-      groups.set(key, {
-        providerId: key,
-        providerName: row.providerName,
-        providerIcon: row.providerIcon,
-        providerImage: row.providerImage,
-        list: [],
-      });
-    }
-    groups.get(key).list.push(row);
-  });
-  return Array.from(groups.values()).sort((a, b) => {
-    if (a.providerId === "ovh") return -1;
-    if (b.providerId === "ovh") return 1;
-    return a.providerName.localeCompare(b.providerName, "fr");
-  });
 }
 const DOMAIN_STATUS_SORT_ORDER = {
   expiré: 0,

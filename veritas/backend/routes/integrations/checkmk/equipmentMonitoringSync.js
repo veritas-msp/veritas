@@ -3,9 +3,10 @@ import fetch from "node-fetch";
 import jwt from "jsonwebtoken";
 import { pool } from "../../../database/db.js";
 import verifyJWT, { getJwtSecret } from "../../../middleware/auth.js";
-import { evaluateMonitoringAlert } from "../../../services/equipmentMonitoringAlertDispatcher.js";
-import { getCheckmkMonitoringSettings } from "../../../utils/checkmkMonitoringSettings.js";
+import { evaluateMonitoringAlert } from "../../../services/supervision/equipmentMonitoringAlertDispatcher.js";
+import { getCheckmkMonitoringSettings } from "../../../utils/integrations/checkmkMonitoringSettings.js";
 import { mergeHostStatus } from "./bulkLiveStatus.js";
+import { resolveCheckmkMappingTable } from "../../../utils/supervision/checkmkMappableFamilies.js";
 const router = express.Router();
 const TABLE = "v_b_equipment_checkmk_monitoring";
 const DEFAULT_SYNC_MIN_INTERVAL_MS = 30 * 60 * 1000;
@@ -310,7 +311,7 @@ export function isServiceInDowntime(service) {
 }
 
 /** Checkmk scheduled downtime on the host itself (hosts.js and bulk merge set `inDowntime`). */
-export function isHostInDowntime(host) {
+function isHostInDowntime(host) {
   if (!host || typeof host !== "object") return false;
   if (host.inDowntime === true) return true;
   const depth = unwrapCheckmkValue(
@@ -759,7 +760,7 @@ function localDayKey(date) {
 /**
  * Day buckets of CheckMK events + notifications (warning / critical only) for a client.
  */
-export function buildCheckmkEvolutionSeries(monitoringRows, { days = 7 } = {}) {
+function buildCheckmkEvolutionSeries(monitoringRows, { days = 7 } = {}) {
   const sinceDays = Math.min(Math.max(Number(days) || 7, 1), 365);
   const buckets = [];
   const map = new Map();
@@ -804,18 +805,6 @@ export function buildCheckmkEvolutionSeries(monitoringRows, { days = 7 } = {}) {
 }
 
 const INTERNAL_BASE = `http://127.0.0.1:${process.env.PORT || 3001}`;
-const EQUIPMENT_FAMILY_TABLES = {
-  servers: "v_b_clients_m_servers",
-  stockage: "v_b_clients_m_stockage",
-  nas: "v_b_clients_m_stockage",
-  firewall: "v_b_clients_m_firewall",
-  switch: "v_b_clients_m_switch",
-  wifi: "v_b_clients_m_wifi",
-  alimentation: "v_b_clients_m_alimentation",
-  routeur: "v_b_clients_m_routeur",
-  toip: "v_b_clients_m_toip",
-  internet: "v_b_clients_m_internet",
-};
 
 /** Synthetic request for background fleet sync (no user session). */
 export function buildSystemCheckmkReq() {
@@ -855,7 +844,7 @@ function resolveInternalAuthHeaders(req) {
  * A failed sync of one host, with a code the admin logs turn into a cause and a fix:
  * host_not_found, checkmk_timeout, checkmk_unreachable, checkmk_error, not_mapped.
  */
-export class CheckmkSyncError extends Error {
+class CheckmkSyncError extends Error {
   constructor(code, message) {
     super(message);
     this.name = "CheckmkSyncError";
@@ -1017,7 +1006,7 @@ async function getStoredMonitoring(equipmentId) {
   return r.rows[0] || null;
 }
 async function verifyEquipmentMapping(equipmentId, clientId, family, hostName) {
-  const table = EQUIPMENT_FAMILY_TABLES[family];
+  const table = resolveCheckmkMappingTable(family);
   if (!table) return false;
   try {
     const r = await pool.query(
@@ -1286,6 +1275,8 @@ export async function runEquipmentMonitoringSync(
     mkSettings: mkSettingsArg = null,
     availabilityPeriod = "1m",
     prefetched = null,
+    /** Ce qui a déclenché la synchro : « webhook » (notification Checkmk) ou « sync ». */
+    channel = "sync",
   },
 ) {
   if (!equipmentId || !clientId || !family || !hostName) {
@@ -1327,7 +1318,7 @@ export async function runEquipmentMonitoringSync(
       if (!mkSettings.surveillanceSuspended) {
         try {
           const { reconcileEquipmentSupervisionAlerts } =
-            await import("../../../utils/supervisionAlertReconcile.js");
+            await import("../../../utils/supervision/supervisionAlertReconcile.js");
           alertReconcile = await reconcileEquipmentSupervisionAlerts({
             clientId,
             equipmentId,
@@ -1338,6 +1329,7 @@ export async function runEquipmentMonitoringSync(
             hostDetails: existing.host_details || null,
             lastSyncedAt: existing.last_synced_at,
             mkSettings,
+            channel,
           });
         } catch (err) {
           console.error("[checkmk] reconcile supervision alerts (cached):", err?.message || err);
@@ -1444,7 +1436,7 @@ export async function runEquipmentMonitoringSync(
   if (!mkSettings.surveillanceSuspended) {
     try {
       const { reconcileEquipmentSupervisionAlerts } =
-        await import("../../../utils/supervisionAlertReconcile.js");
+        await import("../../../utils/supervision/supervisionAlertReconcile.js");
       alertReconcile = await reconcileEquipmentSupervisionAlerts({
         clientId,
         equipmentId,
@@ -1455,6 +1447,7 @@ export async function runEquipmentMonitoringSync(
         hostDetails: hostDetails || updated?.host_details || null,
         lastSyncedAt: nowIso,
         mkSettings,
+        channel,
       });
     } catch (err) {
       console.error("[checkmk] reconcile supervision alerts:", err?.message || err);

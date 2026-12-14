@@ -35,7 +35,7 @@ vi.mock("../database/db.js", () => ({
     connect: vi.fn(async () => ({ query: vi.fn(async () => ({ rows: [] })), release() {} })),
   },
 }));
-vi.mock("../services/profilePermissions.js", () => ({
+vi.mock("../services/auth/profilePermissions.js", () => ({
   resolveEffectiveProfile: vi.fn(async (name: string) => db.profiles[name] ?? null),
 }));
 
@@ -45,7 +45,7 @@ const {
   userHasAnyPermission,
   invalidateAllPermissions,
   sanitizeGrantedPermissions,
-} = await import("../services/permissionService.ts");
+} = await import("../services/auth/permissionService.ts");
 
 const user = (id: string, extra: Record<string, unknown> = {}) => ({
   id,

@@ -1,10 +1,14 @@
-import React, { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from "react";
+import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useParams, useNavigate } from "react-router-dom";
 import { Icon, loadIcons } from "@iconify/react";
 import { toast } from "react-toastify";
 import useClientAlertMute from "./useClientAlertMute";
-import SupervisionMaintenanceModal from "../EquipementPage/SupervisionMaintenanceModal";
+import useClientPriority from "./useClientPriority";
+import ClientPriorityModal from "./ClientPriorityModal";
+import PortalInviteModal from "./PortalInviteModal";
+import ClientPortalBrandingModal from "./ClientPortalBrandingModal";
+import SupervisionMaintenanceModal from "../EquipmentPage/supervision/SupervisionMaintenanceModal";
 import {
   updateClient,
   saveClientModules,
@@ -35,59 +39,62 @@ import {
   fetchClientSupportCredits,
   fetchClientDeletionCheck,
   resolveClientCustomFamilyMap,
-} from "../../api/clients";
+} from "../../api/clients/clients";
 import ActivityJournalPanel from "../shared/ActivityJournalPanel/ActivityJournalPanel";
-import { listClientMailinblackTenants } from "../../api/clientMailinblack";
-import { listClientOffice365Credentials } from "../../api/clientOffice365";
-import { getGlobalOvhStatus } from "../../api/clientOvh";
-import { getClientEquipmentTotal, mapClientHardwareEquipment } from "../../api/equipment";
-import { filterCustomFamilyMap } from "../../utils/siteFilterUtils";
+import { listClientMailinblackTenants } from "../../api/integrations/clientMailinblack";
+import { listClientOffice365Credentials } from "../../api/integrations/clientOffice365";
+import { getGlobalOvhStatus } from "../../api/integrations/clientOvh";
+import { getClientEquipmentTotal, mapClientHardwareEquipment } from "../../api/equipment/equipment";
+import { filterCustomFamilyMap, filterBySite } from "../../utils/clients/siteFilterUtils";
 import {
   readEnterprisePeripheralsUi,
   writeEnterprisePeripheralsUi,
   writeEnterprisePeripheralsUiScroll,
   flushEnterprisePeripheralsUiScroll,
   normalizeEnterpriseOverviewTab,
-} from "../../utils/enterprisePeripheralsUiState";
-import { repairRmmTextEncoding } from "../../utils/rmmTextEncoding";
-import { fetchUsers, fetchActiveUsers } from "../../api/users";
-import { getClientCampaigns, createClientCampaign } from "../../api/campaigns";
-import { fetchTickets } from "../../api/tickets";
-import { fetchEvents } from "../../api/events";
+} from "../../utils/clients/enterprisePeripheralsUiState";
+import { repairRmmTextEncoding } from "../../utils/equipment/rmmTextEncoding";
+import { fetchUsers, fetchActiveUsers } from "../../api/platform/users";
+import { getClientCampaigns } from "../../api/campaigns";
+import { fetchTickets } from "../../api/tickets/tickets";
+import { fetchEvents } from "../../api/planning/events";
 import {
   filterRecentEvents,
   filterUpcomingEvents,
   isRecentEvent,
   isUpcomingEvent,
-} from "../../utils/eventFilters";
+} from "../../utils/planning/eventFilters";
 import { parseEventDescription } from "../PlanningPage/planningEventFormShared";
 import { usePlanningEventTypes } from "../PlanningPage/usePlanningEventTypes";
 import { getPlanningEventTypesList } from "../PlanningPage/planningEventTypes";
-import { getClientNumber, getClientNameWithoutCode } from "../../utils/clientDisplay";
-import { getClientOnboardingInfo } from "../../utils/clientOnboarding";
+import { getClientNumber, getClientNameWithoutCode } from "../../utils/clients/clientDisplay";
+import { getClientOnboardingInfo } from "../../utils/clients/clientOnboarding";
 import API_BASE_URL from "../../config";
 import StatusDot from "../shared/StatusDot/StatusDot";
 import ActivityStatusSegmented from "../shared/ActivityStatusSegmented/ActivityStatusSegmented";
 import PlanningEventModalBridge from "../PlanningPage/PlanningEventModalBridge";
 import { useEntitySubscription } from "../../hooks/useEntitySubscription";
 import { InfoAsideToggle, useInfoAside } from "./InfoAside";
-import SitesModal from "./SitesModal";
-import DomainsModal from "./DomainsModal";
-import DomainsConfigModal from "./DomainsConfigModal";
-import UnifiSiteLinkModal from "./UnifiSiteLinkModal";
-import UnifiImportModal from "./UnifiImportModal";
-import { getClientUnifiGlobalStatus, getClientUnifiLink } from "../../api/unifi";
-import DomainSolutionPickerModal from "./DomainSolutionPickerModal";
-import DomainOverviewModal from "./DomainOverviewModal";
-import SslCertificatesModal from "./SslCertificatesModal";
-import { getSslModalCopy } from "./sslCertificatesModalI18n";
-import LicencesAbonnementsModal from "./LicencesAbonnementsModal";
+import SitesModal from "./sites/SitesModal";
+import DomainsModal from "./solutions/DomainsModal";
+import DomainsConfigModal from "./solutions/DomainsConfigModal";
+import UnifiSiteLinkModal from "./sites/UnifiSiteLinkModal";
+import UnifiImportModal from "./sites/UnifiImportModal";
+import { getClientUnifiGlobalStatus, getClientUnifiLink } from "../../api/integrations/unifi";
+import DomainSolutionPickerModal from "./solutions/DomainSolutionPickerModal";
+import DomainOverviewModal from "./solutions/DomainOverviewModal";
+import SslCertificatesModal from "./solutions/SslCertificatesModal";
+import { getSslModalCopy } from "./solutions/sslCertificatesModalI18n";
+import LicencesAbonnementsModal from "./solutions/LicencesAbonnementsModal";
 import CustomEquipmentModal from "./CustomEquipmentModal";
 import EnterpriseEditModal from "./EnterpriseEditModal";
 import EnterpriseDeleteModal from "./EnterpriseDeleteModal";
-import EnterpriseBlockersModal from "../AdminPage/EnterpriseBlockersModal";
-import { isClientDeletable } from "../AdminPage/clientDeletionUi";
-import { getLinkedElementsSummary, getModalBlockerRows } from "../AdminPage/clientLinkedElementsUi";
+import EnterpriseBlockersModal from "../AdminPage/clients/EnterpriseBlockersModal";
+import { isClientDeletable } from "../AdminPage/clients/clientDeletionUi";
+import {
+  getLinkedElementsSummary,
+  getModalBlockerRows,
+} from "../AdminPage/clients/clientLinkedElementsUi";
 import ClientNoteModal from "./ClientNoteModal";
 import ClientTagModal from "./ClientTagModal";
 import ContactFormModal from "../ContactsPage/ContactFormModal";
@@ -96,11 +103,11 @@ import {
   addPrestataireMembership,
   fetchPrestataires,
   fetchPrestatairesList,
-} from "../../api/prestataires";
+} from "../../api/clients/prestataires";
 import { exportReversibilityFolder } from "./exportReversibilityDossier";
-import EnterpriseVaultPanel from "./EnterpriseVaultPanel";
+import EnterpriseVaultPanel from "./vault/EnterpriseVaultPanel";
 import EnterpriseProjectsPanel from "../ProjectsPage/EnterpriseProjectsPanel";
-import { getEnterpriseVaultCopy } from "./enterpriseVaultI18n";
+import { getEnterpriseVaultCopy } from "./vault/enterpriseVaultI18n";
 import {
   splitClientAddress,
   buildClientAddress,
@@ -125,25 +132,25 @@ import {
   normalizeClientSites,
   serializeSitesForCompare,
   siteMatchesQuery,
-} from "../../utils/clientSites";
-import { normalizeServeurLieList, pickBackupJobType } from "./backupJobUtils";
-import SiteMapPreview from "./SiteMapPreview";
-import { normalizeLegalIdentifier } from "../../utils/siret";
+} from "../../utils/clients/clientSites";
+import { normalizeServeurLieList, pickBackupJobType } from "./solutions/backupJobUtils";
+import SiteMapPreview from "./sites/SiteMapPreview";
+import { normalizeLegalIdentifier } from "../../utils/clients/siret";
 import {
   normalizeContactCommunications,
   getCommunicationTypeDef,
   buildContactApiPayload,
-} from "../../utils/contactCommunications";
-import EquipmentPage from "../EquipementPage/EquipmentPage";
-import InfrastructureMap from "./InfrastructureMap";
-import ImpactMapPanel from "./ImpactMapPanel";
-import { INFRA_BRICK_GROUPS, buildInfraBrickGroups } from "./infraHoneycombLayout";
-import { getInfraTypeIcon, INFRA_TYPE_ICONS } from "./infraMapUtils";
+} from "../../utils/clients/contactCommunications";
+import EquipmentPage from "../EquipmentPage/EquipmentPage";
+import InfrastructureMap from "./impactMap/InfrastructureMap";
+import ImpactMapPanel from "./impactMap/ImpactMapPanel";
+import { INFRA_BRICK_GROUPS, buildInfraBrickGroups } from "./impactMap/infraHoneycombLayout";
+import { getInfraTypeIcon, INFRA_TYPE_ICONS } from "./impactMap/infraMapUtils";
 import {
   EnterpriseOverviewTabButton,
   EnterpriseQuickActionButton,
 } from "./EnterpriseFinderTabIcon";
-import { getInfraMapCopy } from "./infraMapI18n";
+import { getInfraMapCopy } from "./impactMap/infraMapI18n";
 import EnterpriseRmmEnrollmentHero from "../Rmm/EnterpriseRmmEnrollmentHero";
 import CrmDetailPageSkeleton from "./CrmDetailPageSkeleton";
 import {
@@ -155,20 +162,21 @@ import {
   useFinderNavIndicator,
 } from "../UiKit";
 import styles from "./EnterpriseDetailPage.module.css";
-import equipStyles from "../EquipementPage/EquipmentPage.module.css";
+import equipStyles from "../EquipmentPage/EquipmentPage.module.css";
 import { useContractModuleOptions } from "../../hooks/useContractModuleOptions";
+import SmartTooltip from "../SmartTooltip";
 import {
   formatClientSlaRows,
   parseClientSla,
   getTicketSlaDisplay,
   getTicketSlaSortValue,
   SLA_PRIORITY_LABELS,
-} from "../../utils/ticketSlaUtils";
+} from "../../utils/tickets/ticketSlaUtils";
 import SortIcon from "../Misc/SortableHeader/SortIcon";
 import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
 import { normalizeClientOptions } from "../../constants/contractModules";
 import { formatTableDate, formatTableDateTime } from "../../utils/tableDateFormat";
-import { formatRelativeFrench } from "../EquipementPage/checkmkMonitoringUtils";
+import { formatRelativeFrench } from "../EquipmentPage/integrations/checkmkMonitoringUtils";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
@@ -197,29 +205,28 @@ import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
 import ProFeatureLock from "../Misc/ProFeature/ProFeatureLock";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
 import { notifyProFeature, setProFeaturePromoHandler } from "../Misc/ProFeature/proFeatureUtils";
-import { isSalesTicket } from "../../utils/salesTicketUtils";
-import SupportCreditPackModal from "../AdminPage/SupportCreditPackModal";
-import AntivirusConfigModal from "./AntivirusConfigModal";
-import BackupConfigModal from "./BackupConfigModal";
-import BackupOverviewPanel from "./BackupOverviewPanel";
-import EquipmentMappingModal from "../EquipementPage/EquipmentMappingModal";
-import HycuJobMappingModal from "./HycuJobMappingModal";
+import { isSalesTicket } from "../../utils/tickets/salesTicketUtils";
+import SupportCreditPackModal from "../AdminPage/tickets/SupportCreditPackModal";
+import AntivirusConfigModal from "./solutions/AntivirusConfigModal";
+import BackupConfigModal from "./solutions/BackupConfigModal";
+import BackupOverviewPanel from "./solutions/BackupOverviewPanel";
+import EquipmentMappingModal from "../EquipmentPage/EquipmentMappingModal";
+import HycuJobMappingModal from "./solutions/HycuJobMappingModal";
 import { useCheckMKIntegrationEnabled } from "../../hooks/useCheckMKIntegrationEnabled";
-import { getEquipmentPageCopy } from "../EquipementPage/equipmentPageI18n";
-import { getBackupModalCopy } from "./backupConfigModalI18n";
-import { filterBySite } from "../../utils/siteFilterUtils";
-import mapStyles from "./InfrastructureMap.module.css";
-import AntivirusSolutionPickerModal from "./AntivirusSolutionPickerModal";
-import AntispamConfigModal from "./AntispamConfigModal";
-import AntispamSolutionPickerModal from "./AntispamSolutionPickerModal";
-import MicrosoftTenantConfigModal from "./MicrosoftTenantConfigModal";
-import MicrosoftTenantSolutionPickerModal from "./MicrosoftTenantSolutionPickerModal";
-import CampaignFormModal from "../CybersecuritePage/CampaignFormModal";
-import CampaignPickerModal from "./CampaignPickerModal";
-import { getCybersecuritePageCopy } from "../CybersecuritePage/cybersecuritePageI18n";
+import { getEquipmentPageCopy } from "../EquipmentPage/equipmentPageI18n";
+import { getBackupModalCopy } from "./solutions/backupConfigModalI18n";
+
+import mapStyles from "./impactMap/InfrastructureMap.module.css";
+import AntivirusSolutionPickerModal from "./solutions/AntivirusSolutionPickerModal";
+import AntispamConfigModal from "./solutions/AntispamConfigModal";
+import AntispamSolutionPickerModal from "./solutions/AntispamSolutionPickerModal";
+import MicrosoftTenantConfigModal from "./solutions/MicrosoftTenantConfigModal";
+import MicrosoftTenantSolutionPickerModal from "./solutions/MicrosoftTenantSolutionPickerModal";
+import CampaignWizard from "../CampaignsPage/CampaignWizard";
+import CampaignPickerModal from "./solutions/CampaignPickerModal";
 import ContextMenu from "../Misc/ContextMenu/ContextMenu";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
-import { getEnterpriseConfigModalsCopy } from "./enterpriseConfigModalsI18n";
+import { getEnterpriseConfigModalsCopy } from "./solutions/enterpriseConfigModalsI18n";
 import {
   listConfiguredAntivirusSolutions,
   listOverviewAntivirusSolutions,
@@ -227,7 +234,7 @@ import {
   removeAntivirusSolution,
   reorderAntivirusSolutions,
   buildAntivirusDetailNavigationPayload,
-} from "./antivirusSolutionUtils";
+} from "./solutions/antivirusSolutionUtils";
 import {
   listConfiguredAntispamSolutions,
   listOverviewAntispamSolutions,
@@ -235,20 +242,20 @@ import {
   removeAntispamSolution,
   reorderAntispamSolutions,
   buildAntispamDetailNavigationPayload,
-} from "./antispamSolutionUtils";
+} from "./solutions/antispamSolutionUtils";
 import {
   buildMicrosoftTenantDetailNavigationPayload,
   listConfiguredMicrosoftTenants,
   removeMicrosoftTenant,
-} from "./microsoftTenantSolutionUtils";
+} from "./solutions/microsoftTenantSolutionUtils";
 import {
   extractDomainsFromModules,
   listConfiguredDomains,
   refreshMonitoredDomainsFromOvh,
   removeMonitoredDomain,
   reorderMonitoredDomains,
-} from "./domainSolutionUtils";
-import { buildBackupInstanceDetailPayload } from "../EquipementPage/backupMspUtils";
+} from "./solutions/domainSolutionUtils";
+import { buildBackupInstanceDetailPayload } from "../EquipmentPage/supervision/backupMspUtils";
 import PageGuideTour from "../PageGuide/PageGuideTour";
 import { getEnterpriseDetailGuideSteps } from "../PageGuide/enterpriseDetailGuideSteps";
 import { useRegisterPageGuide } from "../../hooks/useRegisterPageGuide";
@@ -260,7 +267,7 @@ import {
   setDetailCache,
 } from "../../utils/detailPageCache";
 import { getListCache, LIST_CACHE_NS } from "../../utils/listPageCache";
-import { invalidateEquipmentInventoryCache } from "../../utils/equipmentInventoryDataCache";
+import { invalidateEquipmentInventoryCache } from "../../utils/equipment/equipmentInventoryDataCache";
 import {
   AddIcon,
   ArrowLeftIcon,
@@ -653,7 +660,6 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   const common = useCommonCopy();
   const copy = useMemo(() => getEnterpriseDetailCopy(locale), [locale]);
   const vaultCopy = useMemo(() => getEnterpriseVaultCopy(locale), [locale]);
-  const campaignsCopy = useMemo(() => getCybersecuritePageCopy(locale).campaigns, [locale]);
   const catalogTypes = usePlanningEventTypes();
   const eventTypeLabels = useMemo(() => {
     const base = getEventTypeLabels(locale) || {};
@@ -681,6 +687,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   const canManageTags = can("clients_detail.tags");
   const canAddCredits = can("clients_detail.credits");
   const canAddContact = can("clients_detail.add_contact") && can("contacts.create");
+  const canInvitePortal = can("contacts_detail.portal");
   const canAddPrestataire =
     can("clients_detail.add_prestataire") && can("prestataires_detail.edit");
   const canScheduleEvent = can("clients_detail.schedule_event") && can("planning.create");
@@ -699,7 +706,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   const initialPeripheralsUi = useMemo(
     () => readEnterprisePeripheralsUi(resolvedClientId),
     // Restore once per mount for this client id
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
     [resolvedClientId],
   );
   const [client, setClient] = useState(() => initialCachedEnterprise?.client || null);
@@ -709,6 +716,10 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   const clientMute = useClientAlertMute(client?.id || resolvedClientId);
   const [muteModalOpen, setMuteModalOpen] = useState(false);
   const canMuteClient = canEditClient || can("supervision.manage");
+  const clientPriority = useClientPriority(client?.id || resolvedClientId);
+  const [priorityModalOpen, setPriorityModalOpen] = useState(false);
+  const [portalInviteOpen, setPortalInviteOpen] = useState(false);
+  const [portalBrandingOpen, setPortalBrandingOpen] = useState(false);
   const [generatingReversibility, setGeneratingReversibility] = useState(false);
   const [deletingClient, setDeletingClient] = useState(false);
   const [deleteClientModalOpen, setDeleteClientModalOpen] = useState(false);
@@ -860,20 +871,6 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   const [campaigns, setCampaigns] = useState([]);
   const [showCampaignModal, setShowCampaignModal] = useState(false);
   const [campaignPickerOpen, setCampaignPickerOpen] = useState(false);
-  const [savingCampaign, setSavingCampaign] = useState(false);
-  const [campaignFormData, setCampaignFormData] = useState({
-    client_id: "",
-    name: "",
-    type: "microsoft_security",
-    provider: "microsoft",
-    tenant_id: "",
-    azure_credential_id: "",
-    status: "en_preparation",
-    start_date: "",
-    end_date: "",
-    global_progress: 0,
-    description: "",
-  });
   const [supportTickets, setSupportTickets] = useState(() =>
     Array.isArray(initialCachedEnterprise?.supportTickets)
       ? initialCachedEnterprise.supportTickets
@@ -1550,6 +1547,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
     window.dispatchEvent(new Event("refreshEnterprises"));
   };
   useEffect(() => {
+    const logsController = logsControllerRef.current;
     isMountedRef.current = true;
     const controller = createTrackedAbortController();
     loadControllerRef.current?.abort();
@@ -1560,8 +1558,9 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
       controller.abort();
       contactsControllerRef.current?.abort();
       prestatairesControllerRef.current?.abort();
-      logsControllerRef.current?.abort();
+      logsController?.abort();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadClientData is recreated every render; reload only when the client id changes
   }, [urlClientId, clientData?.clientId, clientData?.client?.id]);
   useEffect(() => {
     const id = client?.id ?? null;
@@ -1791,6 +1790,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
       modulesData,
       customFamilies: families,
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadTotalEquipment is recreated every render
   }, [client?.id]);
   useEffect(() => {
     if (!client?.id) return undefined;
@@ -1815,6 +1815,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
     setLoadingContacts(false);
     prestatairesControllerRef.current?.abort();
     setLoadingPrestataires(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loaders are recreated every render; reload only when client id changes
   }, [client?.id]);
   useEffect(() => {
     setEquipmentSearchQuery("");
@@ -1890,6 +1891,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
         });
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- buildFormDataFromClient is recreated every render
     [getContractModules],
   );
   const writeEnterpriseCache = useCallback((clientId, snapshot = {}) => {
@@ -2760,37 +2762,20 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
         : undefined,
     );
   };
-  const handleOpenCampaign = (campaign) => {
-    if (!campaign?.id || !onNavigate || isCommunity) return;
-    onNavigate("CampaignDetail", {
-      ...campaign,
-      client_id: campaign.client_id || client?.id,
-    });
-  };
-  const buildDefaultCampaignForm = useCallback(() => {
-    const today = new Date();
-    const end = new Date(today);
-    end.setMonth(end.getMonth() + 1);
-    const toInputDate = (d) => d.toISOString().slice(0, 10);
-    return {
-      client_id: client?.id || "",
-      name: "",
-      type: "microsoft_security",
-      provider: "microsoft",
-      tenant_id: "",
-      azure_credential_id: "",
-      status: "en_preparation",
-      start_date: toInputDate(today),
-      end_date: toInputDate(end),
-      global_progress: 0,
-      description: "",
-    };
-  }, [client?.id]);
-  const handleOpenCreateCampaign = () => {
+  const handleOpenCampaign = useCallback(
+    (campaign) => {
+      if (!campaign?.id || !onNavigate || isCommunity) return;
+      onNavigate("CampaignDetail", {
+        ...campaign,
+        client_id: campaign.client_id || client?.id,
+      });
+    },
+    [onNavigate, isCommunity, client?.id],
+  );
+  const handleOpenCreateCampaign = useCallback(() => {
     if (isCommunity || !client?.id || !canManageCampaigns) return;
-    setCampaignFormData(buildDefaultCampaignForm());
     setShowCampaignModal(true);
-  };
+  }, [isCommunity, client?.id, canManageCampaigns]);
   const closeServiceBrickMenu = useCallback(() => setServiceBrickMenu(null), []);
   const openServiceBrickMenu = useCallback((brick, event) => {
     if (!brick?.type || !SERVICE_BRICK_MENU_TYPES.has(brick.type)) return;
@@ -2956,6 +2941,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
       }
     },
     [
+      handleOpenCampaign,
       backupInstances,
       campaigns,
       client,
@@ -3054,14 +3040,12 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
       }
     },
     [
+      copy.toast?.googleWorkspaceSoon,
+      handleOpenCreateCampaign,
       canManageCampaigns,
       client?.id,
-      configuredAntivirusSolutions.length,
-      configuredAntispamSolutions.length,
-      configuredDomains.length,
       configuredMicrosoftTenants.length,
       copy.proFeatures,
-      globalOvhConfigured,
       openSslModal,
       openLicencesModal,
       isCommunity,
@@ -3201,48 +3185,19 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
       },
     ];
   }, [copy.serviceBrickMenu, handleServiceBrickEdit, requestServiceBrickDelete, serviceBrickMenu]);
-  const handleSubmitCampaign = async (e) => {
-    e?.preventDefault?.();
+  const handleCampaignCreated = async (newCampaign) => {
+    setShowCampaignModal(false);
     if (!client?.id) return;
-    if (
-      !campaignFormData.client_id ||
-      !String(campaignFormData.name || "").trim() ||
-      !campaignFormData.type
-    ) {
-      toast.error(campaignsCopy.toasts.requiredFields);
-      return;
-    }
-    if (
-      campaignFormData.type === "microsoft_security" &&
-      (!campaignFormData.tenant_id || !campaignFormData.azure_credential_id)
-    ) {
-      toast.error(campaignsCopy.toasts.needMicrosoftTenant);
-      return;
-    }
-    try {
-      setSavingCampaign(true);
-      const newCampaign = await createClientCampaign(client.id, {
-        ...campaignFormData,
+    await loadCampaigns(client.id);
+    if (onNavigate && newCampaign?.id) {
+      onNavigate("CampaignDetail", {
+        id: newCampaign.id,
+        campaignId: newCampaign.id,
         client_id: client.id,
-        type: "microsoft_security",
-        locale,
+        client_name:
+          newCampaign.client_name || client.name || formData?.name || `Client ${client.id}`,
+        name: newCampaign.name,
       });
-      toast.success(campaignsCopy.toasts.created);
-      setShowCampaignModal(false);
-      setCampaignFormData(buildDefaultCampaignForm());
-      await loadCampaigns(client.id);
-      if (onNavigate && newCampaign) {
-        onNavigate("CampaignDetail", {
-          ...newCampaign,
-          client_id: client.id,
-          client_name: client.name || formData?.name || `Client ${client.id}`,
-        });
-      }
-    } catch (error) {
-      console.error("Error creating campaign:", error);
-      toast.error(error?.message || campaignsCopy.toasts.saveError);
-    } finally {
-      setSavingCampaign(false);
     }
   };
   const campaignSourceList = useMemo(
@@ -3868,7 +3823,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
     } catch (error) {
       console.error("Error reloading support credits:", error);
     }
-  }, [client?.id]);
+  }, [client?.id, patchEnterpriseExtras]);
   const supportCreditPackSeed = useMemo(
     () => (client?.id ? { client_id: client.id } : null),
     [client?.id],
@@ -4303,6 +4258,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
       }
     },
     [
+      writeEnterpriseCache,
       canEditClient,
       client?.id,
       copy.toast.saveError,
@@ -5022,12 +4978,11 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
         <CrmDetailPageSkeleton
           loadingAria="Chargement…"
           titleHint={titleHint}
-          showTitleIcon
-          tabCount={7}
-          secondaryCount={6}
+          tabCount={8}
+          secondaryCount={11}
           body="map"
-          showAside
           asideSections={7}
+          asideActionCount={6}
         />
       );
     }
@@ -5065,6 +5020,33 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
       toast.success(muteCopy.toastEnded || "Alertes réactivées");
     } catch (err) {
       toast.error(err?.message || muteCopy.toastError || "Erreur");
+    }
+  };
+  const priorityCopy = copy.priority || {};
+  const formatPriorityDate = (iso) => {
+    if (!iso) return "";
+    const [y, m, d] = String(iso).split("-").map(Number);
+    const date = new Date(y, (m || 1) - 1, d || 1);
+    return Number.isNaN(date.getTime())
+      ? iso
+      : date.toLocaleDateString(locale || undefined, { day: "2-digit", month: "2-digit" });
+  };
+  const handleSavePriority = async (payload) => {
+    try {
+      await clientPriority.save(payload);
+      setPriorityModalOpen(false);
+      toast.success(priorityCopy.toastSaved || "Période de priorité enregistrée");
+    } catch (err) {
+      toast.error(priorityCopy.errors?.[err?.message] || err?.message || "Erreur");
+    }
+  };
+  const handleClearPriority = async () => {
+    try {
+      await clientPriority.clear();
+      setPriorityModalOpen(false);
+      toast.success(priorityCopy.toastCleared || "Priorité retirée");
+    } catch (err) {
+      toast.error(err?.message || "Erreur");
     }
   };
   const handleConfirmMuteClient = async ({ exclusion }) => {
@@ -5320,6 +5302,51 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                   >
                     <Icon icon="mdi:bell-ring-outline" width={14} height={14} aria-hidden />
                     {muteCopy.end || "Réactiver les alertes"}
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+            {clientPriority.active || clientPriority.upcoming ? (
+              <div
+                className={`${styles.priorityBanner} ${clientPriority.upcoming ? styles.priorityBannerUpcoming : ""}`}
+                role="status"
+              >
+                <Icon icon="mdi:flag-variant" width={16} height={16} aria-hidden />
+                <strong className={styles.priorityBannerTitle}>
+                  {clientPriority.active
+                    ? interpolate(priorityCopy.bannerActive || "Client prioritaire · {reason}", {
+                        reason: clientPriority.priority?.reason || "",
+                      })
+                    : interpolate(priorityCopy.bannerUpcoming || "Priorité prévue · {reason}", {
+                        reason: clientPriority.priority?.reason || "",
+                      })}
+                </strong>
+                <span className={styles.priorityBannerDates}>
+                  {interpolate(priorityCopy.range || "du {start} au {end}", {
+                    start: formatPriorityDate(clientPriority.priority?.startsOn),
+                    end: formatPriorityDate(clientPriority.priority?.endsOn),
+                  })}
+                </span>
+                {clientPriority.priority?.instructions ? (
+                  <span
+                    className={styles.priorityBannerInstructions}
+                    title={clientPriority.priority.instructions}
+                  >
+                    <span className={styles.priorityBannerLabel}>
+                      {priorityCopy.instructionsLabel || "Consigne"}
+                    </span>
+                    {clientPriority.priority.instructions}
+                  </span>
+                ) : null}
+                {canMuteClient ? (
+                  <button
+                    type="button"
+                    className={styles.priorityBannerEdit}
+                    onClick={() => setPriorityModalOpen(true)}
+                    disabled={clientPriority.busy}
+                  >
+                    <Icon icon="mdi:pencil-outline" width={14} height={14} aria-hidden />
+                    {priorityCopy.editShort || "Modifier"}
                   </button>
                 ) : null}
               </div>
@@ -6957,6 +6984,41 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                       }
                     />
                   ) : null}
+                  {canMuteClient && client?.id ? (
+                    <EnterpriseQuickActionButton
+                      actionId="priority"
+                      iconify={
+                        clientPriority.configured ? "mdi:flag-variant" : "mdi:flag-variant-outline"
+                      }
+                      className={`${styles.sidebarActionIconBtn} ${clientPriority.active ? styles.sidebarActionIconBtnActive : ""}`}
+                      onClick={() => setPriorityModalOpen(true)}
+                      disabled={clientPriority.busy}
+                      aria-pressed={clientPriority.active}
+                      aria-label={
+                        clientPriority.configured
+                          ? priorityCopy.edit || "Modifier la période de priorité"
+                          : priorityCopy.start || "Définir une période de priorité"
+                      }
+                    />
+                  ) : null}
+                  {canInvitePortal && client?.id ? (
+                    <EnterpriseQuickActionButton
+                      actionId="portal-invite"
+                      iconify="mdi:account-plus-outline"
+                      className={styles.sidebarActionIconBtn}
+                      onClick={() => setPortalInviteOpen(true)}
+                      aria-label={copy.portalInvite?.action || "Inviter sur le portail"}
+                    />
+                  ) : null}
+                  {canEditClient && client?.id ? (
+                    <EnterpriseQuickActionButton
+                      actionId="portal-branding"
+                      iconify="mdi:palette-outline"
+                      className={styles.sidebarActionIconBtn}
+                      onClick={() => setPortalBrandingOpen(true)}
+                      aria-label={copy.portalBranding?.action || "Personnaliser le portail client"}
+                    />
+                  ) : null}
                   {canReversibility ? (
                     <EnterpriseQuickActionButton
                       actionId="export"
@@ -7057,12 +7119,15 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                             <ul className={styles.sidebarContractIconRow}>
                               {activeContractModules.map((mod) => (
                                 <li key={mod.moduleKey}>
-                                  <span
+                                  <SmartTooltip
+                                    content={mod.label}
                                     className={styles.sidebarContractIconChip}
+                                    data-tooltip-position="top"
                                     aria-label={mod.label}
+                                    tabIndex={0}
                                   >
                                     <Icon icon={mod.icon || "mdi:puzzle-outline"} aria-hidden />
-                                  </span>
+                                  </SmartTooltip>
                                 </li>
                               ))}
                             </ul>
@@ -7953,6 +8018,34 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
         </div>
       </div>
 
+      <ClientPortalBrandingModal
+        open={portalBrandingOpen}
+        clientId={client?.id}
+        clientName={client?.name || client?.nom || ""}
+        copy={copy.portalBranding || {}}
+        onClose={() => setPortalBrandingOpen(false)}
+        onSaved={() => toast.success(copy.portalBranding?.saved || "Portail client mis à jour.")}
+      />
+      <PortalInviteModal
+        open={portalInviteOpen}
+        clientId={client?.id}
+        clientName={client?.name || client?.nom || ""}
+        contacts={contacts}
+        copy={copy.portalInvite || {}}
+        onClose={() => setPortalInviteOpen(false)}
+        onInvited={() => {
+          if (client?.id) loadContacts(client.id, undefined, { keepVisible: true });
+        }}
+      />
+      <ClientPriorityModal
+        open={priorityModalOpen}
+        copy={priorityCopy.modal || {}}
+        priority={clientPriority.priority}
+        busy={clientPriority.busy}
+        onSave={handleSavePriority}
+        onClear={handleClearPriority}
+        onClose={() => setPriorityModalOpen(false)}
+      />
       <SupervisionMaintenanceModal
         open={muteModalOpen}
         item={client?.id ? { id: `client-mute-${client.id}` } : null}
@@ -9176,23 +9269,14 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
         />
       ) : null}
 
-      <CampaignFormModal
-        open={showCampaignModal}
-        onClose={() => {
-          if (savingCampaign) return;
-          setShowCampaignModal(false);
-        }}
-        clients={client ? [client] : []}
-        formData={campaignFormData}
-        onFormDataChange={setCampaignFormData}
-        onSubmit={handleSubmitCampaign}
-        saving={savingCampaign}
-        copy={campaignsCopy}
-        getCampaignTypeLabel={(type) =>
-          campaignsCopy.types?.[type] || getCampaignTypeLabel(type, locale)
-        }
-        lockClient
-      />
+      {client?.id && canManageCampaigns && !isCommunity ? (
+        <CampaignWizard
+          open={showCampaignModal}
+          onClose={() => setShowCampaignModal(false)}
+          lockedClient={{ id: client.id, name: client.name || formData?.name }}
+          onCreated={handleCampaignCreated}
+        />
+      ) : null}
     </div>
   );
 }

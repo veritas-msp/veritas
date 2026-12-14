@@ -1,6 +1,5 @@
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { useAdminCommonCopy } from "../../hooks/useAdminCopy";
 import { formatPageInfo } from "../../i18n/commonI18n";
@@ -8,37 +7,6 @@ import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import s from "./AdminUi.module.css";
 export function Page({ children }) {
   return <div className={s.page}>{children}</div>;
-}
-export function SubTabs({ items, active, onChange, fullWidth, action }) {
-  const tabs = items.map((item) => {
-    const tabKey = item.key ?? item.id;
-    const isLocked = Boolean(item.proOnly);
-    const isActive = active === tabKey && !isLocked;
-    return (
-      <button
-        key={tabKey}
-        type="button"
-        role="tab"
-        aria-selected={isActive}
-        aria-disabled={isLocked || undefined}
-        className={`${s.subTab} ${isActive ? s.subTabActive : ""} ${isLocked ? s.subTabProLocked : ""}`}
-        onClick={() => onChange(tabKey)}
-      >
-        {item.icon && <Icon icon={item.icon} className={s.subTabIcon} />}
-        <span className={s.subTabLabel}>{item.label}</span>
-        {isLocked ? <ProFeatureBadge variant="inline" className={s.subTabProBadge} /> : null}
-      </button>
-    );
-  });
-  return (
-    <div
-      className={`${s.subTabs} ${fullWidth ? s.subTabsFull : ""} ${action ? s.subTabsWithAction : ""}`.trim()}
-      role="tablist"
-    >
-      {action ? <div className={s.subTabsList}>{tabs}</div> : tabs}
-      {action ? <div className={s.subTabsAction}>{action}</div> : null}
-    </div>
-  );
 }
 export function Card({
   title,
@@ -295,47 +263,6 @@ export function ModalFooterBar({
     </div>
   );
 }
-export function ModalEntityHeader({ icon, initials, title, subtitle, badge, action }) {
-  return (
-    <div className={s.modalEntityHeader}>
-      <div className={s.modalEntityAvatar}>
-        {initials ? (
-          initials
-        ) : icon ? (
-          <Icon icon={icon} className={s.modalEntityAvatarIcon} />
-        ) : null}
-      </div>
-      <div className={s.modalEntityMeta}>
-        <div className={s.modalEntityTitle}>{title}</div>
-        {subtitle && <div className={s.modalEntitySub}>{subtitle}</div>}
-      </div>
-      {action && <div className={s.modalEntityAction}>{action}</div>}
-      {!action && badge && <div className={s.modalEntityBadge}>{badge}</div>}
-    </div>
-  );
-}
-export function ModalDangerZone({ title, description, actionLabel, onAction, disabled }) {
-  return (
-    <div className={s.modalDangerZone}>
-      <div className={s.modalDangerText}>
-        <p className={s.modalDangerTitle}>{title}</p>
-        {description && <p className={s.modalDangerDesc}>{description}</p>}
-      </div>
-      <Btn
-        variant="danger"
-        size="sm"
-        icon="mdi:trash-can-outline"
-        onClick={onAction}
-        disabled={disabled}
-      >
-        {actionLabel}
-      </Btn>
-    </div>
-  );
-}
-export function ModalDivider() {
-  return <div className={s.modalDivider} />;
-}
 export function ModalForm({ children }) {
   return <div className={s.modalForm}>{children}</div>;
 }
@@ -383,19 +310,6 @@ export function FieldRow({ icon, label, hint, children, className }) {
         </div>
         <div className={s.fieldRowControl}>{children}</div>
       </div>
-    </div>
-  );
-}
-export function ModalEntityStatus({ active, onChange }) {
-  const copy = useAdminCommonCopy();
-  return (
-    <div className={s.modalEntityStatus}>
-      <span
-        className={`${s.modalEntityStatusLabel} ${active ? s.modalEntityStatusLabel_on : s.modalEntityStatusLabel_off}`}
-      >
-        {active ? copy.active : copy.inactive}
-      </span>
-      <Switch checked={active} onChange={onChange} />
     </div>
   );
 }
@@ -720,50 +634,5 @@ export function Switch({ checked, onChange, label, disabled = false }) {
       <span className={s.switchTrack} />
       {label && <span className={s.switchLabel}>{label}</span>}
     </label>
-  );
-}
-export function ListItem({ title, subtitle, actions }) {
-  return (
-    <div className={s.listItem}>
-      <div className={s.listItemText}>
-        <div className={s.listItemTitle}>{title}</div>
-        {subtitle && <div className={s.listItemSub}>{subtitle}</div>}
-      </div>
-      {actions && <div className={s.listItemActions}>{actions}</div>}
-    </div>
-  );
-}
-export function IntegrationGrid({ items, onSelect, isActive, getImageSrc }) {
-  return (
-    <div className={s.integrationGrid}>
-      {items.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          className={s.integrationCard}
-          onClick={() => onSelect(item)}
-        >
-          {item.image && getImageSrc ? (
-            <img src={getImageSrc(item.image)} alt="" className={s.integrationCardImg} />
-          ) : (
-            <Icon
-              icon={item.icon}
-              className={s.integrationCardIcon}
-              style={
-                item.iconColor
-                  ? {
-                      color: item.iconColor,
-                    }
-                  : undefined
-              }
-            />
-          )}
-          <span className={s.integrationCardName}>{item.name}</span>
-          <Badge variant={isActive(item) ? "success" : "muted"}>
-            {isActive(item) ? "Active" : "Inactive"}
-          </Badge>
-        </button>
-      ))}
-    </div>
   );
 }

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { bulkUpdateClients } from "../../api/clients";
-import { fetchActiveUsers } from "../../api/users";
-import MultiSuggestPicker from "../AdminPage/MultiSuggestPicker";
+import { bulkUpdateClients } from "../../api/clients/clients";
+import { fetchActiveUsers } from "../../api/platform/users";
+import MultiSuggestPicker from "../AdminPage/tickets/MultiSuggestPicker";
 import IconPicker from "../AdminPage/IconPicker";
 import { Switch } from "../AdminPage/AdminUi";
 import { useContractModuleOptions } from "../../hooks/useContractModuleOptions";

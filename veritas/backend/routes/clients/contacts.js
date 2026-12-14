@@ -2,7 +2,7 @@ import express from "express";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
-import { dispatchNotificationEvent } from "../../services/notificationDispatcher.js";
+import { dispatchNotificationEvent } from "../../services/notifications/notificationDispatcher.js";
 import {
   PORTAL_USER_JOIN,
   PORTAL_USER_SELECT,
@@ -15,35 +15,38 @@ import {
   deletePortalUserForContact,
   resetPortalPassword,
   getPortalUserByContactId,
-} from "../../utils/contactPortal.js";
+} from "../../utils/portal/contactPortal.js";
 import {
   registerContactMetaRoutes,
   fetchTagsByContactIdMap,
   attachContactTags,
   fetchTagsForContactId,
 } from "./contactMeta.js";
-import { normalizeContactSexe } from "../../utils/contactSexe.js";
+import { normalizeContactSexe } from "../../utils/clients/contactSexe.js";
 import {
   normalizeContactCommunications,
   syncLegacyContactFields,
   validateContactCommunications,
-} from "../../utils/contactCommunications.js";
-import { isCommunity, COMMUNITY_LIMITS } from "../../utils/edition.js";
+} from "../../utils/clients/contactCommunications.js";
+import { isCommunity, COMMUNITY_LIMITS } from "../../utils/platform/edition.js";
 import {
   assertCommunityClientPortalLimit,
   assertCommunityContactsLimit,
   getActiveClientPortalCount,
   sendCommunityLimitError,
-} from "../../utils/communityLimits.js";
+} from "../../utils/platform/communityLimits.js";
 import {
   buildImpersonationClientPayload,
   IMPERSONATOR_COOKIE,
   setImpersonatorCookie,
   setSessionCookie,
   signSessionToken,
-} from "../../utils/authSession.js";
-import { validatePortalPassword, PORTAL_PASSWORD_MIN_LENGTH } from "../../utils/passwordPolicy.js";
-import { userHasAllPermissions } from "../../services/permissionService.ts";
+} from "../../utils/auth/authSession.js";
+import {
+  validatePortalPassword,
+  PORTAL_PASSWORD_MIN_LENGTH,
+} from "../../utils/auth/passwordPolicy.js";
+import { userHasAllPermissions } from "../../services/auth/permissionService.ts";
 import {
   addMembership,
   attachMembershipsToContacts,
@@ -54,11 +57,12 @@ import {
   setPrimaryForClient,
   sqlContactLinkedToClientAsync,
   syncHomeClientId,
-} from "../../services/contactClientLinks.js";
-import { attachOrphanTicketsToContact } from "../../services/ticketEmailThread.js";
-import { normalizePortalTicketRole } from "../../utils/portalTicketRole.js";
-import { SUPPORT_TICKET_SQL } from "../../utils/ticketEditionGuard.js";
-import { listPortalLoginEventsForContact } from "../../utils/portalLoginEvents.js";
+} from "../../services/clients/contactClientLinks.js";
+import { attachOrphanTicketsToContact } from "../../services/tickets/ticketEmailThread.js";
+import { normalizePortalTicketRole } from "../../utils/portal/portalTicketRole.js";
+import { SUPPORT_TICKET_SQL } from "../../utils/tickets/ticketEditionGuard.js";
+import { listPortalLoginEventsForContact } from "../../utils/portal/portalLoginEvents.js";
+import { invitePortalUser, PortalSignupError } from "../../utils/portal/portalSignup.js";
 const PORTAL_PASSWORD_ERROR = `Password too weak: at least ${PORTAL_PASSWORD_MIN_LENGTH} characters, with at least one letter and one digit.`;
 const router = express.Router();
 router.use(verifyJWT);
@@ -369,6 +373,49 @@ router.get("/portal/usage", verifyJWT, requireAgent, async (_req, res) => {
     });
   }
 });
+/**
+ * Invitation de bienvenue au portail depuis la fiche entreprise : un contact existant
+ * (activation) ou une nouvelle personne (inscription, elle crée sa fiche elle-même).
+ * Le lien est toujours renvoyé : l'agent peut le transmettre si l'email n'est pas parti.
+ */
+router.post(
+  "/portal-invitations",
+  verifyJWT,
+  requireAgent,
+  requirePermission("contacts_detail.portal"),
+  async (req, res) => {
+    const clientId = Number(req.body?.clientId);
+    if (!Number.isInteger(clientId) || clientId <= 0) {
+      return res.status(400).json({ error: "clientId required.", code: "CLIENT_NOT_FOUND" });
+    }
+    try {
+      const agentRow = req.user?.id
+        ? await pool
+            .query("SELECT username FROM v_b_users WHERE id = $1", [req.user.id])
+            .then((r) => r.rows[0])
+            .catch(() => null)
+        : null;
+      const result = await invitePortalUser({
+        clientId,
+        contactId: req.body?.contactId ? Number(req.body.contactId) : null,
+        email: req.body?.email || null,
+        firstName: req.body?.firstName || "",
+        portalRole: req.body?.portalRole || "user",
+        agent: { id: req.user?.id || null, username: agentRow?.username || "" },
+      });
+      invalidateContactsListCache(clientId);
+      invalidateContactsListCache(null);
+      res.status(201).json(result);
+    } catch (err) {
+      if (err?.code?.startsWith("COMMUNITY_")) return sendCommunityLimitError(res, err);
+      if (err instanceof PortalSignupError) {
+        return res.status(err.status).json({ error: err.message, code: err.code });
+      }
+      console.error("POST /contacts/portal-invitations:", err);
+      res.status(400).json({ error: err.message || "Unable to send invitation." });
+    }
+  },
+);
 router.get("/:id/portal", verifyJWT, requireAgent, async (req, res) => {
   const contactId = parseContactId(req.params.id);
   if (!contactId)
@@ -635,83 +682,90 @@ router.delete(
     }
   },
 );
-router.post("/:id/portal/impersonate", verifyJWT, requireAgent, async (req, res) => {
-  const contactId = parseContactId(req.params.id);
-  if (!contactId)
-    return res.status(400).json({
-      error: "Invalid ID contact",
-    });
-  if (req.cookies?.[IMPERSONATOR_COOKIE]) {
-    return res.status(400).json({
-      error: "An impersonation is already active. Exit it before starting a new one.",
-    });
-  }
-  try {
-    const contact = await loadContactById(contactId);
-    if (!contact)
-      return res.status(404).json({
-        error: "Contact not found",
-      });
-    if (!contact.portal_user_id) {
-      return res.status(404).json({
-        error: "No portal account for this contact.",
-      });
-    }
-    if (!contact.portal_active) {
-      return res.status(403).json({
-        error: "Portal account is disabled.",
-      });
-    }
-    const portalUser = await getPortalUserByContactId(contactId);
-    if (!portalUser || portalUser.id !== contact.portal_user_id) {
-      return res.status(404).json({
-        error: "Portal account not found.",
-      });
-    }
-    if (portalUser.is_active === false) {
-      return res.status(403).json({
-        error: "Portal account is disabled.",
-      });
-    }
-    if (!portalUser.client_id) {
+router.post(
+  "/:id/portal/impersonate",
+  verifyJWT,
+  requireAgent,
+  // Opening a client's portal session is a portal-management right, not a mere contact edit.
+  requirePermission("contacts_detail.portal"),
+  async (req, res) => {
+    const contactId = parseContactId(req.params.id);
+    if (!contactId)
       return res.status(400).json({
-        error: "This contact is not linked to any company.",
+        error: "Invalid ID contact",
+      });
+    if (req.cookies?.[IMPERSONATOR_COOKIE]) {
+      return res.status(400).json({
+        error: "An impersonation is already active. Exit it before starting a new one.",
       });
     }
-    const agentToken = req.cookies?.token;
-    if (!agentToken) {
-      return res.status(401).json({
-        error: "Agent session not found.",
+    try {
+      const contact = await loadContactById(contactId);
+      if (!contact)
+        return res.status(404).json({
+          error: "Contact not found",
+        });
+      if (!contact.portal_user_id) {
+        return res.status(404).json({
+          error: "No portal account for this contact.",
+        });
+      }
+      if (!contact.portal_active) {
+        return res.status(403).json({
+          error: "Portal account is disabled.",
+        });
+      }
+      const portalUser = await getPortalUserByContactId(contactId);
+      if (!portalUser || portalUser.id !== contact.portal_user_id) {
+        return res.status(404).json({
+          error: "Portal account not found.",
+        });
+      }
+      if (portalUser.is_active === false) {
+        return res.status(403).json({
+          error: "Portal account is disabled.",
+        });
+      }
+      if (!portalUser.client_id) {
+        return res.status(400).json({
+          error: "This contact is not linked to any company.",
+        });
+      }
+      const agentToken = req.cookies?.token;
+      if (!agentToken) {
+        return res.status(401).json({
+          error: "Agent session not found.",
+        });
+      }
+      const clientToken = signSessionToken(
+        buildImpersonationClientPayload(portalUser, {
+          id: req.user.id,
+          email: req.user.email,
+        }),
+      );
+      setImpersonatorCookie(req, res, agentToken);
+      setSessionCookie(req, res, clientToken);
+      console.info(
+        `[impersonation][audit] ts=${new Date().toISOString()} ip=${req.ip} agent=${req.user.id} agent_email=${req.user.email} contact=${contactId} portal_user=${portalUser.id} client=${portalUser.client_id}`,
+      );
+      res.json({
+        id: portalUser.id,
+        email: portalUser.email,
+        username: portalUser.username || null,
+        role: "client",
+        client_id: portalUser.client_id,
+        contact_id: contactId,
+        contact_name: [contact.prenom, contact.nom].filter(Boolean).join(" ").trim() || null,
+        impersonating: true,
+      });
+    } catch (err) {
+      console.error("POST /contacts/:id/portal/impersonate:", err);
+      res.status(500).json({
+        error: err.message || "Unable to start impersonation.",
       });
     }
-    const clientToken = signSessionToken(
-      buildImpersonationClientPayload(portalUser, {
-        id: req.user.id,
-        email: req.user.email,
-      }),
-    );
-    setImpersonatorCookie(req, res, agentToken);
-    setSessionCookie(req, res, clientToken);
-    console.info(
-      `[impersonation][audit] ts=${new Date().toISOString()} ip=${req.ip} agent=${req.user.id} agent_email=${req.user.email} contact=${contactId} portal_user=${portalUser.id} client=${portalUser.client_id}`,
-    );
-    res.json({
-      id: portalUser.id,
-      email: portalUser.email,
-      username: portalUser.username || null,
-      role: "client",
-      client_id: portalUser.client_id,
-      contact_id: contactId,
-      contact_name: [contact.prenom, contact.nom].filter(Boolean).join(" ").trim() || null,
-      impersonating: true,
-    });
-  } catch (err) {
-    console.error("POST /contacts/:id/portal/impersonate:", err);
-    res.status(500).json({
-      error: err.message || "Unable to start impersonation.",
-    });
-  }
-});
+  },
+);
 router.get("/:id/logs", verifyJWT, async (req, res) => {
   try {
     const { id } = req.params;

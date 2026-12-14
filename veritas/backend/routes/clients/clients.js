@@ -1,69 +1,75 @@
 import express from "express";
 import { randomUUID } from "crypto";
 import { pool } from "../../database/db.js";
-import { transformClientModulesToFrontend } from "../../utils/transformClientModules.js";
+import { transformClientModulesToFrontend } from "../../utils/clients/transformClientModules.js";
 import {
   buildEquipmentLogQuery,
   logEquipmentCreated,
   logEquipmentDeleted,
   logEquipmentUpdated,
-} from "../../utils/equipmentLogs.js";
+} from "../../utils/equipment/equipmentLogs.js";
 import {
   checkSslCertificate,
   isSslCheckStale,
   parseSslTarget,
   resolveSslCheckIntervalHours,
-} from "../../utils/sslCertificateChecker.js";
+} from "../../utils/integrations/sslCertificateChecker.js";
 import verifyJWT from "../../middleware/auth.js";
-import { dispatchNotificationEvent } from "../../services/notificationDispatcher.js";
+import { dispatchNotificationEvent } from "../../services/notifications/notificationDispatcher.js";
 import {
   assertCommunityClientsLimit,
   assertCommunitySitesLimit,
   assertCommunityContactsLimit,
   sendCommunityLimitError,
-} from "../../utils/communityLimits.js";
+} from "../../utils/platform/communityLimits.js";
 import { registerClientMetaRoutes } from "./clientMeta.js";
 import {
   attachDeletionSummary,
   fetchDeletionSummaryByClientId,
   forceDeleteClientWithLinkedItems,
   getClientDeletionStatus,
-} from "../../utils/clientDeletionGuard.js";
+} from "../../utils/clients/clientDeletionGuard.js";
 import {
   createClientCustomEquipment,
   deleteClientCustomEquipment,
   listClientCustomEquipment,
   listEquipmentFamilies,
   updateClientCustomEquipment,
-} from "../../utils/equipmentFamilies.js";
-import { isCommunity } from "../../utils/edition.js";
+} from "../../utils/equipment/equipmentFamilies.js";
+import { isCommunity } from "../../utils/platform/edition.js";
+import { loadActivePrioritiesByClientIds } from "../../utils/clients/clientPriority.js";
 import { requireProForClientInfra } from "../../middleware/clientInfraRoutes.js";
 import { requirePermission, requireAnyPermission } from "../../middleware/permissions.js";
 import {
   attachEquipmentCounts,
   fetchEquipmentCountsByClientId,
-} from "../../utils/equipmentCountsByClient.js";
-import { fetchEquipmentPurgeList } from "../../utils/equipmentPurgeList.js";
+} from "../../utils/equipment/equipmentCountsByClient.js";
+import { fetchEquipmentPurgeList } from "../../utils/equipment/equipmentPurgeList.js";
 import {
   fetchEquipmentInventoryList,
   bulkUpdateEquipmentInventory,
-} from "../../utils/equipmentInventoryList.js";
-import { fetchEquipmentFleetList } from "../../utils/equipmentFleetList.js";
-import { fetchMonitorableEquipmentStats } from "../../utils/monitorableEquipmentStats.js";
-import { userHasAllPermissions } from "../../services/permissionService.ts";
+} from "../../utils/equipment/equipmentInventoryList.js";
+import { fetchEquipmentFleetList } from "../../utils/equipment/equipmentFleetList.js";
+import { fetchMonitorableEquipmentStats } from "../../utils/supervision/monitorableEquipmentStats.js";
+import { userHasAllPermissions } from "../../services/auth/permissionService.ts";
 import {
   addMembership,
   fetchPrimaryContactNamesByClientId,
   sqlContactLinkedToClientAsync,
   attachMembershipsToContacts,
-} from "../../services/contactClientLinks.js";
-import { propagateClientSiteRenames } from "../../services/propagateClientSiteRenames.js";
-import { pruneOrphanSiteLinksForClient } from "../../services/contactSiteLinks.js";
+} from "../../services/clients/contactClientLinks.js";
+import { propagateClientSiteRenames } from "../../services/clients/propagateClientSiteRenames.js";
+import { pruneOrphanSiteLinksForClient } from "../../services/clients/contactSiteLinks.js";
 import {
   enableMonitoringAlertsForEquipment,
   SUPERVISION_SCAN_FAMILIES,
-} from "../../utils/equipmentInventoryScan.js";
-import { resolveEquipmentFamilyKey } from "../../utils/equipmentMonitoringAlerts.js";
+} from "../../utils/equipment/equipmentInventoryScan.js";
+import { resolveEquipmentFamilyKey } from "../../utils/supervision/equipmentMonitoringAlerts.js";
+import {
+  resolveCheckmkMappingFamily,
+  resolveCheckmkMappingTable,
+} from "../../utils/supervision/checkmkMappableFamilies.js";
+import { ensureCheckmkMappingColumnsSchema } from "../../services/schema/ensureCheckmkMappingColumnsSchema.js";
 import { registerImpactMapRoutes } from "./impactMap.js";
 const router = express.Router();
 router.use(requireProForClientInfra);
@@ -169,20 +175,34 @@ const attachPrimaryContacts = (clients, primaryContactsByClientId = {}) =>
     primaryContactName: primaryContactsByClientId[String(client.id)] || null,
   }));
 const enrichClientsListPayload = async (clients) => {
-  const [countsByClientId, tagsByClientId, deletionByClientId, primaryContactsByClientId] =
-    await Promise.all([
-      fetchEquipmentCountsByClientId(),
-      fetchTagsByClientId(),
-      fetchDeletionSummaryByClientId(),
-      fetchPrimaryContactsByClientId(),
-    ]);
+  const [
+    countsByClientId,
+    tagsByClientId,
+    deletionByClientId,
+    primaryContactsByClientId,
+    prioritiesByClientId,
+  ] = await Promise.all([
+    fetchEquipmentCountsByClientId(),
+    fetchTagsByClientId(),
+    fetchDeletionSummaryByClientId(),
+    fetchPrimaryContactsByClientId(),
+    loadActivePrioritiesByClientIds(clients.map((client) => client.id)).catch(() => new Map()),
+  ]);
   return attachDeletionSummary(
     attachPrimaryContacts(
       attachClientTags(attachEquipmentCounts(clients, countsByClientId), tagsByClientId),
       primaryContactsByClientId,
     ),
     deletionByClientId,
-  );
+  ).map((client) => {
+    const priority = prioritiesByClientId.get(String(client.id));
+    return {
+      ...client,
+      activePriority: priority
+        ? { reason: priority.reason, startsOn: priority.startsOn, endsOn: priority.endsOn }
+        : null,
+    };
+  });
 };
 const invalidateClientsListCache = () => {};
 function firstCheckmkString(...values) {
@@ -4598,16 +4618,23 @@ modulesRouter.patch(
       const { clientId, family } = req.params;
       const { equipmentName, equipment_id, checkmk_host_name, checkmk_site, checkmk_service_name } =
         req.body || {};
-      const table = resolveTable(family);
+      const table = resolveCheckmkMappingTable(family);
       if (!table)
         return res.status(400).json({
-          error: "Famille inconnue",
+          error: "Ce type de matériel ne peut pas être relié à un hôte Checkmk.",
         });
-      if ((!equipmentName || !String(equipmentName).trim()) && !equipment_id) {
+      // Les familles personnalisées partagent une table : seule l'id désigne la bonne ligne.
+      if (resolveCheckmkMappingFamily(family) === "custom" && !equipment_id) {
         return res.status(400).json({
-          error: "equipmentName ou equipment_id required",
+          error: "Identifiant du matériel manquant : rechargez la fiche puis réessayez.",
         });
       }
+      if ((!equipmentName || !String(equipmentName).trim()) && !equipment_id) {
+        return res.status(400).json({
+          error: "Matériel introuvable : rechargez la fiche puis réessayez.",
+        });
+      }
+      await ensureCheckmkMappingColumnsSchema();
       const hostName =
         checkmk_host_name && String(checkmk_host_name).trim()
           ? String(checkmk_host_name).trim()
@@ -4696,15 +4723,11 @@ modulesRouter.patch(
         );
       }
       if (result.rows.length === 0) {
-        if (equipmentIdVal) {
-          return res.status(404).json({
-            error: "Equipment not found",
-            details: `No row with client_id=${clientId} and id=${equipmentIdVal} in ${table}`,
-          });
-        }
         return res.status(404).json({
-          error: "Equipment not found",
-          details: `No row with client_id=${clientId} and name="${nameVal}" in ${table}`,
+          error: "Matériel introuvable pour ce client : rechargez la fiche puis réessayez.",
+          details: equipmentIdVal
+            ? `No row with client_id=${clientId} and id=${equipmentIdVal} in ${table}`
+            : `No row with client_id=${clientId} and name="${nameVal}" in ${table}`,
         });
       }
       const mapping = result.rows[0];
@@ -4759,7 +4782,7 @@ modulesRouter.patch(
     } catch (err) {
       console.error("Error PATCH checkmk-mapping:", err);
       res.status(500).json({
-        error: "Error updating CheckMK mapping",
+        error: "Impossible d'enregistrer le mapping Checkmk. Réessayez dans un instant.",
       });
     }
   },

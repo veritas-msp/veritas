@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import styles from "../MonitoringSummary.module.css";
 import { Icon as IconifyIcon } from "@iconify/react";
 import { useTheme } from "../../../../hooks/useTheme";
@@ -49,6 +49,7 @@ export default function AntispamTitle({ data, config }) {
   };
   const calculatedScore = useMemo(() => {
     return calculateGlobalScore();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- calculateGlobalScore is a local helper recreated on every render; its inputs are listed
   }, [data]);
   const manualScore = data?.manualHealthScore;
   const finalScore = manualScore !== undefined ? manualScore : calculatedScore;

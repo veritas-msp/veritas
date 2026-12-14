@@ -5,7 +5,7 @@ import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import {
   getLocalizedProfileName,
   getAdminPermissionsCopy,
-} from "../../AdminPage/adminPermissionsI18n";
+} from "../../AdminPage/users/adminPermissionsI18n";
 import styles from "./ProfilePreviewBanner.module.css";
 
 const BANNER_HEIGHT_PX = 40;

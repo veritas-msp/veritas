@@ -158,7 +158,7 @@ const CLIENT_PORTAL_GUIDE_COPY = {
   },
 };
 
-export function getClientPortalGuideCopy(locale) {
+function getClientPortalGuideCopy(locale) {
   return pickLocaleMessages(CLIENT_PORTAL_GUIDE_COPY, locale);
 }
 

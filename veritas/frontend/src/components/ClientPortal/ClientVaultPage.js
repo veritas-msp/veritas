@@ -13,7 +13,7 @@ import {
   getPortalVaultPreviewUrl,
   revealPortalVaultSecret,
   requestPortalVaultSecretRevocation,
-} from "../../api/clientPortalVault";
+} from "../../api/portal/clientPortalVault";
 import portalLayout from "./ClientDashboard.module.css";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import ticketStyles from "../TicketPage/TicketPage.module.css";
@@ -22,9 +22,9 @@ import pageStyles from "./ClientPortalPages.module.css";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import VaultDocumentPreviewModal from "../shared/VaultDocumentPreviewModal/VaultDocumentPreviewModal";
 import ClientVaultSecretDeleteModal from "./ClientVaultSecretDeleteModal";
-import MspPageHero from "../Misc/MspPageHero/MspPageHero";
+import { PortalHeader, PortalTabs, portalKitStyles as kitStyles } from "./kit/PortalKit";
 import { getClientPortalCopy } from "./clientPortalI18n";
-import { downloadVaultFileFromUrl } from "../../utils/vaultFileDownload";
+import { downloadVaultFileFromUrl } from "../../utils/clients/vaultFileDownload";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
 const IMAGE_MIMES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
 export default function ClientVaultPage() {
@@ -172,42 +172,24 @@ export default function ClientVaultPage() {
   };
   return (
     <div className={`${portalLayout.mainScrollFill} ${portalLayout.portalPage}`}>
-      <div className={`${portalLayout.portalShell} ${ticketStyles.ticketShell}`}>
-        <MspPageHero
-          className={pageStyles.portalPageHero}
-          eyebrow={t.eyebrow}
+      <div className={`${portalLayout.portalShell} ${ticketStyles.ticketShell} ${kitStyles.page}`}>
+        <PortalHeader
           title={t.pageTitle}
           subtitle={loading ? copy.common.loading : countLabel}
           icon="mdi:safe-square-outline"
         />
 
-        {!loading ? (
-          <div className={pageStyles.kpiRow2}>
-            {vaultTabs.map((tab) => {
-              const count = tabCounts[tab.key] || 0;
-              const active = activeTab === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  className={`${layout.kpiCard} ${active ? layout.kpiCardActive : ""}`.trim()}
-                  onClick={() => setActiveTab(tab.key)}
-                  aria-pressed={active}
-                >
-                  <div
-                    className={`${layout.kpiIconWrap} ${layout[`kpiIcon_${tab.tone}`] || layout.kpiIcon_blue}`}
-                  >
-                    <Icon icon={tab.icon} aria-hidden />
-                  </div>
-                  <div className={layout.kpiBody}>
-                    <span className={layout.kpiValue}>{count}</span>
-                    <span className={layout.kpiLabel}>{tab.label}</span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        ) : null}
+        <PortalTabs
+          ariaLabel={t.pageTitle}
+          value={activeTab}
+          onChange={setActiveTab}
+          items={vaultTabs.map((tab) => ({
+            key: tab.key,
+            label: tab.label,
+            icon: tab.icon,
+            count: loading ? undefined : tabCounts[tab.key] || 0,
+          }))}
+        />
 
         <div className={ticketStyles.mainColumn}>
           {activeTab === "documents" ? (

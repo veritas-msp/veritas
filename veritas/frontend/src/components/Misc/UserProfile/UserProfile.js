@@ -1,18 +1,23 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import { fetchCurrentUser, resetPassword, updateEmail, updateUsername } from "../../../api/users";
-import { saveUserSetting } from "../../../api/userSettings";
+import {
+  fetchCurrentUser,
+  resetPassword,
+  updateEmail,
+  updateUsername,
+} from "../../../api/platform/users";
+import { saveUserSetting } from "../../../api/platform/userSettings";
 import {
   fetchNotificationPreferences,
   saveNotificationPreferences,
-} from "../../../api/notifications";
+} from "../../../api/notifications/notifications";
 import {
   fetchSubscriptions,
   removeSubscription,
   saveSubscription,
-} from "../../../api/subscriptions";
-import { disableMfa, setupMfa, verifyMfa } from "../../../api/mfa";
+} from "../../../api/clients/subscriptions";
+import { disableMfa, setupMfa, verifyMfa } from "../../../api/platform/mfa";
 import { useAuthContext } from "../../../contexts/AuthContext";
 import { setUserLocaleOverride, useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { APP_LOCALES } from "../../../i18n/locales";
@@ -22,11 +27,11 @@ import {
   DEFAULT_TICKET_CHAT_UI_SETTINGS,
   TICKET_CHAT_UI_SETTINGS_KEY,
   normalizeTicketChatUiSettings,
-} from "../../../utils/ticketChatUiSettings";
+} from "../../../utils/tickets/ticketChatUiSettings";
 import {
   DEFAULT_USER_IN_APP_PREFERENCES,
   normalizeUserInAppPreferences,
-} from "../../../utils/inAppNotificationSettings";
+} from "../../../utils/notifications/inAppNotificationSettings";
 import { Modal, ModalFooter, ModalForm, Switch, ChoiceGroup } from "../../AdminPage/AdminUi";
 import {
   UiKitAlert,
@@ -638,75 +643,93 @@ export default function UserProfile({ onNavigate } = {}) {
             <UiKitScrollFadeShell className={kit.settingsScroll} deps={[activeSection]}>
               <div className={`${kit.settingsContentPad} ${kit.contentFadeUp}`} key={activeSection}>
                 {activeSection === "account" && (
-                  <div className={kit.settingsGrid}>
+                  <div className={s.accountStack}>
+                    <section className={s.profileHero} aria-label={t.sections.photo.title}>
+                      <AvatarEditor
+                        user={user}
+                        displayName={displayName}
+                        onUpdated={handleAvatarUpdated}
+                      >
+                        <div className={s.profileHeroHead}>
+                          <h2 className={s.profileHeroName}>{displayName}</h2>
+                          {user.email && user.email !== displayName ? (
+                            <span className={s.profileHeroEmail}>{user.email}</span>
+                          ) : null}
+                          <div className={s.profileHeroMeta}>
+                            <span>
+                              <Icon icon="mdi:calendar-account-outline" aria-hidden />
+                              {t.activity.created} · {formatProfileDate(user.created_at, locale)}
+                            </span>
+                            <span>
+                              <Icon icon="mdi:login-variant" aria-hidden />
+                              {t.activity.lastLogin} ·{" "}
+                              {user.last_login_at
+                                ? formatProfileDate(user.last_login_at, locale)
+                                : t.activity.never}
+                            </span>
+                          </div>
+                        </div>
+                      </AvatarEditor>
+                    </section>
+
                     <UiKitPanel
                       bare
                       title={t.sections.identity.title}
                       description={t.sections.identity.description}
                     >
-                      <div className={s.settingRow}>
-                        <div className={s.settingInfo}>
-                          <span className={s.settingLabel}>{t.identity.username}</span>
-                          <span className={s.settingHint}>{t.identity.usernameHint}</span>
-                          <span className={s.settingValue}>{user.username || "-"}</span>
+                      <div className={s.accountList}>
+                        <div className={s.accountRow}>
+                          <div className={s.accountRowLabel}>
+                            <span className={s.settingLabel}>{t.identity.username}</span>
+                            <span className={s.accountRowHint}>{t.identity.usernameHint}</span>
+                          </div>
+                          <span className={s.accountRowValue}>{user.username || "-"}</span>
+                          <div className={s.settingAction}>
+                            <UiKitButton
+                              square
+                              variant="secondary"
+                              icon="mdi:pencil-outline"
+                              title={t.identity.editUsername}
+                              aria-label={t.identity.editUsername}
+                              onClick={openUsernameModal}
+                            />
+                          </div>
                         </div>
-                        <div className={s.settingAction}>
-                          <UiKitButton
-                            square
-                            variant="secondary"
-                            icon="mdi:pencil-outline"
-                            title={t.identity.editUsername}
-                            aria-label={t.identity.editUsername}
-                            onClick={openUsernameModal}
-                          />
+                        <div className={s.accountRow}>
+                          <div className={s.accountRowLabel}>
+                            <span className={s.settingLabel}>{t.identity.email}</span>
+                            <span className={s.accountRowHint}>{t.identity.emailHint}</span>
+                          </div>
+                          <span className={s.accountRowValue}>{user.email}</span>
+                          <div className={s.settingAction}>
+                            <UiKitButton
+                              square
+                              variant="secondary"
+                              icon="mdi:pencil-outline"
+                              title={t.identity.editEmail}
+                              aria-label={t.identity.editEmail}
+                              onClick={openEmailModal}
+                            />
+                          </div>
+                        </div>
+                        <div className={s.accountRow}>
+                          <div className={s.accountRowLabel}>
+                            <span className={s.settingLabel}>{t.identity.password}</span>
+                            <span className={s.accountRowHint}>{t.identity.passwordHint}</span>
+                          </div>
+                          <span className={s.accountRowValue}>{"••••••••••••"}</span>
+                          <div className={s.settingAction}>
+                            <UiKitButton
+                              square
+                              variant="secondary"
+                              icon="mdi:key-outline"
+                              title={t.identity.changePassword}
+                              aria-label={t.identity.changePassword}
+                              onClick={openPasswordModal}
+                            />
+                          </div>
                         </div>
                       </div>
-                      <div className={s.settingRow}>
-                        <div className={s.settingInfo}>
-                          <span className={s.settingLabel}>{t.identity.email}</span>
-                          <span className={s.settingHint}>{t.identity.emailHint}</span>
-                          <span className={s.settingValue}>{user.email}</span>
-                        </div>
-                        <div className={s.settingAction}>
-                          <UiKitButton
-                            square
-                            variant="secondary"
-                            icon="mdi:pencil-outline"
-                            title={t.identity.editEmail}
-                            aria-label={t.identity.editEmail}
-                            onClick={openEmailModal}
-                          />
-                        </div>
-                      </div>
-                      <div className={s.settingRow}>
-                        <div className={s.settingInfo}>
-                          <span className={s.settingLabel}>{t.identity.password}</span>
-                          <span className={s.settingHint}>{t.identity.passwordHint}</span>
-                          <span className={s.settingValue}>••••••••••••</span>
-                        </div>
-                        <div className={s.settingAction}>
-                          <UiKitButton
-                            square
-                            variant="secondary"
-                            icon="mdi:key-outline"
-                            title={t.identity.changePassword}
-                            aria-label={t.identity.changePassword}
-                            onClick={openPasswordModal}
-                          />
-                        </div>
-                      </div>
-                    </UiKitPanel>
-
-                    <UiKitPanel
-                      bare
-                      title={t.sections.photo.title}
-                      description={t.sections.photo.description}
-                    >
-                      <AvatarEditor
-                        user={user}
-                        displayName={displayName}
-                        onUpdated={handleAvatarUpdated}
-                      />
                     </UiKitPanel>
 
                     <UiKitPanel
@@ -714,19 +737,27 @@ export default function UserProfile({ onNavigate } = {}) {
                       title={t.sections.security.title}
                       description={t.sections.security.description}
                     >
-                      <div className={`${s.mfaBanner} ${mfaStatus.className}`}>
-                        <Icon
-                          icon={mfaStatus.icon}
-                          className={`${s.mfaIcon} ${s[`mfaIcon_${mfaStatus.key}`]}`}
-                        />
-                        <div className={s.mfaBody}>
-                          <h3 className={s.mfaTitle}>{mfaStatus.label}</h3>
-                          <p className={s.mfaDesc}>{mfaStatus.desc}</p>
+                      <div className={s.accountList}>
+                        <div className={`${s.accountRow} ${s.accountRowMfa}`}>
+                          <Icon
+                            icon={mfaStatus.icon}
+                            className={`${s.mfaIcon} ${s[`mfaIcon_${mfaStatus.key}`]}`}
+                            aria-hidden
+                          />
+                          <div className={s.accountRowLabel}>
+                            <span className={s.settingLabel}>
+                              {t.sections.security.mfaLabel}
+                              <span className={`${s.mfaPill} ${s[`mfaPill_${mfaStatus.key}`]}`}>
+                                {mfaStatus.label}
+                              </span>
+                            </span>
+                            <span className={s.accountRowHint}>{mfaStatus.desc}</span>
+                          </div>
                           <div className={s.mfaActions}>
                             {mfaStatus.key === "enabled" ? (
                               <>
                                 <UiKitButton
-                                  variant="ghost"
+                                  variant="secondary"
                                   icon="mdi:shield-refresh-outline"
                                   onClick={() => openMfaDisableModal("reconfigure")}
                                   disabled={mfaBusy}
@@ -753,30 +784,6 @@ export default function UserProfile({ onNavigate } = {}) {
                               </UiKitButton>
                             )}
                           </div>
-                        </div>
-                      </div>
-                    </UiKitPanel>
-
-                    <UiKitPanel
-                      bare
-                      title={t.sections.activity.title}
-                      description={t.sections.activity.description}
-                      className={kit.settingsPanelFull}
-                    >
-                      <div className={s.settingRow}>
-                        <div className={s.settingInfo}>
-                          <span className={s.settingLabel}>{t.activity.created}</span>
-                          <span className={s.settingValue}>
-                            {formatProfileDate(user.created_at, locale)}
-                          </span>
-                        </div>
-                      </div>
-                      <div className={s.settingRow}>
-                        <div className={s.settingInfo}>
-                          <span className={s.settingLabel}>{t.activity.lastLogin}</span>
-                          <span className={s.settingValue}>
-                            {formatProfileDate(user.last_login_at, locale)}
-                          </span>
                         </div>
                       </div>
                     </UiKitPanel>

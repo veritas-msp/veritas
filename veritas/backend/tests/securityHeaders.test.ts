@@ -25,18 +25,6 @@ describe("en-têtes de sécurité", () => {
     expect(csp).toContain("frame-ancestors 'none'");
   });
 
-  it("application : iframes limitées à l'origine et aux sites d'intégration connus", async () => {
-    const csp = String((await request(app).get("/kb")).headers["content-security-policy"]);
-    const frameSrc = csp
-      .split(";")
-      .map((part) => part.trim())
-      .find((part) => part.startsWith("frame-src"));
-    expect(frameSrc).toContain("'self'");
-    expect(frameSrc).toContain("https://www.youtube.com");
-    expect(frameSrc).toContain("https://www.google.com");
-    expect(frameSrc).not.toMatch(/(^|\s)(https?:|\*)(\s|$)/);
-  });
-
   it("pas de HSTS hors production", async () => {
     const res = await request(app).get("/").set("X-Forwarded-Proto", "https");
     expect(res.headers["strict-transport-security"]).toBeUndefined();

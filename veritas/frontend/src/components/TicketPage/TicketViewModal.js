@@ -10,9 +10,13 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import { createTicketView, resetBuiltinTicketView, updateTicketView } from "../../api/tickets";
-import { fetchUsers } from "../../api/users";
-import { fetchTeams } from "../../api/teams";
+import {
+  createTicketView,
+  resetBuiltinTicketView,
+  updateTicketView,
+} from "../../api/tickets/tickets";
+import { fetchUsers } from "../../api/platform/users";
+import { fetchTeams } from "../../api/platform/teams";
 import API_BASE_URL from "../../config";
 import {
   getTicketViewFieldOptions,
@@ -22,7 +26,7 @@ import {
   getTicketViewOperatorOptions,
   buildDefaultTicketView,
   normalizeTicketViewRules,
-} from "../../utils/ticketViewConstants";
+} from "../../utils/tickets/ticketViewConstants";
 import { getTicketViewConstantsCopy } from "../../i18n/ticketViewConstantsI18n";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
@@ -42,11 +46,11 @@ import {
   removeNodeFromTree,
   setNodeConnector,
   updateNodeInTree,
-} from "../../utils/ticketViewFilterTree";
+} from "../../utils/tickets/ticketViewFilterTree";
 import TicketViewFilterBuilder from "./TicketViewFilterBuilder";
 import IconPicker from "../AdminPage/IconPicker";
 import { ENTERPRISE_ICON_CHOICES } from "../EnterprisesPage/enterpriseIconChoices";
-import macroModalStyles from "../AdminPage/MacroFormModal.module.css";
+import macroModalStyles from "../AdminPage/tickets/MacroFormModal.module.css";
 import {
   UiKitButton,
   UiKitModalNavSectionButton,
@@ -55,6 +59,7 @@ import {
 } from "../UiKit";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./TicketViewModal.module.css";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 
 const EMPTY_ARRAY = [];
 const TICKET_VIEW_ICON_CHOICES = Array.from(
@@ -851,9 +856,15 @@ export default function TicketViewModal({
           {modalCopy.sourceLabel}
         </label>
         <div className={styles.sourceToggle} role="group" aria-label={modalCopy.sourceLabel}>
+          <UiKitSlidingIndicator
+            selector='[aria-pressed="true"]'
+            variant="none"
+            className={styles.sourceIndicator}
+          />
           <button
             type="button"
             className={`${styles.sourceBtn} ${form.rules.viewMode !== "trash" ? styles.sourceBtnActive : ""}`.trim()}
+            aria-pressed={form.rules.viewMode !== "trash"}
             onClick={() => patchRules({ viewMode: "active" })}
           >
             {modalCopy.sourceActive}
@@ -861,6 +872,7 @@ export default function TicketViewModal({
           <button
             type="button"
             className={`${styles.sourceBtn} ${form.rules.viewMode === "trash" ? styles.sourceBtnActive : ""}`.trim()}
+            aria-pressed={form.rules.viewMode === "trash"}
             onClick={() => patchRules({ viewMode: "trash" })}
           >
             {modalCopy.sourceTrash}

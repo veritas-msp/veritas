@@ -5,7 +5,7 @@ import { toast } from "react-toastify";
 import { attachTicketToProject, getProjects } from "../../api/projects";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
-import publishStyles from "../CybersecuritePage/CampaignReportPublishModal.module.css";
+import publishStyles from "./ProjectPublishModal.module.css";
 import { ProjectStatusBadge } from "./ProjectsTable";
 import styles from "./Projects.module.css";
 import { clampProgress, isProjectClosed } from "./projectUtils";

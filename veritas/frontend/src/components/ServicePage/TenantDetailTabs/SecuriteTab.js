@@ -1,4 +1,4 @@
-﻿import React, { useMemo, useState, useEffect } from "react";
+﻿import { useMemo, useState, useEffect } from "react";
 import API_BASE_URL from "../../../config";
 import { sanitizeRemediationHtml } from "../../../utils/sanitizeHtml";
 import styles from "../TenantDetailPage.module.css";
@@ -6,7 +6,7 @@ import { getMfaUserForUser, getMfaMethods, userHasMfa, userIsAdmin } from "../mf
 import {
   MonitoringStepTableWrap,
   MonitoringPagedBlock,
-} from "../../RapportPage/monitoring/MonitoringStepLayout";
+} from "../../ReportsPage/monitoring/MonitoringStepLayout";
 import { ChevronLeftIcon, ChevronRightIcon } from "../../Misc/Icons/AppIcons";
 function isLikelyServiceAccountFromUser(user) {
   const name = (user.name || user.displayName || "").toString();
@@ -148,6 +148,7 @@ export default function SecuriteTab({
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refetch recommendations only when clientId changes
   }, [clientId]);
   const sortedSecureRecommendations = useMemo(() => {
     if (!secureRecommendations.length) return [];

@@ -12,7 +12,7 @@ export function createEmptyPrestataireContact(seed = {}) {
   };
 }
 
-export function normalizePrestataireContacts(raw, fallback = null) {
+function normalizePrestataireContacts(raw, fallback = null) {
   if (Array.isArray(raw) && raw.length > 0) {
     return raw.map((row) => createEmptyPrestataireContact(row));
   }
@@ -65,7 +65,7 @@ export const PRESTATAIRE_FORM_SECTIONS = [
   },
 ];
 
-export const DEFAULT_PRESTATAIRE_FORM = {
+const DEFAULT_PRESTATAIRE_FORM = {
   nom: "",
   type: "",
   site_web: "",

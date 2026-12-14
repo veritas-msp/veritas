@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useTheme } from "../../../hooks/useTheme";
 import Icon from "@mdi/react";
 import {
@@ -17,8 +17,14 @@ import { computeFirewallHealthScore } from "./FirewallsSummary";
 import styles from "./TopologyCommon.module.css";
 const InfrastructureTopology = ({ config, data, selectedSites = [] }) => {
   const { theme } = useTheme();
-  const connections = config?.client?.equipements?.Internet || [];
-  const firewalls = config?.client?.equipements?.Firewalls || [];
+  const connections = useMemo(
+    () => config?.client?.equipements?.Internet || [],
+    [config?.client?.equipements?.Internet],
+  );
+  const firewalls = useMemo(
+    () => config?.client?.equipements?.Firewalls || [],
+    [config?.client?.equipements?.Firewalls],
+  );
   const firewallsData = data?.firewalls || {};
   const svgRef = useRef(null);
   const containerRef = useRef(null);

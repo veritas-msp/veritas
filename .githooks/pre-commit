@@ -1,0 +1,22 @@
+#!/bin/sh
+# Met en forme (Prettier) les fichiers de Veritas qui partent dans le commit,
+# pour que le contrôle « format:check » du CI ne casse plus.
+# Contourner exceptionnellement : git commit --no-verify
+root=$(git rev-parse --show-toplevel) || exit 0
+cd "$root" || exit 0
+
+files=$(git diff --cached --name-only --diff-filter=ACMR -- \
+  'veritas/backend/*' 'veritas/frontend/src/*' 'veritas/scripts/*' 'veritas/e2e/*' \
+  | grep -E '\.(js|jsx|mjs|cjs|ts|tsx|css|json|md|html|ya?ml)$')
+[ -z "$files" ] && exit 0
+
+prettier="veritas/node_modules/.bin/prettier"
+if [ ! -x "$prettier" ] && [ ! -f "$prettier.cmd" ]; then
+  echo "pre-commit : Prettier absent (npm install dans veritas/), mise en forme ignorée."
+  exit 0
+fi
+
+# Chemins relatifs à veritas/ : Prettier y lit sa configuration et son .prettierignore.
+rel=$(echo "$files" | sed 's#^veritas/##')
+(cd veritas && echo "$rel" | xargs node_modules/.bin/prettier --write --log-level warn) || exit 1
+echo "$files" | xargs git add -- || exit 1

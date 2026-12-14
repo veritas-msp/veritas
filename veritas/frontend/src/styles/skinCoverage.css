@@ -9,7 +9,7 @@
  * Les rapports, les pastilles et les avatars sont exclus.
  */
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is(
     [class*="_page__"],
@@ -22,63 +22,12 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
   color: var(--msp-text) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+/* Fenêtres, menus et infobulles : toujours sur la couleur de carte. Les autres blocs
+   repeints sont listés un par un dans skinSurfaces.generated.css. */
+html[data-skinned]
   :is(#root, #modal-root)
-  :is(
-    section,
-    article,
-    [role="dialog"],
-    [role="menu"],
-    [role="listbox"],
-    [role="tooltip"],
-    [class*="shell__"],
-    [class*="Shell__"],
-    [class*="section__"],
-    [class*="Section__"],
-    [class*="subsection__"],
-    [class*="Subsection__"],
-    [class*="Panel__"],
-    [class*="panel__"],
-    [class*="Card__"],
-    [class*="card__"],
-    [class*="Block__"],
-    [class*="block__"],
-    [class*="modal__"],
-    [class*="Modal__"],
-    [class*="ModalBody"],
-    [class*="modalBody"],
-    [class*="drawer__"],
-    [class*="Drawer__"],
-    [class*="Menu__"],
-    [class*="menu__"],
-    [class*="dropdown__"],
-    [class*="Dropdown__"],
-    [class*="popover__"],
-    [class*="Popover__"],
-    [class*="tooltip__"],
-    [class*="Tooltip__"],
-    [class*="toolbar__"],
-    [class*="Toolbar__"],
-    [class*="header__"],
-    [class*="Header__"],
-    [class*="footer__"],
-    [class*="Footer__"],
-    [class*="surface__"],
-    [class*="Surface__"],
-    [class*="Wrap__"],
-    [class*="Wrapper__"],
-    [class*="viewport__"],
-    [class*="Viewport__"],
-    [class*="emptyState"],
-    [class*="EmptyState"],
-    [class*="tabBar__"],
-    [class*="TabBar__"],
-    [class*="pagination__"],
-    [class*="Pagination__"],
-    [class*="finder__"],
-    [class*="Finder__"]
-  ):not([data-sidebar-guide="sidebar-root"]):not([data-sidebar-guide="sidebar-root"] *):not(
-    [data-portal-guide="sidebar-root"]
+  :is([role="dialog"], [role="menu"], [role="listbox"], [role="tooltip"]):not(
+    [data-sidebar-guide="sidebar-root"] *
   ):not([data-portal-guide="sidebar-root"] *):not([data-report-export] *):not(
     [data-report-pdf-capture] *
   ):not([data-vex-report] *):not([class*="Badge"]):not([class*="badge"]):not([class*="Chip"]):not(
@@ -94,7 +43,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
 
 /* Bordure seulement sur les vrais cadres. Les headers, wrappers et sections
    n'ont souvent qu'une bordure transparente : la recolorier fait apparaître un trait. */
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is(
     [role="dialog"],
@@ -159,14 +108,12 @@ html[data-skin="xp"].dark
   background-color: rgba(0, 0, 0, 0.62) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
-  :is(#root, #modal-root)
-  :is(table, thead, tbody) {
+html[data-skinned] :is(#root, #modal-root) :is(table, thead, tbody) {
   background-color: var(--msp-surface-2) !important;
   color: var(--msp-text) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is(th, td):not([data-report-export] *):not([data-report-pdf-capture] *):not(
     [data-vex-report] *
@@ -175,36 +122,25 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
   border-color: color-mix(in srgb, var(--msp-border) 70%, transparent) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
-  :is(#root, #modal-root)
-  thead
-  th {
+html[data-skinned] :is(#root, #modal-root) thead th {
   color: var(--msp-muted) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
-  :is(#root, #modal-root)
-  tbody
-  tr:hover
-  > td,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
-  :is(#root, #modal-root)
-  tbody
-  tr:focus-visible
-  > td {
+html[data-skinned] :is(#root, #modal-root) tbody tr:hover > td,
+html[data-skinned] :is(#root, #modal-root) tbody tr:focus-visible > td {
   background-color: var(--msp-surface-3) !important;
   box-shadow: none !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is(h1, h2, h3, h4, h5, h6, label, legend):not([data-report-export] *):not(
     [data-report-pdf-capture] *
-  ):not([data-vex-report] *) {
+  ):not([data-vex-report] *):not([data-skin-keep] *) {
   color: var(--msp-text) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is(
     [class*="hint__"],
@@ -219,15 +155,13 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
   color: var(--msp-muted) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(.contentWrapper, #modal-root)
   a:not([class*="btn"]):not([class*="Btn"]):not([class*="Button"]) {
   color: var(--msp-accent);
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
-  :is(#root, #modal-root)
-  :is([class*="_primaryBtn__"], [class*="btnPrimary"]) {
+html[data-skinned] :is(#root, #modal-root) :is([class*="_primaryBtn__"], [class*="btnPrimary"]) {
   background-color: var(--msp-accent-fill, var(--msp-accent)) !important;
   border-color: var(--msp-accent) !important;
   color: var(--msp-on-accent) !important;
@@ -238,7 +172,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
  * Leurs noms (newsItem, kpiPill, familyToggle…) ne matchent pas les cadres génériques.
  * On ne pose pas de contour en plus : seulement le fond et le texte.
  */
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is([class*="_newsItem__"], [class*="_eventsCalItem__"], [class*="_modalSummary__"]) {
   /* Inset on the secondary surface: lifting it towards the text colour made the
@@ -248,7 +182,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
   color: var(--msp-text) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is(
     [class*="_newsPanel__"],
@@ -262,7 +196,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
   color: var(--msp-text) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is(
     [class*="_stackBlockBody__"],
@@ -274,7 +208,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
   color: var(--msp-text);
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   [class*="_stackBlockBody__"]
   tbody
@@ -284,7 +218,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
   background-color: var(--msp-surface-3) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is([class*="_kpiPill__"], [class*="_eventsWeekToggle__"], [class*="_familyToggle__"]) {
   background: color-mix(in srgb, var(--msp-accent) 16%, var(--msp-surface)) !important;
@@ -292,31 +226,23 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
   color: var(--msp-text) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
-  :is(#root, #modal-root)
-  [class*="_eventsWeekToggleOn__"] {
+html[data-skinned] :is(#root, #modal-root) [class*="_eventsWeekToggleOn__"] {
   background: var(--msp-accent-fill, var(--msp-accent)) !important;
   background-color: var(--msp-accent-fill, var(--msp-accent)) !important;
   color: var(--msp-on-accent) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
-  :is(#root, #modal-root)
-  [class*="_familyToggleThumb__"] {
+html[data-skinned] :is(#root, #modal-root) [class*="_familyToggleThumb__"] {
   background: var(--msp-surface) !important;
   background-color: var(--msp-surface) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
-  :is(#root, #modal-root)
-  [class*="_familyToggleOptionOn__"] {
+html[data-skinned] :is(#root, #modal-root) [class*="_familyToggleOptionOn__"] {
   color: var(--msp-accent) !important;
 }
 
 /* Barre de recherche : le fond clair est écrit en dur ou via --msp-surface local. */
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
-  :is(#root, #modal-root)
-  :is([class*="_searchBox__"], [class*="_searchWrap__"]) {
+html[data-skinned] :is(#root, #modal-root) :is([class*="_searchBox__"], [class*="_searchWrap__"]) {
   background: var(--msp-surface-2) !important;
   background-color: var(--msp-surface-2) !important;
   border-color: var(--msp-border) !important;
@@ -324,7 +250,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
   box-shadow: none !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is([class*="_searchBox__"], [class*="_searchWrap__"], [class*="_embeddedSearchBox__"])
   :is(input, textarea) {
@@ -335,7 +261,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
   box-shadow: none !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is([class*="_searchBox__"], [class*="_searchWrap__"], [class*="_embeddedSearchBox__"])
   input::placeholder {
@@ -343,9 +269,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
 }
 
 /* Recherche embarquée (fiche contact / activité) : le champ olive la peignait en puits noir. */
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
-  :is(#root, #modal-root)
-  [class*="_embeddedSearchBox__"] {
+html[data-skinned] :is(#root, #modal-root) [class*="_embeddedSearchBox__"] {
   background: var(--msp-surface) !important;
   background-color: var(--msp-surface) !important;
   border-color: var(--msp-border) !important;
@@ -358,7 +282,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
  * Le fond mélange surface-2 (puits des champs) avec du blanc : ça donne un
  * charbon hors palette. On la cale sur le gris du thème.
  */
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is(
     [class*="_finderSidebar__"],
@@ -373,7 +297,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
   --fade-surface: var(--msp-surface-muted) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is(
     [class*="_finderItem__"],
@@ -386,7 +310,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
   box-shadow: none !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is(
     [class*="_finderItem__"],
@@ -397,7 +321,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
   background-color: color-mix(in srgb, var(--msp-text) 8%, transparent) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is(
     [class*="_finderItemActive__"],
@@ -405,7 +329,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
     [class*="_finderSecondaryItemActive__"],
     [class*="_finderNavIndicator__"]
   ),
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is(
     [class*="_finderItemActive__"],
@@ -418,7 +342,20 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
   box-shadow: none !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+/* Menus à indicateur glissant : seul l'indicateur porte la teinte, sinon elle double sous l'item. */
+html[data-skinned]
+  :is(#root, #modal-root)
+  [class*="Animated__"]
+  :is(
+    [class*="_finderItemActive__"],
+    [class*="_finderPrimaryItemActive__"],
+    [class*="_finderSecondaryItemActive__"]
+  ):is(*, :hover) {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+html[data-skinned]
   :is(#root, #modal-root)
   :is(
     [class*="_finderItemActive__"] [class*="Icon"],
@@ -428,9 +365,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
   color: var(--msp-accent) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
-  :is(#root, #modal-root)
-  [class*="_finderSecondaryFade__"] {
+html[data-skinned] :is(#root, #modal-root) [class*="_finderSecondaryFade__"] {
   background: linear-gradient(
     to top,
     var(--msp-surface-muted) 0%,
@@ -443,7 +378,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
  * Fondus haut/bas : --fade-surface est souvent #ffffff en dur.
  * On le cale sur le fond des lignes, et l’en-tête figé suit.
  */
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is(
     [class*="_dataTableWrap__"],
@@ -458,14 +393,12 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
   --fade-surface: var(--msp-surface-2) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
-  :is(#root, #modal-root)
-  [class*="_scrollFrozenHeader__"] {
+html[data-skinned] :is(#root, #modal-root) [class*="_scrollFrozenHeader__"] {
   background: var(--msp-surface-2) !important;
   background-color: var(--msp-surface-2) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is([class*="_dataTable__"] thead th, [class*="_scrollFrozenHeader__"] th) {
   background: var(--msp-surface-2) !important;
@@ -479,7 +412,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
  * en puits sombre à l intérieur du cadre. Sélecteur renforcé pour passer devant la
  * règle générale des champs de chaque skin.
  */
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is(
     input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(
@@ -490,7 +423,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
     [class*="AdminEquipmentPurge_filterMenuSearchInput__"],
     [class*="AdminUi_numberStepperInput__"],
     [class*="AdminUi_searchInput__"],
-    [class*="ActionPlanStepModal_assigneeInput__"],
+    [class*="CampaignStepModal_assigneeInput__"],
     [class*="CapacityInput_input__"],
     [class*="CheckmkIntegrationModal_intervalInput__"],
     [class*="EnterpriseDetailPage_searchInput__"],
@@ -542,7 +475,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
   box-shadow: none !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is([class*="_contactInputWrap__"], [class*="_fieldShell__"], [class*="_iconField__"]) {
   background: var(--msp-surface-2) !important;
@@ -551,7 +484,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
   color: var(--msp-text) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is(
     [class*="_contactInputWrap__"],
@@ -575,7 +508,7 @@ html:is([data-skin="olive"][data-mode="light"], [data-skin="miami"][data-mode="l
 
 /* Description de l'entrée active du menu d'administration : elle est posée sur
    l'indicateur plein (accent), le gris « muted » y devient illisible. */
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   [class*="_adminNavItemActive"]
   [class*="_adminNavItemDesc__"] {
@@ -586,7 +519,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
  * Squelettes : plusieurs pages forcent un dégradé blanc ou bleu classique.
  * Le scintillement reste, mais dans le gris du thème. Le classique n’est pas visé.
  */
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is(
     [class*="HomePageSkeleton_eventsCard__"],
@@ -602,7 +535,7 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
   color: var(--msp-text) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is(
     [class*="HomePageSkeleton_eventsBody__"],
@@ -617,13 +550,11 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
   box-shadow: none !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
-  :is(#root, #modal-root)
-  [class*="HomePageSkeleton_newsItem__"] {
+html[data-skinned] :is(#root, #modal-root) [class*="HomePageSkeleton_newsItem__"] {
   box-shadow: none !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+html[data-skinned]
   :is(#root, #modal-root)
   :is(
     [class*="_bone__"],
@@ -650,5 +581,13 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palett
   ) !important;
   background-color: transparent !important;
   background-size: 200% 100% !important;
+  box-shadow: none !important;
+}
+
+/* Barre d'app mobile : mêmes couleurs que la barre latérale du thème (jetons --sb-*). */
+html[data-skinned] [data-compact-topbar] {
+  background: var(--sb-bg) !important;
+  color: var(--sb-text) !important;
+  border-bottom-color: var(--sb-border) !important;
   box-shadow: none !important;
 }

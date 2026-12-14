@@ -3,7 +3,7 @@
  * ranges (`1-5`), lists (`1,15`) and steps (`*\/15`, `0-30/10`). Day of week 0-7, where
  * 0 and 7 are Sunday. As in cron, when both day fields are restricted, either may match.
  */
-export interface Cron {
+interface Cron {
   minutes: Set<number>;
   hours: Set<number>;
   daysOfMonth: Set<number>;

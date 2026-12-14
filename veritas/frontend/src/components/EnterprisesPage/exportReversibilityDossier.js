@@ -1,12 +1,12 @@
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
-import { fetchClientModules } from "../../api/clients";
-import { fetchClientFiles, getDownloadUrl } from "../../api/clientFiles";
+import { fetchClientModules } from "../../api/clients/clients";
+import { fetchClientFiles, getDownloadUrl } from "../../api/clients/clientFiles";
 import {
   buildSiteAddress,
   getSiteDisplayName,
   normalizeClientSites,
-} from "../../utils/clientSites";
+} from "../../utils/clients/clientSites";
 const TICKET_STATUS_LABELS = {
   open: "Open",
   new: "New",

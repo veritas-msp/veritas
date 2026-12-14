@@ -6,13 +6,13 @@ import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
 import { requirePro } from "../../middleware/edition.js";
-import { dispatchNotificationEvent } from "../../services/notificationDispatcher.js";
-import { sendMail } from "../../utils/sendMail.js";
-import { generateProjectReportPDF } from "../../utils/pdfGenerator.js";
+import { dispatchNotificationEvent } from "../../services/notifications/notificationDispatcher.js";
+import { sendMail } from "../../utils/mail/sendMail.js";
+import { generateProjectReportPDF } from "../../utils/reporting/projectReportPdf.js";
 import {
   publishPdfToClientFiles,
   safeReportFileStem,
-} from "../../utils/publishPdfToClientFiles.js";
+} from "../../utils/clients/publishPdfToClientFiles.js";
 import { resolveFileUploadedBy } from "../../utils/fileUploadedBy.js";
 import {
   PROJECT_DEFAULT_STATUS,
@@ -25,7 +25,7 @@ import {
   parseStepOrders,
   parseStepPayload,
   plainTextToHtml,
-} from "../../utils/projectHelpers.js";
+} from "../../utils/projects/projectHelpers.js";
 import {
   ProjectError,
   addProjectNoteToTicket,
@@ -44,7 +44,7 @@ import {
   recomputeProjectProgress,
   requireProjectsSchema,
   summarizeProject,
-} from "../../services/projectsService.js";
+} from "../../services/projects/projectsService.js";
 
 const router = express.Router();
 router.use(verifyJWT, requirePro);

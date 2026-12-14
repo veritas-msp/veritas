@@ -202,7 +202,7 @@
 .brandIcon {
   width: 38px;
   height: 38px;
-  background: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-fill, var(--msp-accent, #2b5fab));
   border-radius: 8px;
   display: flex;
   align-items: center;
@@ -665,31 +665,6 @@
   font-size: 0.72rem;
   line-height: 1.45;
   color: var(--wz-discord-hint);
-}
-
-.discordIcon {
-  font-size: 1.6rem;
-  color: light-dark(#5865f2, color-mix(in srgb, #5865f2 30%, var(--msp-text)));
-  flex-shrink: 0;
-}
-
-.discordText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.discordLabel {
-  font-size: 0.85rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.discordHint {
-  font-size: 0.72rem;
-  color: var(--wz-discord-hint);
-  line-height: 1.3;
 }
 
 .field input {

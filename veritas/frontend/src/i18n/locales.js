@@ -1,5 +1,5 @@
 import { getLegacyTimezoneOptions } from "./timezoneOptions";
-export const LOCALE_FLAG_ICONS = {
+const LOCALE_FLAG_ICONS = {
   en: "circle-flags:gb",
   es: "circle-flags:es",
   fr: "circle-flags:fr",
@@ -38,35 +38,7 @@ export const APP_LOCALES = [
     label: "Italiano",
   },
 ];
-export const DATE_FORMAT_OPTIONS = [
-  {
-    value: "dd/mm/yyyy",
-    label: "DD/MM/YYYY (31/12/2026)",
-  },
-  {
-    value: "mm/dd/yyyy",
-    label: "MM/DD/YYYY (12/31/2026)",
-  },
-  {
-    value: "yyyy-mm-dd",
-    label: "YYYY-MM-DD (2026-12-31)",
-  },
-];
-export const THEME_OPTIONS = [
-  {
-    value: "light",
-    label: "Light",
-  },
-  {
-    value: "dark",
-    label: "Dark",
-  },
-  {
-    value: "system",
-    label: "System (OS preference)",
-  },
-];
-export const TIMEZONE_OPTIONS = getLegacyTimezoneOptions();
+const TIMEZONE_OPTIONS = getLegacyTimezoneOptions();
 export const PAGE_SIZE_OPTIONS = [
   {
     value: "25",
@@ -82,8 +54,8 @@ export const PAGE_SIZE_OPTIONS = [
   },
 ];
 export const LOCALE_STORAGE_KEY = "veritas-app-locale";
-export const LOCALE_USER_CHOICE_KEY = "veritas-app-locale-user-choice";
-export function hasUserLocaleChoice() {
+const LOCALE_USER_CHOICE_KEY = "veritas-app-locale-user-choice";
+function hasUserLocaleChoice() {
   try {
     return localStorage.getItem(LOCALE_USER_CHOICE_KEY) === "1";
   } catch {

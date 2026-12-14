@@ -1,6 +1,7 @@
 import express from "express";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
+import { sendRouteError } from "../../utils/routeErrors.js";
 import {
   getMonitoringAutomationConfig,
   saveMonitoringAutomationConfig,
@@ -8,21 +9,21 @@ import {
   saveMonitoringRunbooks,
   DEFAULT_MONITORING_AUTOMATION_CONFIG,
   DEFAULT_MONITORING_RUNBOOKS,
-} from "../../utils/monitoringAutomationConfig.js";
+} from "../../utils/supervision/monitoringAutomationConfig.js";
 import {
   enableMonitoringAlertsForClient,
   loadSupervisionEquipmentInventory,
-} from "../../utils/equipmentInventoryScan.js";
+} from "../../utils/equipment/equipmentInventoryScan.js";
 import {
   computeMonitoringAlertStats,
   computeMonitoringMetrics,
-} from "../../services/monitoringMetricsService.js";
+} from "../../services/supervision/monitoringMetricsService.js";
 import {
   ingestExternalMonitoringEvent,
   listMonitoringEvents,
-} from "../../services/monitoringEventQueue.js";
-import { loadEquipmentMonitoringTimeline } from "../../services/equipmentMonitoringTimelineService.js";
-import { runEquipmentMonitoringAlertScan } from "../../services/equipmentMonitoringAlertScan.js";
+} from "../../services/supervision/monitoringEventQueue.js";
+import { loadEquipmentMonitoringTimeline } from "../../services/supervision/equipmentMonitoringTimelineService.js";
+import { runEquipmentMonitoringAlertScan } from "../../services/supervision/equipmentMonitoringAlertScan.js";
 const router = express.Router();
 
 /** Never send the webhook secret to the browser (readable with supervision.view). */
@@ -196,10 +197,7 @@ router.post("/events", verifyJWT, requirePermission("supervision.manage"), async
       event,
     });
   } catch (err) {
-    const status = err.statusCode || 500;
-    res.status(status).json({
-      error: err.message || "Server error",
-    });
+    sendRouteError(res, "[monitoring-automation] POST events", err);
   }
 });
 router.get(

@@ -83,6 +83,11 @@
   margin-bottom: 0;
 }
 
+/* Conteneur de la liste : repère de la pastille glissante (UiKitSlidingIndicator). */
+.navTrack {
+  flex-shrink: 0;
+}
+
 .navLink:hover,
 .navLink:focus,
 .navLink:visited {
@@ -219,12 +224,6 @@
 
 .settingsSquareBtnFlag {
   font-size: 1.05rem;
-  line-height: 1;
-}
-
-.helpBtnLabel {
-  font-size: 1.05rem;
-  font-weight: 700;
   line-height: 1;
 }
 
@@ -417,4 +416,19 @@
     box-shadow: none;
     overflow: hidden;
   }
+}
+
+/* Logo de l'entreprise (portail personnalisé) à la place de la marque Veritas. */
+.brandLogo {
+  display: block;
+  max-width: 168px;
+  max-height: 40px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.brandLogoCollapsed {
+  max-width: 36px;
+  max-height: 36px;
 }

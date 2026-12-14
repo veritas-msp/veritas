@@ -1,0 +1,23 @@
+.addForm {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.sectionFill {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.errorBanner {
+  margin-bottom: 0.85rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  color: light-dark(#b91c1c, color-mix(in srgb, #b91c1c 30%, var(--msp-text)));
+  font-size: 0.78rem;
+}

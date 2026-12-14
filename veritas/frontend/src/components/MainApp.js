@@ -35,63 +35,65 @@ import {
   routeToMainAppState,
   isAgentPathAllowed,
 } from "../navigation/agentRoutes";
-import { canAccessAdminPanel } from "../utils/adminPanelPermissions";
-import { getEquipmentListKey } from "../utils/equipmentIdentity";
+import { canAccessAdminPanel } from "../utils/auth/adminPanelPermissions";
+import { getEquipmentListKey } from "../utils/equipment/equipmentIdentity";
 import { toast } from "react-toastify";
-import { getAdminInjectionCopy } from "./AdminPage/adminInjectionI18n";
+import { getAdminInjectionCopy } from "./AdminPage/injection/adminInjectionI18n";
 import ConfirmModal from "./Misc/ConfirmModal/ConfirmModal";
-import { getRapportPageCopy } from "./RapportPage/rapportPageI18n";
+import { getRapportPageCopy } from "./ReportsPage/reportsPageI18n";
 import ProfilePreviewBanner from "./Misc/ProfilePreviewBanner/ProfilePreviewBanner";
 import AgentImpersonationBanner from "./Misc/AgentImpersonationBanner/AgentImpersonationBanner";
-import { boundPageAccessByPermissions } from "../utils/pageAccess";
+import { boundPageAccessByPermissions } from "../utils/auth/pageAccess";
+import { recordRecentItem } from "../utils/recentItemsStorage";
 
 const HomePage = lazy(() => import("../components/HomePage/HomePage"));
-const EquipmentPage = lazy(() => import("../components/EquipementPage/EquipmentPage"));
-const EquipmentDetailPage = lazy(() => import("../components/EquipementPage/EquipmentDetailPage"));
-const JobDetailPage = lazy(() => import("../components/EquipementPage/JobDetailPage"));
-const CybersecuritePage = lazy(() => import("../components/CybersecuritePage/CybersecuritePage"));
+const EquipmentPage = lazy(() => import("./EquipmentPage/EquipmentPage"));
+const EquipmentDetailPage = lazy(() => import("./EquipmentPage/detail/EquipmentDetailPage"));
+const JobDetailPage = lazy(() => import("./EquipmentPage/supervision/JobDetailPage"));
+const CybersecuritePage = lazy(() => import("./CybersecurityPage/CybersecuritePage"));
 const CampaignsPage = lazy(() => import("../components/CampaignsPage/CampaignsPage"));
-const CampaignDetailPage = lazy(() => import("../components/CybersecuritePage/CampaignDetailPage"));
-const ProjectsPage = lazy(() => import("../components/ProjectsPage/ProjectsPage"));
-const ProjectDetailPage = lazy(() => import("../components/ProjectsPage/ProjectDetailPage"));
+const CampaignDetailPage = lazy(() => import("./CampaignsPage/campaignDetail/CampaignDetailPage"));
+const ProjectsPage = lazy(() => import("./ProjectsPage/ProjectsPage"));
+const ProjectDetailPage = lazy(() => import("./ProjectsPage/ProjectDetailPage"));
 const AntivirusDetailPage = lazy(
-  () => import("../components/CybersecuritePage/AntivirusDetailPage"),
+  () => import("./CybersecurityPage/antivirusDetail/AntivirusDetailPage"),
 );
-const AntispamDetailPage = lazy(() => import("../components/CybersecuritePage/AntispamDetailPage"));
-const InstanceDetailPage = lazy(() => import("../components/CybersecuritePage/InstanceDetailPage"));
-const TenantDetailPage = lazy(() => import("../components/ServicePage/TenantDetailPage"));
+const AntispamDetailPage = lazy(
+  () => import("./CybersecurityPage/antispamDetail/AntispamDetailPage"),
+);
+const InstanceDetailPage = lazy(() => import("./CybersecurityPage/InstanceDetailPage"));
+const TenantDetailPage = lazy(() => import("./ServicePage/tenantDetail/TenantDetailPage"));
 const ServicePage = lazy(() => import("../components/ServicePage/ServicePage"));
 const PlanningPage = lazy(() => import("../components/PlanningPage/PlanningPage"));
 const TicketPage = lazy(() => import("../components/TicketPage/TicketPage"));
-const TicketCreatePage = lazy(() => import("../components/TicketPage/TicketCreatePage"));
-const TicketSalesPage = lazy(() => import("../components/TicketPage/TicketSalesPage"));
-const TicketSalesCreatePage = lazy(() => import("../components/TicketPage/TicketSalesCreatePage"));
-const TicketSalesDetailPage = lazy(() => import("../components/TicketPage/TicketSalesDetailPage"));
-const TicketDetailPage = lazy(() => import("../components/TicketPage/TicketDetailPage"));
+const TicketCreatePage = lazy(() => import("./TicketPage/create/TicketCreatePage"));
+const TicketSalesPage = lazy(() => import("./TicketPage/sales/TicketSalesPage"));
+const TicketSalesCreatePage = lazy(() => import("./TicketPage/sales/TicketSalesCreatePage"));
+const TicketSalesDetailPage = lazy(() => import("./TicketPage/sales/TicketSalesDetailPage"));
+const TicketDetailPage = lazy(() => import("./TicketPage/detail/TicketDetailPage"));
 const EnterprisesPage = lazy(() => import("../components/EnterprisesPage/EnterprisesPage"));
 const EnterpriseDetailPage = lazy(
   () => import("../components/EnterprisesPage/EnterpriseDetailPage"),
 );
-const ComputerFleetStatsPage = lazy(
-  () => import("../components/EnterprisesPage/ComputerFleetStatsPage"),
-);
+const ComputerFleetStatsPage = lazy(() => import("./EnterprisesPage/stats/ComputerFleetStatsPage"));
 const ContactPage = lazy(() => import("../components/ContactsPage/ContactPage"));
 const ContactDetailPage = lazy(() => import("../components/ContactsPage/ContactDetailPage"));
 const PrestatairePage = lazy(() => import("../components/PrestatairesPage/PrestatairePage"));
 const PrestataireDetailPage = lazy(
   () => import("../components/PrestatairesPage/PrestataireDetailPage"),
 );
-const RapportPage = lazy(() => import("../components/RapportPage/RapportPage"));
+const RapportPage = lazy(() => import("./ReportsPage/ReportsPage"));
 const AdminPanel = lazy(() => import("../components/AdminPage/AdminPanel"));
 const ReportBugForm = lazy(() => import("../components/Misc/ReportBugForm/ReportBugForm"));
 const UserProfile = lazy(() => import("../components/Misc/UserProfile/UserProfile"));
 const PatchNotesPage = lazy(() => import("../components/PatchNotesPage/PatchNotesPage"));
+const UpdatePage = lazy(() => import("../components/UpdatePage/UpdatePage"));
 const UiKitPage = lazy(() => import("../components/UiKit/UiKitPage"));
 const DashboardPage = lazy(() => import("../components/DashboardPage/DashboardPage"));
 const DocumentsHubPage = lazy(() => import("../components/DocumentsHubPage/DocumentsHubPage"));
-const KnowledgeBasePage = lazy(() => import("../components/KnowledgeBasePage/KnowledgeBasePage"));
+const KnowledgeBasePage = lazy(() => import("../components/KnowledgeBase/KnowledgeWorkspace"));
 const EquipmentInventoryPage = lazy(
-  () => import("../components/EquipmentInventoryPage/EquipmentInventoryPage"),
+  () => import("./EquipmentPage/inventory/EquipmentInventoryPage"),
 );
 const TabLauncherPage = lazy(() => import("../components/TabLauncher/TabLauncherPage"));
 const MonitoringRenderContent = lazy(
@@ -761,6 +763,11 @@ export default function MainApp() {
         abortInFlightPageLoads();
       }
       setCurrentDocType(type);
+      // Page d'administration demandée (lien « Règles d'alerte »…) : l'URL poussée par
+      // l'app elle-même n'est pas relue, on transmet donc l'onglet directement.
+      if (type === "Admin" && (data?.adminTab || data?.tab)) {
+        setAdminTab(data.adminTab || data.tab);
+      }
     }
     if (options.openAsTab && isListTabDocType(type)) {
       const normalizedData = data?._listTab
@@ -1236,6 +1243,16 @@ export default function MainApp() {
       return sorted;
     });
   }, [appLocale]);
+  // Historique « Récents » de la page Ouvrir un onglet : on note la fiche active
+  // dès que son titre réel est connu (pas le libellé provisoire « Ticket… »).
+  useEffect(() => {
+    if (!activeTabId) return;
+    const activeTab = tabs.find((tab) => tab.id === activeTabId);
+    if (!activeTab || isPlaceholderDetailTabTitle(activeTab.type, activeTab.title, appLocale)) {
+      return;
+    }
+    recordRecentItem(activeTab);
+  }, [activeTabId, tabs, appLocale]);
   useEffect(() => {
     window.refreshDraftStatus = refreshDraftStatus;
   }, [refreshDraftStatus]);
@@ -1347,6 +1364,7 @@ export default function MainApp() {
       setProfile(null);
       setAssignedProfiles([]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch the profile only when user changes; fetchProfile is not memoized
   }, [user]);
   useEffect(() => {
     window.updateTabTitle = (type, data, title) => {
@@ -1770,6 +1788,8 @@ export default function MainApp() {
         return <ReportBugForm />;
       case "User":
         return <UserProfile user={user} onNavigate={handleDocSelect} />;
+      case "Update":
+        return <UpdatePage />;
       case "PatchNotes":
         return <PatchNotesPage />;
       case "UiKit":
@@ -1782,6 +1802,7 @@ export default function MainApp() {
             access={access}
             isCommunity={isCommunity}
             userRole={userRole}
+            openTabs={tabs}
           />
         );
       default:
@@ -1791,7 +1812,18 @@ export default function MainApp() {
   const showTabsBar = tabs.length > 0 || currentDocType === "TabLauncher";
 
   const sidebarCurrent = useMemo(() => {
-    if (currentDocType === "KnowledgeBaseArticle") return "KnowledgeBase";
+    // Detail pages highlight their parent menu entry.
+    const SIDEBAR_PARENT = {
+      KnowledgeBaseArticle: "KnowledgeBase",
+      KnowledgeBaseEditor: "KnowledgeBase",
+      EquipmentDetail: "Hardware",
+      JobDetail: "Hardware",
+      ComputerFleetStats: "Hardware",
+      MonitoringDetail: "Report",
+      Rapport: "Report",
+      Mon: "Report",
+    };
+    if (SIDEBAR_PARENT[currentDocType]) return SIDEBAR_PARENT[currentDocType];
     if (currentDocType === "TicketSalesDetail") return "TicketSales";
     if (currentDocType !== "TicketDetail") return currentDocType;
     const family =

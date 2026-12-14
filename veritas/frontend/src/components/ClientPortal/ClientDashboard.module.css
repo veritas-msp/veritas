@@ -50,7 +50,8 @@
   --portal-theme-option-active-bg: color-mix(in srgb, var(--msp-accent) 35%, transparent);
   --portal-theme-option-active-border: color-mix(in srgb, var(--msp-accent) 65%, transparent);
   --portal-theme-option-active-text: #ffffff;
-  --msp-accent: var(--portal-accent-text);
+  /* --msp-accent n'est PAS redéfini ici : --portal-accent-text en dépend (sinon boucle,
+     et toute couleur d'accent du portail devient invalide en thème clair). */
   --msp-accent-dark: #1a3d75;
   --msp-accent-soft: var(--portal-accent-soft);
   --msp-bg: var(--portal-bg);
@@ -100,6 +101,7 @@
   --portal-accent: #5a9de0;
   --portal-accent-soft: rgba(90, 157, 224, 0.18);
   --portal-accent-text: #5a9de0;
+  --msp-accent: var(--portal-accent-text);
   --portal-hover: rgba(255, 255, 255, 0.06);
   --portal-hover-strong: rgba(255, 255, 255, 0.08);
   --portal-badge-bg: var(--msp-surface-3, #283858);
@@ -1536,4 +1538,50 @@
     overflow: visible !important;
     max-height: none !important;
   }
+}
+
+/* Communication importante définie par le prestataire pour l'entreprise. */
+.portalAnnouncement {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 18px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--announce-border);
+  background: var(--announce-bg);
+  color: var(--announce-text);
+  --announce-bg: light-dark(#eaf2ff, #14243d);
+  --announce-border: light-dark(#c9dcfb, #22406b);
+  --announce-text: light-dark(#173b73, #cfe0ff);
+}
+
+.portalAnnouncement svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.portalAnnouncementText {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.portalAnnouncement_success {
+  --announce-bg: light-dark(#e8f7ee, #10291c);
+  --announce-border: light-dark(#bfe6cf, #1f4d33);
+  --announce-text: light-dark(#14532d, #bff0d2);
+}
+
+.portalAnnouncement_warning {
+  --announce-bg: light-dark(#fff6e5, #2e2410);
+  --announce-border: light-dark(#f5d9a3, #5a4419);
+  --announce-text: light-dark(#7a4a00, #fde2ad);
+}
+
+.portalAnnouncement_critical {
+  --announce-bg: light-dark(#fdecec, #341416);
+  --announce-border: light-dark(#f4c3c3, #6b2328);
+  --announce-text: light-dark(#8a1c1c, #ffc9c9);
+  font-weight: 550;
 }

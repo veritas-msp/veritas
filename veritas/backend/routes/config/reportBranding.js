@@ -7,7 +7,7 @@ import { pool, isDatabaseConfigured } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
 import { requirePro } from "../../middleware/edition.js";
-import { decryptSetting } from "../../utils/settingsHelper.js";
+import { decryptSetting } from "../../utils/platform/settingsHelper.js";
 import {
   DEFAULT_REPORT_BRANDING,
   REPORT_BRANDING_KEYS,
@@ -19,18 +19,12 @@ import {
   normalizeReportBranding,
   normalizeReportLogoPath,
   toPublicReportBranding,
-} from "../../utils/reportBranding.js";
-import { GENERAL_SETTING_KEYS } from "../../utils/generalSettings.js";
+} from "../../utils/reporting/reportBranding.js";
+import { GENERAL_SETTING_KEYS } from "../../utils/platform/generalSettings.js";
 
 const router = express.Router();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const REPORT_BRANDING_UPLOAD_ROOT = path.join(
-  __dirname,
-  "..",
-  "..",
-  "uploads",
-  "report-branding",
-);
+const REPORT_BRANDING_UPLOAD_ROOT = path.join(__dirname, "..", "..", "uploads", "report-branding");
 fs.mkdirSync(REPORT_BRANDING_UPLOAD_ROOT, { recursive: true });
 
 const ALLOWED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/jpg", "image/webp"]);

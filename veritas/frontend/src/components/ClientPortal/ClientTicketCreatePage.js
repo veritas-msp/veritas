@@ -9,7 +9,7 @@ import {
   fetchPortalDashboard,
   fetchPortalTickets,
   fetchPortalSupportForms,
-} from "../../api/clientPortalTickets";
+} from "../../api/portal/clientPortalTickets";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
@@ -19,22 +19,22 @@ import SalesFormFieldsRenderer, {
   buildDynamicFieldLines,
   filterVisibleFields,
   validateDynamicFields,
-} from "../TicketPage/SalesFormFieldsRenderer";
+} from "../TicketPage/sales/SalesFormFieldsRenderer";
 import {
   findFormClientFieldKey,
   findFormEquipmentFieldKeys,
   isFileField,
-} from "../../utils/salesFormFieldTypes";
+} from "../../utils/tickets/salesFormFieldTypes";
 import {
   collectSupportFormFiles,
   resolveTicketContentFromSupportForm,
-} from "../../utils/supportFormTicketContent";
-import { filterBySite, getItemSiteValue } from "../../utils/siteFilterUtils";
+} from "../../utils/tickets/supportFormTicketContent";
+import { filterBySite, getItemSiteValue } from "../../utils/clients/siteFilterUtils";
 import { getTicketLinkLabel, getTicketLinkSearchText } from "../TicketPage/ticketLinkUtils";
 import portalLayout from "./ClientDashboard.module.css";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import account from "../Misc/AccountPage/AccountPage.module.css";
-import s from "../TicketPage/TicketCreatePage.module.css";
+import s from "../TicketPage/create/TicketCreatePage.module.css";
 import { getClientPortalCopy } from "./clientPortalI18n";
 import { filterPortalTicketsBySite, getPortalEquipmentSiteById } from "./portalSiteFilter";
 import {
@@ -48,8 +48,8 @@ import {
   serializeContactSlots,
 } from "./clientPortalTicketCreateUtils";
 import pageStyles from "./ClientPortalPages.module.css";
-import MspPageHero from "../Misc/MspPageHero/MspPageHero";
-import TicketCreateWizard from "../TicketPage/TicketCreateWizard";
+import { PortalHeader } from "./kit/PortalKit";
+import TicketCreateWizard from "../TicketPage/create/TicketCreateWizard";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
 const TIP_ICONS = [
   "mdi:text-box-search-outline",
@@ -191,7 +191,7 @@ function useFixedAnchorRect(open, anchorRef) {
       top: openUp ? undefined : rect.bottom - 1,
       bottom: openUp ? window.innerHeight - rect.top + 1 : undefined,
     });
-  }, []);
+  }, [anchorRef]);
   useLayoutEffect(() => {
     if (!open) {
       setCoords(null);
@@ -358,6 +358,7 @@ export default function ClientTicketCreatePage() {
         .then(setPortalDashboard)
         .catch(() => toast.error(tc.loadDashboardError));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fetch the dashboard only when outletDashboard changes
   }, [outletDashboard]);
   useEffect(() => {
     setLoadingTickets(true);
@@ -615,7 +616,7 @@ export default function ClientTicketCreatePage() {
         toast.error(error.message || tc.invalidAttachment);
       }
     },
-    [applySelectedAttachments, hasFileDrag, resetPageDragState],
+    [applySelectedAttachments, hasFileDrag, resetPageDragState, tc.invalidAttachment],
   );
   useEffect(() => {
     window.addEventListener("dragend", resetPageDragState);
@@ -1009,9 +1010,7 @@ export default function ClientTicketCreatePage() {
         className={`${portalLayout.portalShell} ${isWizardPicker ? pageStyles.portalWizardShell : ""}`.trim()}
       >
         {!isWizardPicker ? (
-          <MspPageHero
-            className={pageStyles.portalPageHero}
-            eyebrow={tc.eyebrow}
+          <PortalHeader
             title={tc.pageTitle}
             subtitle={tc.pageSubtitle}
             icon="mingcute:ticket-fill"

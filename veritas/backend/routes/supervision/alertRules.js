@@ -1,16 +1,43 @@
 import express from "express";
 import verifyJWT from "../../middleware/auth.js";
-import { requirePermission, requireAnyPermission } from "../../middleware/permissions.js";
+import { requireAnyPermission } from "../../middleware/permissions.js";
+import { sendRouteError } from "../../utils/routeErrors.js";
 import {
   buildDefaultSupervisionAlertRules,
   getSupervisionAlertRules,
   getSupervisionAlertRulesPayload,
+  listUnmonitoredSupervisionFamilies,
   saveSupervisionAlertRules,
-} from "../../utils/supervisionAlertRules.js";
-import { reconcileContractSupervisionAlerts } from "../../utils/contractSupervisionReconcile.js";
-import { reconcileEquipmentLifecycleSupervisionAlerts } from "../../utils/equipmentLifecycleSupervisionReconcile.js";
-import { reconcileIntegrationSupervisionAlerts } from "../../utils/integrationSupervisionReconcile.js";
+} from "../../utils/supervision/supervisionAlertRules.js";
+import {
+  getSupervisionDisplaySettings,
+  saveSupervisionDisplaySettings,
+} from "../../utils/supervision/supervisionDisplaySettings.js";
+import { pool } from "../../database/db.js";
+import { autoResolveSupervisionAlertsByQueueItemIds } from "../../utils/supervision/supervisionAlerts.js";
+import { reconcileEquipmentLifecycleSupervisionAlerts } from "../../utils/supervision/equipmentLifecycleSupervisionReconcile.js";
 const router = express.Router();
+
+/**
+ * Type de matériel qu'on ne surveille plus : ses alertes ouvertes se ferment tout de suite,
+ * quelle que soit leur source (sans attendre la prochaine synchro de chaque outil).
+ */
+async function resolveAlertsOfUnmonitoredFamilies(rules) {
+  const families = listUnmonitoredSupervisionFamilies(rules);
+  if (!families.length) return 0;
+  const { rows } = await pool.query(
+    `SELECT queue_item_id FROM v_b_supervision_alerts
+      WHERE status = ANY($1::text[])
+        AND deleted_at IS NULL
+        AND LOWER(COALESCE(meta->>'family', '')) = ANY($2::text[])`,
+    [["open", "acked", "linked"], families],
+  );
+  if (!rows.length) return 0;
+  return autoResolveSupervisionAlertsByQueueItemIds(
+    rows.map((row) => row.queue_item_id),
+    { reason: "family_unmonitored", immediate: true },
+  );
+}
 router.get(
   "/",
   verifyJWT,
@@ -42,11 +69,8 @@ router.put(
         });
       }
       const saved = await saveSupervisionAlertRules(incoming);
-      reconcileContractSupervisionAlerts({ force: true }).catch((err) => {
-        console.warn(
-          "[supervision-alert-rules] contract reconcile after save:",
-          err?.message || err,
-        );
+      resolveAlertsOfUnmonitoredFamilies(saved).catch((err) => {
+        console.warn("[supervision-alert-rules] unmonitored families:", err?.message || err);
       });
       reconcileEquipmentLifecycleSupervisionAlerts({ force: true }).catch((err) => {
         console.warn(
@@ -54,23 +78,43 @@ router.put(
           err?.message || err,
         );
       });
-      reconcileIntegrationSupervisionAlerts({ force: true }).catch((err) => {
-        console.warn(
-          "[supervision-alert-rules] integration reconcile after save:",
-          err?.message || err,
-        );
-      });
       res.json(getSupervisionAlertRulesPayload(saved));
     } catch (err) {
-      console.error("[supervision-alert-rules] PUT:", err.message);
-      const status = err.status && err.status >= 400 && err.status < 600 ? err.status : 500;
-      res.status(status).json({
-        error: err.message || "Server error",
-      });
+      sendRouteError(res, "[supervision-alert-rules] PUT", err);
     }
   },
 );
-router.get("/defaults", verifyJWT, requirePermission("supervision.view"), (_req, res) => {
-  res.json(getSupervisionAlertRulesPayload(buildDefaultSupervisionAlertRules()));
-});
+router.get(
+  "/defaults",
+  verifyJWT,
+  requireAnyPermission("supervision.view", "supervision.manage", "admin_panel.supervision_alerts"),
+  (_req, res) => {
+    res.json(getSupervisionAlertRulesPayload(buildDefaultSupervisionAlertRules()));
+  },
+);
+/** Affichage du centre (vitesse du bandeau « clients prioritaires », écran mural compris). */
+router.get(
+  "/display",
+  verifyJWT,
+  requireAnyPermission("supervision.view", "supervision.manage", "admin_panel.supervision_alerts"),
+  async (_req, res) => {
+    try {
+      res.json(await getSupervisionDisplaySettings());
+    } catch (err) {
+      sendRouteError(res, "[supervision-alert-rules] GET display", err);
+    }
+  },
+);
+router.put(
+  "/display",
+  verifyJWT,
+  requireAnyPermission("supervision.manage", "admin_panel.supervision_alerts"),
+  async (req, res) => {
+    try {
+      res.json(await saveSupervisionDisplaySettings(req.body || {}));
+    } catch (err) {
+      sendRouteError(res, "[supervision-alert-rules] PUT display", err);
+    }
+  },
+);
 export default router;

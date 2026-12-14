@@ -2,19 +2,20 @@ import { useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
-import { buildComputerFleetStats } from "../../utils/computerFleetStats";
-import { isComputerFleetFamily } from "../../utils/equipmentFamilyStats";
-import { getEquipmentFamilyStatsCopy } from "../../utils/equipmentFamilyStatsI18n";
+import { buildComputerFleetStats } from "../../utils/equipment/computerFleetStats";
+import { isComputerFleetFamily } from "../../utils/equipment/equipmentFamilyStats";
+import { getEquipmentFamilyStatsCopy } from "../../utils/equipment/equipmentFamilyStatsI18n";
 import {
   KpiCard,
   StatsPieChart,
   StatsDistributionBars,
   StatsDashboardBody,
   statsDashboardStyles as fleetStyles,
-} from "../EnterprisesPage/StatsDashboardWidgets";
-import EquipmentFamilyStatsView from "../EnterprisesPage/EquipmentFamilyStatsView";
+} from "../EnterprisesPage/stats/StatsDashboardWidgets";
+import EquipmentFamilyStatsView from "../EnterprisesPage/stats/EquipmentFamilyStatsView";
 import { getClientPortalCopy } from "./clientPortalI18n";
 import styles from "./ClientPortalFleetStats.module.css";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 const LOCALE_MAP = {
   fr: "en-US",
   en: "en-US",
@@ -492,6 +493,7 @@ export default function ClientPortalFleetStats({
               role="tablist"
               aria-label={fleet.powerPeriodAria}
             >
+              <UiKitSlidingIndicator variant="none" className={fleetStyles.periodIndicator} />
               <button
                 type="button"
                 role="tab"

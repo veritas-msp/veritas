@@ -1,0 +1,343 @@
+.pageColumn {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+}
+
+.pageColumn > main {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  flex: 1;
+  min-height: 0;
+}
+
+@keyframes pollerLatePulse {
+  50% {
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.15);
+  }
+}
+
+/* « Activer le son » : bien visible tant que le navigateur bloque l'audio. */
+
+.pageColumn .contentShell {
+  width: 100%;
+  max-width: none;
+  flex: 1;
+  min-height: 0;
+}
+
+.pageColumn .dashboard {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  flex: 1;
+  min-height: 0;
+  gap: 0;
+}
+
+.pageColumn .content {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pageColumn .content > :global(*) {
+  flex: 1;
+  min-height: 0;
+}
+
+.opsSplit {
+  display: flex;
+  align-items: stretch;
+  gap: 0.85rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  /* Évite la page blanche : ne pas forcer height:100% (collapse flex → 0px). */
+  min-height: min(70vh, 36rem);
+  transition: gap 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.opsSplitCollapsed {
+  gap: 0;
+}
+
+.opsMain {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.opsMain > * {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.opsSide {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 18.5rem;
+  width: 18.5rem;
+  max-width: 18.5rem;
+  min-width: 0;
+  min-height: 0;
+  align-self: stretch;
+  overflow: hidden;
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    flex-basis 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    max-width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.opsSide > * {
+  width: 18.5rem;
+  min-width: 18.5rem;
+  max-width: 18.5rem;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.opsSplitCollapsed .opsSide {
+  flex-basis: 0;
+  width: 0;
+  max-width: 0;
+  opacity: 0;
+  transform: translateX(0.75rem);
+  pointer-events: none;
+}
+
+@media (max-width: 1100px) {
+  .opsSplit {
+    flex-direction: column;
+  }
+
+  .opsSide {
+    flex: 0 0 16rem;
+    width: 100%;
+    max-width: none;
+    height: 16rem;
+  }
+
+  .opsSide > * {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .opsSplitCollapsed .opsSide {
+    flex-basis: 0;
+    width: 100%;
+    max-width: none;
+    height: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+/* Le tableau d'historique est fait pour la page entière : dans le volet il doit tenir
+   dans la largeur, sans défilement horizontal qui coupe la colonne de droite. */
+
+/* Ouverture : le fond s'assombrit et le volet glisse depuis la droite ; inverse à la fermeture. */
+
+.fleetSyncSpin {
+  animation: supervisionFleetSpin 1.1s linear infinite;
+}
+
+@keyframes supervisionFleetSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--msp-surface, #ffffff);
+  border: 1px solid var(--msp-border, #c5d0df);
+  border-radius: 14px;
+  box-shadow: var(--msp-shadow-soft, 0 2px 12px rgba(11, 33, 56, 0.05));
+  overflow: hidden;
+}
+
+:global(html.dark) .panel {
+  background: var(--msp-surface, #1f2d4a);
+  border-color: var(--msp-border, #3d5478);
+}
+
+/* Panneau de détail d'une alerte : plus large que la liste des maintenances. */
+.opsSide.opsSideWide {
+  flex-basis: 25rem;
+  width: 25rem;
+  max-width: 25rem;
+}
+
+.opsSide.opsSideWide > * {
+  width: 25rem;
+  min-width: 25rem;
+  max-width: 25rem;
+}
+
+/* Replié (onglet Historique, aucun panneau) : le panneau large ne doit pas garder sa place. */
+.opsSplitCollapsed .opsSide.opsSideWide {
+  flex-basis: 0;
+  width: 0;
+  max-width: 0;
+}
+
+/* ---- Actions de droite de la barre (une seule ligne) ---- */
+.toolbarCluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+/* Une seule pastille pour la synchro : dernière synchro, progression, ou fin. */
+.syncChip {
+  --sync-tone: var(--msp-muted, #64748b);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 34px;
+  padding: 0 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--sync-tone) 35%, var(--msp-border, #d7e0ec));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--sync-tone) 8%, var(--msp-surface, #fff));
+  color: var(--sync-tone);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.syncChip :global(svg) {
+  flex-shrink: 0;
+  font-size: 1.05rem;
+}
+
+.syncChip:hover {
+  border-color: var(--sync-tone);
+}
+
+.syncChipLabel {
+  font-variant-numeric: tabular-nums;
+}
+
+.syncChipFresh {
+  --sync-tone: light-dark(#15803d, #4ade80);
+}
+
+.syncChipRunning {
+  --sync-tone: var(--msp-accent, #2b5fab);
+}
+
+.syncChipLate {
+  --sync-tone: light-dark(#b91c1c, #f87171);
+  animation: pollerLatePulse 2s ease-in-out infinite;
+}
+
+.syncChipIdle {
+  --sync-tone: light-dark(#b45309, #fbbf24);
+}
+
+/* Son bloqué par le navigateur : point orange qui pulse sur le bouton. */
+.soundBtn {
+  position: relative;
+}
+
+.soundBtnBlocked {
+  color: light-dark(#b45309, #fbbf24) !important;
+}
+
+.soundBtnBlocked::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #f59e0b;
+  box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6);
+  animation: soundDotPulse 1.6s ease-out infinite;
+}
+
+@keyframes soundDotPulse {
+  to {
+    box-shadow: 0 0 0 8px rgba(245, 158, 11, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .syncChipLate,
+  .soundBtnBlocked::after {
+    animation: none;
+  }
+}
+
+/* Libellé long (« Synchro il y a 4 min ») ou court (« 4 min ») selon la place disponible. */
+.syncChipShort {
+  display: none;
+}
+
+@container supervision-toolbar (max-width: 980px) {
+  .syncChipLong {
+    display: none;
+  }
+
+  .syncChipShort {
+    display: inline;
+  }
+}
+
+/* Onglets Alertes / Suites / Historique */
+
+.workflowPanel {
+  /* Même padding que la carte Alertes (SupervisionOpsQueue) : pas de saut en changeant d'onglet. */
+  padding: 0.55rem 0.75rem 0.75rem;
+}
+
+/* Changement d'onglet Alertes / Historique : le contenu apparaît en fondu. */
+.tabFadeIn {
+  animation: supervisionTabFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes supervisionTabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabFadeIn {
+    animation: none !important;
+  }
+}

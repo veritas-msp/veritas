@@ -16,10 +16,10 @@ if (process.env.NODE_ENV !== "production") {
   resetRateLimitBuckets();
 }
 import { pool, initDBConnection, closeDBConnections } from "./database/db.js";
-import { runPostSetupSchemaMigrations } from "./services/runPostSetupSchemaMigrations.js";
+import { runPostSetupSchemaMigrations } from "./services/schema/runPostSetupSchemaMigrations.js";
 import authRoutes from "./routes/auth/auth.js";
 import clientErrorsRouter from "./routes/clientErrors.ts";
-import { startBackupScheduler, stopBackupScheduler } from "./services/backupScheduler.ts";
+import { startBackupScheduler, stopBackupScheduler } from "./services/platform/backupScheduler.ts";
 import userRoutes from "./routes/auth/users.js";
 import profilesRouter from "./routes/auth/profiles.js";
 import permissionsRouter from "./routes/config/permissions.js";
@@ -35,12 +35,15 @@ import clientFilesRouter from "./routes/documents/clientFiles.js";
 import vaultSecretsRouter from "./routes/documents/vaultSecrets.js";
 import equipmentFilesRouter from "./routes/documents/equipmentFiles.js";
 import clientPortalRouter from "./routes/clients/clientPortal.js";
+import clientPortalBrandingRouter from "./routes/clients/clientPortalBranding.js";
 import clientPortalUsersRouter from "./routes/clients/clientPortalUsers.js";
 import knowledgeArticlesRouter from "./routes/knowledgeBase/knowledgeArticles.js";
 import knowledgeFoldersRouter from "./routes/knowledgeBase/knowledgeFolders.js";
 import knowledgeCategoriesRouter from "./routes/knowledgeBase/knowledgeCategories.js";
 import knowledgeEmojisRouter from "./routes/knowledgeBase/knowledgeEmojis.js";
 import publicKnowledgeRouter from "./routes/knowledgeBase/publicKnowledge.js";
+import knowledgeWorkspaceRouter from "./routes/knowledgeBase/knowledgeWorkspace.js";
+import { flushCollabRooms } from "./services/knowledge/knowledgeCollabHub.js";
 import publicSupportFormsRouter from "./routes/publicSupportForms.js";
 import settingsRoutes from "./routes/config/settings.js";
 import generalSettingsRoutes from "./routes/config/generalSettings.js";
@@ -53,28 +56,29 @@ import contractModuleOptionsRoutes from "./routes/config/contractModuleOptions.j
 import planningEventTypesRoutes from "./routes/config/planningEventTypes.js";
 import equipmentFamiliesRoutes from "./routes/config/equipmentFamilies.js";
 import maintenanceRoutes from "./routes/config/maintenance.js";
+import updaterRoutes from "./routes/config/updater.js";
 import setupRoutes from "./routes/config/setup.js";
 import editionRoutes from "./routes/config/edition.js";
 import licenseRoutes from "./routes/config/license.js";
 import { requirePro, requireProAuth } from "./middleware/edition.js";
-import { getEditionPayload } from "./utils/edition.js";
-import { refreshProLicenseState, getLicenseCacheMaxAgeMs } from "./utils/proLicense.js";
+import { getEditionPayload } from "./utils/platform/edition.js";
+import { refreshProLicenseState, getLicenseCacheMaxAgeMs } from "./utils/platform/proLicense.js";
 import verifyJWT from "./middleware/auth.js";
 import {
   restrictPortalAccountsOnUploads,
   restrictPortalAccountsToPortalApi,
 } from "./middleware/portalScope.js";
-import statsRoutes from "./routes/utils/stats.js";
-import techNewsRoutes from "./routes/utils/techNews.js";
-import emailRoutes from "./routes/utils/email.js";
-import testsRoutes from "./routes/utils/tests.js";
-import supportReportRoutes from "./routes/utils/supportReport.js";
-import eventsRoutes from "./routes/utils/events.js";
-import ticketsRoutes from "./routes/utils/tickets.js";
+import statsRoutes from "./routes/reporting/stats.js";
+import techNewsRoutes from "./routes/techNews/techNews.js";
+import emailRoutes from "./routes/mail/email.js";
+import testsRoutes from "./routes/config/connectionTests.js";
+import supportReportRoutes from "./routes/reporting/supportReport.js";
+import eventsRoutes from "./routes/planning/events.js";
+import ticketsRoutes from "./routes/tickets/tickets.js";
 import projectsRoutes from "./routes/projects/projects.js";
-import notificationsRoutes from "./routes/utils/notifications.js";
-import subscriptionsRoutes from "./routes/utils/subscriptions.js";
-import globalSearchRoutes from "./routes/utils/globalSearch.js";
+import notificationsRoutes from "./routes/notifications/notifications.js";
+import subscriptionsRoutes from "./routes/notifications/subscriptions.js";
+import globalSearchRoutes from "./routes/search/globalSearch.js";
 import bitdefenderRouter from "./routes/integrations/bitdefender.js";
 import mailinblackRouter from "./routes/integrations/mailinblack.js";
 import rmmRouter from "./routes/rmm/rmm.js";
@@ -83,8 +87,27 @@ import equipmentMetaRouter from "./routes/equipment/equipmentMeta.js";
 import supervisionAlertRulesRouter from "./routes/supervision/alertRules.js";
 import monitoringAutomationRouter from "./routes/supervision/monitoringAutomation.js";
 import supervisionAlertsRouter from "./routes/supervision/alerts.js";
+import {
+  followupsRouter as supervisionFollowupsRouter,
+  interventionsRouter as supervisionInterventionsRouter,
+} from "./routes/supervision/interventions.js";
 import supervisionParkSnapshotsRouter from "./routes/supervision/parkSnapshots.js";
 import checkmkRouter from "./routes/integrations/checkmk.js";
+import proxmoxRouter from "./routes/integrations/proxmox/index.js";
+import {
+  startProxmoxSyncPoller,
+  stopProxmoxSyncPoller,
+} from "./services/integrations/proxmoxSyncPoller.js";
+import {
+  startIntegrationAlertsPoller,
+  stopIntegrationAlertsPoller,
+} from "./services/supervision/integrationAlertsPoller.js";
+import {
+  startMfaCampaignPoller,
+  stopMfaCampaignPoller,
+} from "./services/integrations/mfaCampaignPoller.js";
+import virtRouter from "./routes/integrations/virt/index.js";
+import { startVirtSyncPoller, stopVirtSyncPoller } from "./services/integrations/virtSyncPoller.js";
 import hycuRouter from "./routes/integrations/hycu.js";
 import ovhRouter from "./routes/integrations/ovh.js";
 import partnerCenterRouter from "./routes/integrations/partnerCenter.js";
@@ -93,7 +116,7 @@ import unifiRouter from "./routes/integrations/unifi/index.js";
 import unifiClientRouter from "./routes/clients/unifi-client.js";
 import whatsappRouter from "./routes/integrations/whatsapp/index.js";
 import inboundRouter from "./routes/integrations/inbound/index.js";
-import mailFilterRouter from "./routes/utils/mailFilter.js";
+import mailFilterRouter from "./routes/mail/mailFilter.js";
 import office365ClientRouter from "./routes/clients/office365-client.js";
 import bitdefenderClientRouter from "./routes/clients/bitdefender-client.js";
 import mailinblackClientRouter from "./routes/clients/mailinblack-client.js";
@@ -104,25 +127,21 @@ import {
   canRunAutoSchemaMigrations,
   isSetupMarkedComplete,
   markSetupComplete,
-} from "./utils/setupState.js";
+} from "./utils/platform/setupState.js";
 import {
   startMailCollectorPoller,
   stopMailCollectorPoller,
-} from "./services/mailCollectorPoller.js";
-import { startKpiReportPoller, stopKpiReportPoller } from "./services/kpiReportPoller.js";
+} from "./services/mail/mailCollectorPoller.js";
+import { startKpiReportPoller, stopKpiReportPoller } from "./services/reporting/kpiReportPoller.js";
 import {
   startMonitoringAlertPoller,
   stopMonitoringAlertPoller,
-} from "./services/monitoringAlertPoller.js";
-import { closeStaleCheckmkSyncRuns } from "./utils/checkmkSyncRuns.js";
+} from "./services/supervision/monitoringAlertPoller.js";
+import { closeStaleCheckmkSyncRuns } from "./utils/integrations/checkmkSyncRuns.js";
 import {
   startNotificationSoonPoller,
   stopNotificationSoonPoller,
-} from "./services/notificationSoonPoller.js";
-import {
-  startIntegrationAlertPoller,
-  stopIntegrationAlertPoller,
-} from "./services/integrationAlertPoller.js";
+} from "./services/notifications/notificationSoonPoller.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 function resolveFrontendBuildDir() {
   const fromEnv = (process.env.FRONTEND_BUILD_DIR || "").trim();
@@ -235,7 +254,28 @@ app.use(
   },
   express.static("uploads/email-assets"),
 );
-app.use("/uploads", verifyJWT, restrictPortalAccountsOnUploads, express.static("uploads"));
+// Only ticket attachments and avatars are linked directly. Everything else in uploads/
+// (client and equipment files, knowledge assets, campaign reports, updater leftovers…)
+// goes through permission-checked API routes and must not be reachable here.
+const DIRECT_UPLOAD_FOLDERS = ["/tickets/", "/avatars/"];
+app.use(
+  "/uploads",
+  verifyJWT,
+  restrictPortalAccountsOnUploads,
+  (req, res, next) => {
+    let requested;
+    try {
+      requested = decodeURIComponent(req.path).replace(/\\/g, "/").toLowerCase();
+    } catch {
+      return res.status(400).end();
+    }
+    // "/tickets/../updates/…" would otherwise escape the allowed folder inside uploads/.
+    if (requested.split("/").includes("..")) return res.status(404).end();
+    if (DIRECT_UPLOAD_FOLDERS.some((folder) => requested.startsWith(folder))) return next();
+    return res.status(404).end();
+  },
+  express.static("uploads"),
+);
 await initDBConnection();
 if (await canRunAutoSchemaMigrations()) {
   try {
@@ -278,6 +318,7 @@ app.use("/api/permissions", permissionsRouter);
 app.use("/api/teams", requireProAuth, teamsRoutes);
 app.use("/api/user-settings", userSettingsRoutes);
 app.use("/api/clients", campaignRoutes);
+app.use("/api/clients", clientPortalBrandingRouter);
 app.use("/api/clients", clientsRoutes);
 app.use("/api/clients-general", clientsRoutes);
 app.use("/api/clients/modules", modulesRouterExport);
@@ -293,6 +334,7 @@ app.use("/api/client-portal-users", clientPortalUsersRouter);
 app.use("/api/public/knowledge", publicKnowledgeRouter);
 app.use("/api/public/support-forms", publicSupportFormsRouter);
 app.use("/api/knowledge-articles", knowledgeArticlesRouter);
+app.use("/api/knowledge", knowledgeWorkspaceRouter);
 app.use("/api/knowledge-folders", knowledgeFoldersRouter);
 app.use("/api/knowledge-categories", knowledgeCategoriesRouter);
 app.use("/api/knowledge-emojis", knowledgeEmojisRouter);
@@ -307,6 +349,7 @@ app.use("/api/contract-module-options", requireProAuth, contractModuleOptionsRou
 app.use("/api/planning-event-types", requireProAuth, planningEventTypesRoutes);
 app.use("/api/equipment-families", equipmentFamiliesRoutes);
 app.use("/api/maintenance", maintenanceRoutes);
+app.use("/api/updater", updaterRoutes);
 app.use("/api/stats", statsRoutes);
 app.use("/api/tech-news", techNewsRoutes);
 app.use("/api/email", requireProAuth, emailRoutes);
@@ -327,9 +370,13 @@ app.use("/api/equipment", equipmentMetaRouter);
 app.use("/api/supervision/alert-rules", supervisionAlertRulesRouter);
 app.use("/api/supervision/monitoring-automation", monitoringAutomationRouter);
 app.use("/api/supervision/alerts", supervisionAlertsRouter);
+app.use("/api/supervision/interventions", supervisionInterventionsRouter);
+app.use("/api/supervision/followups", supervisionFollowupsRouter);
 app.use("/api/supervision/park-snapshots", supervisionParkSnapshotsRouter);
 app.use("/api/checkmk", checkmkRouter);
 app.use("/api/hycu", hycuRouter);
+app.use("/api/proxmox", requireProAuth, proxmoxRouter);
+app.use("/api/virt", requireProAuth, virtRouter);
 app.use("/api/unifi", requireProAuth, unifiRouter);
 app.use("/api/client-unifi", requireProAuth, unifiClientRouter);
 app.use("/api/ovh", ovhRouter);
@@ -344,6 +391,13 @@ app.use("/api/ai", aiRouter);
 app.use("/api/client-office365", verifyJWT, office365ClientRouter);
 app.use("/api/client-bitdefender", bitdefenderClientRouter);
 app.use("/api/client-mailinblack", mailinblackClientRouter);
+// Legacy mounts without /api: apply the same portal-account filter as /api, with the full
+// path (e.g. a client calling GET /users/active must be refused like GET /api/users/active).
+app.use(["/maintenance", "/users", "/profiles", "/teams"], (req, res, next) => {
+  const scoped = Object.create(req);
+  Object.defineProperty(scoped, "path", { value: `${req.baseUrl}${req.path}` });
+  return restrictPortalAccountsToPortalApi(scoped, res, next);
+});
 app.use("/maintenance", maintenanceRoutes);
 app.use("/auth", authRoutes);
 app.use("/users", userRoutes);
@@ -498,11 +552,6 @@ const server = app.listen(PORT, "0.0.0.0", () => {
   } catch (err) {
     console.error("[notification-soon-poller] Failed to start:", err?.message || err);
   }
-  try {
-    startIntegrationAlertPoller();
-  } catch (err) {
-    console.error("[integration-alert-poller] Failed to start:", err?.message || err);
-  }
   // Une synchro Checkmk encore « running » au démarrage a été tuée par l'arrêt du serveur :
   // on la ferme, sinon le centre de supervision l'affiche bloquée (ex. 92 %) pour toujours.
   closeStaleCheckmkSyncRuns({ olderThanMs: 0, reason: "Interrompue (redémarrage du serveur)" })
@@ -512,6 +561,22 @@ const server = app.listen(PORT, "0.0.0.0", () => {
     startMonitoringAlertPoller();
   } catch (err) {
     console.error("[monitoring-alert-poller] Failed to start:", err?.message || err);
+  }
+  try {
+    startProxmoxSyncPoller();
+    startIntegrationAlertsPoller();
+  } catch (err) {
+    console.error("[proxmox-sync] Failed to start:", err?.message || err);
+  }
+  try {
+    startVirtSyncPoller();
+  } catch (err) {
+    console.error("[virt-sync] Failed to start:", err?.message || err);
+  }
+  try {
+    startMfaCampaignPoller();
+  } catch (err) {
+    console.error("[mfa-campaign-poller] Failed to start:", err?.message || err);
   }
   startBackupScheduler();
 });
@@ -538,14 +603,18 @@ async function shutdown(signal) {
     stopMailCollectorPoller,
     stopKpiReportPoller,
     stopNotificationSoonPoller,
-    stopIntegrationAlertPoller,
     stopMonitoringAlertPoller,
+    stopProxmoxSyncPoller,
+    stopIntegrationAlertsPoller,
+    stopVirtSyncPoller,
+    stopMfaCampaignPoller,
     stopBackupScheduler,
   ]) {
     try {
       stop();
     } catch {}
   }
+  await flushCollabRooms().catch(() => {});
   await new Promise((resolve) => {
     server.close(resolve);
     server.closeIdleConnections?.();

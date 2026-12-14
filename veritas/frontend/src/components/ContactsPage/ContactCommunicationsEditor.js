@@ -5,7 +5,7 @@ import {
   enforcePrimaryCommunications,
   setPrimaryCommunication,
   sortCommunicationsByType,
-} from "../../utils/contactCommunications";
+} from "../../utils/clients/contactCommunications";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import {
   getContactCommunicationTypes,
@@ -69,7 +69,12 @@ function CommunicationEntryRow({ entry, typeDef, commCopy, onUpdate, onRemove, o
     </li>
   );
 }
-export default function ContactCommunicationsEditor({ communications = [], onChange }) {
+/** fitContent : hauteur au contenu, hors d'une fenêtre à hauteur fixe (ex. profil du portail). */
+export default function ContactCommunicationsEditor({
+  communications = [],
+  onChange,
+  fitContent = false,
+}) {
   const locale = useAppLocale();
   const copy = useMemo(() => getContactFormModalCopy(locale), [locale]);
   const commCopy = copy.communications;
@@ -125,7 +130,7 @@ export default function ContactCommunicationsEditor({ communications = [], onCha
     ]);
   };
   return (
-    <div className={styles.commSection}>
+    <div className={`${styles.commSection}${fitContent ? ` ${styles.commSectionFit}` : ""}`}>
       <div className={styles.commGroups}>
         {groupedCommunications.length === 0 ? (
           <p className={styles.hint}>{commCopy.emptyHint}</p>

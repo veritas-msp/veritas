@@ -1,7 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import { addPrestataire, updatePrestataire } from "../../api/prestataires";
+import { addPrestataire, updatePrestataire } from "../../api/clients/prestataires";
 import { showError, showSuccess } from "../../utils/toast";
 import {
   buildPrestataireFormFromInitial,

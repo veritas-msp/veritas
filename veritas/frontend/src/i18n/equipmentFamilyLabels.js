@@ -1,5 +1,5 @@
 import { pickLocaleMessages } from "./translate";
-export const SYSTEM_EQUIPMENT_FAMILY_KEYS = new Set([
+const SYSTEM_EQUIPMENT_FAMILY_KEYS = new Set([
   "Ordinateurs",
   "Internet",
   "Switch",
@@ -104,7 +104,7 @@ function resolveFamilyKey(familyOrKey) {
   if (typeof familyOrKey === "string") return familyOrKey.trim();
   return familyOrKey?.key || familyOrKey?.familyKey || "";
 }
-export function canonicalEquipmentTypeKey(type) {
+function canonicalEquipmentTypeKey(type) {
   const raw = resolveFamilyKey(type);
   if (!raw) return raw;
   if (EQUIPMENT_TYPE_ALIASES[raw]) return EQUIPMENT_TYPE_ALIASES[raw];
@@ -117,21 +117,6 @@ export function canonicalEquipmentTypeKey(type) {
   );
   if (aliasHit) return aliasHit[1];
   return raw;
-}
-/** Resolve a UI family key (EN or FR) against backend `equipmentCounts` keys. */
-export function getEquipmentCountValue(equipmentCounts, typeKey) {
-  const counts = equipmentCounts && typeof equipmentCounts === "object" ? equipmentCounts : {};
-  const canonical = canonicalEquipmentTypeKey(typeKey);
-  const candidates = [canonical, typeKey];
-  if (canonical === "Serveurs") candidates.push("Servers", "Server");
-  if (canonical === "Stockage") candidates.push("Storage", "NAS");
-  if (canonical === "Sauvegarde") candidates.push("Backup");
-  for (const key of candidates) {
-    if (key && Object.prototype.hasOwnProperty.call(counts, key)) {
-      return Number(counts[key]) || 0;
-    }
-  }
-  return 0;
 }
 export function getEquipmentFamilyLabel(familyKey, locale, fallback) {
   const key = canonicalEquipmentTypeKey(resolveFamilyKey(familyKey));
@@ -147,37 +132,4 @@ export function getLocalizedEquipmentTypeLabel(type, locale, fallback) {
     return getEquipmentFamilyLabel("Stockage", locale, fallback);
   }
   return getEquipmentFamilyLabel(key, locale, fallback ?? type);
-}
-export function localizeEquipmentFamily(family, locale) {
-  if (!family) return family;
-  const key = resolveFamilyKey(family);
-  return {
-    ...family,
-    label: getEquipmentFamilyLabel(key, locale, family.label),
-  };
-}
-export function localizeEquipmentFamilies(families, locale) {
-  return (Array.isArray(families) ? families : []).map((family) =>
-    localizeEquipmentFamily(family, locale),
-  );
-}
-export function splitFamilyLabelLines(label) {
-  const text = String(label || "").trim();
-  if (!text) return ["", ""];
-  if (text.includes(" / ")) {
-    const slashIndex = text.indexOf(" / ");
-    return [text.slice(0, slashIndex), text.slice(slashIndex + 3)];
-  }
-  const words = text.split(/\s+/).filter(Boolean);
-  if (words.length >= 2) {
-    const mid = Math.ceil(words.length / 2);
-    return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
-  }
-  return [text, ""];
-}
-export function localizeEquipmentCountColumns(columns, locale) {
-  return (Array.isArray(columns) ? columns : []).map((column) => ({
-    ...column,
-    label: getEquipmentFamilyLabel(column.key, locale, column.label),
-  }));
 }

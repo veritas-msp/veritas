@@ -1,12 +1,15 @@
-import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useTheme } from "../../../hooks/useTheme";
 import { Icon as IconifyIcon } from "@iconify/react";
 import { toast } from "react-toastify";
 import styles from "./NDD.module.css";
 import commonStyles from "./ModuleCommon.module.css";
 import API_BASE_URL from "../../../config";
-import { fetchOvhDomainDetails } from "../../../api/clientOvh";
-import { isOvhManagedDomain, normalizeDomainItem } from "../../EnterprisesPage/domainSolutionUtils";
+import { fetchOvhDomainDetails } from "../../../api/integrations/clientOvh";
+import {
+  isOvhManagedDomain,
+  normalizeDomainItem,
+} from "../../EnterprisesPage/solutions/domainSolutionUtils";
 import { GlobeIcon, RefreshIcon } from "../../Misc/Icons/AppIcons";
 const toastOptions = {
   position: "bottom-right",
@@ -75,9 +78,11 @@ const NDD = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => {
     };
     loadNDDFromDb();
     return () => controller.abort();
-  }, [currentClientId]);
-  const domaines =
-    domainesFromDb.length > 0 ? domainesFromDb : config?.client?.equipements?.NDD || [];
+  }, [currentClientId, setConfig]);
+  const domaines = useMemo(
+    () => (domainesFromDb.length > 0 ? domainesFromDb : config?.client?.equipements?.NDD || []),
+    [domainesFromDb, config?.client?.equipements?.NDD],
+  );
   const getDomainInfo = (domain) => {
     const info = [];
     if (domain.expiration) {
@@ -194,6 +199,7 @@ const NDD = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => {
         };
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the domain count is compared; avoid re-notifying on every list identity change
   }, [domaines?.length, isLoading]);
   const expirationGroups = useMemo(() => {
     if (!domaines || domaines.length === 0) {

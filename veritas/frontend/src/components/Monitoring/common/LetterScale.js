@@ -1,4 +1,3 @@
-import React from "react";
 import { letterToColor, letterToBackground } from "../../../utils/gradeUtils";
 const LETTERS = ["F", "E", "D", "C", "B", "A"];
 const LetterScale = ({

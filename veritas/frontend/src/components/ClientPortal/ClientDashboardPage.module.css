@@ -1,0 +1,178 @@
+/* Tableau de bord du portail client (le chrome du portail reste dans ClientDashboard.module.css). */
+
+.healthLink {
+  text-decoration: none;
+}
+
+.healthLink > span {
+  font-size: 0.8rem;
+  padding: 0.3rem 0.75rem;
+}
+
+.attention {
+  border-color: color-mix(in srgb, var(--msp-warn) 45%, var(--msp-border-light));
+}
+
+.linkList,
+.alertList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--msp-border-light);
+  color: var(--msp-text);
+  text-decoration: none;
+}
+
+.linkList li:last-child .linkRow {
+  border-bottom: none;
+}
+
+.linkRow:hover {
+  background: var(--msp-surface-2);
+}
+
+.linkTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.linkMeta {
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  color: var(--msp-warn);
+  font-weight: 600;
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--msp-muted);
+}
+
+.cellSub {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  color: var(--msp-muted);
+}
+
+.alertRow {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--msp-border-light);
+}
+
+.alertRow:last-child {
+  border-bottom: none;
+}
+
+.sevDot {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--msp-muted);
+}
+
+.sev_critical {
+  background: var(--msp-danger);
+}
+
+.sev_warning {
+  background: var(--msp-warn);
+}
+
+.sev_info {
+  background: var(--msp-accent);
+}
+
+.alertMain {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.alertTitle {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--msp-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.referent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.referent a {
+  font-size: 0.82rem;
+  color: var(--msp-accent);
+  text-decoration: none;
+}
+
+.referent a:hover {
+  text-decoration: underline;
+}
+
+/* Message d'accueil propre à l'entreprise (portail personnalisé). */
+.welcomeCard {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--portal-accent, #2b5fab) 22%, transparent);
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--portal-accent, #2b5fab) 10%, var(--msp-surface, #fff)) 0%,
+    var(--msp-surface, #fff) 70%
+  );
+}
+
+.welcomeLogo {
+  flex: none;
+  max-width: 120px;
+  max-height: 56px;
+  object-fit: contain;
+}
+
+.welcomeBody {
+  min-width: 0;
+}
+
+.welcomeTitle {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--msp-text);
+}
+
+.welcomeText {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--msp-muted);
+  white-space: pre-line;
+}
+
+@media (max-width: 640px) {
+  .welcomeCard {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

@@ -1,0 +1,11 @@
+/* Fenêtre « Suivi » : infos et note à gauche, journal à droite. */
+.shell {
+  width: min(1100px, calc(100% - 2rem));
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-top: 1rem;
+}

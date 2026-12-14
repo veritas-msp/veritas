@@ -1,14 +1,15 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 
 import { Icon as IconifyIcon } from "@iconify/react";
 import styles from "./Firewalls.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import SmartTooltip from "../../SmartTooltip";
 import API_BASE_URL from "../../../config";
-import { getCheckMKReportPeriodData } from "../../../api/checkmkReportPeriod";
+import { getCheckMKReportPeriodData } from "../../../api/supervision/checkmkReportPeriod";
 import { toast } from "react-toastify";
 import { scoreToLetter, scoreToColor, letterToScore } from "../../../utils/gradeUtils";
 import LetterScale from "../common/LetterScale";
-import CheckMKMappingModal from "../../AdminPage/MonitoringClientSkeleton/ClientSteps/CheckMKMappingModal";
+import CheckMKMappingModal from "../../AdminPage/supervision/MonitoringClientSkeleton/ClientSteps/CheckMKMappingModal";
 import { useTheme } from "../../../hooks/useTheme";
 import { AlertCircleIcon, LinkIcon, RefreshIcon } from "../../Misc/Icons/AppIcons";
 
@@ -29,7 +30,10 @@ const availableModules = [
 ];
 const Firewalls = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => {
   const { theme } = useTheme();
-  const firewallList = config?.client?.equipements?.Firewalls || [];
+  const firewallList = useMemo(
+    () => config?.client?.equipements?.Firewalls || [],
+    [config?.client?.equipements?.Firewalls],
+  );
   const [checkmkMappings, setCheckmkMappings] = useState({});
   const [checkmkData, setCheckmkData] = useState({});
   const [loadingCheckMK, setLoadingCheckMK] = useState({});
@@ -1121,6 +1125,7 @@ const Firewalls = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) 
     } catch (error) {
       toast.error(`Error during synchronization`, toastOptions);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadCheckMKData is a plain function recreated on every render
   }, [firewallList, checkmkMappings]);
   useEffect(() => {
     syncAllCheckMKRef.current = syncAllCheckMK;
@@ -1232,8 +1237,9 @@ const Firewalls = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) 
     hasRestoredDataRef.current = key;
   }, [data, firewallList]);
   useEffect(() => {
+    const animationTimers = animationTimersRef.current;
     return () => {
-      Object.keys(animationTimersRef.current).forEach((firewallName) => {
+      Object.keys(animationTimers).forEach((firewallName) => {
         clearAnimationTimers(firewallName);
       });
     };
@@ -2294,6 +2300,11 @@ const Firewalls = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) 
                           >
                             {}
                             <div className={styles.viewTabsContainer}>
+                              <UiKitSlidingIndicator
+                                variant="none"
+                                activeClassName={styles.viewTabButtonActive}
+                                className={styles.viewTabIndicator}
+                              />
                               {hasProblems(firewall.nom) && (
                                 <AlertCircleIcon
                                   style={{

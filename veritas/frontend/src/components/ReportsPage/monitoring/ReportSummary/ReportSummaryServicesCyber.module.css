@@ -1,0 +1,154 @@
+.serviceCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 0;
+}
+
+.serviceSubtitle {
+  margin: 0.1rem 0 0;
+  font-size: 0.75rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.metricGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding: 0.35rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--msp-surface-2, #f7f9fc) 92%, var(--msp-surface, #fff));
+  border: 1px solid color-mix(in srgb, var(--msp-border-light, #e8edf5) 80%, transparent);
+}
+
+.metricGrid4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.metricItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+}
+
+.metricLabel {
+  font-size: 0.68rem;
+  color: var(--msp-muted, #5c6b82);
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.metricValue {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.metricHint {
+  font-size: 0.72rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.usageBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding-top: 0.35rem;
+}
+
+.usageTitle {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.domainRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.55rem 0;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--msp-border-light, #e8edf5);
+  background: transparent;
+}
+
+.domainName {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.domainMeta {
+  font-size: 0.8rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.domainExpiry {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #d97706;
+}
+
+.simpleList {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--msp-text, #0f1c2e);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 980px) {
+  .metricGrid4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .metricGrid,
+  .metricGrid4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+:global(html.dark) .serviceSubtitle {
+  color: var(--msp-muted, #8fa8c4);
+  border-top-color: var(--msp-border, #2f4260);
+}
+
+:global(html.dark) .metricGrid {
+  background: color-mix(in srgb, var(--msp-surface-2, #152035) 88%, transparent);
+  border-color: var(--msp-border, #2f4260);
+}
+
+:global(html.dark) .domainRow {
+  border-bottom-color: var(--msp-border, #2f4260);
+  background: transparent;
+}
+
+:global(html.dark) .metricValue,
+:global(html.dark) .usageTitle,
+:global(html.dark) .domainName,
+:global(html.dark) .simpleList {
+  color: var(--msp-text, #e8edf5);
+}
+
+:global(html.dark) .metricLabel,
+:global(html.dark) .metricHint,
+:global(html.dark) .domainMeta {
+  color: var(--msp-muted, #8fa8c4);
+}

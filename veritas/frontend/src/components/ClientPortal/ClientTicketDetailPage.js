@@ -14,23 +14,25 @@ import {
   updatePortalTicketSatisfaction,
   updatePortalTicketComment,
   validatePortalTicketResolution,
-} from "../../api/clientPortalTickets";
+} from "../../api/portal/clientPortalTickets";
 import portalLayout from "./ClientDashboard.module.css";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
-import tdStyles from "../TicketPage/TicketDetailPage.module.css";
+import tdStyles from "../TicketPage/detail/TicketDetailPage.module.css";
 import portalStyles from "./ClientPortalTickets.module.css";
 import { getClientPortalCopy } from "./clientPortalI18n";
-import PortalTicketInfoPanel from "./PortalTicketInfoPanel";
+import PortalTicketInfoPanel, { portalTicketStatusBadge } from "./PortalTicketInfoPanel";
+import { isPortalTicketPendingClientResponse } from "./clientPortalTicketUi";
+import { PortalPage, PortalState } from "./kit/PortalKit";
 import UserAvatar from "../shared/UserAvatar/UserAvatar";
 import {
   computeSatisfactionAverage,
   createEmptySatisfactionRatings,
   isSatisfactionComplete,
   resolveDisplayRatings,
-} from "../../utils/ticketSatisfactionCriteria";
+} from "../../utils/tickets/ticketSatisfactionCriteria";
 import { toRichPreviewHtml } from "../../utils/sanitizeHtml";
-import { isIncomingEmailContent } from "../../utils/incomingEmailContent";
-import IncomingEmailMessage from "../TicketPage/IncomingEmailMessage";
+import { isIncomingEmailContent } from "../../utils/tickets/incomingEmailContent";
+import IncomingEmailMessage from "../TicketPage/detail/IncomingEmailMessage";
 const BACKEND_BASE_URL = String(API_BASE_URL || "").replace(/\/api\/?$/, "");
 function toAbsoluteAttachmentUrl(rawPath) {
   const raw = String(rawPath || "").trim();
@@ -235,6 +237,7 @@ export default function ClientTicketDetailPage() {
   };
   useEffect(() => {
     loadTicket();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadTicket is recreated every render; reload only when ticketId changes
   }, [ticketId]);
   useEffect(() => {
     const el = timelineRef.current;
@@ -444,24 +447,25 @@ export default function ClientTicketDetailPage() {
   };
   if (loading) {
     return (
-      <div className={`${portalLayout.mainScrollFill} ${portalLayout.portalPage}`}>
-        <div className={layout.stateBox}>
-          <Icon icon="mdi:loading" className={layout.spinning} aria-hidden />
-          <span>{td.loading}</span>
-        </div>
-      </div>
+      <PortalPage icon="mdi:lifebuoy" title={td.loading}>
+        <PortalState kind="loading" text={td.loading} />
+      </PortalPage>
     );
   }
   if (!ticket) {
     return (
-      <div className={`${portalLayout.mainScrollFill} ${portalLayout.portalPage}`}>
-        <div className={layout.emptyState}>
-          <p className={layout.emptyStateTitle}>{td.notFound}</p>
-          <Link to="/client/tickets" className={layout.primaryBtn}>
-            {td.backToSupport}
-          </Link>
-        </div>
-      </div>
+      <PortalPage icon="mdi:lifebuoy" title={td.notFound}>
+        <PortalState
+          kind="empty"
+          icon="mdi:ticket-outline"
+          title={td.notFound}
+          action={
+            <Link to="/client/tickets" className={tdStyles.primaryBtn}>
+              {td.backToSupport}
+            </Link>
+          }
+        />
+      </PortalPage>
     );
   }
   const submittedRatings = resolveDisplayRatings(ticket.satisfaction);
@@ -498,6 +502,7 @@ export default function ClientTicketDetailPage() {
             >
               {ticket.title}
             </h1>
+            {portalTicketStatusBadge(ticket, copy)}
           </div>
         </header>
 
@@ -839,6 +844,15 @@ export default function ClientTicketDetailPage() {
               </div>
             ) : canReply ? (
               <div className={tdStyles.replyBox}>
+                {isPortalTicketPendingClientResponse(ticket) ? (
+                  <div className={portalStyles.awaitingBanner} role="status">
+                    <Icon icon="mdi:account-clock-outline" aria-hidden />
+                    <div>
+                      <strong>{td.awaitingTitle}</strong>
+                      <span>{td.awaitingText}</span>
+                    </div>
+                  </div>
+                ) : null}
                 <textarea
                   className={tdStyles.editor}
                   value={reply}

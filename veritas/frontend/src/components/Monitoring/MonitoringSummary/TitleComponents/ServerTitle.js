@@ -1,4 +1,3 @@
-import React from "react";
 import styles from "../MonitoringSummary.module.css";
 import { Icon as IconifyIcon } from "@iconify/react";
 export default function ServerTitle() {

@@ -16,7 +16,7 @@ import {
   projectFolderName,
   sumPlannedHours,
   sumTimeEntriesHours,
-} from "../utils/projectHelpers.js";
+} from "../utils/projects/projectHelpers.js";
 
 const UUID_A = "3f1c2b8e-6a0d-4c1e-9f3a-1b2c3d4e5f60";
 const UUID_B = "8d7e6f5a-4b3c-4d2e-8f1a-0b9c8d7e6f5a";

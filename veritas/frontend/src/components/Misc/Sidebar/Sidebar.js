@@ -1,14 +1,14 @@
-import React, { useState, useEffect, useRef, useCallback, useLayoutEffect, useMemo } from "react";
+import { useState, useEffect, useRef, useCallback, useLayoutEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import styles from "./Sidebar.module.css";
 import { DOCUMENTS_CONFIG } from "../../../utils/constants";
 import SidebarTooltip from "./SidebarTooltip";
 import SidebarAccessNavItem from "./SidebarAccessNavItem";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import { Icon } from "@iconify/react";
 import {
   AudioLinesIcon,
-  BookOpenTextIcon,
   BookTextIcon,
   BriefcaseBusinessIcon,
   BugIcon,
@@ -17,7 +17,7 @@ import {
   CircleHelpIcon,
   CloudUploadIcon,
   EllipsisIcon,
-  FileChartColumnIcon,
+  FileTextIcon,
   HeartHandshakeIcon,
   HomeIcon,
   LaptopMinimalCheckIcon,
@@ -57,15 +57,16 @@ import GlobalSearchPalette, {
 } from "../GlobalSearch/GlobalSearchPalette";
 import { usePermissions } from "../../../contexts/PermissionsContext";
 import { useAuthContext } from "../../../contexts/AuthContext";
-import { switchActiveProfile } from "../../../api/users";
+import { switchActiveProfile } from "../../../api/platform/users";
 import { toast } from "react-toastify";
-import { canAccessAdminPanel } from "../../../utils/adminPanelPermissions";
+import { canAccessAdminPanel } from "../../../utils/auth/adminPanelPermissions";
 import {
   applySidebarRailCollapsedPreference,
   readStoredSidebarRailCollapsed,
   SIDEBAR_RAIL_COLLAPSED_EVENT,
 } from "../../../utils/sidebarLayoutPreferences";
 import { buildAgentPath } from "../../../navigation/agentRoutes";
+import { useUpdateAvailable } from "../../../hooks/useUpdateAvailable";
 function normalizeProfileLabel(profile) {
   if (profile == null) return "";
   return String(profile).replace(/\s+$/, "").trim();
@@ -90,6 +91,64 @@ function AccountMenuButton({ icon: IconComponent, children, ...props }) {
       {children}
     </button>
   );
+}
+/** Small section heading, shown only when the sidebar is expanded (labels visible). */
+function SectionTitle({ show, children }) {
+  if (!show) return null;
+  return (
+    <div className={styles.sectionTitle} aria-hidden>
+      {children}
+    </div>
+  );
+}
+/** Libellé de la page courante pour la barre d'app compacte (tablette, téléphone). */
+const COMPACT_TITLE_NAV_KEY = {
+  Contrat: "enterprises",
+  ContratDetail: "enterprises",
+  Contact: "contact",
+  ContactDetail: "contact",
+  Prestataire: "prestataire",
+  PrestataireDetail: "prestataire",
+  Ticket: "support",
+  TicketCreate: "support",
+  TicketDetail: "support",
+  TicketSales: "sales",
+  TicketSalesCreate: "sales",
+  TicketSalesDetail: "sales",
+  Planning: "planning",
+  Dashboard: "dashboard",
+  Hardware: "supervision",
+  Equipment: "supervision",
+  EquipmentDetail: "supervision",
+  JobDetail: "supervision",
+  ComputerFleetStats: "supervision",
+  Campaigns: "campaigns",
+  CampaignDetail: "campaigns",
+  EquipmentInventory: "inventory",
+  Cybersecurite: "cyber",
+  AntivirusDetail: "cyber",
+  AntispamDetail: "cyber",
+  InstanceDetail: "cyber",
+  Service: "cloud",
+  TenantDetail: "cloud",
+  Report: "reports",
+  Rapport: "reports",
+  Mon: "reports",
+  MonitoringDetail: "reports",
+  DocumentsHub: "documents",
+  KnowledgeBase: "knowledgeBase",
+  KnowledgeBaseArticle: "knowledgeBase",
+  KnowledgeBaseEditor: "knowledgeBase",
+};
+function getCompactPageTitle(current, copy) {
+  const navKey = COMPACT_TITLE_NAV_KEY[current];
+  if (navKey && copy.nav?.[navKey]) return copy.nav[navKey];
+  if (current === "Admin") return copy.account?.admin || "Administration";
+  if (current === "User") return copy.account?.myAccount || "Mon compte";
+  if (current === "Update") return copy.account?.update || "Mise à jour";
+  if (current === "PatchNotes") return copy.account?.patchNotes || "Patch notes";
+  if (current === "ReportBug") return copy.account?.support || "Support";
+  return copy.home || "Veritas";
 }
 function SectionDivider({ show, isCollapsed }) {
   if (!show) return null;
@@ -119,6 +178,8 @@ export default function Sidebar({
   const { canAny, isAdmin, refresh: refreshPermissions } = usePermissions();
   const { refreshSession, patchUser } = useAuthContext() || {};
   const showAdminMenu = canAccessAdminPanel(canAny, isAdmin);
+  const showUpdateMenu = isAdmin || canAny(["admin_panel.maintenance"]);
+  const updateAvailable = useUpdateAvailable(showUpdateMenu);
   const [showMenu, setShowMenu] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [userMenuFixedStyle, setUserMenuFixedStyle] = useState(null);
@@ -136,6 +197,7 @@ export default function Sidebar({
   const helpIconRef = useRef(null);
   const userIconRef = useRef(null);
   const dotsIconRef = useRef(null);
+  const patchNotesIconRef = useRef(null);
   const closeUserMenu = useCallback(() => {
     setUserMenuOpen(false);
     setProfilesMenuOpen(false);
@@ -277,9 +339,12 @@ export default function Sidebar({
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [moreMenuOpen, closeMoreMenu]);
-  const showIconTooltip = isCollapsed || isMobile || isHorizontalDesktop;
+  // Tiroir compact : libellés visibles, pas d'infobulle au survol (écran tactile).
+  const showIconTooltip = !isMobile && (isCollapsed || isHorizontalDesktop);
+  const compactPageTitle = useMemo(() => getCompactPageTitle(current, copy), [current, copy]);
   /* Libellés toujours montés en vertical : révélés par clip pendant l’animation de largeur */
   const showSidebarLabels = !isHorizontalDesktop;
+  const showSectionTitles = !isCollapsed && !isHorizontalDesktop;
   const profileLabel = normalizeProfileLabel(profile);
   const switchableProfiles = useMemo(() => {
     const list = Array.isArray(assignedProfiles)
@@ -531,16 +596,40 @@ export default function Sidebar({
   return (
     <>
       {}
-      {isMobile && !showMenu && (
-        <button
-          type="button"
-          className={styles.burgerButton}
-          onClick={() => setShowMenu(true)}
-          aria-expanded={false}
-          aria-label={copy.chrome?.openMenu || "Ouvrir le menu"}
-        >
-          ☰
-        </button>
+      {isMobile && (
+        <header className={styles.compactTopBar} data-compact-topbar="1">
+          <button
+            type="button"
+            className={styles.compactTopBarBtn}
+            onClick={() => setShowMenu(true)}
+            aria-expanded={showMenu}
+            aria-label={copy.chrome?.openMenu || "Ouvrir le menu"}
+          >
+            <Icon icon="mdi:menu" width={24} height={24} aria-hidden />
+          </button>
+          <a
+            href={buildAgentPath("Home") || "/"}
+            className={styles.compactTopBarBrand}
+            onClick={(e) => {
+              if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey) return;
+              e.preventDefault();
+              onSelect("Home");
+            }}
+          >
+            <span className={styles.brandMark} aria-hidden>
+              V
+            </span>
+            <span className={styles.compactTopBarTitle}>{compactPageTitle}</span>
+          </a>
+          <button
+            type="button"
+            className={styles.compactTopBarBtn}
+            onClick={openSearch}
+            aria-label={copy.search?.aria || "Recherche globale"}
+          >
+            <Icon icon="mdi:magnify" width={24} height={24} aria-hidden />
+          </button>
+        </header>
       )}
 
       {}
@@ -625,6 +714,16 @@ export default function Sidebar({
                     {showSidebarLabels ? <span className={styles.logoText}>Veritas</span> : null}
                   </a>
                 )}
+                {isMobile ? (
+                  <button
+                    type="button"
+                    className={styles.drawerCloseBtn}
+                    onClick={() => setShowMenu(false)}
+                    aria-label={copy.chrome?.closeMenu || "Fermer le menu"}
+                  >
+                    <Icon icon="mdi:close" width={22} height={22} aria-hidden />
+                  </button>
+                ) : null}
               </div>
             </div>
 
@@ -633,7 +732,12 @@ export default function Sidebar({
             </div>
 
             <div className={styles.sidebarNavScroll}>
-              {}
+              {/* Pastille de l'entrée active : glisse d'une page à l'autre, toutes sections. */}
+              <UiKitSlidingIndicator
+                activeClassName={styles.active}
+                variant="none"
+                className={styles.navIndicator}
+              />
               <AnimatePresence initial={false}>
                 {showCrmSection && (
                   <motion.div
@@ -659,6 +763,7 @@ export default function Sidebar({
                       overflow: "hidden",
                     }}
                   >
+                    <SectionTitle show={showSectionTitles}>{copy.sections.crm}</SectionTitle>
                     <div className={styles.navList} role="list">
                       <LayoutGroup id="sidebar-crm">
                         <AnimatePresence initial={false} mode="popLayout">
@@ -718,6 +823,7 @@ export default function Sidebar({
               </AnimatePresence>
               <SectionDivider
                 show={
+                  !showSectionTitles &&
                   showCrmSection &&
                   (showExploitationSection || showManagedSection || showPilotageSection)
                 }
@@ -749,6 +855,9 @@ export default function Sidebar({
                       overflow: "hidden",
                     }}
                   >
+                    <SectionTitle show={showSectionTitles}>
+                      {copy.sections.exploitation}
+                    </SectionTitle>
                     <div className={styles.navList} role="list">
                       <LayoutGroup id="sidebar-exploitation">
                         <AnimatePresence initial={false} mode="popLayout">
@@ -823,7 +932,11 @@ export default function Sidebar({
                 )}
               </AnimatePresence>
               <SectionDivider
-                show={showExploitationSection && (showManagedSection || showPilotageSection)}
+                show={
+                  !showSectionTitles &&
+                  showExploitationSection &&
+                  (showManagedSection || showPilotageSection)
+                }
                 isCollapsed={isCollapsed}
               />
 
@@ -853,6 +966,7 @@ export default function Sidebar({
                       overflow: "hidden",
                     }}
                   >
+                    <SectionTitle show={showSectionTitles}>{copy.sections.managed}</SectionTitle>
                     <div className={styles.navList} role="list">
                       <LayoutGroup id="sidebar-managed">
                         <AnimatePresence initial={false} mode="popLayout">
@@ -874,26 +988,6 @@ export default function Sidebar({
                                 />
                               }
                               label={showSidebarLabels ? copy.nav.supervision : null}
-                            />
-                          )}
-                          {!!access["Campaigns"] && (
-                            <SidebarAccessNavItem
-                              key="Campaigns"
-                              itemKey="Campaigns"
-                              href={buildAgentPath("Campaigns")}
-                              showTooltip={showIconTooltip}
-                              tooltip={copy.nav.campaigns}
-                              className={`${styles.navItem} ${current === "Campaigns" || current === "CampaignDetail" ? styles.active : ""}`}
-                              onClick={() => {
-                                onSelect("Campaigns");
-                                if (isMobile) setShowMenu(false);
-                              }}
-                              icon={
-                                <AudioLinesIcon
-                                  className={`${styles.itemIcon} ${styles.itemIconCyber}`}
-                                />
-                              }
-                              label={showSidebarLabels ? copy.nav.campaigns : null}
                             />
                           )}
                           {!!access["EquipmentInventory"] && (
@@ -956,6 +1050,26 @@ export default function Sidebar({
                               label={showSidebarLabels ? copy.nav.cloud : null}
                             />
                           )}
+                          {!!access["Campaigns"] && (
+                            <SidebarAccessNavItem
+                              key="Campaigns"
+                              itemKey="Campaigns"
+                              href={buildAgentPath("Campaigns")}
+                              showTooltip={showIconTooltip}
+                              tooltip={copy.nav.campaigns}
+                              className={`${styles.navItem} ${current === "Campaigns" || current === "CampaignDetail" ? styles.active : ""}`}
+                              onClick={() => {
+                                onSelect("Campaigns");
+                                if (isMobile) setShowMenu(false);
+                              }}
+                              icon={
+                                <AudioLinesIcon
+                                  className={`${styles.itemIcon} ${styles.itemIconCyber}`}
+                                />
+                              }
+                              label={showSidebarLabels ? copy.nav.campaigns : null}
+                            />
+                          )}
                         </AnimatePresence>
                       </LayoutGroup>
                     </div>
@@ -963,7 +1077,7 @@ export default function Sidebar({
                 )}
               </AnimatePresence>
               <SectionDivider
-                show={showManagedSection && showPilotageSection}
+                show={!showSectionTitles && showManagedSection && showPilotageSection}
                 isCollapsed={isCollapsed}
               />
 
@@ -993,6 +1107,7 @@ export default function Sidebar({
                       overflow: "hidden",
                     }}
                   >
+                    <SectionTitle show={showSectionTitles}>{copy.sections.pilotage}</SectionTitle>
                     <div className={styles.navList} role="list">
                       <LayoutGroup id="sidebar-pilotage-access">
                         <AnimatePresence initial={false} mode="popLayout">
@@ -1012,6 +1127,22 @@ export default function Sidebar({
                               label={showSidebarLabels ? copy.nav.dashboard : null}
                             />
                           )}
+                          {!!access["Mon"] && !isCommunity && (
+                            <SidebarAccessNavItem
+                              key="Report"
+                              itemKey="Report"
+                              href={buildAgentPath("Report")}
+                              showTooltip={showIconTooltip}
+                              tooltip={copy.nav.reports}
+                              className={`${styles.navItem} ${current === "Report" ? styles.active : ""}`}
+                              onClick={() => {
+                                onSelect("Report");
+                                if (isMobile) setShowMenu(false);
+                              }}
+                              icon={<FileTextIcon className={styles.itemIcon} />}
+                              label={showSidebarLabels ? copy.nav.reports : null}
+                            />
+                          )}
                           {!!access["KnowledgeBase"] && (
                             <SidebarAccessNavItem
                               key="KnowledgeBase"
@@ -1024,7 +1155,7 @@ export default function Sidebar({
                                 onSelect("KnowledgeBase");
                                 if (isMobile) setShowMenu(false);
                               }}
-                              icon={<BookOpenTextIcon className={styles.itemIcon} />}
+                              icon={<BookTextIcon className={styles.itemIcon} />}
                               label={showSidebarLabels ? copy.nav.knowledgeBase : null}
                             />
                           )}
@@ -1075,23 +1206,6 @@ export default function Sidebar({
                               />
                             );
                           })}
-
-                          {!!access["Mon"] && !isCommunity && (
-                            <SidebarAccessNavItem
-                              key="Report"
-                              itemKey="Report"
-                              href={buildAgentPath("Report")}
-                              showTooltip={showIconTooltip}
-                              tooltip={copy.nav.reports}
-                              className={`${styles.navItem} ${current === "Report" ? styles.active : ""}`}
-                              onClick={() => {
-                                onSelect("Report");
-                                if (isMobile) setShowMenu(false);
-                              }}
-                              icon={<FileChartColumnIcon className={styles.itemIcon} />}
-                              label={showSidebarLabels ? copy.nav.reports : null}
-                            />
-                          )}
                         </AnimatePresence>
                       </LayoutGroup>
                     </div>
@@ -1281,6 +1395,45 @@ export default function Sidebar({
                     rootClassName={styles.notificationBellRoot}
                   />
 
+                  {showIconTooltip ? (
+                    <SidebarTooltip
+                      as="span"
+                      content={copy.account.patchNotes}
+                      className={styles.moreMenuTooltipHost}
+                    >
+                      <button
+                        type="button"
+                        className={`${styles.squareBtn} ${current === "PatchNotes" ? styles.squareBtnActive : ""}`}
+                        onClick={() => onSelect("PatchNotes")}
+                        aria-label={copy.account.patchNotes}
+                        onMouseEnter={() => patchNotesIconRef.current?.startAnimation?.()}
+                        onMouseLeave={() => patchNotesIconRef.current?.stopAnimation?.()}
+                      >
+                        <BookTextIcon
+                          ref={patchNotesIconRef}
+                          className={styles.squareBtnIcon}
+                          size={18}
+                        />
+                      </button>
+                    </SidebarTooltip>
+                  ) : (
+                    <button
+                      type="button"
+                      className={`${styles.squareBtn} ${current === "PatchNotes" ? styles.squareBtnActive : ""}`}
+                      onClick={() => onSelect("PatchNotes")}
+                      aria-label={copy.account.patchNotes}
+                      title={copy.account.patchNotes}
+                      onMouseEnter={() => patchNotesIconRef.current?.startAnimation?.()}
+                      onMouseLeave={() => patchNotesIconRef.current?.stopAnimation?.()}
+                    >
+                      <BookTextIcon
+                        ref={patchNotesIconRef}
+                        className={styles.squareBtnIcon}
+                        size={18}
+                      />
+                    </button>
+                  )}
+
                   <div
                     className={styles.userSection}
                     ref={userMenuRef}
@@ -1298,33 +1451,47 @@ export default function Sidebar({
                         >
                           <button
                             type="button"
-                            className={`${styles.userAvatarButton} ${userMenuOpen ? styles.userAvatarButtonOpen : ""} ${["MyDocs", "ReportBug", "Admin", "User", "PatchNotes"].includes(current) ? styles.userAvatarButtonActive : ""}`}
+                            className={`${styles.userAvatarButton} ${userMenuOpen ? styles.userAvatarButtonOpen : ""} ${["MyDocs", "ReportBug", "Admin", "User", "Update"].includes(current) ? styles.userAvatarButtonActive : ""}`}
                             onClick={toggleUserMenu}
                             onMouseEnter={() => userIconRef.current?.startAnimation?.()}
                             onMouseLeave={() => userIconRef.current?.stopAnimation?.()}
                             aria-expanded={userMenuOpen}
                             aria-haspopup="menu"
-                            aria-label={copy.account.menuAria}
+                            aria-label={
+                              updateAvailable
+                                ? `${copy.account.menuAria} · ${copy.account.updateAvailable}`
+                                : copy.account.menuAria
+                            }
                           >
                             <UserIcon
                               ref={userIconRef}
                               className={styles.userAvatarIcon}
                               size={20}
                             />
+                            {updateAvailable ? (
+                              <span className={styles.updateDot} aria-hidden />
+                            ) : null}
                           </button>
                         </SidebarTooltip>
                       ) : (
                         <button
                           type="button"
-                          className={`${styles.userAvatarButton} ${userMenuOpen ? styles.userAvatarButtonOpen : ""} ${["MyDocs", "ReportBug", "Admin", "User", "PatchNotes"].includes(current) ? styles.userAvatarButtonActive : ""}`}
+                          className={`${styles.userAvatarButton} ${userMenuOpen ? styles.userAvatarButtonOpen : ""} ${["MyDocs", "ReportBug", "Admin", "User", "Update"].includes(current) ? styles.userAvatarButtonActive : ""}`}
                           onClick={toggleUserMenu}
                           onMouseEnter={() => userIconRef.current?.startAnimation?.()}
                           onMouseLeave={() => userIconRef.current?.stopAnimation?.()}
                           aria-expanded={userMenuOpen}
                           aria-haspopup="menu"
-                          aria-label={copy.account.menuAria}
+                          aria-label={
+                            updateAvailable
+                              ? `${copy.account.menuAria} · ${copy.account.updateAvailable}`
+                              : copy.account.menuAria
+                          }
                         >
                           <UserIcon ref={userIconRef} className={styles.userAvatarIcon} size={20} />
+                          {updateAvailable ? (
+                            <span className={styles.updateDot} aria-hidden />
+                          ) : null}
                         </button>
                       )}
                       {isMobile ? (
@@ -1449,13 +1616,6 @@ export default function Sidebar({
 
                           <div className={styles.userMenuDivider} role="separator" />
 
-                          <AccountMenuButton
-                            icon={BookTextIcon}
-                            className={`${styles.userMenuItem} ${current === "PatchNotes" ? styles.userMenuItemActive : ""}`}
-                            onClick={() => runUserMenuAction(() => onSelect("PatchNotes"))}
-                          >
-                            {copy.account.patchNotes}
-                          </AccountMenuButton>
                           <AccountMenuButton
                             icon={BugIcon}
                             className={`${styles.userMenuItem} ${current === "ReportBug" ? styles.userMenuItemActive : ""}`}

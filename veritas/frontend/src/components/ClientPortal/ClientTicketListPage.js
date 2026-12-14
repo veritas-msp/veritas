@@ -1,18 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useOutletContext } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { Icon } from "@iconify/react";
-import { UiKitCrmListToolbar, UiKitEmptyState, UiKitScrollFadeShell } from "../UiKit";
+import { UiKitButton } from "../UiKit";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { fetchPortalTickets } from "../../api/clientPortalTickets";
-import { showError } from "../../utils/toast";
-import portalLayout from "./ClientDashboard.module.css";
-import layout from "../EnterprisesPage/EnterprisesPage.module.css";
-import ticketStyles from "../TicketPage/TicketPage.module.css";
-import portalTable from "./ClientPortalTable.module.css";
-import portalStyles from "./ClientPortalTickets.module.css";
-import pageStyles from "./ClientPortalPages.module.css";
-import MspPageHero from "../Misc/MspPageHero/MspPageHero";
-import SortIcon from "../Misc/SortableHeader/SortIcon";
+import { fetchPortalTickets } from "../../api/portal/clientPortalTickets";
 import { getClientPortalCopy } from "./clientPortalI18n";
 import {
   getPortalPriorityVisual,
@@ -24,40 +15,35 @@ import {
   sortPortalTickets,
 } from "./clientPortalTicketUi";
 import { filterPortalTicketsBySite, getPortalEquipmentSiteById } from "./portalSiteFilter";
-import { cycleSortState } from "../Misc/SortableHeader/cycleSortState";
-function computePortalStatusCounts(tickets, openStatuses) {
-  const rows = Array.isArray(tickets) ? tickets : [];
-  return {
-    action_required: rows.filter(isPortalTicketActionRequired).length,
-    open: rows.filter(
-      (ticket) => openStatuses.has(ticket.status) && !isPortalTicketPendingClientResponse(ticket),
-    ).length,
-    all: rows.length,
-    resolved: rows.filter(
-      (ticket) => ticket.status === "resolved" && !isPortalTicketPendingValidation(ticket),
-    ).length,
-    closed: rows.filter((ticket) => ticket.status === "closed").length,
-  };
-}
-function filterTicketsByStatus(tickets, filterKey, openStatuses) {
-  const rows = Array.isArray(tickets) ? tickets : [];
-  switch (filterKey) {
+import { portalTicketTone } from "./ClientDashboard";
+import {
+  PortalBadge,
+  PortalPage,
+  PortalSection,
+  PortalState,
+  PortalStats,
+  PortalTable,
+  PortalToolbar,
+  portalKitStyles as kit,
+} from "./kit/PortalKit";
+
+const KPI_TONE = { orange: "warn", blue: "accent", green: "success", violet: "neutral" };
+
+function matchesStatus(ticket, key, openStatuses) {
+  switch (key) {
     case "action_required":
-      return rows.filter(isPortalTicketActionRequired);
+      return isPortalTicketActionRequired(ticket);
     case "open":
-      return rows.filter(
-        (ticket) => openStatuses.has(ticket.status) && !isPortalTicketPendingClientResponse(ticket),
-      );
+      return openStatuses.has(ticket.status) && !isPortalTicketPendingClientResponse(ticket);
     case "resolved":
-      return rows.filter(
-        (ticket) => ticket.status === "resolved" && !isPortalTicketPendingValidation(ticket),
-      );
+      return ticket.status === "resolved" && !isPortalTicketPendingValidation(ticket);
     case "closed":
-      return rows.filter((ticket) => ticket.status === "closed");
+      return ticket.status === "closed";
     default:
-      return rows;
+      return true;
   }
 }
+
 export default function ClientTicketListPage() {
   const navigate = useNavigate();
   const { activeClientId, siteFilter, dashboard } = useOutletContext() || {};
@@ -67,355 +53,164 @@ export default function ClientTicketListPage() {
   const statusFilters = useMemo(() => getPortalStatusFilters(copy), [copy]);
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("open");
-  const [autoFilterApplied, setAutoFilterApplied] = useState(false);
-  const [sortBy, setSortBy] = useState("updated_at");
-  const [sortDirection, setSortDirection] = useState("desc");
+  const [filter, setFilter] = useState(null);
+
   useEffect(() => {
+    let cancelled = false;
     setLoading(true);
-    fetchPortalTickets({
-      limit: 200,
-    })
-      .then((rows) => setTickets(Array.isArray(rows) ? rows : []))
-      .catch((err) => {
-        setTickets([]);
-        showError(err.message || t.loadError);
+    setError(null);
+    fetchPortalTickets({ limit: 200 })
+      .then((rows) => {
+        if (!cancelled) setTickets(Array.isArray(rows) ? rows : []);
       })
-      .finally(() => setLoading(false));
+      .catch((err) => {
+        if (cancelled) return;
+        setTickets([]);
+        setError(err?.message || t.loadError);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [t.loadError, activeClientId]);
+
   const equipmentSiteById = useMemo(() => getPortalEquipmentSiteById(dashboard), [dashboard]);
   const ticketsForSite = useMemo(
     () => filterPortalTicketsBySite(tickets, siteFilter, equipmentSiteById),
     [tickets, siteFilter, equipmentSiteById],
   );
-  const statusCounts = useMemo(
-    () => computePortalStatusCounts(ticketsForSite, copy.PORTAL_OPEN_STATUSES),
-    [ticketsForSite, copy.PORTAL_OPEN_STATUSES],
-  );
-  useEffect(() => {
-    if (autoFilterApplied || loading) return;
-    if (statusCounts.action_required > 0) {
-      setFilter("action_required");
+  const counts = useMemo(() => {
+    const out = {};
+    for (const item of statusFilters) {
+      out[item.key] = ticketsForSite.filter((ticket) =>
+        matchesStatus(ticket, item.key, copy.PORTAL_OPEN_STATUSES),
+      ).length;
     }
-    setAutoFilterApplied(true);
-  }, [autoFilterApplied, loading, statusCounts.action_required]);
-  const filteredByStatus = useMemo(
-    () => filterTicketsByStatus(ticketsForSite, filter, copy.PORTAL_OPEN_STATUSES),
-    [ticketsForSite, filter, copy.PORTAL_OPEN_STATUSES],
-  );
-  const filteredTickets = useMemo(() => {
+    return out;
+  }, [ticketsForSite, statusFilters, copy.PORTAL_OPEN_STATUSES]);
+
+  // Par défaut : ce qui attend le client s'il y en a, sinon les tickets ouverts.
+  const activeFilter = filter ?? (counts.action_required > 0 ? "action_required" : "open");
+
+  const visible = useMemo(() => {
     const query = search.trim().toLowerCase();
-    if (!query) return filteredByStatus;
-    return filteredByStatus.filter((ticket) => {
+    return ticketsForSite.filter((ticket) => {
+      if (!matchesStatus(ticket, activeFilter, copy.PORTAL_OPEN_STATUSES)) return false;
+      if (!query) return true;
       const label =
-        `#${ticket.ticket_number || ticket.id} ${ticket.title || ""} ${ticket.requester_name || ""}`.toLowerCase();
+        `#${ticket.ticket_number || ""} ${ticket.title || ""} ${ticket.requester_name || ""}`.toLowerCase();
       return label.includes(query);
     });
-  }, [filteredByStatus, search]);
-  const sortedTickets = useMemo(
-    () => sortPortalTickets(filteredTickets, sortBy, sortDirection, copy),
-    [filteredTickets, sortBy, sortDirection, copy],
-  );
-  const handleSort = (column) => {
-    const next = cycleSortState({
-      column,
-      sortBy,
-      sortDirection,
-      defaultSortBy: "updated_at",
-      defaultSortDirection: "desc",
-      firstDirection: "asc",
-    });
-    setSortBy(next.sortBy);
-    setSortDirection(next.sortDirection);
-  };
-  const getColumnAriaSort = (column) => {
-    if (sortBy !== column) return "none";
-    return sortDirection === "asc" ? "ascending" : "descending";
-  };
-  const totalCount = sortedTickets.length;
+  }, [ticketsForSite, activeFilter, search, copy.PORTAL_OPEN_STATUSES]);
+
   const isSupervisor = dashboard?.portalRole === "supervisor";
+  const columns = [
+    { key: "ticket_number", label: t.tableId, className: kit.cellNum },
+    { key: "title", label: t.tableSubject },
+    isSupervisor ? { key: "requester_name", label: t.tableRequester } : null,
+    { key: "status", label: t.tableStatus },
+    { key: "priority", label: t.tablePriority },
+    { key: "updated_at", label: t.tableUpdated },
+  ].filter(Boolean);
+
+  const newTicket = (
+    <UiKitButton variant="primary" icon="mdi:plus" onClick={() => navigate("/client/tickets/new")}>
+      {t.newTicket}
+    </UiKitButton>
+  );
+
   return (
-    <div className={`${portalLayout.mainScrollFill} ${portalLayout.portalPage}`}>
-      <div className={`${portalLayout.portalShell} ${ticketStyles.ticketShell}`}>
-        <MspPageHero
-          className={pageStyles.portalPageHero}
-          eyebrow={t.eyebrow}
-          title={isSupervisor ? t.pageTitleSupervisor : t.pageTitle}
-          subtitle={loading ? t.loading : copy.formatTicketCount(totalCount)}
-          icon="mdi:lifebuoy"
-        />
-
-        {!loading ? (
-          <div className={ticketStyles.kpiRow4}>
-            {statusFilters.map((item) => {
-              const count = statusCounts[item.key] || 0;
-              const active = filter === item.key;
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  className={`${layout.kpiCard} ${active ? layout.kpiCardActive : ""} ${count === 0 ? layout.kpiCardDisabled : ""}`.trim()}
-                  onClick={() => setFilter(item.key)}
-                  disabled={count === 0}
-                  aria-pressed={active}
-                >
-                  <div
-                    className={`${layout.kpiIconWrap} ${layout[`kpiIcon_${item.kpiTone}`] || layout.kpiIcon_blue}`}
-                  >
-                    <Icon icon={item.icon} aria-hidden />
-                  </div>
-                  <div className={layout.kpiBody}>
-                    <span className={layout.kpiValue}>{count}</span>
-                    <span className={layout.kpiLabel}>{item.label}</span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        ) : null}
-
-        <div className={ticketStyles.mainColumn}>
-          <UiKitCrmListToolbar
-            className={ticketStyles.toolbarGrow}
-            searchValue={search}
-            onSearchChange={setSearch}
-            onSearchClear={() => setSearch("")}
-            searchPlaceholder={t.searchPlaceholder}
-            searchAriaLabel={t.searchAria}
-            clearSearchLabel={t.clearSearchAria}
-            searchPending={loading}
-            extraActions={
-              <span className={layout.toolbarMeta}>{copy.formatTicketCount(totalCount)}</span>
-            }
-            createAction={{
-              label: t.newTicket,
-              ariaLabel: t.newTicketAria,
-              onClick: () => navigate("/client/tickets/new"),
-            }}
+    <PortalPage
+      icon="mdi:lifebuoy"
+      title={isSupervisor ? t.pageTitleSupervisor : t.pageTitle}
+      subtitle={loading ? t.loading : copy.formatTicketCount(ticketsForSite.length)}
+      actions={newTicket}
+    >
+      {error ? (
+        <PortalState kind="error" title={t.loadError} text={error} />
+      ) : (
+        <>
+          <PortalStats
+            items={statusFilters.map((item) => ({
+              key: item.key,
+              icon: item.icon,
+              value: loading ? "–" : counts[item.key] || 0,
+              label: item.label,
+              tone: counts[item.key] ? KPI_TONE[item.kpiTone] || "accent" : "neutral",
+              onClick: () => setFilter(item.key),
+              active: activeFilter === item.key,
+            }))}
           />
-
-          {loading ? (
-            <div className={layout.stateBox}>
-              <Icon icon="mdi:loading" className={layout.spinning} aria-hidden />
-              <span>{t.loading}</span>
-            </div>
-          ) : totalCount === 0 ? (
-            <div className={layout.emptyStateInCard}>
-              <UiKitEmptyState
-                bare
-                icon="mingcute:ticket-fill"
+          <PortalSection flush>
+            <PortalToolbar search={search} onSearch={setSearch} placeholder={t.searchPlaceholder}>
+              <span className={kit.toolbarMeta}>{copy.formatTicketCount(visible.length)}</span>
+            </PortalToolbar>
+            {loading ? (
+              <PortalState kind="loading" text={t.loading} />
+            ) : !visible.length ? (
+              <PortalState
+                kind="empty"
+                icon="mdi:ticket-outline"
                 title={t.emptyTitle}
                 text={t.emptyHint}
               />
-              <Link to="/client/tickets/new" className={layout.primaryBtn}>
-                <Icon icon="mdi:plus" aria-hidden />
-                {t.newTicket}
-              </Link>
-            </div>
-          ) : (
-            <div className={portalTable.tablePanel}>
-              <UiKitScrollFadeShell
-                className={portalTable.tableScroll}
-                deps={[sortedTickets.length, filter, search, sortBy, sortDirection]}
-              >
-                <table className={portalTable.table}>
-                  <thead>
-                    <tr>
-                      <th
-                        scope="col"
-                        aria-sort={getColumnAriaSort("ticket_number")}
-                        onClick={() => handleSort("ticket_number")}
-                      >
-                        <span className={ticketStyles.thSortInner}>
-                          {t.tableId}
-                          <SortIcon active={sortBy === "ticket_number"} direction={sortDirection} />
-                        </span>
-                      </th>
-                      <th
-                        scope="col"
-                        aria-sort={getColumnAriaSort("title")}
-                        onClick={() => handleSort("title")}
-                      >
-                        <span className={ticketStyles.thSortInner}>
-                          {t.tableSubject}
-                          <SortIcon active={sortBy === "title"} direction={sortDirection} />
-                        </span>
-                      </th>
-                      {isSupervisor ? (
-                        <th
-                          scope="col"
-                          aria-sort={getColumnAriaSort("requester_name")}
-                          onClick={() => handleSort("requester_name")}
-                        >
-                          <span className={ticketStyles.thSortInner}>
-                            {t.tableRequester}
-                            <SortIcon
-                              active={sortBy === "requester_name"}
-                              direction={sortDirection}
-                            />
-                          </span>
-                        </th>
-                      ) : null}
-                      <th
-                        scope="col"
-                        aria-sort={getColumnAriaSort("channel")}
-                        onClick={() => handleSort("channel")}
-                      >
-                        <span className={ticketStyles.thSortInner}>
-                          {t.tableChannel}
-                          <SortIcon active={sortBy === "channel"} direction={sortDirection} />
-                        </span>
-                      </th>
-                      <th
-                        scope="col"
-                        aria-sort={getColumnAriaSort("type")}
-                        onClick={() => handleSort("type")}
-                      >
-                        <span className={ticketStyles.thSortInner}>
-                          {t.tableType}
-                          <SortIcon active={sortBy === "type"} direction={sortDirection} />
-                        </span>
-                      </th>
-                      <th
-                        scope="col"
-                        aria-sort={getColumnAriaSort("status")}
-                        onClick={() => handleSort("status")}
-                      >
-                        <span className={ticketStyles.thSortInner}>
-                          {t.tableStatus}
-                          <SortIcon active={sortBy === "status"} direction={sortDirection} />
-                        </span>
-                      </th>
-                      <th
-                        scope="col"
-                        aria-sort={getColumnAriaSort("priority")}
-                        onClick={() => handleSort("priority")}
-                      >
-                        <span className={ticketStyles.thSortInner}>
-                          {t.tablePriority}
-                          <SortIcon active={sortBy === "priority"} direction={sortDirection} />
-                        </span>
-                      </th>
-                      <th
-                        scope="col"
-                        aria-sort={getColumnAriaSort("created_at")}
-                        onClick={() => handleSort("created_at")}
-                      >
-                        <span className={ticketStyles.thSortInner}>
-                          {t.tableCreated}
-                          <SortIcon active={sortBy === "created_at"} direction={sortDirection} />
-                        </span>
-                      </th>
-                      <th
-                        scope="col"
-                        aria-sort={getColumnAriaSort("updated_at")}
-                        onClick={() => handleSort("updated_at")}
-                      >
-                        <span className={ticketStyles.thSortInner}>
-                          {t.tableUpdated}
-                          <SortIcon active={sortBy === "updated_at"} direction={sortDirection} />
-                        </span>
-                      </th>
-                      <th
-                        scope="col"
-                        aria-sort={getColumnAriaSort("rating")}
-                        onClick={() => handleSort("rating")}
-                      >
-                        <span className={ticketStyles.thSortInner}>
-                          {t.tableRating}
-                          <SortIcon active={sortBy === "rating"} direction={sortDirection} />
-                        </span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {sortedTickets.map((ticket) => {
-                      const priorityVisual = getPortalPriorityVisual(ticket.priority, copy);
-                      const channelMeta = copy.getChannelMeta(ticket.channel);
-                      const actionBadge = getPortalTicketActionRequiredBadge(ticket, copy);
-                      const ratingLabel = ticket.hasSatisfaction ? t.rated : t.notRated;
-                      return (
-                        <tr
-                          key={ticket.id}
-                          onClick={() => navigate(`/client/tickets/${ticket.id}`)}
-                          tabIndex={0}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              navigate(`/client/tickets/${ticket.id}`);
-                            }
-                          }}
-                          role="link"
-                          aria-label={copy.formatOpenTicketAria(ticket.ticket_number || ticket.id)}
-                        >
-                          <td>
-                            <span className={ticketStyles.ticketIdCell}>
-                              #{ticket.ticket_number || ticket.id}
-                            </span>
-                          </td>
-                          <td>
-                            <span className={ticketStyles.subjectCell}>
-                              <span className={ticketStyles.subjectCellText}>
-                                {ticket.title || copy.common.noTitle}
-                              </span>
-                            </span>
-                          </td>
-                          {isSupervisor ? <td>{ticket.requester_name || "—"}</td> : null}
-                          <td>
-                            <span className={ticketStyles.channelCell} title={channelMeta.label}>
-                              <Icon
-                                icon={channelMeta.icon}
-                                className={ticketStyles.channelIcon}
-                                aria-hidden
-                              />
-                            </span>
-                          </td>
-                          <td>{copy.getTicketTypeLabel(ticket.type)}</td>
-                          <td>
-                            {actionBadge ? (
-                              <span className={portalStyles.validationPendingBadge}>
-                                {actionBadge.label}
-                              </span>
-                            ) : (
-                              <span className={ticketStyles.statusBadge}>
-                                {copy.getTicketStatus(ticket.status)}
-                              </span>
-                            )}
-                          </td>
-                          <td>
-                            <span
-                              className={ticketStyles.priorityIndicator}
-                              title={priorityVisual.label}
-                              aria-label={priorityVisual.label}
-                            >
-                              <Icon icon={priorityVisual.icon} aria-hidden />
-                            </span>
-                          </td>
-                          <td>{copy.formatPortalDateTime(ticket.created_at)}</td>
-                          <td>{copy.formatPortalDateTime(ticket.updated_at)}</td>
-                          <td>
-                            <span
-                              className={`${portalStyles.evaluationCell} ${ticket.hasSatisfaction ? portalStyles.evaluationCellRated : ""}`.trim()}
-                              title={ratingLabel}
-                              aria-label={ratingLabel}
-                            >
-                              <Icon
-                                icon={ticket.hasSatisfaction ? "mdi:star" : "mdi:star-outline"}
-                                aria-hidden
-                              />
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </UiKitScrollFadeShell>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+            ) : (
+              <PortalTable
+                columns={columns}
+                rows={visible}
+                initialSort={{ key: "updated_at", direction: "desc" }}
+                sortRows={(rows, key, direction) => sortPortalTickets(rows, key, direction, copy)}
+                onRowClick={(ticket) => navigate(`/client/tickets/${ticket.id}`)}
+                rowLabel={(ticket) => copy.formatOpenTicketAria(ticket.ticket_number || ticket.id)}
+                renderCells={(ticket) => {
+                  const priority = getPortalPriorityVisual(ticket.priority, copy);
+                  const action = getPortalTicketActionRequiredBadge(ticket, copy);
+                  const channel = copy.getChannelMeta(ticket.channel);
+                  return [
+                    <td key="num" className={kit.cellNum}>
+                      #{ticket.ticket_number || "—"}
+                    </td>,
+                    <td key="title">
+                      <span className={kit.tableLink}>{ticket.title || copy.common.noTitle}</span>
+                      <span className={kit.cellSub}>
+                        <Icon icon={channel.icon} aria-hidden /> {channel.label} ·{" "}
+                        {copy.getTicketTypeLabel(ticket.type)}
+                      </span>
+                    </td>,
+                    isSupervisor ? (
+                      <td key="req" className={kit.muted}>
+                        {ticket.requester_name || "—"}
+                      </td>
+                    ) : null,
+                    <td key="status">
+                      {action ? (
+                        <PortalBadge tone="warn">{action.label}</PortalBadge>
+                      ) : (
+                        <PortalBadge tone={portalTicketTone(ticket.status)}>
+                          {copy.getTicketStatus(ticket.status)}
+                        </PortalBadge>
+                      )}
+                    </td>,
+                    <td key="prio" className={kit.cellNowrap}>
+                      <span className={kit.iconLabel}>
+                        <Icon icon={priority.icon} aria-hidden />
+                        {priority.label}
+                      </span>
+                    </td>,
+                    <td key="upd" className={`${kit.muted} ${kit.cellNowrap}`}>
+                      {copy.formatPortalDateTime(ticket.updated_at || ticket.created_at)}
+                    </td>,
+                  ].filter(Boolean);
+                }}
+              />
+            )}
+          </PortalSection>
+        </>
+      )}
+    </PortalPage>
   );
 }

@@ -1,12 +1,12 @@
 ﻿import express from "express";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
-import { encrypt } from "../../utils/encryption.js";
+import { encrypt } from "../../utils/auth/encryption.js";
 import fetch from "node-fetch";
 import {
   resolveBitdefenderCredentials,
   getGlobalBitdefenderConfigStatus,
-} from "../../utils/bitdefenderCredentials.js";
+} from "../../utils/integrations/bitdefenderCredentials.js";
 const router = express.Router();
 router.use(verifyJWT);
 function createAuthHeader(apiKey) {

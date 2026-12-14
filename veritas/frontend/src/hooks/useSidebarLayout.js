@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { getUserSetting, saveUserSetting } from "../api/userSettings";
+import { getUserSetting, saveUserSetting } from "../api/platform/userSettings";
 import {
   SIDEBAR_LAYOUT_EVENT,
   SIDEBAR_LAYOUT_SETTING_KEY,

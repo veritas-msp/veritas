@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { fetchEquipmentMapStyle, fetchSystemFamilyExtensions } from "../api/equipmentFamilies";
-import { canonicalizeSystemFamilyKey } from "../utils/systemFamilyExtensions";
-import { DEFAULT_TILE_SHAPE, normalizeTileShape } from "../components/EnterprisesPage/tileShapes";
+import {
+  fetchEquipmentMapStyle,
+  fetchSystemFamilyExtensions,
+} from "../api/equipment/equipmentFamilies";
+import { canonicalizeSystemFamilyKey } from "../utils/equipment/systemFamilyExtensions";
+import {
+  DEFAULT_TILE_SHAPE,
+  normalizeTileShape,
+} from "../components/EnterprisesPage/impactMap/tileShapes";
 
 let cachedMap = null;
 let cachedLayouts = null;
@@ -39,25 +45,6 @@ async function loadExtensionsMap(force = false) {
       inflight = null;
     });
   return inflight;
-}
-
-export function getCachedSystemFamilyLayouts() {
-  return cachedLayouts || {};
-}
-
-export function getCachedMapTileShape() {
-  return cachedTileShape || DEFAULT_TILE_SHAPE;
-}
-
-export function setCachedMapTileShape(value) {
-  applyTileShape(value);
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(
-      new CustomEvent("equipmentFamiliesUpdated", {
-        detail: { tileShape: cachedTileShape },
-      }),
-    );
-  }
 }
 
 export default function useSystemFamilyExtensions(familyType) {

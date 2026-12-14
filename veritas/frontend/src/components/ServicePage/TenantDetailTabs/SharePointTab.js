@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import styles from "../TenantDetailPage.module.css";
@@ -7,7 +7,7 @@ import {
   MonitoringStepSearchBar,
   MonitoringStepTableWrap,
   MonitoringPagedBlock,
-} from "../../RapportPage/monitoring/MonitoringStepLayout";
+} from "../../ReportsPage/monitoring/MonitoringStepLayout";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,

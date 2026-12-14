@@ -2,12 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "react-toastify";
-import { createUser } from "../../api/users";
+import { createUser } from "../../api/platform/users";
 import API_BASE_URL from "../../config";
 import {
   buildDefaultAgentDraft,
   resolveAgentProfileName,
-} from "../AdminPage/adminOrgFormConstants";
+} from "../AdminPage/clients/adminOrgFormConstants";
 import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
 import styles from "./OnboardingWizard.module.css";
 const AVATAR_GRADIENTS = [

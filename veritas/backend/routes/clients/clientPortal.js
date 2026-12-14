@@ -11,6 +11,7 @@ import {
   updatePortalTicketComment,
   assertPortalTicketVisible,
   countPortalTicketsActionRequired,
+  countPortalTicketsOpen,
   createPortalTicket,
   getPortalTicketDetail,
   getPortalUserContext,
@@ -20,13 +21,13 @@ import {
   submitPortalTicketSatisfaction,
   updatePortalTicketSatisfaction,
   submitPortalResolutionValidation,
-} from "../../services/clientPortalTicketService.js";
+} from "../../services/portal/clientPortalTicketService.js";
 import {
   countPortalVaultFiles,
   getPortalVaultFileRecord,
   listPortalVaultFiles,
   resolveClientFileDiskPath,
-} from "../../services/clientPortalVaultService.js";
+} from "../../services/portal/clientPortalVaultService.js";
 import { repairStoredFilename } from "../../utils/multerFilename.js";
 import {
   buildContentDisposition,
@@ -37,9 +38,13 @@ import {
   listPortalVaultSecrets,
   revealPortalVaultSecret,
   requestPortalVaultSecretRevocation,
-} from "../../services/clientVaultSecretService.js";
-import { normalizePortalTicketRole } from "../../utils/portalTicketRole.js";
-import { transformClientModulesToFrontend } from "../../utils/transformClientModules.js";
+} from "../../services/clients/clientVaultSecretService.js";
+import { normalizePortalTicketRole } from "../../utils/portal/portalTicketRole.js";
+import {
+  listPortalSupervisionAlerts,
+  summarizePortalAlerts,
+} from "../../utils/portal/clientPortalSupervision.js";
+import { transformClientModulesToFrontend } from "../../utils/clients/transformClientModules.js";
 import {
   expandCloudServiceRows,
   attachSaveBackupFields,
@@ -47,50 +52,66 @@ import {
   fetchPortalMfaDetails,
   fetchPortalSecureScoreRecommendations,
   snapshotHasRecommendations,
-} from "../../utils/portalCloudServices.js";
+} from "../../utils/portal/portalCloudServices.js";
 import {
   normalizeContactCommunications,
   syncLegacyContactFields,
   validateContactCommunications,
-} from "../../utils/contactCommunications.js";
+} from "../../utils/clients/contactCommunications.js";
 import {
   syncPortalUserFromContact,
   switchPortalCompany,
   listPortalCompaniesForContact,
-} from "../../utils/contactPortal.js";
+} from "../../utils/portal/contactPortal.js";
 import {
   buildSessionPayload,
   isImpersonationPayload,
   buildImpersonationClientPayload,
   setSessionCookie,
   signSessionToken,
-} from "../../utils/authSession.js";
-import { contactBelongsToClient, pickHomeClientId } from "../../services/contactClientLinks.js";
-import { getPortalProject, listPortalProjects } from "../../services/projectsService.js";
-import { hasProjectsSchema } from "../../services/ensureProjectsSchema.js";
-import { isCommunity } from "../../utils/edition.js";
-import { listClientCustomEquipment, listEquipmentFamilies } from "../../utils/equipmentFamilies.js";
+  sessionAuthTime,
+} from "../../utils/auth/authSession.js";
+import {
+  PORTAL_BRANDING_COLUMNS,
+  mapPortalBrandingForPortal,
+} from "../../utils/portal/clientPortalBranding.js";
+import {
+  contactBelongsToClient,
+  hasContactClientLinksTable,
+  pickHomeClientId,
+} from "../../services/clients/contactClientLinks.js";
+import {
+  listClientCustomEquipment,
+  listEquipmentFamilies,
+} from "../../utils/equipment/equipmentFamilies.js";
+import { getPortalProject, listPortalProjects } from "../../services/projects/projectsService.js";
+import { hasProjectsSchema } from "../../services/schema/ensureProjectsSchema.js";
+import { isCommunity } from "../../utils/platform/edition.js";
 import {
   getKnowledgeAsset,
   getPortalKnowledgeArticle,
   KNOWLEDGE_ASSETS_DIR,
   listPortalKnowledgeArticles,
   portalCanAccessAsset,
-} from "../../services/knowledgeArticlesService.js";
-import { toggleFavorite, upsertHelpful } from "../../services/knowledgeArticleExtrasService.js";
+} from "../../services/knowledge/knowledgeArticlesService.js";
+import {
+  toggleFavorite,
+  upsertHelpful,
+} from "../../services/knowledge/knowledgeArticleExtrasService.js";
 import {
   addArticleComment,
   deleteArticleComment,
   updateArticleComment,
   upsertArticleRating,
-} from "../../services/knowledgeArticleFeedbackService.js";
+} from "../../services/knowledge/knowledgeArticleFeedbackService.js";
 import { allowAssetEmbedding } from "../../middleware/securityHeaders.js";
-import { normalizeVisibilityRules } from "../../services/salesFormConditions.js";
+import { listContractModuleOptions } from "../../utils/clients/contractModuleOptions.js";
+import { normalizeVisibilityRules } from "../../services/tickets/salesFormConditions.js";
 import {
   loadPortalAudienceByFormIds,
   mapFormPortalAudience,
   portalUserCanAccessForm,
-} from "../../services/supportFormAssignments.js";
+} from "../../services/tickets/supportFormAssignments.js";
 const router = express.Router();
 router.use(verifyJWT, requireRole("client"));
 const INFRA_TABLES = [
@@ -231,6 +252,7 @@ const CLIENT_DASHBOARD_COLUMNS = [
   "sites",
   "ssids",
   "ssid",
+  ...PORTAL_BRANDING_COLUMNS,
 ];
 function extractLocationFromAddress(address) {
   if (!address) {
@@ -386,6 +408,7 @@ function mapClientForPortal(client) {
     created_at: client.created_at || null,
     sites: mapSitesForPortal(client.sites),
     ssids: mapSsidsForPortal(client.ssids || client.ssid),
+    portal: mapPortalBrandingForPortal(client),
   };
 }
 function getClientId(req, res) {
@@ -667,6 +690,85 @@ async function fetchPortalCustomFamilies(clientId) {
     throw err;
   }
 }
+/**
+ * Inventaire d'un poste réduit à ce que le portail affiche (fiche et statistiques du parc).
+ * L'inventaire RMM brut (logiciels, sessions, partages, services, réseau…) et les
+ * identifiants techniques (agent, hôte Checkmk) ne partent jamais vers le client.
+ */
+const PORTAL_COMPUTER_DATA_KEYS = [
+  "nom",
+  "type",
+  "source",
+  "site",
+  "location",
+  "emplacement",
+  "marque",
+  "modele",
+  "numeroSerie",
+  "processeur",
+  "memoire",
+  "systeme",
+  "os",
+  "hostname",
+  "netbios",
+  "domaine",
+  "domain",
+  "ip",
+  "adresseMac",
+  "mac",
+  "vlan",
+  "expirationGarantie",
+  "purchaseDate",
+  "hardware",
+  "storage",
+  "disks",
+  "agentVersion",
+  "agentOnline",
+  "collectedAt",
+  "lastInventoryAt",
+  "inventoryMode",
+];
+function pickPortalComputerData(data) {
+  const src = data && typeof data === "object" && !Array.isArray(data) ? data : {};
+  const out = {};
+  for (const key of PORTAL_COMPUTER_DATA_KEYS) {
+    if (src[key] != null && src[key] !== "") out[key] = src[key];
+  }
+  const security = src.security && typeof src.security === "object" ? src.security : null;
+  if (security) {
+    const kept = {};
+    for (const key of ["bitlocker", "bitLocker", "defender"]) {
+      if (security[key] != null) kept[key] = security[key];
+    }
+    if (Object.keys(kept).length) out.security = kept;
+  }
+  for (const key of ["bitlocker", "bitLocker", "defender"]) {
+    if (src[key] != null) out[key] = src[key];
+  }
+  const updates = src.updates && typeof src.updates === "object" ? src.updates : null;
+  if (updates) {
+    const pendingCount =
+      updates.pendingCount ?? (Array.isArray(updates.pending) ? updates.pending.length : null);
+    if (pendingCount != null) out.updates = { pendingCount };
+  }
+  return out;
+}
+function sanitizePortalComputer(item) {
+  const data = pickPortalComputerData(item?.data);
+  const agentManaged = Boolean(item?.agent_id || item?.agentId || data.source === "rmm");
+  return {
+    ...data,
+    id: item.id,
+    nom: item.nom,
+    name: item.nom,
+    is_active: item.is_active,
+    agentManaged,
+    monitored: Boolean(agentManaged || item?.checkmk_host_name),
+    data,
+    created_at: item.created_at ?? null,
+    updated_at: item.updated_at ?? null,
+  };
+}
 async function fetchClientComputersForPortal(clientId) {
   const table = "v_b_clients_m_ordinateurs";
   try {
@@ -704,7 +806,7 @@ async function fetchClientComputersForPortal(clientId) {
       },
       {},
     );
-    return transformed.equipements?.Ordinateurs || [];
+    return (transformed.equipements?.Ordinateurs || []).map(sanitizePortalComputer);
   } catch (err) {
     if (err.code === "42P01") return [];
     throw err;
@@ -835,6 +937,43 @@ router.get("/equipment/:equipmentId/notes", [param("equipmentId").isUUID()], asy
     });
   }
 });
+/** Alertes de supervision de l'entreprise : état du traitement seulement, jamais les notes. */
+router.get("/supervision", async (req, res) => {
+  const ctx = await getPortalContext(req, res);
+  if (!ctx) return;
+  try {
+    const [active, resolved] = await Promise.all([
+      listPortalSupervisionAlerts(ctx.clientId, { scope: "active" }),
+      listPortalSupervisionAlerts(ctx.clientId, { scope: "resolved" }),
+    ]);
+    res.json({ summary: summarizePortalAlerts(active), active, resolved });
+  } catch (err) {
+    console.error("/client-portal/supervision:", err);
+    res.status(500).json({ error: "Server error." });
+  }
+});
+// Catalogue des options de contrat (libellés et icônes seulement) pour la page « Contrat ».
+// /api/contract-module-options est réservé à l'équipe : le portail a sa propre route.
+router.get("/contract-modules", async (req, res) => {
+  const ctx = await getPortalContext(req, res);
+  if (!ctx) return;
+  try {
+    const modules = await listContractModuleOptions({ includeDisabled: false });
+    res.json({
+      modules: modules.map((m) => ({
+        moduleKey: m.moduleKey,
+        label: m.label,
+        icon: m.icon,
+        enabled: m.enabled,
+        sortOrder: m.sortOrder,
+      })),
+    });
+  } catch (err) {
+    console.error("GET /client-portal/contract-modules", err);
+    res.status(500).json({ error: "Server error." });
+  }
+});
+
 router.get("/dashboard", async (req, res) => {
   const ctx = await getPortalContext(req, res);
   if (!ctx) return;
@@ -898,7 +1037,17 @@ router.get("/dashboard", async (req, res) => {
     } catch (err) {
       if (err.code !== "42P01") throw err;
     }
-    const openTickets = tickets.filter((t) => !["resolved", "closed"].includes(t.status)).length;
+    let openTickets = 0;
+    try {
+      openTickets = await countPortalTicketsOpen(clientId, scope);
+    } catch (err) {
+      if (err.code !== "42P01") throw err;
+    }
+    const activeAlerts = await listPortalSupervisionAlerts(clientId, { scope: "active" });
+    const supervision = {
+      ...summarizePortalAlerts(activeAlerts),
+      alerts: activeAlerts.slice(0, 100),
+    };
     res.json({
       client: mapClientForPortal(client),
       contrat: {
@@ -941,6 +1090,7 @@ router.get("/dashboard", async (req, res) => {
       actionRequiredTickets,
       pendingValidationTickets: actionRequiredTickets,
       files,
+      supervision,
       portalRole: ctx.portalRole,
     });
   } catch (err) {
@@ -1681,6 +1831,12 @@ router.post("/vault-secrets/:id/reveal", [param("id").isUUID()], async (req, res
   if (validationResponse) return;
   const ctx = await getPortalContext(req, res);
   if (!ctx) return;
+  // An agent viewing the portal as this contact must not decrypt the client's secrets.
+  if (isImpersonationPayload(req.user)) {
+    return res
+      .status(403)
+      .json({ error: "Secrets cannot be revealed while impersonating a contact." });
+  }
   try {
     const revealed = await revealPortalVaultSecret(ctx.contactId, req.params.id);
     res.json(revealed);
@@ -1977,14 +2133,40 @@ router.get(
 async function loadPortalContactForUser(contactId, clientId) {
   const ok = await contactBelongsToClient(contactId, clientId).catch(() => false);
   if (!ok) return null;
+  // La fonction peut différer d'une entreprise à l'autre : celle du rattachement prime.
+  const posteSql = (await hasContactClientLinksTable())
+    ? `COALESCE((SELECT l.poste FROM v_b_contact_client_links l
+                 WHERE l.contact_id = c.id AND l.client_id = $2), c.poste)`
+    : "c.poste";
   const { rows } = await pool.query(
-    `SELECT id, nom, prenom, email, telephone,
-            COALESCE(communications, '[]'::jsonb) AS communications
-     FROM v_b_contacts
-     WHERE id = $1`,
-    [contactId],
+    `SELECT c.id, c.nom, c.prenom, c.email, c.telephone, ${posteSql} AS poste,
+            COALESCE(c.communications, '[]'::jsonb) AS communications
+     FROM v_b_contacts c
+     WHERE c.id = $1`,
+    [contactId, clientId],
   );
   return hydratePortalContactRow(rows[0] || null);
+}
+/** Identité modifiable par le contact lui-même : prénom, nom (obligatoire) et fonction. */
+function readPortalIdentityInput(body = {}) {
+  const has = (key) => Object.prototype.hasOwnProperty.call(body, key);
+  if (!has("nom") && !has("prenom") && !has("poste")) return null;
+  const clean = (value, max) =>
+    String(value ?? "")
+      .trim()
+      .replace(/\s+/g, " ")
+      .slice(0, max);
+  const identity = {
+    nom: has("nom") ? clean(body.nom, 80) : undefined,
+    prenom: has("prenom") ? clean(body.prenom, 60) : undefined,
+    poste: has("poste") ? clean(body.poste, 120) : undefined,
+  };
+  if (identity.nom === "") {
+    const err = new Error("Last name is required.");
+    err.status = 400;
+    throw err;
+  }
+  return identity;
 }
 function hydratePortalContactRow(row) {
   if (!row) return null;
@@ -1993,6 +2175,7 @@ function hydratePortalContactRow(row) {
     id: row.id,
     nom: row.nom,
     prenom: row.prenom,
+    poste: row.poste ?? null,
     email: synced.email,
     telephone: synced.telephone,
     communications: synced.communications,
@@ -2039,6 +2222,12 @@ router.patch("/contact", [body("communications").isArray()], async (req, res) =>
       error: commError,
     });
   }
+  let identity;
+  try {
+    identity = readPortalIdentityInput(req.body);
+  } catch (err) {
+    return res.status(400).json({ error: err.message, code: "NAME_REQUIRED" });
+  }
   try {
     const current = await loadPortalContactForUser(ctx.contactId, ctx.clientId);
     if (!current) {
@@ -2047,6 +2236,26 @@ router.patch("/contact", [body("communications").isArray()], async (req, res) =>
       });
     }
     const synced = syncLegacyContactFields(req.body.communications);
+    if (identity) {
+      await pool.query(
+        `UPDATE v_b_contacts
+            SET nom = COALESCE($1, nom), prenom = COALESCE($2, prenom),
+                poste = COALESCE($3, poste), updated_at = CURRENT_TIMESTAMP
+          WHERE id = $4`,
+        [
+          identity.nom ?? null,
+          identity.prenom === undefined ? null : identity.prenom || null,
+          identity.poste === undefined ? null : identity.poste || null,
+          ctx.contactId,
+        ],
+      );
+      if (identity.poste !== undefined && (await hasContactClientLinksTable())) {
+        await pool.query(
+          `UPDATE v_b_contact_client_links SET poste = $1 WHERE contact_id = $2 AND client_id = $3`,
+          [identity.poste || null, ctx.contactId, ctx.clientId],
+        );
+      }
+    }
     const result = await pool.query(
       `UPDATE v_b_contacts
          SET email = $1, telephone = $2, communications = $3::jsonb, updated_at = CURRENT_TIMESTAMP
@@ -2059,7 +2268,9 @@ router.patch("/contact", [body("communications").isArray()], async (req, res) =>
         error: "Contact not found.",
       });
     }
-    const updated = hydratePortalContactRow(result.rows[0]);
+    const updated =
+      (await loadPortalContactForUser(ctx.contactId, ctx.clientId)) ||
+      hydratePortalContactRow(result.rows[0]);
     await syncPortalUserFromContact({
       ...updated,
       id: ctx.contactId,
@@ -2140,7 +2351,7 @@ router.post("/switch-company", [body("clientId").notEmpty()], async (req, res) =
           }),
         }
       : buildSessionPayload(updated);
-    const token = signSessionToken(tokenPayload);
+    const token = signSessionToken({ ...tokenPayload, auth_time: sessionAuthTime(req.user) });
     setSessionCookie(req, res, token);
     return res.json({
       client_id: updated.client_id,

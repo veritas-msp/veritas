@@ -1,317 +1,534 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "react-toastify";
-import { getAllCampaigns, createClientCampaign, updateClientCampaign } from "../../api/campaigns";
-import { fetchClientsList } from "../../api/clients";
-import { useAppLocale } from "../../hooks/useAppGeneralSettings";
+import { Icon } from "@iconify/react";
+import { getAllCampaigns } from "../../api/campaigns";
+import { useCan } from "../../contexts/PermissionsContext";
+import { useAppFormatters, useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
-import { createTrackedAbortController } from "../../utils/pageLoadAbort";
-import CampaignsMspDashboard from "../CybersecuritePage/CampaignsMspDashboard";
-import CampaignFormModal from "../CybersecuritePage/CampaignFormModal";
-import { getCybersecuritePageCopy } from "../CybersecuritePage/cybersecuritePageI18n";
-import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
-import styles from "../CybersecuritePage/CybersecuritePage.module.css";
-import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import {
-  invalidateCampaignsPageCache,
-  readCampaignsPageCache,
-  writeCampaignsPageCache,
-} from "./campaignsPageCache";
-import { todayDateInputValue } from "../../utils/dateInputValue";
+  DataView,
+  IntegrationDetailShell,
+  KpiGrid,
+  KpiTile,
+  MainCell,
+  Meter,
+  Pill,
+  Section,
+  formatRelative,
+  integrationDetailStyles as kit,
+  useIntegrationCopy,
+} from "../IntegrationDetail";
+import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
+import { UiKitButton } from "../UiKit";
+import CampaignWizard from "./CampaignWizard";
+import { getCampaignCopy, interpolate } from "./campaignI18n";
+import {
+  ENFORCEMENT_ICONS,
+  STATUS_META,
+  STATUS_ORDER,
+  daysUntilEnd,
+  formatRate,
+  rateToneForTarget,
+} from "./campaignModel";
+import { getCampaignsPageCopy } from "./campaignsPageI18n";
+import styles from "./CampaignsPage.module.css";
 
-function getTodayDate() {
-  return todayDateInputValue();
+const PRO_FEATURE_KEY = "cyberCampaigns";
+const RUNNING = new Set(["active", "suspendue"]);
+
+function toTime(value) {
+  if (!value) return null;
+  const t = new Date(value).getTime();
+  return Number.isNaN(t) ? null : t;
 }
 
-function getOneMonthLater() {
-  return todayDateInputValue(1);
-}
-
-function emptyForm(clientId = "") {
+/** Ligne de liste enrichie des valeurs dérivées (échéance, taux). */
+export function decorateCampaign(campaign) {
+  const current = campaign.progress?.current || null;
+  const start = campaign.progress?.start || null;
+  const daysLeft = campaign.status === "inactive" ? null : daysUntilEnd(campaign.end_date);
+  const adminsLeft =
+    current?.admins > 0 && current.adminRate != null
+      ? Math.max(0, current.admins - Math.round((current.admins * current.adminRate) / 100))
+      : 0;
   return {
-    client_id: clientId || "",
-    name: "",
-    type: "microsoft_security",
-    provider: "microsoft",
-    tenant_id: "",
-    azure_credential_id: "",
-    status: "en_preparation",
-    start_date: getTodayDate(),
-    end_date: getOneMonthLater(),
-    global_progress: 0,
-    description: "",
+    ...campaign,
+    objective: Number(campaign.objective ?? 95),
+    currentRate: current?.rate ?? null,
+    startRate: start?.rate ?? null,
+    pendingAccounts: current ? Math.max(0, (current.population || 0) - (current.covered || 0)) : 0,
+    adminsLeft,
+    daysLeft,
+    overdue: daysLeft != null && daysLeft < 0,
   };
 }
 
-function formatClientDisplay(value) {
-  if (value === null || value === undefined || value === "") return "-";
-  return String(value).replace(/\s*-\s*/g, " ");
+export function summarizeCampaigns(rows) {
+  const running = rows.filter((row) => RUNNING.has(row.status));
+  const measured = running.filter((row) => row.currentRate != null);
+  return {
+    active: rows.filter((row) => row.status === "active").length,
+    paused: rows.filter((row) => row.status === "suspendue").length,
+    preparing: rows.filter((row) => row.status === "en_preparation").length,
+    finished: rows.filter((row) => row.status === "inactive").length,
+    averageRate: measured.length
+      ? Math.round(measured.reduce((sum, row) => sum + row.currentRate, 0) / measured.length)
+      : null,
+    measured: measured.length,
+    pendingAccounts: running.reduce((sum, row) => sum + row.pendingAccounts, 0),
+    adminsLeft: running.reduce((sum, row) => sum + row.adminsLeft, 0),
+    running: running.length,
+  };
+}
+
+function ProgressCell({ row, copy }) {
+  const current = row.progress?.current;
+  if (row.currentRate == null) {
+    return <span className={kit.muted}>{copy.progress.notRead}</span>;
+  }
+  const preparing = row.status === "en_preparation";
+  const valueLabel = preparing
+    ? interpolate(copy.progress.diagnostic, { rate: formatRate(row.currentRate) })
+    : row.startRate != null
+      ? interpolate(copy.progress.fromTo, {
+          start: formatRate(row.startRate),
+          current: formatRate(row.currentRate),
+        })
+      : formatRate(row.currentRate);
+  return (
+    <div
+      className={styles.progressCell}
+      title={interpolate(copy.progress.target, { target: row.objective })}
+    >
+      <Meter
+        value={row.currentRate}
+        max={100}
+        target={row.objective}
+        tone={
+          preparing ? "neutral" : rateToneForTarget(row.currentRate, row.objective) || "neutral"
+        }
+        label={
+          current?.population != null
+            ? interpolate(copy.progress.accounts, {
+                covered: current.covered ?? 0,
+                population: current.population,
+              })
+            : ""
+        }
+        valueLabel={valueLabel}
+      />
+    </div>
+  );
+}
+
+function DeadlineCell({ row, copy, campaignCopy, formatDate }) {
+  if (row.status === "inactive") {
+    const date = row.finished_at || row.end_date;
+    return (
+      <span className={kit.muted}>
+        {date ? interpolate(copy.deadline.finishedOn, { date: formatDate(date) }) : "—"}
+      </span>
+    );
+  }
+  if (row.daysLeft == null) {
+    return <span className={kit.muted}>{campaignCopy.common.notScheduled}</span>;
+  }
+  if (row.daysLeft < 0) {
+    return (
+      <Pill tone="danger" icon="mdi:calendar-alert">
+        {interpolate(campaignCopy.common.overdue, { count: Math.abs(row.daysLeft) })}
+      </Pill>
+    );
+  }
+  if (row.daysLeft === 0) {
+    return (
+      <Pill tone="warn" icon="mdi:calendar-today">
+        {campaignCopy.common.dueToday}
+      </Pill>
+    );
+  }
+  return (
+    <span className={styles.deadline} title={formatDate(row.end_date)}>
+      <span className={row.daysLeft <= 7 ? styles.deadlineSoon : undefined}>
+        {interpolate(campaignCopy.common.daysLeft, { count: row.daysLeft })}
+      </span>
+      <small>{formatDate(row.end_date)}</small>
+    </span>
+  );
 }
 
 export default function CampaignsPage({ onNavigate, pageParams }) {
   const locale = useAppLocale();
+  const { formatDate } = useAppFormatters();
   const { isCommunity, loaded: editionLoaded } = useVeritasEdition();
-  const pageCopy = useMemo(() => getCybersecuritePageCopy(locale), [locale]);
-  const campaignsCopy = pageCopy.campaigns;
+  const canManage = useCan("clients_detail.campaigns");
+  const copy = useMemo(() => getCampaignsPageCopy(locale), [locale]);
+  const campaignCopy = useMemo(() => getCampaignCopy(locale), [locale]);
+  const kitCopy = useIntegrationCopy();
 
   const [campaigns, setCampaigns] = useState([]);
-  const [clients, setClients] = useState([]);
-  const [loadingCampaigns, setLoadingCampaigns] = useState(true);
-  const [showModal, setShowModal] = useState(false);
-  const [editingCampaign, setEditingCampaign] = useState(null);
-  const [formData, setFormData] = useState(() => emptyForm());
-  const [campaignProPromoOpen, setCampaignProPromoOpen] = useState(false);
-
-  const campaignsRequestRef = useRef(null);
-  const campaignsControllerRef = useRef(null);
-  const clientsControllerRef = useRef(null);
-  const mountedRef = useRef(true);
-  const lastRefreshTokenRef = useRef(null);
-
-  const loadCampaignsDataset = useCallback(async ({ skipCache = false } = {}) => {
-    if (!skipCache) {
-      const cached = readCampaignsPageCache();
-      if (Array.isArray(cached)) return cached;
-    }
-    if (!skipCache && campaignsRequestRef.current) {
-      return await campaignsRequestRef.current;
-    }
-    campaignsControllerRef.current?.abort();
-    campaignsRequestRef.current = null;
-    const controller = createTrackedAbortController();
-    campaignsControllerRef.current = controller;
-    const request = getAllCampaigns({}, { signal: controller.signal })
-      .then((data) => {
-        const normalized = Array.isArray(data) ? data : [];
-        writeCampaignsPageCache(normalized);
-        return normalized;
-      })
-      .catch((error) => {
-        if (error?.name !== "AbortError") {
-          invalidateCampaignsPageCache();
-        }
-        throw error;
-      })
-      .finally(() => {
-        if (campaignsRequestRef.current === request) {
-          campaignsRequestRef.current = null;
-        }
-      });
-    campaignsRequestRef.current = request;
-    return await request;
-  }, []);
-
-  const loadCampaigns = useCallback(
-    async (options = {}) => {
-      const { skipCache = false, soft = false } = options;
-      try {
-        if (!soft) setLoadingCampaigns(true);
-        const data = await loadCampaignsDataset({ skipCache });
-        if (mountedRef.current) setCampaigns(data || []);
-      } catch (error) {
-        if (error?.name === "AbortError") return;
-        console.error("Error while loading campaigns:", error);
-        if (mountedRef.current) {
-          if (!soft) setCampaigns([]);
-          toast.error(campaignsCopy?.toasts?.loadError || "Impossible de charger les campagnes");
-        }
-      } finally {
-        if (mountedRef.current) setLoadingCampaigns(false);
-      }
-    },
-    [campaignsCopy?.toasts?.loadError, loadCampaignsDataset],
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [clientFilter, setClientFilter] = useState(
+    pageParams?.clientId != null ? String(pageParams.clientId) : null,
   );
+  const [wizardOpen, setWizardOpen] = useState(false);
+  const [promoOpen, setPromoOpen] = useState(false);
+  const controllerRef = useRef(null);
+  const handledParamsRef = useRef(null);
 
-  const loadClients = useCallback(async () => {
+  const load = useCallback(async ({ soft = false } = {}) => {
+    controllerRef.current?.abort();
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    if (!soft) setLoading(true);
+    setLoadError(false);
     try {
-      clientsControllerRef.current?.abort();
-      const controller = createTrackedAbortController();
-      clientsControllerRef.current = controller;
-      const data = await fetchClientsList({ signal: controller.signal });
-      if (mountedRef.current) setClients(Array.isArray(data) ? data : []);
+      const data = await getAllCampaigns({}, { signal: controller.signal });
+      setCampaigns(data);
     } catch (error) {
       if (error?.name === "AbortError") return;
-      console.error("Error loading clients:", error);
+      console.error("Error while loading campaigns:", error);
+      setLoadError(true);
+    } finally {
+      if (controllerRef.current === controller) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    mountedRef.current = true;
+    if (!editionLoaded) return undefined;
     if (isCommunity) {
-      if (editionLoaded) setCampaignProPromoOpen(true);
-      setLoadingCampaigns(false);
-      return () => {
-        mountedRef.current = false;
-      };
+      setPromoOpen(true);
+      return undefined;
     }
-    const cached = readCampaignsPageCache();
-    if (Array.isArray(cached) && cached.length >= 0) {
-      setCampaigns(cached);
-      setLoadingCampaigns(false);
-    }
-    (async () => {
-      await Promise.all([
-        loadCampaigns({ skipCache: true, soft: Array.isArray(cached) }),
-        loadClients(),
-      ]);
-    })();
-    return () => {
-      mountedRef.current = false;
-      campaignsControllerRef.current?.abort();
-      clientsControllerRef.current?.abort();
-    };
-  }, [editionLoaded, isCommunity, loadCampaigns, loadClients]);
+    load();
+    return () => controllerRef.current?.abort();
+  }, [editionLoaded, isCommunity, load]);
 
+  // Paramètres de navigation : filtre client, rafraîchissement, ouverture de l'assistant.
   useEffect(() => {
-    if (isCommunity) return;
-    const refreshToken = pageParams?.refresh;
-    if (refreshToken == null || refreshToken === lastRefreshTokenRef.current) return;
-    lastRefreshTokenRef.current = refreshToken;
-    invalidateCampaignsPageCache();
-    void loadCampaigns({ skipCache: true });
-  }, [isCommunity, loadCampaigns, pageParams?.refresh]);
+    if (!pageParams || handledParamsRef.current === pageParams) return;
+    const firstPass = handledParamsRef.current === null;
+    handledParamsRef.current = pageParams;
+    if (pageParams.clientId != null) setClientFilter(String(pageParams.clientId));
+    if (!firstPass && pageParams.refresh != null && !isCommunity) load({ soft: true });
+    if (pageParams.create && canManage && !isCommunity) setWizardOpen(true);
+  }, [pageParams, canManage, isCommunity, load]);
 
-  const openAddCampaign = useCallback(
-    (clientId = "") => {
-      if (isCommunity) {
-        setCampaignProPromoOpen(true);
-        return;
-      }
-      setEditingCampaign(null);
-      setFormData(emptyForm(clientId || pageParams?.clientId || ""));
-      setShowModal(true);
+  const rows = useMemo(() => campaigns.map(decorateCampaign), [campaigns]);
+  const scopedRows = useMemo(
+    () =>
+      clientFilter ? rows.filter((row) => String(row.client_id) === String(clientFilter)) : rows,
+    [rows, clientFilter],
+  );
+  const summary = useMemo(() => summarizeCampaigns(scopedRows), [scopedRows]);
+  const clientFilterName = useMemo(() => {
+    if (!clientFilter) return "";
+    return (
+      rows.find((row) => String(row.client_id) === String(clientFilter))?.client_name ||
+      pageParams?.clientName ||
+      `#${clientFilter}`
+    );
+  }, [clientFilter, pageParams?.clientName, rows]);
+
+  const openCampaign = useCallback(
+    (campaign) => {
+      onNavigate?.("CampaignDetail", {
+        id: campaign.id,
+        campaignId: campaign.id,
+        client_id: campaign.client_id,
+        client_name: campaign.client_name,
+        name: campaign.name,
+      });
     },
-    [isCommunity, pageParams?.clientId],
+    [onNavigate],
   );
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!formData.client_id || !formData.name || !formData.type) {
-      toast.error(campaignsCopy.toasts.requiredFields);
+  const openWizard = () => {
+    if (isCommunity) {
+      setPromoOpen(true);
       return;
     }
-    if (
-      !editingCampaign &&
-      formData.type === "microsoft_security" &&
-      (!formData.tenant_id || !formData.azure_credential_id)
-    ) {
-      toast.error(campaignsCopy.toasts.needMicrosoftTenant);
-      return;
-    }
-    try {
-      if (editingCampaign) {
-        await updateClientCampaign(formData.client_id, editingCampaign.id, formData);
-        toast.success(campaignsCopy.toasts.updated);
-        invalidateCampaignsPageCache();
-        await loadCampaigns({ skipCache: true });
-        setShowModal(false);
-        setEditingCampaign(null);
-        setFormData(emptyForm());
-      } else {
-        const newCampaign = await createClientCampaign(formData.client_id, {
-          ...formData,
-          locale,
-        });
-        toast.success(campaignsCopy.toasts.created);
-        setShowModal(false);
-        setEditingCampaign(null);
-        setFormData(emptyForm());
-        invalidateCampaignsPageCache();
-        await loadCampaigns({ skipCache: true });
-        if (onNavigate && newCampaign) {
-          onNavigate("CampaignDetail", {
-            ...newCampaign,
-            client_id: formData.client_id,
-            client_name:
-              clients.find((c) => c.id === formData.client_id)?.name ||
-              `Client ${formData.client_id}`,
-          });
-        }
-      }
-    } catch (error) {
-      console.error("Error saving campaign:", error);
-      toast.error(campaignsCopy.toasts.saveError);
-    }
+    setWizardOpen(true);
   };
 
-  const buildCampaignDataForNavigate = (campaign) => {
-    if (!campaign) return campaign;
-    const clientName =
-      campaign.client_name ||
-      campaign.clientName ||
-      formatClientDisplay(campaign.client_name || `Client ${campaign.client_id}`);
-    return {
-      ...campaign,
-      clientName,
-      client_name: campaign.client_name || clientName,
-      campaignId: campaign.id || campaign.campaignId,
-    };
-  };
+  const columns = useMemo(
+    () => [
+      {
+        key: "campaign",
+        label: copy.columns.campaign,
+        sortValue: (row) => String(row.name || "").toLowerCase(),
+        render: (row) => (
+          <MainCell
+            icon={ENFORCEMENT_ICONS[row.enforcementMode] || "mdi:shield-account-outline"}
+            tone={STATUS_META[row.status]?.tone === "good" ? "good" : null}
+            title={row.name}
+            sub={campaignCopy.enforcementModes[row.enforcementMode]?.short}
+          />
+        ),
+      },
+      {
+        key: "client",
+        label: copy.columns.client,
+        sortValue: (row) => String(row.client_name || "").toLowerCase(),
+        render: (row) => (
+          <span className={styles.client}>
+            <Icon icon="mdi:domain" aria-hidden />
+            {row.client_name || `#${row.client_id}`}
+          </span>
+        ),
+      },
+      {
+        key: "status",
+        label: copy.columns.status,
+        className: kit.cellNowrap,
+        sortValue: (row) => STATUS_ORDER.indexOf(row.status),
+        render: (row) => {
+          const meta = STATUS_META[row.status] || {};
+          return (
+            <Pill tone={meta.tone || "neutral"} icon={meta.icon}>
+              {campaignCopy.statuses[row.status] || row.status}
+            </Pill>
+          );
+        },
+      },
+      {
+        key: "progress",
+        label: copy.columns.progress,
+        className: styles.progressColumn,
+        defaultDirection: "desc",
+        sortValue: (row) => row.currentRate ?? -1,
+        render: (row) => <ProgressCell row={row} copy={copy} />,
+      },
+      {
+        key: "deadline",
+        label: copy.columns.deadline,
+        className: kit.cellNowrap,
+        sortValue: (row) =>
+          row.status === "inactive"
+            ? Number.MAX_SAFE_INTEGER
+            : (toTime(row.end_date) ?? Number.MAX_SAFE_INTEGER - 1),
+        render: (row) => (
+          <DeadlineCell row={row} copy={copy} campaignCopy={campaignCopy} formatDate={formatDate} />
+        ),
+      },
+      {
+        key: "lastReading",
+        label: copy.columns.lastReading,
+        className: kit.cellNowrap,
+        defaultDirection: "desc",
+        sortValue: (row) => toTime(row.last_capture_at) ?? 0,
+        render: (row) =>
+          row.last_capture_at ? (
+            <span title={formatDate(row.last_capture_at)}>
+              {formatRelative(row.last_capture_at, kitCopy)}
+            </span>
+          ) : (
+            <span className={kit.muted}>{copy.never}</span>
+          ),
+      },
+    ],
+    [campaignCopy, copy, formatDate, kitCopy],
+  );
 
-  const handleViewCampaign = (campaign, options = {}) => {
-    if (!onNavigate) return;
-    onNavigate("CampaignDetail", buildCampaignDataForNavigate(campaign), options);
-  };
+  const filters = useMemo(
+    () => [
+      {
+        id: "active",
+        label: campaignCopy.statuses.active,
+        tone: "good",
+        predicate: (row) => row.status === "active",
+      },
+      {
+        id: "suspendue",
+        label: campaignCopy.statuses.suspendue,
+        tone: "warn",
+        predicate: (row) => row.status === "suspendue",
+      },
+      {
+        id: "en_preparation",
+        label: campaignCopy.statuses.en_preparation,
+        predicate: (row) => row.status === "en_preparation",
+      },
+      {
+        id: "inactive",
+        label: campaignCopy.statuses.inactive,
+        predicate: (row) => row.status === "inactive",
+      },
+      {
+        id: "overdue",
+        label: copy.filters.overdue,
+        tone: "danger",
+        predicate: (row) => row.overdue,
+      },
+    ],
+    [campaignCopy, copy],
+  );
 
   if (isCommunity && editionLoaded) {
     return (
-      <div className={`${styles.mspPage} ${layout.page} msp-page-grid`}>
+      <div className={kit.page}>
         <ProFeaturePromoModal
-          open={campaignProPromoOpen}
-          featureKey={pageCopy.proFeatureKey}
-          onClose={() => setCampaignProPromoOpen(false)}
+          open={promoOpen}
+          featureKey={PRO_FEATURE_KEY}
+          onClose={() => setPromoOpen(false)}
         />
       </div>
     );
   }
 
-  return (
-    <div className={`${styles.mspPage} ${layout.page} msp-page-grid`}>
-      <div className={styles.mspLayout}>
-        <div className={styles.mspMain}>
-          <main className={`${styles.mspContent} ${styles.mspContentList} ${layout.contentNoHero}`}>
-            <h1 className={layout.srOnly}>
-              {campaignsCopy?.sectionTitle || pageCopy.tabs?.campaigns || "Campagnes"}
-            </h1>
-            <div className={`${layout.shell} ${layout.shellWide} ${layout.shellFull}`}>
-              <div className={styles.tabContent} data-guide="campaigns-dashboard">
-                <CampaignsMspDashboard
-                  copy={pageCopy}
-                  campaigns={campaigns}
-                  loading={loadingCampaigns}
-                  onViewCampaign={handleViewCampaign}
-                  onAddCampaign={() => openAddCampaign()}
-                  onCampaignsChanged={async () => {
-                    invalidateCampaignsPageCache();
-                    await loadCampaigns({ skipCache: true });
-                  }}
-                />
-              </div>
-            </div>
-          </main>
-        </div>
-      </div>
+  const runningSub =
+    summary.paused > 0 ? interpolate(copy.kpi.activeSub, { count: summary.paused }) : null;
 
-      <CampaignFormModal
-        open={showModal}
-        onClose={() => {
-          setShowModal(false);
-          setEditingCampaign(null);
-        }}
-        clients={clients}
-        formData={formData}
-        onFormDataChange={setFormData}
-        editingCampaign={editingCampaign}
-        onSubmit={handleSubmit}
-        copy={campaignsCopy}
-        getCampaignTypeLabel={pageCopy.getCampaignTypeLabel}
-        lockClient={false}
-      />
+  return (
+    <>
+      <IntegrationDetailShell
+        brand="campaign"
+        brandIcon="mdi:shield-account-outline"
+        eyebrow={copy.eyebrow}
+        title={copy.title}
+        actions={
+          canManage ? (
+            <UiKitButton variant="primary" icon="mdi:plus" onClick={openWizard}>
+              {copy.newCampaign}
+            </UiKitButton>
+          ) : null
+        }
+        alert={
+          loadError
+            ? {
+                tone: "danger",
+                text: copy.loadError,
+                action: (
+                  <UiKitButton variant="secondary" onClick={() => load()}>
+                    {copy.retry}
+                  </UiKitButton>
+                ),
+              }
+            : null
+        }
+      >
+        <div className={kit.stack}>
+          <section className={styles.workflow} aria-label={copy.workflowTitle}>
+            <h2 className={styles.workflowTitle}>{copy.workflowTitle}</h2>
+            <ol className={styles.workflowList}>
+              {copy.workflow.map((phase, index) => (
+                <li key={phase.title} className={styles.workflowStep}>
+                  <span className={styles.workflowIcon} aria-hidden>
+                    <Icon icon={phase.icon} />
+                  </span>
+                  <span className={styles.workflowText}>
+                    <strong>
+                      <span className={styles.workflowIndex}>{index + 1}.</span> {phase.title}
+                    </strong>
+                    <span>{phase.text}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <KpiGrid min={180}>
+            <KpiTile
+              icon="mdi:play-circle-outline"
+              label={copy.kpi.active}
+              value={loading ? null : summary.active}
+              sub={runningSub}
+              tone={summary.active ? "accent" : "neutral"}
+              onClick={() => setStatusFilter("active")}
+            />
+            <KpiTile
+              icon="mdi:clipboard-text-clock-outline"
+              label={copy.kpi.preparing}
+              value={loading ? null : summary.preparing}
+              onClick={() => setStatusFilter("en_preparation")}
+            />
+            <KpiTile
+              icon="mdi:flag-checkered"
+              label={copy.kpi.finished}
+              value={loading ? null : summary.finished}
+              onClick={() => setStatusFilter("inactive")}
+            />
+            <KpiTile
+              icon="mdi:shield-check-outline"
+              label={copy.kpi.averageRate}
+              value={summary.averageRate ?? null}
+              unit={summary.averageRate != null ? "%" : null}
+              sub={
+                summary.measured
+                  ? interpolate(copy.kpi.averageRateSub, { count: summary.measured })
+                  : null
+              }
+            />
+            <KpiTile
+              icon="mdi:account-clock-outline"
+              label={copy.kpi.pendingAccounts}
+              value={loading ? null : summary.pendingAccounts}
+              sub={copy.kpi.pendingAccountsSub}
+              tone={summary.pendingAccounts ? "warn" : "neutral"}
+            />
+            <KpiTile
+              icon="mdi:shield-crown-outline"
+              label={copy.kpi.adminsLeft}
+              value={loading ? null : summary.adminsLeft}
+              sub={copy.kpi.adminsLeftSub}
+              tone={summary.adminsLeft ? "danger" : summary.running ? "good" : "neutral"}
+            />
+          </KpiGrid>
+
+          <Section flush>
+            <DataView
+              columns={columns}
+              rows={scopedRows}
+              filters={filters}
+              activeFilter={statusFilter}
+              onFilterChange={setStatusFilter}
+              getSearchText={(row) => `${row.name} ${row.client_name} ${row.description || ""}`}
+              onRowClick={openCampaign}
+              isAlert={(row) => row.overdue}
+              loading={loading}
+              emptyIcon="mdi:shield-account-outline"
+              emptyLabel={clientFilter ? copy.emptyFiltered : copy.empty}
+              searchPlaceholder={copy.searchPlaceholder}
+              initialSort={{ key: "deadline", direction: "asc" }}
+              toolbarExtra={
+                clientFilter ? (
+                  <button
+                    type="button"
+                    className={styles.clientChip}
+                    onClick={() => setClientFilter(null)}
+                    aria-label={copy.clearClientFilter}
+                    title={copy.clearClientFilter}
+                  >
+                    <Icon icon="mdi:domain" aria-hidden />
+                    {interpolate(copy.clientFilter, { name: clientFilterName })}
+                    <Icon icon="mdi:close" aria-hidden />
+                  </button>
+                ) : null
+              }
+            />
+          </Section>
+        </div>
+      </IntegrationDetailShell>
+
+      {canManage ? (
+        <CampaignWizard
+          open={wizardOpen}
+          onClose={() => setWizardOpen(false)}
+          initialClientId={clientFilter}
+          onCreated={(campaign) => {
+            setWizardOpen(false);
+            load({ soft: true });
+            if (campaign?.id) openCampaign(campaign);
+          }}
+        />
+      ) : null}
 
       <ProFeaturePromoModal
-        open={campaignProPromoOpen}
-        featureKey={pageCopy.proFeatureKey}
-        onClose={() => setCampaignProPromoOpen(false)}
+        open={promoOpen}
+        featureKey={PRO_FEATURE_KEY}
+        onClose={() => setPromoOpen(false)}
       />
-    </div>
+    </>
   );
 }

@@ -2,11 +2,25 @@ import express from "express";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import fetch from "node-fetch";
-import { getSettingsMap } from "../../utils/settingsHelper.js";
-import { createMicrosoftAuthError, isMicrosoftAuthError } from "../../utils/microsoftAuthErrors.js";
-import { ensureAzureMfaSchema } from "../../services/ensureAzureMfaSchema.js";
+import { getSettingsMap } from "../../utils/platform/settingsHelper.js";
+import {
+  createMicrosoftAuthError,
+  isMicrosoftAuthError,
+} from "../../utils/auth/microsoftAuthErrors.js";
+import { ensureAzureMfaSchema } from "../../services/schema/ensureAzureMfaSchema.js";
 const router = express.Router();
 let tokenCache = {};
+const MICROSOFT_REQUEST_TIMEOUT_MS = 30_000;
+function microsoftTimeoutError(label, error) {
+  return new Error(`${label} did not respond within ${MICROSOFT_REQUEST_TIMEOUT_MS / 1000} s`, {
+    cause: error,
+  });
+}
+function invalidateCachedGraphToken(accessToken) {
+  for (const [tenantId, entry] of Object.entries(tokenCache)) {
+    if (entry?.token === accessToken) delete tokenCache[tenantId];
+  }
+}
 const mfaRefreshInFlight = new Map();
 export async function getOffice365Settings() {
   try {
@@ -49,7 +63,7 @@ export async function getClientOffice365Credentials(clientId, selector = null) {
       return null;
     }
     const cred = result.rows[0];
-    const { decrypt } = await import("../../utils/encryption.js");
+    const { decrypt } = await import("../../utils/auth/encryption.js");
     const clientSecret = decrypt(cred.client_secret_encrypted, cred.iv, cred.auth_tag);
     return {
       id: cred.id,
@@ -85,13 +99,21 @@ export async function getMicrosoftGraphToken(tenantId, clientId, clientSecret) {
       client_secret: clientSecret,
       grant_type: "client_credentials",
     });
-    const response = await fetch(tokenUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: params.toString(),
-    });
+    const signal = AbortSignal.timeout(MICROSOFT_REQUEST_TIMEOUT_MS);
+    let response;
+    try {
+      response = await fetch(tokenUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: params.toString(),
+        signal,
+      });
+    } catch (fetchError) {
+      if (signal.aborted) throw microsoftTimeoutError("Microsoft login", fetchError);
+      throw fetchError;
+    }
     if (!response.ok) {
       const errorText = await response.text();
       throw createMicrosoftAuthError(response.status, errorText);
@@ -153,7 +175,7 @@ function parseCSV(csvText) {
   }
   return data;
 }
-function isLikelyServiceAccount(displayName, userPrincipalName, mail) {
+export function isLikelyServiceAccount(displayName, userPrincipalName, mail) {
   const dn = (displayName || "").toString();
   const upn = (userPrincipalName || "").toString();
   const m = (mail || "").toString();
@@ -533,7 +555,7 @@ function extractActionableControlIds(latestSecureScore) {
   });
   return actionableControlIds;
 }
-async function callMicrosoftGraph(endpoint, accessToken, options = {}) {
+export async function callMicrosoftGraph(endpoint, accessToken, options = {}) {
   const { getAllPages = false, isReport = false, maxRetries = 3, useBeta = false } = options;
   const apiVersion = useBeta ? "beta" : "v1.0";
   const graphUrl = `https://graph.microsoft.com/${apiVersion}${endpoint}`;
@@ -541,14 +563,25 @@ async function callMicrosoftGraph(endpoint, accessToken, options = {}) {
   let nextLink = graphUrl;
   const makeRequestWithRetry = async (url, retryCount = 0) => {
     try {
-      const response = await fetch(url, {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": isReport ? "text/csv" : "application/json",
-          Accept: isReport ? "text/csv" : "application/json",
-        },
-      });
+      const signal = AbortSignal.timeout(MICROSOFT_REQUEST_TIMEOUT_MS);
+      let response;
+      try {
+        response = await fetch(url, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": isReport ? "text/csv" : "application/json",
+            Accept: isReport ? "text/csv" : "application/json",
+          },
+          signal,
+        });
+      } catch (fetchError) {
+        if (signal.aborted) throw microsoftTimeoutError("Microsoft Graph", fetchError);
+        throw fetchError;
+      }
+      if (response.status === 401) {
+        invalidateCachedGraphToken(accessToken);
+      }
       if (!response.ok) {
         const errorText = await response.text();
         let errorMessage = `Microsoft Graph API error: ${response.status}`;
@@ -586,37 +619,33 @@ async function callMicrosoftGraph(endpoint, accessToken, options = {}) {
       throw error;
     }
   };
-  try {
-    do {
-      const response = await makeRequestWithRetry(nextLink);
-      if (isReport) {
-        const csvText = await response.text();
-        const parsedData = parseCSV(csvText);
-        if (getAllPages) {
-          allData = allData.concat(parsedData);
-        } else {
-          return {
-            value: parsedData,
-          };
-        }
-        break;
+  do {
+    const response = await makeRequestWithRetry(nextLink);
+    if (isReport) {
+      const csvText = await response.text();
+      const parsedData = parseCSV(csvText);
+      if (getAllPages) {
+        allData = allData.concat(parsedData);
       } else {
-        const data = await response.json();
-        if (getAllPages && data && typeof data === "object") {
-          const pageValues = Array.isArray(data.value) ? data.value : [];
-          allData = allData.concat(pageValues);
-          nextLink = data["@odata.nextLink"] || null;
-        } else {
-          return data;
-        }
+        return {
+          value: parsedData,
+        };
       }
-    } while (nextLink && getAllPages && !isReport);
-    return {
-      value: allData,
-    };
-  } catch (error) {
-    throw error;
-  }
+      break;
+    } else {
+      const data = await response.json();
+      if (getAllPages && data && typeof data === "object") {
+        const pageValues = Array.isArray(data.value) ? data.value : [];
+        allData = allData.concat(pageValues);
+        nextLink = data["@odata.nextLink"] || null;
+      } else {
+        return data;
+      }
+    }
+  } while (nextLink && getAllPages && !isReport);
+  return {
+    value: allData,
+  };
 }
 
 const GRAPH_MFA_METHOD_MAP = {
@@ -686,7 +715,7 @@ function isAdminRoleName(displayName) {
   return /administrator|\badmin\b/i.test(name);
 }
 
-function mapGraphMethodToUiType(raw) {
+export function mapGraphMethodToUiType(raw) {
   const key = String(raw || "")
     .replace(/^#microsoft\.graph\./i, "")
     .toLowerCase()
@@ -697,7 +726,7 @@ function mapGraphMethodToUiType(raw) {
   return null;
 }
 
-function collectUiMfaMethods(rawList) {
+export function collectUiMfaMethods(rawList) {
   const source = Array.isArray(rawList)
     ? rawList
     : typeof rawList === "string"
@@ -718,7 +747,7 @@ function userHasRealMfa(methods) {
   return (methods || []).some((method) => REAL_MFA_METHOD_TYPES.has(method));
 }
 
-async function mapInBatches(items, batchSize, mapper) {
+export async function mapInBatches(items, batchSize, mapper) {
   const results = [];
   for (let i = 0; i < items.length; i += batchSize) {
     const batch = items.slice(i, i + batchSize);
@@ -758,7 +787,7 @@ function upsertAdministrator(list, member, roleName) {
   }
 }
 
-async function fetchUserRegistrationDetails(accessToken) {
+export async function fetchUserRegistrationDetails(accessToken) {
   const queries = [
     {
       endpoint:
@@ -791,7 +820,7 @@ async function fetchUserRegistrationDetails(accessToken) {
   return null;
 }
 
-async function fetchDirectoryAdministrators(accessToken, users = []) {
+export async function fetchDirectoryAdministrators(accessToken, users = []) {
   const administrators = [];
   const usersById = new Map((users || []).map((user) => [user.id, user]));
   const directoryRoles = await callMicrosoftGraph(
@@ -837,7 +866,7 @@ async function fetchDirectoryAdministrators(accessToken, users = []) {
   return administrators;
 }
 
-async function fetchUserAuthenticationMethods(accessToken, userId) {
+export async function fetchUserAuthenticationMethods(accessToken, userId) {
   const methods = await callMicrosoftGraph(
     `/users/${userId}/authentication/methods`,
     accessToken,
@@ -863,11 +892,11 @@ async function fetchUserAuthenticationMethods(accessToken, userId) {
   return { methods: types, lastMfaEnrollmentDate };
 }
 
-function asGraphBool(value) {
+export function asGraphBool(value) {
   return value === true || value === "True" || value === "true" || value === "TRUE";
 }
 
-function collectAdminRolesForUser(userDetail, administrators) {
+export function collectAdminRolesForUser(userDetail, administrators) {
   const roles = [];
   const userUpn = String(userDetail?.userPrincipalName || userDetail?.email || "")
     .toLowerCase()
@@ -2161,7 +2190,6 @@ router.get("/teams", verifyJWT, async (req, res) => {
     ]);
     let totalTeams = 0;
     let activeUsers = new Set();
-    let totalMessages = 0;
     let totalMeetings = 0;
     let totalCalls = 0;
     let totalCallDuration = 0;
@@ -2233,7 +2261,6 @@ router.get("/teams", verifyJWT, async (req, res) => {
         reportPeriod =
           teamsActivity.value[0]["Report Period"] || teamsActivity.value[0]["ReportPeriod"] || null;
       }
-      let entriesMatchingPeriod = 0;
       teamsActivity.value.forEach((user) => {
         const userPrincipalName =
           user["User Principal Name"] ||
@@ -2269,9 +2296,6 @@ router.get("/teams", verifyJWT, async (req, res) => {
               matchesMonitoringPeriod = false;
             }
           }
-        }
-        if (matchesMonitoringPeriod) {
-          entriesMatchingPeriod++;
         }
         const teamChatMessageCount = parseNumber(
           user["Team Chat Message Count"] ||
@@ -2417,7 +2441,6 @@ router.get("/teams", verifyJWT, async (req, res) => {
         urgentMessages += urgentMessagesCount;
         postMessages += postMessagesCount;
         replyMessages += replyMessagesCount;
-        totalMessages += teamChatMessageCount + privateChatMessageCount;
         totalMeetings += meetingCount;
         meetingsOrganized += meetingsOrganizedCount;
         meetingsAttended += meetingsAttendedCount;
@@ -2443,8 +2466,6 @@ router.get("/teams", verifyJWT, async (req, res) => {
           }
         }
       });
-      if (startDate && endDate) {
-      }
     }
     if (callRecords && callRecords.value && callRecords.value.length > 0) {
       let filteredCalls = callRecords.value;
@@ -2493,9 +2514,6 @@ router.get("/teams", verifyJWT, async (req, res) => {
         }
         totalCallDuration += callDurationSeconds;
       });
-    } else {
-      if (totalCalls === 0) {
-      }
     }
     const effectiveCallCount = totalCalls > 0 ? totalCalls : callCountFromActivity;
     const effectiveCallDuration =
@@ -2665,7 +2683,6 @@ router.get("/onedrive", verifyJWT, async (req, res) => {
     let totalSharedFiles = 0;
     let totalExternalShares = 0;
     let usersNearQuota = [];
-    let totalStorage = 0;
     if (onedriveUsage && onedriveUsage.value) {
       onedriveUsage.value.forEach((account) => {
         const storageUsed = parseInt(
@@ -2686,7 +2703,6 @@ router.get("/onedrive", verifyJWT, async (req, res) => {
           "";
         totalStorageUsed += storageUsed;
         totalFiles += fileCount;
-        totalStorage += storageUsed;
         const quotaBytes = 1024 * 1024 * 1024 * 1024;
         const usagePercent = (storageUsed / quotaBytes) * 100;
         if (usagePercent >= 90) {
@@ -3513,7 +3529,6 @@ router.get("/security", verifyJWT, async (req, res) => {
           score.vendorInformation?.provider === "Microsoft365Defender" ||
           score.vendorInformation?.provider === "Microsoft Defender for Office 365",
       );
-      let entraIDScoreId = null;
       if (entraIDScores.length > 0) {
         const latestEntraScore = entraIDScores.sort((a, b) => {
           const dateA = new Date(
@@ -3524,7 +3539,6 @@ router.get("/security", verifyJWT, async (req, res) => {
           );
           return dateB - dateA;
         })[0];
-        entraIDScoreId = latestEntraScore.id;
         secureScoreData = {
           currentScore: latestEntraScore.currentScore || 0,
           maxScore: latestEntraScore.maxScore || 0,
@@ -3542,7 +3556,6 @@ router.get("/security", verifyJWT, async (req, res) => {
           provider: "Entra ID",
           id: latestEntraScore.id,
         };
-      } else {
       }
       if (defenderScores.length > 0) {
         const latestDefenderScore = defenderScores.sort((a, b) => {
@@ -5096,7 +5109,6 @@ async function fetchTeamsDataInternal(accessToken, startDate, endDate, period = 
     ]);
     let totalTeams = 0;
     let activeUsers = new Set();
-    let totalMessages = 0;
     let totalMeetings = 0;
     let totalCalls = 0;
     let totalCallDuration = 0;
@@ -5348,7 +5360,6 @@ async function fetchTeamsDataInternal(accessToken, startDate, endDate, period = 
         urgentMessages += urgentMessagesCount;
         postMessages += postMessagesCount;
         replyMessages += replyMessagesCount;
-        totalMessages += teamChatMessageCount + privateChatMessageCount;
         totalMeetings += meetingCount;
         meetingsOrganized += meetingsOrganizedCount;
         meetingsAttended += meetingsAttendedCount;
@@ -5622,7 +5633,6 @@ async function fetchOneDriveDataInternal(accessToken, startDate, endDate, period
     let totalSharedFiles = 0;
     let totalExternalShares = 0;
     let usersNearQuota = [];
-    let totalStorage = 0;
     if (onedriveUsage && onedriveUsage.value) {
       onedriveUsage.value.forEach((account) => {
         const storageUsed = parseInt(
@@ -5643,7 +5653,6 @@ async function fetchOneDriveDataInternal(accessToken, startDate, endDate, period
           "";
         totalStorageUsed += storageUsed;
         totalFiles += fileCount;
-        totalStorage += storageUsed;
         const quotaBytes = 1024 * 1024 * 1024 * 1024;
         const usagePercent = (storageUsed / quotaBytes) * 100;
         if (usagePercent >= 90) {

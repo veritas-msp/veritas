@@ -1,10 +1,10 @@
 import dotenv from "dotenv";
 import { pool } from "../database/db.js";
-import { ensureContactClientLinksSchema } from "../services/ensureContactClientLinksSchema.js";
+import { ensureContactClientLinksSchema } from "../services/schema/ensureContactClientLinksSchema.js";
 import {
   fetchPrimaryContactNamesByClientId,
   invalidateContactClientLinksCache,
-} from "../services/contactClientLinks.js";
+} from "../services/clients/contactClientLinks.js";
 
 dotenv.config({ quiet: true });
 

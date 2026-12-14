@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Icon as IconifyIcon } from "@iconify/react";
 import Icon from "@mdi/react";
 import { mdiWeb, mdiWallFire, mdiWifiMarker, mdiBug } from "@mdi/js";
-import { fetchMonitoringDocuments } from "../../../api/monitoringDocuments";
+import { fetchMonitoringDocuments } from "../../../api/supervision/monitoringDocuments";
 import SharedSortIcon from "../../Misc/SortableHeader/SortIcon";
 import { UiKitCrmListToolbar } from "../../UiKit";
 import styles from "./MonitoringHome.module.css";

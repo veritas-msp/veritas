@@ -15,6 +15,8 @@ body,
   --sidebar-rail-width: 64px;
   --sidebar-flyout-gap: 8px;
   --sidebar-expanded-width: 200px;
+  /* Barre d'app des écrans compacts (< 1024 px), voir Sidebar.module.css */
+  --compact-topbar-height: 52px;
 }
 
 body {
@@ -38,104 +40,31 @@ body {
     color 0.3s ease;
 }
 
-html:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
-  body.dark {
+html:not([data-skinned]) body.dark {
   background-color: #0f0f23 !important;
 }
 
 /* Hover lignes de tableaux (mode dark) — overlay visible sur toutes les tables app */
-html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
-  .contentWrapper
-  table
-  tbody
-  tr:hover
-  > td,
-html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
-  .contentWrapper
-  table
-  tbody
-  tr:focus-visible
-  > td,
-body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
-  .contentWrapper
-  table
-  tbody
-  tr:hover
-  > td,
-body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
-  .contentWrapper
-  table
-  tbody
-  tr:focus-visible
-  > td,
-html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
-  .main-content
-  table
-  tbody
-  tr:hover
-  > td,
-html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
-  .main-content
-  table
-  tbody
-  tr:focus-visible
-  > td,
-body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
-  .main-content
-  table
-  tbody
-  tr:hover
-  > td,
-body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
-  .main-content
-  table
-  tbody
-  tr:focus-visible
-  > td {
+html.dark:not([data-skinned]) .contentWrapper table tbody tr:hover > td,
+html.dark:not([data-skinned]) .contentWrapper table tbody tr:focus-visible > td,
+body.dark:not([data-skinned]) .contentWrapper table tbody tr:hover > td,
+body.dark:not([data-skinned]) .contentWrapper table tbody tr:focus-visible > td,
+html.dark:not([data-skinned]) .main-content table tbody tr:hover > td,
+html.dark:not([data-skinned]) .main-content table tbody tr:focus-visible > td,
+body.dark:not([data-skinned]) .main-content table tbody tr:hover > td,
+body.dark:not([data-skinned]) .main-content table tbody tr:focus-visible > td {
   box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--msp-accent) 14%, transparent);
   transition: box-shadow 0.12s ease;
 }
 
-html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
-  .contentWrapper
-  table
-  tbody
-  tr:hover,
-html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
-  .contentWrapper
-  table
-  tbody
-  tr:focus-visible,
-body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
-  .contentWrapper
-  table
-  tbody
-  tr:hover,
-body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
-  .contentWrapper
-  table
-  tbody
-  tr:focus-visible,
-html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
-  .main-content
-  table
-  tbody
-  tr:hover,
-html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
-  .main-content
-  table
-  tbody
-  tr:focus-visible,
-body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
-  .main-content
-  table
-  tbody
-  tr:hover,
-body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
-  .main-content
-  table
-  tbody
-  tr:focus-visible {
+html.dark:not([data-skinned]) .contentWrapper table tbody tr:hover,
+html.dark:not([data-skinned]) .contentWrapper table tbody tr:focus-visible,
+body.dark:not([data-skinned]) .contentWrapper table tbody tr:hover,
+body.dark:not([data-skinned]) .contentWrapper table tbody tr:focus-visible,
+html.dark:not([data-skinned]) .main-content table tbody tr:hover,
+html.dark:not([data-skinned]) .main-content table tbody tr:focus-visible,
+body.dark:not([data-skinned]) .main-content table tbody tr:hover,
+body.dark:not([data-skinned]) .main-content table tbody tr:focus-visible {
   background-color: color-mix(in srgb, var(--msp-accent) 10%, transparent);
 }
 
@@ -231,12 +160,12 @@ html[data-agent-impersonation="1"][data-sidebar-layout="horizontal"] .contentWra
   );
 }
 
-html:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette]).dark
-  .contentWrapper {
+html:not([data-skinned]).dark .contentWrapper {
   background-color: #0f0f23;
 }
 
 @media screen and (max-width: 1023px) {
+  /* Tablette et téléphone : barre d'app en haut, menu en tiroir. */
   .contentWrapper,
   .contentWrapper.sidebarCollapsed,
   .contentWrapper.withTabs,
@@ -244,8 +173,8 @@ html:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [da
   html[data-sidebar-layout="horizontal"] .contentWrapper.sidebarCollapsed,
   html[data-sidebar-layout="horizontal"] .contentWrapper.withTabs {
     margin-left: 0;
-    top: 0;
-    height: 100vh;
+    top: var(--compact-topbar-height, 52px);
+    height: auto;
   }
 
   html[data-profile-preview="1"] .contentWrapper,
@@ -256,8 +185,31 @@ html:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [da
   html[data-profile-preview="1"][data-sidebar-layout="horizontal"] .contentWrapper.withTabs,
   html[data-agent-impersonation="1"][data-sidebar-layout="horizontal"] .contentWrapper,
   html[data-agent-impersonation="1"][data-sidebar-layout="horizontal"] .contentWrapper.withTabs {
-    top: var(--profile-preview-banner-height, 40px);
-    height: calc(100vh - var(--profile-preview-banner-height, 40px));
+    top: calc(var(--profile-preview-banner-height, 40px) + var(--compact-topbar-height, 52px));
+    height: auto;
+  }
+
+  .contentWrapper > * {
+    /* Pas de gouttière réservée : les barres de défilement tactiles sont superposées. */
+    scrollbar-gutter: auto;
+  }
+}
+
+/* Tablette : la barre d'onglets reste visible sous la barre d'app. */
+@media screen and (min-width: 768px) and (max-width: 1023px) {
+  .contentWrapper.withTabs,
+  html[data-sidebar-layout="horizontal"] .contentWrapper.withTabs {
+    top: calc(var(--compact-topbar-height, 52px) + var(--tabs-bar-height, 36px));
+  }
+
+  html[data-profile-preview="1"] .contentWrapper.withTabs,
+  html[data-agent-impersonation="1"] .contentWrapper.withTabs,
+  html[data-profile-preview="1"][data-sidebar-layout="horizontal"] .contentWrapper.withTabs,
+  html[data-agent-impersonation="1"][data-sidebar-layout="horizontal"] .contentWrapper.withTabs {
+    top: calc(
+      var(--profile-preview-banner-height, 40px) + var(--compact-topbar-height, 52px) +
+        var(--tabs-bar-height, 36px)
+    );
   }
 }
 
@@ -272,8 +224,7 @@ html:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [da
     color 0.3s ease;
 }
 
-html:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette]).dark
-  .main-content {
+html:not([data-skinned]).dark .main-content {
   background-color: #0f0f23;
 }
 

@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import { useTheme } from "../../../hooks/useTheme";
 import Icon from "@mdi/react";
 import { Icon as IconifyIcon } from "@iconify/react";
@@ -436,7 +436,10 @@ const renderPieChart = (ok, warn, crit, size = 32) => {
 };
 const ServersSummaryCards = ({ config, data, selectedSites = [] }) => {
   const { theme } = useTheme();
-  const serveurs = config?.client?.equipements?.Serveurs || [];
+  const serveurs = useMemo(
+    () => config?.client?.equipements?.Serveurs || [],
+    [config?.client?.equipements?.Serveurs],
+  );
   const serversData = data?.serveurs || {};
   const filteredServers = useMemo(() => {
     if (selectedSites.length > 0) {

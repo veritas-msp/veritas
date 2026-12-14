@@ -1,6 +1,6 @@
 import verifyJWT from "./auth.js";
-import { isCommunity } from "../utils/edition.js";
-import { ensureFreshLicense } from "../utils/proLicense.js";
+import { isCommunity } from "../utils/platform/edition.js";
+import { ensureFreshLicense } from "../utils/platform/proLicense.js";
 export async function requirePro(req, res, next) {
   try {
     await ensureFreshLicense();

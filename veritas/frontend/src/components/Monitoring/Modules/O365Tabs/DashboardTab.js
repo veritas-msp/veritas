@@ -1,4 +1,3 @@
-import React from "react";
 import { scoreToLetter, letterToScore, letterToColor } from "../../../../utils/gradeUtils";
 import LetterScale from "../../common/LetterScale";
 import MetricLetter from "../../common/MetricLetter";

@@ -44,9 +44,3 @@ export function cycleSortState({
     sortDirection: defaultSortDirection,
   };
 }
-
-/** Applique le résultat du cycle via les setters React. */
-export function applyCycleSort(setSortBy, setSortDirection, next) {
-  setSortBy(next.sortBy);
-  setSortDirection(next.sortDirection);
-}

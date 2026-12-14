@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useTheme } from "../../../hooks/useTheme";
 import Icon from "@mdi/react";
 import { mdiOfficeBuilding } from "@mdi/js";
@@ -86,7 +86,10 @@ const getWifiLetterFromStatus = (status) => {
 };
 const WifiTopology = ({ config, data, selectedSites = [] }) => {
   const { theme } = useTheme();
-  const wifis = config?.client?.equipements?.BorneWifi || [];
+  const wifis = useMemo(
+    () => config?.client?.equipements?.BorneWifi || [],
+    [config?.client?.equipements?.BorneWifi],
+  );
   const wifisData = data?.wifis || data?.wifi || {};
   const svgRef = useRef(null);
   const containerRef = useRef(null);

@@ -23,7 +23,7 @@ import {
   renameSound,
   saveSoundUsages,
   soundExtension,
-} from "../../services/notificationSoundsService.js";
+} from "../../services/notifications/notificationSoundsService.js";
 
 const router = express.Router();
 ensureNotificationSoundsDir();

@@ -4,7 +4,7 @@ import { getVeritasCommunitySupportLinks } from "../../../config/communitySuppor
 import layout from "../../EnterprisesPage/EnterprisesPage.module.css";
 import s from "./ReportBugForm.module.css";
 import MspPageHero from "../MspPageHero/MspPageHero";
-import mspStyles from "../../CybersecuritePage/CybersecuritePage.module.css";
+import mspStyles from "../../CybersecurityPage/CybersecuritePage.module.css";
 const CHANNELS = [
   {
     key: "discord",

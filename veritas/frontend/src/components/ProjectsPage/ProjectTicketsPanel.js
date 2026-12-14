@@ -4,7 +4,7 @@ import { detachTicketFromProject } from "../../api/projects";
 import { useAppFormatters } from "../../hooks/useAppGeneralSettings";
 import { askConfirm } from "../Misc/PromptDialog/askText";
 import { UiKitTable, uiKitTableStyles as tableKit } from "../UiKit";
-import tableStyles from "../CybersecuritePage/AntivirusMspDashboard.module.css";
+import tableStyles from "../CybersecurityPage/AntivirusMspDashboard.module.css";
 import enterpriseStyles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
 import styles from "./Projects.module.css";
 

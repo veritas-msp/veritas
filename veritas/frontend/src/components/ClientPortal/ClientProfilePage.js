@@ -3,9 +3,9 @@ import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { fetchCurrentUser, resetPassword, updateUsername } from "../../api/users";
-import { setupMfa, verifyMfa } from "../../api/mfa";
-import { fetchPortalContact, updatePortalContact } from "../../api/clientPortalProfile";
+import { fetchCurrentUser, resetPassword, updateUsername } from "../../api/platform/users";
+import { setupMfa, verifyMfa } from "../../api/platform/mfa";
+import { fetchPortalContact, updatePortalContact } from "../../api/portal/clientPortalProfile";
 import AvatarEditor from "../shared/UserAvatar/AvatarEditor";
 import UserAvatar from "../shared/UserAvatar/UserAvatar";
 import ContactCommunicationsEditor from "../ContactsPage/ContactCommunicationsEditor";
@@ -25,9 +25,12 @@ import {
   normalizeContactCommunications,
   sortCommunicationsByType,
   syncLegacyContactFields,
-} from "../../utils/contactCommunications";
-import { getCommunicationTypeDefLocalized } from "../ContactsPage/contactFormModalI18n";
-import { validateContactCommunicationsLocalized } from "../ContactsPage/contactFormModalI18n";
+} from "../../utils/clients/contactCommunications";
+import {
+  getCommunicationTypeDefLocalized,
+  validateContactCommunicationsLocalized,
+} from "../ContactsPage/contactFormModalI18n";
+
 import { getClientPortalCopy } from "./clientPortalI18n";
 import portalLayout from "./ClientDashboard.module.css";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
@@ -36,7 +39,7 @@ import portalTable from "./ClientPortalTable.module.css";
 import pageStyles from "./ClientPortalPages.module.css";
 import contactStyles from "../ContactsPage/ContactDetailPage.module.css";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
-import MspPageHero from "../Misc/MspPageHero/MspPageHero";
+import { PortalHeader, portalKitStyles as kitStyles } from "./kit/PortalKit";
 import ThemeAppearancePicker from "../Misc/ThemeAppearance/ThemeAppearancePicker";
 import { getThemeAppearanceCopy } from "../Misc/ThemeAppearance/themeAppearanceI18n";
 function normalizePhone(value) {
@@ -75,6 +78,7 @@ export default function ClientProfilePage() {
   const [saving, setSaving] = useState(false);
   const [editingContact, setEditingContact] = useState(false);
   const [draftCommunications, setDraftCommunications] = useState([]);
+  const [draftIdentity, setDraftIdentity] = useState({ prenom: "", nom: "", poste: "" });
   const [portalEmailConfirm, setPortalEmailConfirm] = useState(null);
   const [mfaModal, setMfaModal] = useState(false);
   const [mfaSetup, setMfaSetup] = useState(null);
@@ -127,6 +131,11 @@ export default function ClientProfilePage() {
   };
   const startEditContact = () => {
     setDraftCommunications(normalizeContactCommunications(contact || {}));
+    setDraftIdentity({
+      prenom: contact?.prenom || "",
+      nom: contact?.nom || "",
+      poste: contact?.poste || "",
+    });
     setEditingContact(true);
   };
   const cancelEditContact = () => {
@@ -210,7 +219,11 @@ export default function ClientProfilePage() {
   const performSaveContact = async (communications) => {
     setSaving(true);
     try {
-      const payload = await updatePortalContact(communications);
+      const payload = await updatePortalContact(communications, {
+        prenom: draftIdentity.prenom.trim(),
+        nom: draftIdentity.nom.trim(),
+        poste: draftIdentity.poste.trim(),
+      });
       const updated = payload.contact;
       setContact(updated);
       setEditingContact(false);
@@ -234,6 +247,10 @@ export default function ClientProfilePage() {
     }
   };
   const handleSaveContact = async () => {
+    if (!draftIdentity.nom.trim()) {
+      toast.error(t.nameRequired);
+      return;
+    }
     if (hasIncompleteCommunications(draftCommunications)) {
       toast.error(t.toast.contactIncomplete);
       return;
@@ -269,10 +286,8 @@ export default function ClientProfilePage() {
   };
   return (
     <div className={`${portalLayout.mainScrollFill} ${portalLayout.portalPage}`}>
-      <div className={`${portalLayout.portalShell} ${ticketStyles.ticketShell}`}>
-        <MspPageHero
-          className={pageStyles.portalPageHero}
-          eyebrow={t.eyebrow}
+      <div className={`${portalLayout.portalShell} ${ticketStyles.ticketShell} ${kitStyles.page}`}>
+        <PortalHeader
           title={t.pageTitle}
           subtitle={loading ? copy.common.loading : displayName}
           icon="mdi:account-circle-outline"
@@ -332,9 +347,28 @@ export default function ClientProfilePage() {
 
                       {editingContact ? (
                         <>
+                          <div className={pageStyles.profileIdentityGrid}>
+                            {[
+                              ["prenom", "mdi:account-outline", t.fieldFirstName, 60],
+                              ["nom", "mdi:account", t.fieldLastName, 80],
+                              ["poste", "mdi:briefcase-outline", t.fieldJobTitle, 120],
+                            ].map(([key, icon, label, max]) => (
+                              <IconField key={key} icon={icon} label={label}>
+                                <Input
+                                  value={draftIdentity[key]}
+                                  maxLength={max}
+                                  disabled={saving}
+                                  onChange={(e) =>
+                                    setDraftIdentity((prev) => ({ ...prev, [key]: e.target.value }))
+                                  }
+                                />
+                              </IconField>
+                            ))}
+                          </div>
                           <ContactCommunicationsEditor
                             communications={draftCommunications}
                             onChange={setDraftCommunications}
+                            fitContent
                           />
                           <div className={pageStyles.profileContactActions}>
                             <Btn variant="ghost" onClick={cancelEditContact} disabled={saving}>
@@ -349,7 +383,16 @@ export default function ClientProfilePage() {
                             </Btn>
                           </div>
                         </>
-                      ) : displayCommunications.length > 0 ? (
+                      ) : null}
+                      {!editingContact && (contact?.nom || contact?.prenom || contact?.poste) ? (
+                        <p className={pageStyles.profileIdentityLine}>
+                          <strong>
+                            {[contact?.prenom, contact?.nom].filter(Boolean).join(" ")}
+                          </strong>
+                          {contact?.poste ? <span> · {contact.poste}</span> : null}
+                        </p>
+                      ) : null}
+                      {editingContact ? null : displayCommunications.length > 0 ? (
                         <div className={contactStyles.coordGrid}>
                           {displayCommunications.map((entry) => {
                             const typeDef = getCommunicationTypeDefLocalized(entry.type, locale);

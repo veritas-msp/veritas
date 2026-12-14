@@ -6,7 +6,7 @@ import {
   markNotificationRead,
   archiveNotification,
   archiveAllNotifications,
-} from "../api/notifications";
+} from "../api/notifications/notifications";
 const UPDATE_EVENT = "veritas:notifications-updated";
 const POLL_INTERVAL_MS = 30000;
 const PAGE_SIZE = 30;

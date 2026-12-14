@@ -8,13 +8,6 @@
   gap: 2rem;
 }
 
-.antispamGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
-  gap: 1.5rem;
-  width: 100%;
-}
-
 .antispamCard {
   background-color: #ffffff;
   border: 2px solid #e5e7eb;
@@ -30,15 +23,6 @@
 
 .antispamCard:hover {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.dark .antispamCard {
-  background-color: #1e1e3f;
-  border: 2px solid #3a3a5a;
-}
-
-.dark .antispamCard:hover {
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .cardHeader {
@@ -79,22 +63,6 @@
   margin: 0;
 }
 
-.typeLabel {
-  font-size: 10px;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 4px;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  white-space: nowrap;
-  max-width: 120px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-  background-color: light-dark(#f3f4f6, var(--msp-surface-2));
-  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
-}
-
 .sectionTitle {
   font-size: 1rem;
   font-weight: 600;
@@ -114,123 +82,6 @@
   border: 2px dashed #d1d5db;
 }
 
-.headerUploadZone {
-  border: 1px dashed #d1d5db;
-  border-radius: 6px;
-  padding: 0.35rem 0.7rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  background: rgba(59, 130, 246, 0.08);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: light-dark(#2563eb, color-mix(in srgb, #2563eb 30%, var(--msp-text)));
-}
-
-.headerUploadZone:hover {
-  border-color: #2563eb;
-  background: rgba(37, 99, 235, 0.15);
-}
-
-.dragging {
-  border-color: #2563eb !important;
-  background: rgba(37, 99, 235, 0.2) !important;
-}
-
-.headerUploadZone.dragging {
-  border-color: #2563eb !important;
-  background: rgba(37, 99, 235, 0.2) !important;
-}
-
-.headerUploadZone .uploadIcon {
-  font-size: 0.85rem;
-  color: light-dark(#2563eb, color-mix(in srgb, #2563eb 30%, var(--msp-text)));
-}
-
-.importInfoHint {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
-  cursor: help;
-  transition: color 0.2s ease;
-  position: relative;
-  z-index: 5;
-}
-
-.importInfoHint:hover {
-  color: light-dark(#2563eb, color-mix(in srgb, #2563eb 30%, var(--msp-text)));
-}
-
-.importTooltip {
-  position: absolute;
-  top: 125%;
-  right: 0;
-  background: light-dark(#ffffff, var(--msp-surface));
-  border: 1px solid light-dark(#e5e7eb, var(--msp-border));
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-  border-radius: 8px;
-  padding: 0.6rem 0.8rem;
-  min-width: 320px;
-  display: none;
-  font-size: 0.78rem;
-  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
-  line-height: 1.35;
-  z-index: 10;
-}
-
-.importTooltip p {
-  margin: 0.1rem 0;
-}
-
-.importInfoHint:hover .importTooltip {
-  display: block;
-}
-
-.navButtons {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  flex-shrink: 0;
-  background: light-dark(#f3f4f6, var(--msp-surface-2));
-  padding: 0.125rem;
-  border-radius: 6px;
-  border: 1px solid light-dark(#e5e7eb, var(--msp-border));
-  margin-top: 0rem;
-  margin-bottom: 1rem;
-  flex-wrap: wrap;
-}
-
-.navButton {
-  padding: 0.375rem 0.75rem;
-  font-size: 0.7rem;
-  font-weight: 500;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.navButtonActive {
-  color: light-dark(#111827, color-mix(in srgb, #111827 30%, var(--msp-text)));
-  background: light-dark(#ffffff, var(--msp-surface));
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-}
-
-.navButtonInactive {
-  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
-  background: transparent;
-}
-
-.navButtonInactive:hover {
-  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
-}
-
 .scoreTooltipContainer {
   position: relative;
   display: inline-flex;
@@ -247,94 +98,6 @@
 
 .scoreTooltipIcon:hover {
   color: #3b82f6;
-}
-
-.scoreTooltip {
-  visibility: hidden;
-  opacity: 0;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  margin-top: 0.5rem;
-  background-color: #1f2937;
-  color: #f9fafb;
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  white-space: normal;
-  width: 700px;
-  z-index: 1000;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  transition:
-    opacity 0.2s ease,
-    visibility 0.2s ease;
-  pointer-events: none;
-}
-
-.scoreTooltipContainer:hover .scoreTooltip {
-  visibility: visible;
-  opacity: 1;
-}
-
-.scoreTooltip::before {
-  content: "";
-  position: absolute;
-  bottom: 100%;
-  left: 20px;
-  border: 6px solid transparent;
-  border-bottom-color: #1f2937;
-}
-
-.scoreTooltipTitle {
-  font-weight: 600;
-  margin-bottom: 0.5rem;
-  font-size: 0.875rem;
-  color: #f9fafb;
-}
-
-.scoreTooltipList {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1rem;
-}
-
-.scoreTooltipItem {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 0.75rem;
-}
-
-.scoreTooltipContent {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  min-width: 0;
-}
-
-.scoreTooltipLabel {
-  font-weight: 600;
-  color: #f9fafb;
-  font-size: 0.8125rem;
-}
-
-.scoreTooltipDescription {
-  color: #d1d5db;
-  font-size: 0.75rem;
-  line-height: 1.4;
-}
-
-.scoreTooltipWeight {
-  font-weight: 600;
-  color: #f9fafb;
-  white-space: nowrap;
-  font-size: 0.8125rem;
-  flex-shrink: 0;
 }
 
 .metricsRow {
@@ -356,11 +119,6 @@
   gap: 0.25rem;
 }
 
-.dark .metricItem {
-  background: #1e1e3f;
-  border-color: #3a3a5a;
-}
-
 .metricLabel {
   font-size: 0.75rem;
   color: #6b7280;
@@ -369,47 +127,14 @@
   letter-spacing: 0.05em;
 }
 
-.dark .metricLabel {
-  color: var(--msp-muted, #9ca3af);
-}
-
 .metricValue {
   font-size: 1.5rem;
   font-weight: 700;
   color: #111827;
 }
 
-.dark .metricValue {
-  color: #f9fafb;
-}
-
-.buttonGroup {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
 .flexAuto {
   flex: 0 0 auto;
-}
-
-.commentToggleButton {
-  background: var(--bg-primary);
-  border: 2px solid var(--border-secondary);
-  border-radius: 8px;
-  padding: 0.35rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
-  font-size: 0.75rem;
-  transition: all 0.2s ease;
-}
-
-.commentToggleButton:hover {
-  border-color: var(--border-primary);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .syncButton {
@@ -456,10 +181,6 @@
 }
 
 @media (max-width: 1200px) {
-  .antispamGrid {
-    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-  }
-
   .metricsRow {
     flex-direction: column;
   }
@@ -468,10 +189,6 @@
 @media (max-width: 768px) {
   .container {
     padding: 1rem;
-  }
-
-  .antispamGrid {
-    grid-template-columns: 1fr;
   }
 
   .antispamCard {
@@ -581,4 +298,15 @@
 .editModalSaveButton:disabled {
   cursor: not-allowed;
   opacity: 0.6;
+}
+
+/* Pastille de la vue active (UiKitSlidingIndicator) : même fond et ombre que le bouton actif. */
+.viewSwitchIndicator {
+  background: #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.viewSwitchIndicatorDark {
+  background: #1e1e3f;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }

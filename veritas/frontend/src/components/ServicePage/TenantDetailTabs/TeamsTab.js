@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import {
@@ -17,7 +17,7 @@ import {
   MonitoringStepSearchBar,
   MonitoringStepTableWrap,
   MonitoringPagedBlock,
-} from "../../RapportPage/monitoring/MonitoringStepLayout";
+} from "../../ReportsPage/monitoring/MonitoringStepLayout";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -141,7 +141,7 @@ export default function TeamsTab({ teamsData, theme, embedded = false }) {
       : {
           total: typeof rawCalls === "number" ? rawCalls : 0,
         };
-  const allTeams = teamsData?.teams?.teamsList || [];
+  const allTeams = useMemo(() => teamsData?.teams?.teamsList || [], [teamsData?.teams?.teamsList]);
   const sortedTeams = useMemo(() => {
     const filtered = allTeams.filter((team) => {
       const name = (team.displayName || team.name || "").toLowerCase();

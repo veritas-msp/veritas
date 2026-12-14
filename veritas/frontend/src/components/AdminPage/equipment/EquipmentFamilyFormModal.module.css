@@ -1,0 +1,519 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--modal-overlay-z-index, 12000);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(10, 22, 40, 0.55);
+  backdrop-filter: blur(10px);
+}
+
+.shell {
+  width: min(860px, calc(100vw - 2rem));
+  max-height: min(90vh, 820px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--msp-surface, #fff);
+  border: 1px solid var(--msp-border, #dde3ed);
+  box-shadow: 0 24px 64px rgba(10, 22, 40, 0.24);
+}
+
+.header,
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1.15rem;
+  background: var(--msp-surface-2, #f8fafc);
+}
+
+.header {
+  border-bottom: 1px solid var(--msp-border-light, #eef2f7);
+}
+
+.footer {
+  border-top: 1px solid var(--msp-border-light, #eef2f7);
+  justify-content: flex-end;
+}
+
+.title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.subtitle {
+  margin: 0.2rem 0 0;
+  font-size: 0.76rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.closeBtn,
+.cancelBtn,
+.saveBtn,
+.addFieldBtn,
+.removeFieldBtn {
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.closeBtn {
+  border: none;
+  background: transparent;
+  color: var(--msp-muted, #5c6b82);
+  padding: 0.35rem;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: 188px minmax(0, 1fr);
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.nav {
+  border-right: 1px solid var(--msp-border-light, #eef2f7);
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  overflow: auto;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--msp-muted, #5c6b82);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.navItemActive {
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
+  border-color: color-mix(in srgb, var(--msp-accent) 18%, transparent);
+  color: var(--msp-accent, #2b5fab);
+  font-weight: 600;
+}
+
+/* Pastille glissante (UiKitSlidingIndicator) : même rendu que .navItemActive. */
+.navIndicator {
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 18%, transparent);
+}
+
+.navDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #0d9488;
+  margin-left: auto;
+}
+
+.sectionBody {
+  overflow: auto;
+  padding: 1.1rem 1.2rem 1.25rem;
+  min-width: 0;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.85rem 1rem;
+  max-width: 34rem;
+}
+
+.formField,
+.formFieldCompact,
+.mapIconField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.formFieldCompact {
+  max-width: 8.25rem;
+}
+
+.switchWrap {
+  display: flex;
+  align-items: center;
+  min-height: 2.55rem;
+}
+
+.hintCard {
+  margin: 1rem 0 0;
+  max-width: 34rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--msp-border-light, #eef2f7);
+  background: var(--msp-surface-2, #f8fafc);
+  font-size: 0.78rem;
+  color: var(--msp-muted, #5c6b82);
+  line-height: 1.45;
+}
+
+.fieldsList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.orderHint {
+  margin: 0 0 0.55rem;
+  font-size: 0.76rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.fieldBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--msp-border-light, #eef2f7);
+  border-radius: 10px;
+  background: var(--msp-surface-2, #f8fafc);
+}
+
+.sectionBlock {
+  margin-top: 0.2rem;
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 40%, var(--msp-border, #e2e8f0));
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 7%, var(--msp-surface-2, #f8fafc));
+}
+
+.sectionBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--msp-accent, #2b5fab);
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 14%, transparent);
+  white-space: nowrap;
+}
+
+.fieldBlockDragging {
+  opacity: 0.82;
+  box-shadow: 0 8px 24px rgba(10, 22, 40, 0.12);
+}
+
+.fieldRowHead,
+.fieldRow {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 8.5rem 3.75rem 2.5rem;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.fieldRowHead {
+  padding: 0 0.7rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--msp-muted-light, #8b9bb5);
+}
+
+.fieldRowHead span:nth-child(4) {
+  text-align: center;
+}
+
+.fieldRow {
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.dragHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2.25rem;
+  border: 1px solid var(--msp-border-light, #eef2f7);
+  border-radius: 8px;
+  background: var(--msp-surface, #fff);
+  color: var(--msp-muted, #5c6b82);
+  cursor: grab;
+}
+
+.dragHandle:active {
+  cursor: grabbing;
+}
+
+.fieldOptionsWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-left: 2.5rem;
+}
+
+.fieldOptionsLabel {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.fieldOptionsInput {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
+.fieldRow input,
+.fieldRow select {
+  min-width: 0;
+}
+
+.typeSelect {
+  min-width: 0;
+}
+
+.requiredToggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 2.4rem;
+  font-size: 0.74rem;
+  color: var(--msp-muted, #5c6b82);
+  white-space: nowrap;
+}
+
+.requiredToggle span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.removeFieldBtn {
+  justify-self: end;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--msp-border-light, #eef2f7);
+  background: var(--msp-surface, #fff);
+  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.removeFieldBtn:hover {
+  background: rgba(220, 38, 38, 0.06);
+}
+
+.subTitle {
+  margin: 1.15rem 0 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.fieldRowReadonly input:disabled {
+  opacity: 0.85;
+  background: var(--msp-surface, #fff);
+  cursor: default;
+}
+
+.builtinBadge {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.85rem;
+  padding: 0 0.45rem;
+  border-radius: 8px;
+  background: rgba(92, 107, 130, 0.1);
+  color: var(--msp-muted, #5c6b82);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.emptyFields {
+  margin: 0;
+  padding: 0.85rem 0.75rem;
+  border: 1px dashed var(--msp-border, #dde3ed);
+  border-radius: 10px;
+  background: var(--msp-surface-2, #f8fafc);
+  font-size: 0.8rem;
+  color: var(--msp-muted, #5c6b82);
+  text-align: center;
+}
+
+.addFieldBtn {
+  margin-top: 0.55rem;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px dashed color-mix(in srgb, var(--msp-accent) 35%, transparent);
+  background: color-mix(in srgb, var(--msp-accent) 5%, transparent);
+  color: var(--msp-accent, #2b5fab);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.addFieldActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+  margin-top: 0.55rem;
+}
+
+.addFieldActions .addFieldBtn {
+  margin-top: 0;
+  width: auto;
+}
+
+.addSectionBtn {
+  color: var(--msp-text, #0f1c2e);
+  border-color: color-mix(in srgb, var(--msp-accent) 28%, transparent);
+  background: rgba(15, 28, 46, 0.03);
+}
+
+.addFieldBtn:hover {
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
+}
+
+.cancelBtn,
+.saveBtn {
+  padding: 0.55rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.cancelBtn {
+  border: 1px solid var(--msp-border, #dde3ed);
+  background: var(--msp-surface, #fff);
+  color: var(--msp-muted, #5c6b82);
+}
+
+.saveBtn {
+  border: none;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
+}
+
+@media (max-width: 760px) {
+  .body {
+    grid-template-columns: 1fr;
+  }
+
+  .nav {
+    border-right: none;
+    border-bottom: 1px solid var(--msp-border-light, #eef2f7);
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .formGrid {
+    grid-template-columns: 1fr;
+    max-width: none;
+  }
+
+  .formFieldCompact {
+    max-width: none;
+  }
+
+  .fieldRowHead {
+    display: none;
+  }
+
+  .fieldRow {
+    grid-template-columns: 1fr 8.5rem;
+    grid-template-areas:
+      "label label"
+      "type required"
+      "action action";
+  }
+
+  .fieldBlock .fieldRow {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    grid-template-areas:
+      "drag label"
+      "drag type"
+      "drag required"
+      "drag action";
+  }
+
+  .fieldBlock .dragHandle {
+    grid-area: drag;
+  }
+
+  .fieldBlock .fieldRow input:first-of-type {
+    grid-area: label;
+  }
+
+  .fieldBlock .fieldRow .typeSelect {
+    grid-area: type;
+  }
+
+  .fieldBlock .fieldRow .requiredToggle {
+    grid-area: required;
+    justify-content: flex-start;
+  }
+
+  .fieldBlock .fieldRow .removeFieldBtn {
+    grid-area: action;
+    justify-self: start;
+  }
+
+  .fieldOptionsWrap {
+    padding-left: 0;
+  }
+
+  .fieldRow input:first-child {
+    grid-area: label;
+  }
+
+  .fieldRow .typeSelect {
+    grid-area: type;
+  }
+
+  .fieldRow .requiredToggle {
+    grid-area: required;
+    justify-content: flex-start;
+  }
+
+  .fieldRow .requiredToggle span {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: nowrap;
+  }
+
+  .fieldRow .removeFieldBtn,
+  .fieldRow .builtinBadge {
+    grid-area: action;
+    justify-self: start;
+  }
+}

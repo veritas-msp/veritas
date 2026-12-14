@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("../database/db.js", () => ({ pool: { query: vi.fn() } }));
 
 const { RMM_SCRIPT_PRESETS, addRmmScriptPresets, seedRmmScriptPresetsOnce } =
-  await import("../utils/rmmScriptPresets.js");
+  await import("../utils/rmm/rmmScriptPresets.js");
 
 const SHELLS: Record<string, string[]> = {
   windows: ["powershell", "cmd"],

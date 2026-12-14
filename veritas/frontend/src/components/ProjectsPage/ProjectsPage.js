@@ -7,10 +7,10 @@ import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
-import MspDashboardSkeleton from "../Misc/Skeleton/MspDashboardSkeleton";
+import PageSkeleton from "../Misc/Skeleton/PageSkeleton";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
 import { UiKitCrmListToolbar, UiKitEmptyState } from "../UiKit";
-import cyberStyles from "../CybersecuritePage/CybersecuritePage.module.css";
+import cyberStyles from "../CybersecurityPage/CybersecuritePage.module.css";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import ProjectFormModal from "./ProjectFormModal";
 import ProjectsTable from "./ProjectsTable";
@@ -223,7 +223,7 @@ export default function ProjectsPage({ onNavigate, pageParams }) {
                 data-guide="projects-dashboard"
               >
                 {loading && projects.length === 0 ? (
-                  <MspDashboardSkeleton rows={8} chipCount={0} columnCount={9} label={t.loading} />
+                  <PageSkeleton variant="list" rows={8} label={t.loading} />
                 ) : (
                   <>
                     <ProjectKpiRow kpis={kpis} />

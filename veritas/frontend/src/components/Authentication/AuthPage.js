@@ -6,13 +6,13 @@ import { useForceLightTheme } from "../../hooks/useForceLightTheme";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import MaintenanceBanner from "../Misc/MaintenanceBanner/MaintenanceBanner";
 import SystemOutagePage from "./SystemOutagePage";
-import { getMaintenanceStatus } from "../../api/maintenance";
-import { getSetupStatus } from "../../api/setup";
+import { getMaintenanceStatus } from "../../api/platform/maintenance";
+import { getSetupStatus } from "../../api/platform/setup";
 import { showSuccess, showError } from "../../utils/toast";
 import { interpolate } from "../../i18n/translate";
 import { getAuthCopy } from "./authI18n";
 import API_BASE_URL from "../../config";
-import { fetchLoginBranding } from "../../api/loginBranding";
+import { fetchLoginBranding } from "../../api/platform/loginBranding";
 import {
   buildLoginBrandingStyleVars,
   buildLoginRightPanelStyle,
@@ -20,13 +20,24 @@ import {
   mergeBrandingWithAuthCopy,
   canvasElementStyle,
   normalizeCanvasPositions,
-} from "../../utils/loginBrandingUtils";
+} from "../../utils/auth/loginBrandingUtils";
 import { sanitizeLoginBrandingHtml } from "../../utils/sanitizeHtml";
 import AppVersion from "../Misc/AppVersion";
 import EditionBadge from "../Misc/EditionBadge";
 import { getSafeReturnPath } from "../../navigation/agentRoutes";
 import styles from "./AuthPage.module.css";
 import { EyeIcon, EyeOffIcon } from "../Misc/Icons/AppIcons";
+/** Mise en page globale choisie dans l'administration → classe du conteneur. */
+const PAGE_LAYOUT_CLASS = {
+  split_left: "",
+  split_right: "layoutSplitRight",
+  split_half: "layoutSplitHalf",
+  centered: "layoutCentered",
+  overlay: "layoutOverlay",
+  glass: "layoutGlass",
+  top_band: "layoutTopBand",
+  minimal: "layoutMinimal",
+};
 export default function AuthPage() {
   useForceLightTheme();
   const navigate = useNavigate();
@@ -51,7 +62,9 @@ export default function AuthPage() {
     userRole,
   } = useAuthContext();
   const [view, setView] = useState("login");
-  const [accountType, setAccountType] = useState("agent");
+  // Une seule connexion : l'adresse choisit l'habillage (/portail pour les clients), le compte
+  // choisit la destination après connexion.
+  const accountType = location.pathname.startsWith("/portail") ? "client" : "agent";
   const [submitting, setSubmitting] = useState(false);
   const [maintenanceStatus, setMaintenanceStatus] = useState(null);
   const [serverStatus, setServerStatus] = useState(null);
@@ -70,7 +83,6 @@ export default function AuthPage() {
   const mfaCode = mfaDigits.join("");
   const busy = loading || submitting;
   const isForgotView = !mfaPending && view === "forgot";
-  const showAccountToggle = !mfaPending && view === "login";
   const authPanel = isForgotView ? copy.panel.forgot : copy.panel[accountType];
   const brandingSide = isForgotView ? null : loginBranding?.[accountType];
   const brandingAccountType = isForgotView ? "agent" : accountType;
@@ -115,6 +127,18 @@ export default function AuthPage() {
     () => normalizeCanvasPositions(activeBranding.canvasPositions),
     [activeBranding.canvasPositions],
   );
+  const rawPageLayout = loginBranding?.[accountType]?.pageLayout;
+  const pageLayout =
+    !isCanvasLayout && PAGE_LAYOUT_CLASS[rawPageLayout] !== undefined
+      ? rawPageLayout
+      : "split_left";
+  const isSplitLayout = ["split_left", "split_right", "split_half", "top_band"].includes(
+    pageLayout,
+  );
+  const viewCopy =
+    view === "login" && accountType === "client"
+      ? copy.views.loginClient || copy.views.login
+      : copy.views[view];
   const renderLeftHtml = (position) => {
     if (!leftHtml || isCanvasLayout || htmlPosition !== position) return null;
     return <div className={styles.loginHtmlBlock} dangerouslySetInnerHTML={{ __html: leftHtml }} />;
@@ -186,7 +210,7 @@ export default function AuthPage() {
   }, [setupPending, navigate]);
   useEffect(() => {
     if (!user || !userRole) return;
-    if (location.pathname !== "/login") return;
+    if (location.pathname !== "/login" && location.pathname !== "/portail") return;
     const rawFrom = typeof location.state?.from === "string" ? location.state.from : "/";
     const target = userRole === "client" ? "/client" : getSafeReturnPath(rawFrom);
     navigate(target, {
@@ -391,7 +415,8 @@ export default function AuthPage() {
   }
   return (
     <div
-      className={styles.wrapper}
+      className={`${styles.wrapper} ${styles[PAGE_LAYOUT_CLASS[pageLayout]] || ""}`.trim()}
+      data-page-layout={pageLayout}
       style={
         brandingStyleVars
           ? {
@@ -510,8 +535,18 @@ export default function AuthPage() {
       {}
       <main
         className={`${styles.right}${activeBranding.custom && !isForgotView ? ` ${styles.rightBranded}` : ""}${activeBranding.custom && !isForgotView && activeBranding.rightBgImageUrl ? ` ${styles.rightBrandedImage}` : ""}${isCanvasLayout ? ` ${styles.rightCanvas}` : ""}`}
-        style={rightPanelStyle}
+        style={isSplitLayout ? rightPanelStyle : undefined}
       >
+        {pageLayout === "minimal" ? (
+          <div className={styles.minimalBrand}>
+            {activeBranding.logoUrl ? (
+              <img src={activeBranding.logoUrl} alt="" className={styles.minimalBrandLogo} />
+            ) : (
+              <div className={styles.brandIcon}>V</div>
+            )}
+            <span className={styles.minimalBrandName}>{activeBranding.brandName ?? "Veritas"}</span>
+          </div>
+        ) : null}
         <div
           className={styles.card}
           style={isCanvasLayout ? canvasElementStyle(canvasPos.formCard) : undefined}
@@ -519,34 +554,6 @@ export default function AuthPage() {
           {busy && (
             <div className={styles.loadingOverlay} aria-hidden="true">
               <span className={styles.spinner} />
-            </div>
-          )}
-
-          {}
-          {showAccountToggle && (
-            <div className={styles.accountToggle}>
-              <button
-                type="button"
-                className={`${styles.toggleBtn} ${accountType === "agent" ? styles.toggleActive : ""}`}
-                onClick={() => {
-                  setAccountType("agent");
-                  goTo("login");
-                }}
-                disabled={busy}
-              >
-                {copy.accountToggle.agent}
-              </button>
-              <button
-                type="button"
-                className={`${styles.toggleBtn} ${accountType === "client" ? styles.toggleActive : ""}`}
-                onClick={() => {
-                  setAccountType("client");
-                  goTo("login");
-                }}
-                disabled={busy}
-              >
-                {copy.accountToggle.client}
-              </button>
             </div>
           )}
 
@@ -609,10 +616,10 @@ export default function AuthPage() {
               </div>
             )}
             <h1 className={`${styles.cardTitle} ${mfaPending ? styles.cardTitleCentered : ""}`}>
-              {mfaPending ? copy.mfa.title : copy.views[view].title}
+              {mfaPending ? copy.mfa.title : viewCopy.title}
             </h1>
             <p className={`${styles.cardSub} ${mfaPending ? styles.cardSubCentered : ""}`}>
-              {mfaPending ? copy.mfa.sub : copy.views[view].sub}
+              {mfaPending ? copy.mfa.sub : viewCopy.sub}
             </p>
           </header>
 

@@ -1,6 +1,6 @@
-import { fetchClientModules } from "../../api/clients";
-import { mapClientHardwareEquipment } from "../../api/equipment";
-import { getEquipmentModuleLabel } from "../EquipementPage/equipmentModalsI18n";
+import { fetchClientModules } from "../../api/clients/clients";
+import { mapClientHardwareEquipment } from "../../api/equipment/equipment";
+import { getEquipmentModuleLabel } from "../EquipmentPage/equipmentModalsI18n";
 const STORAGE_TYPE_KEYS = new Set(["NAS", "SAN", "Storage"]);
 const EQUIPMENT_TYPE_ALIASES = {
   "borne wifi": "BorneWifi",
@@ -42,7 +42,7 @@ const HARDWARE_FALLBACK_LABELS = {
   it: "Hardware",
   es: "Hardware",
 };
-export function resolveEquipmentModuleKey(type) {
+function resolveEquipmentModuleKey(type) {
   const key = String(type || "").trim();
   if (!key) return "";
   if (STORAGE_TYPE_KEYS.has(key)) return "Storage";

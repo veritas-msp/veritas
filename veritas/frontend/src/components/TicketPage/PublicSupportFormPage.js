@@ -6,14 +6,14 @@ import {
   fetchPublicSupportForm,
   fetchPublicSupportFormCaptcha,
   submitPublicSupportForm,
-} from "../../api/publicSupportForms";
+} from "../../api/tickets/publicSupportForms";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { isFileField, isEntityLookupField } from "../../utils/salesFormFieldTypes";
+import { isFileField, isEntityLookupField } from "../../utils/tickets/salesFormFieldTypes";
 import SalesFormFieldsRenderer, {
   buildDynamicFieldLines,
   filterVisibleFields,
   validateDynamicFields,
-} from "./SalesFormFieldsRenderer";
+} from "./sales/SalesFormFieldsRenderer";
 import styles from "./PublicSupportFormPage.module.css";
 
 function getCopy(locale) {

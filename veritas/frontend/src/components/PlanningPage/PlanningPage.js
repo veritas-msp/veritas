@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback } from "react";
+import { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import { Icon } from "@iconify/react";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import {
@@ -8,7 +8,7 @@ import {
   useFinderNavIndicator,
 } from "../UiKit";
 import ActivityStatusSegmented from "../shared/ActivityStatusSegmented/ActivityStatusSegmented";
-import PageSkeleton from "../Misc/Skeleton/PageSkeleton";
+import { SkeletonBone } from "../Misc/Skeleton/PageSkeleton";
 import { Calendar, momentLocalizer } from "react-big-calendar";
 import withDragAndDrop from "react-big-calendar/lib/addons/dragAndDrop";
 import moment from "moment";
@@ -43,20 +43,20 @@ import {
   getPlanningEventId,
   isPlanningEventDraggable,
 } from "./planningEventMove";
-import { resolvePlanningEventClientId } from "../../utils/ticketReminderEvent";
+import { resolvePlanningEventClientId } from "../../utils/tickets/ticketReminderEvent";
 import {
   formatPlanningDateTime,
   parsePlanningDateTime,
   planningMoment,
-} from "../../utils/planningDateTime";
-import { syncSalesPmTaskFromPlanningEvent } from "../../utils/salesTaskPlanningEvent";
+} from "../../utils/planning/planningDateTime";
+import { syncSalesPmTaskFromPlanningEvent } from "../../utils/tickets/salesTaskPlanningEvent";
 import SmartTooltip from "../SmartTooltip";
-import { createEvent, fetchEvents, updateEvent, deleteEvent } from "../../api/events";
+import { createEvent, fetchEvents, updateEvent, deleteEvent } from "../../api/planning/events";
 import { getAllCampaigns } from "../../api/campaigns";
-import { fetchClientsList, fetchClientModules } from "../../api/clients";
-import { fetchUsers } from "../../api/users";
-import { getUserSetting, saveUserSetting } from "../../api/userSettings";
-import { fetchTeamsForPlanning } from "../../api/teams";
+import { fetchClientsList, fetchClientModules } from "../../api/clients/clients";
+import { fetchUsers } from "../../api/platform/users";
+import { getUserSetting, saveUserSetting } from "../../api/platform/userSettings";
+import { fetchTeamsForPlanning } from "../../api/platform/teams";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
@@ -73,7 +73,7 @@ import {
 } from "./planningSlotSelection";
 import { toast } from "react-toastify";
 import API_BASE_URL from "../../config";
-import mspStyles from "../CybersecuritePage/CybersecuritePage.module.css";
+import mspStyles from "../CybersecurityPage/CybersecuritePage.module.css";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import {
   resolveEnterpriseIcon,
@@ -892,6 +892,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
     };
     loadEvents();
     return () => controller.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load events once on mount
   }, []);
   const infrastructureTypes = [
     "Serveurs",
@@ -1123,6 +1124,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
       setCybersecurities([]);
       setServices([]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- type lists are constant arrays recreated each render; noName is a fallback label only
   }, [selectedClient, clients, equipmentMappings]);
   useEffect(() => {
     if (!eventModalOpen) {
@@ -1204,7 +1206,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
           _campaignData: c,
         };
       });
-  }, [campaigns, clients]);
+  }, [campaigns, clients, planningCopy.defaults.cyberCampaign]);
   const allEvents = useMemo(() => [...events, ...campaignEvents], [events, campaignEvents]);
   const displayEvents = useMemo(() => {
     let filtered = [...allEvents];
@@ -1787,7 +1789,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
         grouped[item.group].push(item);
       });
     return grouped;
-  }, [linkableItems, linkedSearch, linkedTypeFilter]);
+  }, [linkableItems, linkedSearch, linkedTypeFilter, locale]);
   const toggleLinkedItem = (itemId) => {
     setSelectedLinkedItems((prev) => {
       const exists = prev.includes(itemId);
@@ -2808,9 +2810,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
                 <div
                   className={`${finderKit.finderContent} ${styles.planningFinderContent} ${view === "week" || view === "day" || view === "agenda" || view === "month" ? styles.mainColumnFill : ""}`.trim()}
                 >
-                  {loading ? (
-                    <PageSkeleton variant="panels" panels={2} label={planningCopy.loading} />
-                  ) : (
+                  {
                     <div className={`${styles.planningPanelCard} ${styles.planningFinderPanel}`}>
                       <header className={styles.planningHeader}>
                         <UiKitCrmListToolbar
@@ -2859,13 +2859,31 @@ export default function PlanningPage({ onNavigate, planningParams }) {
                               : null
                           }
                         />
-                        <PlanningToolbar />
+                        {/* Masqué (place conservée) tant que la vue préférée n'est pas connue. */}
+                        <div
+                          style={{
+                            display: "contents",
+                            visibility: planningPreferencesLoaded ? undefined : "hidden",
+                          }}
+                          aria-hidden={planningPreferencesLoaded ? undefined : true}
+                        >
+                          <PlanningToolbar />
+                        </div>
                       </header>
 
                       <div
                         className={`${styles.calendarBody} ${mainContentEnter ? styles.planningContentEnter : styles.planningContentPending} ${view === "month" ? styles.calendarBodyMonth : ""} ${view === "month" && monthsShown === 1 ? styles.calendarBodyMonthSingle : ""} ${view === "week" ? styles.calendarBodyWeek : ""} ${view === "day" ? styles.calendarBodyDay : ""} ${view === "agenda" ? styles.calendarBodyAgenda : ""}`}
                       >
-                        {view === "month" ? (
+                        {loading ? (
+                          <div
+                            className={styles.calendarSkeleton}
+                            role="status"
+                            aria-busy="true"
+                            aria-label={planningCopy.loading}
+                          >
+                            <SkeletonBone className={styles.calendarSkeletonBone} />
+                          </div>
+                        ) : view === "month" ? (
                           <PlanningMultiMonthView
                             currentDate={currentDate}
                             monthsShown={monthsShown}
@@ -2938,7 +2956,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
                         ) : null}
                       </div>
                     </div>
-                  )}
+                  }
                 </div>
               </div>
             </div>

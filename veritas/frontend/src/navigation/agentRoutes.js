@@ -1,5 +1,5 @@
 import { isProOnlyDocType } from "../config/edition";
-export const DOC_TYPE_ACCESS_KEY = {
+const DOC_TYPE_ACCESS_KEY = {
   Hardware: "Hardware",
   Campaigns: "Campaigns",
   CampaignDetail: "Campaigns",
@@ -231,6 +231,8 @@ export function buildAgentPath(docType, data = null, options = {}) {
       return "/support";
     case "User":
       return "/account";
+    case "Update":
+      return "/update";
     case "PatchNotes":
       return "/patch-notes";
     case "UiKit":
@@ -637,6 +639,14 @@ export function parseAgentPath(pathname, search = "") {
       }),
     },
     {
+      re: /^\/update$/,
+      run: () => ({
+        docType: "Update",
+        data: null,
+        adminTab: null,
+      }),
+    },
+    {
       re: /^\/patch-notes$/,
       run: () => ({
         docType: "PatchNotes",
@@ -693,6 +703,7 @@ export function getSafeReturnPath(pathname, search = "") {
   if (!path.startsWith("/")) return "/";
   if (
     path.startsWith("/login") ||
+    path.startsWith("/portail") ||
     path.startsWith("/reset-password") ||
     path.startsWith("/setup")
   ) {

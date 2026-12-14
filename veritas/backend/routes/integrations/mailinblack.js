@@ -1,16 +1,17 @@
 import express from "express";
 import verifyJWT from "../../middleware/auth.js";
+import { restoreMaskedSecrets } from "../../utils/platform/settingsHelper.js";
 import {
   resolveMailinblackCredentials,
   getGlobalMailinblackConfigStatus,
-} from "../../utils/mailinblackCredentials.js";
+} from "../../utils/integrations/mailinblackCredentials.js";
 import {
   mailinblackProtectCheck,
   mailinblackListCustomers,
   mailinblackGetCustomer,
   mailinblackBuildDashboard,
   formatMailinblackSyncPayload,
-} from "../../utils/mailinblackApi.js";
+} from "../../utils/integrations/mailinblackApi.js";
 const router = express.Router();
 router.use(verifyJWT);
 function buildInlineCredentials(req) {
@@ -34,6 +35,11 @@ function buildInlineCredentials(req) {
   return null;
 }
 async function getCredentialsFromRequest(req) {
+  await restoreMaskedSecrets(req.body, {
+    MAILINBLACK_API_KEY: "MAILINBLACK_API_KEY",
+    apiKey: "MAILINBLACK_API_KEY",
+    authKey: "MAILINBLACK_API_KEY",
+  });
   const inline = buildInlineCredentials(req);
   if (inline) return inline;
   const clientId = req.query.clientId || req.body?.clientId || null;

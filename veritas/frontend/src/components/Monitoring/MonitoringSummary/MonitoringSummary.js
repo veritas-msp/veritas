@@ -27,11 +27,12 @@ import {
   saveMonitoringDocument,
   fetchMonitoringDocuments,
   deleteMonitoringDocument,
-} from "../../../api/monitoringDocuments";
+} from "../../../api/supervision/monitoringDocuments";
 import { toast } from "react-toastify";
 import { exportMonitoringAsZIP, generateZIPBlob } from "./exportMonitoringUtils";
-import { uploadReportArchiveToClientVault } from "../../../utils/uploadReportToClientVault";
+import { uploadReportArchiveToClientVault } from "../../../utils/clients/uploadReportToClientVault";
 import ReportSaveVisibilitySwitch from "../../shared/ReportSaveVisibilitySwitch";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import {
   REPORT_OPTIONS,
   fallbackModulesByReport,
@@ -314,7 +315,7 @@ function MonitoringSummary({ config, data, onBack, resetFormData, onActionsReady
     };
     loadAllEquipements();
     return () => controller.abort();
-  }, [config?.client?.id]);
+  }, [config?.client?.id, setMonitoringConfig]);
   useEffect(() => {
     document.body.classList.add("summary-page-active");
     return () => {
@@ -366,6 +367,7 @@ function MonitoringSummary({ config, data, onBack, resetFormData, onActionsReady
       console.error("❌ Error during HTML export:", error);
       showError(`Error during HTML export: ${error.message || "Unknown error"}`);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- hasInfraContent/hasCyberContent/hasServicesContent are declared further down (listing them here would hit the TDZ)
   }, [config, summaryRef]);
   const handleExportHTML = useCallback(() => {
     console.log("🔵 handleExportHTML called, theme:", theme);
@@ -633,10 +635,13 @@ function MonitoringSummary({ config, data, onBack, resetFormData, onActionsReady
     if (selectedReport === "services") return servicesModules;
     return infrastructureModules;
   }, [selectedReport, infrastructureModules, cybersecuriteModules, servicesModules]);
-  const moduleNavList =
-    modulesForSelectedReport.length > 0
-      ? modulesForSelectedReport
-      : fallbackModulesByReport[selectedReport] || [];
+  const moduleNavList = useMemo(
+    () =>
+      modulesForSelectedReport.length > 0
+        ? modulesForSelectedReport
+        : fallbackModulesByReport[selectedReport] || [],
+    [modulesForSelectedReport, selectedReport],
+  );
   const hasInfraContent = Boolean(infrastructureModules.length > 0);
   const hasCyberContent = Boolean(cybersecuriteModules.length > 0);
   const hasServicesContent = Boolean(servicesModules.length > 0);
@@ -817,6 +822,11 @@ function MonitoringSummary({ config, data, onBack, resetFormData, onActionsReady
             </p>
           </div>
           <div className={styles.reportSelector}>
+            <UiKitSlidingIndicator
+              variant="none"
+              selector='[aria-pressed="true"]'
+              className={styles.reportPillIndicator}
+            />
             {REPORT_OPTIONS.map((option) => {
               const hasContent = {
                 infrastructure: infrastructureModules.length > 0,
@@ -828,6 +838,7 @@ function MonitoringSummary({ config, data, onBack, resetFormData, onActionsReady
                   key={option.id}
                   data-variant={option.id}
                   className={`${styles.reportPill} ${selectedReport === option.id ? styles.reportPillActive : ""} ${!hasContent ? styles.reportPillDisabled : ""}`}
+                  aria-pressed={selectedReport === option.id}
                   onClick={() => hasContent && setSelectedReport(option.id)}
                   disabled={!hasContent}
                   title={!hasContent ? `No ${option.label.toLowerCase()} module available` : ""}

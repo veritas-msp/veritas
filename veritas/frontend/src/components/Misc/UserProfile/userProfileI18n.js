@@ -3,7 +3,7 @@ import { getLocaleTag } from "../../../i18n/locales";
 import {
   IN_APP_EVENT_GROUPS,
   IN_APP_EVENT_OPTIONS,
-} from "../../../utils/inAppNotificationSettings";
+} from "../../../utils/notifications/inAppNotificationSettings";
 const USER_PROFILE_COPY = {
   fr: {
     loading: "Chargement de votre compte…",
@@ -63,7 +63,7 @@ const USER_PROFILE_COPY = {
     },
     sections: {
       identity: {
-        title: "Identité",
+        title: "Connexion",
         description: "Pseudo de connexion, e-mail et mot de passe",
       },
       photo: {
@@ -72,7 +72,8 @@ const USER_PROFILE_COPY = {
       },
       security: {
         title: "Sécurité",
-        description: "Authentification à deux facteurs (MFA)",
+        description: "Protégez l'accès à votre compte",
+        mfaLabel: "Double authentification (MFA)",
       },
       locale: {
         title: "Langue",
@@ -266,6 +267,7 @@ const USER_PROFILE_COPY = {
     activity: {
       created: "Compte créé",
       lastLogin: "Dernière connexion",
+      never: "Jamais",
     },
     modals: {
       username: {
@@ -395,7 +397,7 @@ const USER_PROFILE_COPY = {
     },
     sections: {
       identity: {
-        title: "Identity",
+        title: "Sign-in",
         description: "Login nickname, email and password",
       },
       photo: {
@@ -404,7 +406,8 @@ const USER_PROFILE_COPY = {
       },
       security: {
         title: "Security",
-        description: "Two-factor authentication (MFA)",
+        description: "Protect access to your account",
+        mfaLabel: "Two-factor authentication (MFA)",
       },
       locale: {
         title: "Language",
@@ -592,6 +595,7 @@ const USER_PROFILE_COPY = {
     activity: {
       created: "Account created",
       lastLogin: "Last login",
+      never: "Never",
     },
     modals: {
       username: {
@@ -721,7 +725,7 @@ const USER_PROFILE_COPY = {
     },
     sections: {
       identity: {
-        title: "Identität",
+        title: "Anmeldung",
         description: "Anmeldename, E-Mail und Passwort",
       },
       photo: {
@@ -730,7 +734,8 @@ const USER_PROFILE_COPY = {
       },
       security: {
         title: "Sicherheit",
-        description: "Zwei-Faktor-Authentifizierung (MFA)",
+        description: "Schützen Sie den Zugang zu Ihrem Konto",
+        mfaLabel: "Zwei-Faktor-Authentifizierung (MFA)",
       },
       locale: {
         title: "Sprache",
@@ -919,6 +924,7 @@ const USER_PROFILE_COPY = {
     activity: {
       created: "Konto erstellt",
       lastLogin: "Letzte Anmeldung",
+      never: "Nie",
     },
     modals: {
       username: {
@@ -1049,7 +1055,7 @@ const USER_PROFILE_COPY = {
     },
     sections: {
       identity: {
-        title: "Identità",
+        title: "Accesso",
         description: "Nickname di accesso, e-mail e password",
       },
       photo: {
@@ -1058,7 +1064,8 @@ const USER_PROFILE_COPY = {
       },
       security: {
         title: "Sicurezza",
-        description: "Autenticazione a due fattori (MFA)",
+        description: "Proteggi l'accesso al tuo account",
+        mfaLabel: "Autenticazione a due fattori (MFA)",
       },
       locale: {
         title: "Lingua",
@@ -1247,6 +1254,7 @@ const USER_PROFILE_COPY = {
     activity: {
       created: "Account creato",
       lastLogin: "Ultimo accesso",
+      never: "Mai",
     },
     modals: {
       username: {
@@ -1376,7 +1384,7 @@ const USER_PROFILE_COPY = {
     },
     sections: {
       identity: {
-        title: "Identidad",
+        title: "Acceso",
         description: "Apodo de acceso, correo y contraseña",
       },
       photo: {
@@ -1385,7 +1393,8 @@ const USER_PROFILE_COPY = {
       },
       security: {
         title: "Seguridad",
-        description: "Autenticación de dos factores (MFA)",
+        description: "Proteja el acceso a su cuenta",
+        mfaLabel: "Autenticación de dos factores (MFA)",
       },
       locale: {
         title: "Idioma",
@@ -1575,6 +1584,7 @@ const USER_PROFILE_COPY = {
     activity: {
       created: "Cuenta creada",
       lastLogin: "Último acceso",
+      never: "Nunca",
     },
     modals: {
       username: {
@@ -1647,60 +1657,6 @@ const USER_PROFILE_COPY = {
     defaultAgent: "Agente",
   },
 };
-const MSP_MODULE_KEYS = [
-  {
-    key: "contrat_enabled",
-    icon: "mdi:office-building-outline",
-  },
-  {
-    key: "contact_enabled",
-    icon: "mdi:account-group-outline",
-  },
-  {
-    key: "prestataire_enabled",
-    icon: "mdi:handshake-outline",
-  },
-  {
-    key: "infrastructure_enabled",
-    icon: "mdi:server-network",
-  },
-  {
-    key: "cybersecurite_enabled",
-    icon: "mdi:shield-lock-outline",
-  },
-  {
-    key: "campaigns_enabled",
-    icon: "mdi:bullhorn-outline",
-  },
-  {
-    key: "projects_enabled",
-    icon: "mdi:briefcase-variant-outline",
-  },
-  {
-    key: "service_enabled",
-    icon: "mdi:cog-outline",
-  },
-  {
-    key: "monitoring_enabled",
-    icon: "mdi:chart-line",
-  },
-  {
-    key: "tickets_enabled",
-    icon: "mdi:ticket-outline",
-  },
-  {
-    key: "planning_enabled",
-    icon: "mdi:calendar-month-outline",
-  },
-  {
-    key: "configurateur_enabled",
-    icon: "mdi:tune-variant",
-  },
-  {
-    key: "dashboard_enabled",
-    icon: "mdi:view-dashboard-outline",
-  },
-];
 export const getUserProfileCopy = createLocaleGetter(USER_PROFILE_COPY);
 export function formatProfileDate(value, locale) {
   if (!value) return "-";
@@ -1753,15 +1709,6 @@ export function getLocalizedNotifEventGroups(locale) {
     ...group,
     title: groups[group.id]?.title || group.title,
     description: groups[group.id]?.description || group.description,
-  }));
-}
-export function getMspModules(locale) {
-  const labels = getUserProfileCopy(locale).mspModules;
-  return MSP_MODULE_KEYS.map((mod) => ({
-    ...mod,
-    label: labels[mod.key] || mod.key,
-    accessGranted: labels.accessGranted,
-    accessDenied: labels.accessDenied,
   }));
 }
 export function getNotificationsSectionDescription(

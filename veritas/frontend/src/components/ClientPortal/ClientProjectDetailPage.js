@@ -4,8 +4,11 @@ import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { interpolate } from "../../i18n/translate";
-import { getPortalVaultDownloadUrl, getPortalVaultPreviewUrl } from "../../api/clientPortalVault";
-import { downloadVaultFileFromUrl } from "../../utils/vaultFileDownload";
+import {
+  getPortalVaultDownloadUrl,
+  getPortalVaultPreviewUrl,
+} from "../../api/portal/clientPortalVault";
+import { downloadVaultFileFromUrl } from "../../utils/clients/vaultFileDownload";
 import portalLayout from "./ClientDashboard.module.css";
 import pageStyles from "./ClientPortalPages.module.css";
 import styles from "./ClientProjectsPage.module.css";

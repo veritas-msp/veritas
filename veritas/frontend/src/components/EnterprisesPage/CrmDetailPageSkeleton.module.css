@@ -1,3 +1,6 @@
+/* CRM detail skeleton — the page shell uses the live EnterpriseDetailPage /
+   UiKit finder classes; these rules only size the bones placed inside. */
+
 .bone {
   display: block;
   background: linear-gradient(
@@ -20,574 +23,264 @@
   }
 }
 
+/* Inline text bone: keeps the parent's real line-height via a zero-width space */
+.inlineText {
+  display: inline-block;
+  height: 0.7em;
+  max-width: 100%;
+  border-radius: 4px;
+  vertical-align: middle;
+}
+
 .statusDot {
-  width: 0.45rem;
-  height: 0.45rem;
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
   border-radius: 50%;
   flex-shrink: 0;
-  background: var(--msp-border, #9aabc0);
-  animation: none;
 }
 
-.titleIcon {
-  width: 1.35rem;
-  height: 1.35rem;
-  border-radius: 6px;
-  flex-shrink: 0;
-}
-
+/* ── Hero ── */
 .titleIconHero {
-  width: 2.1rem;
-  height: 2.1rem;
+  width: 28px;
+  height: 28px;
   border-radius: 8px;
   flex-shrink: 0;
 }
 
 .titleBar {
-  width: min(100%, 18rem);
-  height: 1.2rem;
-  border-radius: 6px;
+  display: inline-block;
+  width: min(100%, 11rem);
+  height: 13px;
+  border-radius: 5px;
+  vertical-align: middle;
 }
 
 .titleHint {
-  margin: 0;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: clamp(1.05rem, 1.7vw, 1.28rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-  color: var(--msp-text, #0a1422);
 }
 
-.metaPill {
-  width: 5.5rem;
-  height: 1.15rem;
-  border-radius: 999px;
-}
-
-.metaPillWide {
-  width: 7rem;
-}
-
-.midSlotChip {
-  width: 100%;
-  min-height: 2.75rem;
-  height: 100%;
-  border-radius: 10px;
-  box-sizing: border-box;
-}
-
-.actionBtn {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  flex-shrink: 0;
-}
-
-.asideActionBtn {
-  width: 2.1rem;
-  height: 2.1rem;
-  border-radius: 8px;
-  flex-shrink: 0;
-}
-
-.finderItem {
-  display: block;
-  width: 100%;
-  height: 1.85rem;
-  border-radius: 8px;
-}
-
-.finderSecTitle {
-  display: block;
-  width: 4.5rem;
-  height: 0.55rem;
+.metaBone {
+  display: inline-block;
+  height: 0.7rem;
   border-radius: 4px;
-  margin: 0.35rem 0.45rem 0.55rem;
+  vertical-align: middle;
 }
 
-.finderSecList {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  padding: 0 0.35rem 0.55rem;
+/* ── Finder navigation ── */
+.staticItem {
+  cursor: default;
+  pointer-events: none;
 }
 
-.finderSecItem {
-  display: block;
-  width: 100%;
-  height: 1.55rem;
-  border-radius: 7px;
+.navIcon {
+  border-radius: 5px;
 }
 
-.mapLayout {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+.secondaryGutter {
+  /* Real list sits in a scroll viewport that reserves a scrollbar gutter */
+  margin-right: 10px;
+}
+
+.secLabel {
+  flex: 1 1 auto;
   min-width: 0;
-  min-height: 0;
+  line-height: 1.4;
+}
+
+/* ── Map (périphériques) body ── */
+.mapStack {
+  display: flex;
+  flex-direction: column;
   height: 100%;
-  padding: 0.85rem;
-  box-sizing: border-box;
+  min-height: 0;
 }
 
 .mapToolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 0.75rem;
   flex-shrink: 0;
+  padding-bottom: 0.85rem;
 }
 
 .searchBar {
-  width: min(100%, 18rem);
-  height: 2rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 34px;
   border-radius: 999px;
 }
 
 .mapToolbarActions {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 7px;
+  flex-shrink: 0;
 }
 
+.roundBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+}
+
+/* ── Activity body ── */
+.activityToolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 34px;
+  flex-shrink: 0;
+}
+
+.activitySearch {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 34px;
+  border-radius: 999px;
+}
+
+.activitySegmented {
+  flex-shrink: 0;
+  width: 162px;
+  height: 29px;
+  border-radius: 8px;
+}
+
+/* ── Table ── */
 .tableShell {
   flex: 1 1 auto;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
   overflow: hidden;
+  border: 1px solid var(--msp-border-light);
+  border-radius: 10px;
+  background: var(--msp-surface);
 }
 
-.tableHeadRow,
 .tableRow {
   display: grid;
-  grid-template-columns:
-    0.7rem minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr)
-    auto;
+  grid-template-columns: 2.75rem 2fr 1.2fr 1.2fr 1fr 1fr;
   align-items: center;
-  gap: 0.65rem;
-  min-width: 0;
+  border-bottom: 1px solid var(--msp-border-light);
+  box-sizing: border-box;
 }
 
-.tableHeadRow {
-  padding: 0.35rem 0.25rem;
-  border-bottom: 1px solid var(--msp-border-light, #e8edf5);
+.headRowMap,
+.headRowActivity {
+  background: var(--msp-surface-2);
 }
 
-.tableRow {
-  padding: 0.4rem 0.25rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--msp-border-light, #e8edf5) 70%, transparent);
+.headRowMap {
+  height: 45.6px;
 }
 
-.tableHeadCell {
-  height: 0.55rem;
-  border-radius: 4px;
-  width: 70%;
+.rowMap {
+  height: 49.3px;
+}
+
+.headRowActivity,
+.rowActivity {
+  height: 45.6px;
 }
 
 .tableCell {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 0.75rem;
+}
+
+.tableHeadBone {
+  height: 0.55rem;
+  border-radius: 4px;
+}
+
+.tableCellBone {
   height: 0.7rem;
   border-radius: 4px;
-  width: 75%;
 }
 
-.tableCellWide {
-  height: 0.75rem;
-  border-radius: 4px;
-  width: 88%;
+/* ── Pagination ── */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-shrink: 0;
+  padding: 0.15rem 0.15rem 0;
+  min-height: 37px;
+  box-sizing: border-box;
 }
 
-.tableRowActions {
+.paginationEmbedded {
+  margin-top: 4px;
+  padding: 0.55rem 0.2rem 0.1rem;
+  min-height: 42px;
+}
+
+.paginationSide {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.3rem;
-}
-
-.unifiedCard {
-  flex: 1 1 auto;
-  min-height: 16rem;
-  height: 100%;
-  border-radius: 14px;
-}
-
-.overviewGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
-  min-width: 0;
-  padding-top: 0.15rem;
-}
-
-.overviewCard {
-  display: flex;
-  flex-direction: column;
-  min-height: 15.5rem;
-  border: 1px solid var(--msp-border, #9aabc0);
-  border-radius: 14px;
-  background: var(--msp-surface, #fff);
-  box-shadow: 0 2px 12px rgba(11, 33, 56, 0.04);
-  overflow: hidden;
-}
-
-.overviewCardHead {
-  height: 2.65rem;
-  border-bottom: 1px solid var(--msp-border-light, #b0bfd0);
-  background: var(--msp-surface, #fff);
-  flex-shrink: 0;
-}
-
-.overviewCardBody {
-  flex: 1;
-  margin: 0.85rem 1.1rem 1.1rem;
-  border-radius: 10px;
-  min-height: 10rem;
-}
-
-.activityLayout {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  min-width: 0;
-  min-height: 0;
-  height: 100%;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-.activityCard {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 0;
-  height: 100%;
-  overflow: hidden;
-}
-
-.activityCardHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  flex-shrink: 0;
-  padding: 0.75rem 0.85rem;
-  border-bottom: 1px solid var(--msp-border-light, #e8edf5);
-}
-
-.activityHeadTitle {
-  width: 8.5rem;
-  height: 0.75rem;
-  border-radius: 4px;
-}
-
-.activityHeadCount {
-  width: 1.35rem;
-  height: 1.35rem;
-  border-radius: 999px;
-  flex-shrink: 0;
-}
-
-.activityCardBody {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  flex: 1 1 auto;
-  min-height: 0;
-  padding: 0.75rem 0.85rem 0.85rem;
-  box-sizing: border-box;
-}
-
-.activityRow {
-  display: grid;
-  grid-template-columns: 0.7rem minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.9fr);
-  align-items: center;
-  gap: 0.65rem;
-  min-width: 0;
-  padding: 0.4rem 0.25rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--msp-border-light, #e8edf5) 70%, transparent);
-}
-
-.portalLayout {
-  display: grid;
-  grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr);
-  gap: 1rem;
-  align-items: stretch;
-  min-width: 0;
-  min-height: 0;
-  height: 100%;
-  padding: 0.85rem;
-  box-sizing: border-box;
-}
-
-.portalAside {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-width: 0;
-}
-
-.portalMetaStack {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-}
-
-.portalMetaLine {
-  width: 100%;
-  height: 0.7rem;
-  border-radius: 4px;
-}
-
-.portalMetaLineShort {
-  width: 68%;
-  height: 0.7rem;
-  border-radius: 4px;
-}
-
-.portalQuickBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.portalQuickTitle {
-  width: 6.5rem;
-  height: 0.55rem;
-  border-radius: 4px;
-}
-
-.portalQuickGrid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem;
-}
-
-.portalQuickTile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  flex: 0 1 calc((100% - 0.55rem) / 2);
-  max-width: calc((100% - 0.55rem) / 2);
-  min-width: 0;
-  min-height: 5.25rem;
-  padding: 0.55rem 0.35rem;
-  border: 1.5px solid var(--msp-border, #dde3ed);
-  border-radius: 14px;
-  background: var(--msp-surface, #fff);
-  box-sizing: border-box;
-}
-
-.portalQuickIcon {
-  width: 2.35rem;
-  height: 2.35rem;
-  border-radius: 10px;
-  flex-shrink: 0;
-}
-
-.portalQuickLabel {
-  width: 70%;
-  height: 0.55rem;
-  border-radius: 4px;
-}
-
-.portalMain {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  min-width: 0;
-  min-height: 0;
-  height: 100%;
-}
-
-.portalLoginHead {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  flex-shrink: 0;
-}
-
-.portalLoginTitle {
-  width: 11rem;
-  height: 0.8rem;
-  border-radius: 4px;
-}
-
-.portalLoginHint {
-  width: min(100%, 18rem);
-  height: 0.55rem;
-  border-radius: 4px;
-}
-
-.portalLoginRow {
-  display: grid;
-  grid-template-columns: 0.7rem minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.9fr);
-  align-items: center;
-  gap: 0.65rem;
-  min-width: 0;
-  padding: 0.4rem 0.25rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--msp-border-light, #e8edf5) 70%, transparent);
-}
-
-.panel {
-  border: 1px solid var(--msp-border, #9aabc0);
-  border-radius: var(--msp-radius, 16px);
-  background: var(--msp-surface, #fff);
-  box-shadow: var(--msp-shadow);
-  overflow: hidden;
-  min-width: 0;
-}
-
-.panelHead {
-  height: 2.85rem;
-  border-bottom: 1px solid var(--msp-border-light, #b0bfd0);
-}
-
-.panelBody {
-  height: 14rem;
-  margin: 0.85rem 1rem 1rem;
-  border-radius: var(--msp-radius-sm, 10px);
-}
-
-.panelsStack {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-width: 0;
-  padding-top: 0.15rem;
-}
-
-.coordGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 0.65rem;
-  padding: 0.85rem 1rem 1rem;
-}
-
-.coordCard {
-  height: 4.25rem;
-  border-radius: var(--msp-radius-sm, 10px);
-  border: 1px solid var(--msp-border, #9aabc0);
-}
-
-.asideInner {
-  display: flex;
-  flex-direction: column;
-}
-
-.asideToolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-evenly;
-  gap: 0.25rem;
-  padding: 0.65rem 0.55rem;
-  border-bottom: 1px solid var(--msp-border-light, #e8edf5);
-  box-sizing: border-box;
-}
-
-.asideSection {
-  border-bottom: 1px solid var(--msp-border-light, #b0bfd0);
-  padding: 0.55rem 0;
-}
-
-.asideSection:last-child {
-  border-bottom: none;
-}
-
-.asideHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.2rem 1rem;
+}
+
+.paginationText {
+  height: 0.7rem;
+  border-radius: 4px;
+}
+
+.paginationSelect {
+  width: 76px;
+  height: 34px;
+  border-radius: 8px;
+}
+
+.paginationEmbedded .paginationSelect {
+  width: 72px;
+  height: 32px;
+}
+
+.pageBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.paginationEmbedded .pageBtn {
+  width: 32px;
+  height: 32px;
+}
+
+/* ── Aside ── */
+.asideActionBtn {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
 }
 
 .asideTitle {
-  width: 7.5rem;
   height: 0.7rem;
   border-radius: 4px;
 }
 
-.asideCount {
-  width: 1.05rem;
-  height: 1.05rem;
+.asideChevron {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 4px;
+}
+
+.asideTitleCount {
+  width: 20px;
+  height: 20px;
   border-radius: 999px;
   flex-shrink: 0;
 }
 
-@media (max-width: 1200px) {
-  .overviewGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .tableHeadRow,
-  .tableRow {
-    grid-template-columns: 0.7rem minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto;
-  }
-
-  .tableHeadRow > :nth-child(5),
-  .tableHeadRow > :nth-child(6),
-  .tableRow > :nth-child(5),
-  .tableRow > :nth-child(6) {
-    display: none;
-  }
-}
-
-@media (max-width: 768px) {
-  .overviewGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .searchBar {
-    width: 100%;
-  }
-
-  .portalLayout {
-    grid-template-columns: 1fr;
-  }
-
-  .activityRow {
-    grid-template-columns: 0.7rem minmax(0, 1.4fr) minmax(0, 1fr) auto;
-  }
-
-  .activityRow > :nth-child(4),
-  .activityRow > :nth-child(5) {
-    display: none;
-  }
-}
-
-:global(html.dark) .overviewCard,
-:global(html.dark) .panel,
-:global(html.dark) .midSlotChip,
-:global(html.dark) .coordCard,
-:global(html.dark) .portalQuickTile {
-  background: var(--msp-surface, #1a2540);
-  border-color: var(--msp-border, #2a3a55);
-}
-
-:global(html.dark) .overviewCardHead,
-:global(html.dark) .panelHead,
-:global(html.dark) .tableHeadRow,
-:global(html.dark) .asideToolbar,
-:global(html.dark) .activityCardHead {
-  border-bottom-color: var(--msp-border, #2a3a55);
-}
-
-:global(html.dark) .asideSection,
-:global(html.dark) .tableRow,
-:global(html.dark) .activityRow,
-:global(html.dark) .portalLoginRow {
-  border-bottom-color: var(--msp-border, #2a3a55);
-}
-
-:global(html.dark) .titleHint {
-  color: var(--msp-text, #e8edf5);
+.asideHeaderAction {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
 }

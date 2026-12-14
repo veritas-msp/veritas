@@ -6,7 +6,7 @@ import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import account from "../Misc/AccountPage/AccountPage.module.css";
 import MspPageHero from "../Misc/MspPageHero/MspPageHero";
-import mspStyles from "../CybersecuritePage/CybersecuritePage.module.css";
+import mspStyles from "../CybersecurityPage/CybersecuritePage.module.css";
 import { getPatchNotesPageCopy } from "./patchNotesPageI18n";
 import styles from "./PatchNotesPage.module.css";
 

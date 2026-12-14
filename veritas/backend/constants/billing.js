@@ -13,7 +13,10 @@ export function getVeritasBillingApiUrl() {
   return VERITAS_BILLING_ORIGIN;
 }
 
-/** Shared secret for POST /api/license/validate. Must match BILLING_LICENSE_API_SECRET. */
+/**
+ * Legacy only. Instances need no secret: the license server signs its answers (see
+ * licenseTrust.js). When set, it is still sent so an older license server keeps answering.
+ */
 export function getVeritasBillingLicenseSecret() {
   return cleanEnv(process.env.VERITAS_BILLING_LICENSE_SECRET);
 }

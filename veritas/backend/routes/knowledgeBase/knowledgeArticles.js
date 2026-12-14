@@ -6,7 +6,7 @@ import { body, param, query, validationResult } from "express-validator";
 import verifyJWT from "../../middleware/auth.js";
 import { requireAnyPermission, requirePermission } from "../../middleware/permissions.js";
 import { allowAssetEmbedding } from "../../middleware/securityHeaders.js";
-import { userHasAnyPermission } from "../../services/permissionService.ts";
+import { userHasAnyPermission } from "../../services/auth/permissionService.ts";
 import {
   addKnowledgeAsset,
   createKnowledgeArticle,
@@ -31,9 +31,10 @@ import {
   setArticlePublicLink,
   unpublishKnowledgeArticle,
   updateKnowledgeArticle,
-} from "../../services/knowledgeArticlesService.js";
-import { deleteArticleComment } from "../../services/knowledgeArticleFeedbackService.js";
-import { listSearchMisses } from "../../services/knowledgeArticleExtrasService.js";
+} from "../../services/knowledge/knowledgeArticlesService.js";
+import { deleteArticleComment } from "../../services/knowledge/knowledgeArticleFeedbackService.js";
+import { listSearchMisses } from "../../services/knowledge/knowledgeArticleExtrasService.js";
+import { notifyCollabMeta, resetCollabDoc } from "../../services/knowledge/knowledgeCollabHub.js";
 
 const router = express.Router();
 router.use(verifyJWT);
@@ -355,6 +356,11 @@ router.patch(
         editorUserId: req.user?.id,
       });
       if (!article) return res.status(404).json({ error: "Article not found." });
+      if (req.body?.contentHtml != null || req.body?.contentJson != null) {
+        await resetCollabDoc(req.params.id);
+      } else {
+        notifyCollabMeta(req.params.id, { article: true });
+      }
       res.json({ article });
     } catch (err) {
       console.error("[PATCH /knowledge-articles/:id]", err);
@@ -381,6 +387,7 @@ router.post(
         editorUserId: req.user?.id,
       });
       if (!article) return res.status(404).json({ error: "Article not found." });
+      notifyCollabMeta(req.params.id, { article: true });
       res.json({ article });
     } catch (err) {
       console.error("[POST /knowledge-articles/:id/publish]", err);
@@ -400,6 +407,7 @@ router.post(
         editorUserId: req.user?.id,
       });
       if (!article) return res.status(404).json({ error: "Article not found." });
+      notifyCollabMeta(req.params.id, { article: true });
       res.json({ article });
     } catch (err) {
       console.error("[POST /knowledge-articles/:id/unpublish]", err);
@@ -424,6 +432,7 @@ router.post(
         rotate: req.body?.rotate === true,
       });
       if (!article) return res.status(404).json({ error: "Article not found." });
+      notifyCollabMeta(req.params.id, { article: true });
       res.json({ article });
     } catch (err) {
       console.error("[POST /knowledge-articles/:id/public-link]", err);
@@ -494,6 +503,7 @@ router.post(
         req.user?.id,
       );
       if (!article) return res.status(404).json({ error: "Revision not found." });
+      await resetCollabDoc(req.params.id);
       const revisions = await listKnowledgeArticleRevisions(req.params.id);
       res.json({ article, revisions });
     } catch (err) {

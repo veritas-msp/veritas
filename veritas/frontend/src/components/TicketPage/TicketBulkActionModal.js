@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { bulkUpdateTickets } from "../../api/tickets";
+import { bulkUpdateTickets } from "../../api/tickets/tickets";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { getTicketPageCopy } from "./ticketPageI18n";
@@ -89,7 +89,7 @@ export default function TicketBulkActionModal({
         return label.includes(q) || email.includes(q);
       })
       .slice(0, 80);
-  }, [contacts, contactSearch]);
+  }, [contacts, contactSearch, pageCopy.bulkModal.contactFallback]);
   const filteredUsers = useMemo(() => {
     const q = userSearch.trim().toLowerCase();
     const rows = Array.isArray(users) ? users : [];
@@ -99,7 +99,7 @@ export default function TicketBulkActionModal({
         resolveUserLabel(user, pageCopy.bulkModal.userFallback).toLowerCase().includes(q),
       )
       .slice(0, 80);
-  }, [users, userSearch]);
+  }, [users, userSearch, pageCopy.bulkModal.userFallback]);
   const filteredAssigneeUsers = useMemo(() => {
     const q = assigneeSearch.trim().toLowerCase();
     const rows = Array.isArray(users) ? users : [];
@@ -109,7 +109,7 @@ export default function TicketBulkActionModal({
         resolveUserLabel(user, pageCopy.bulkModal.userFallback).toLowerCase().includes(q),
       )
       .slice(0, 80);
-  }, [users, assigneeSearch]);
+  }, [users, assigneeSearch, pageCopy.bulkModal.userFallback]);
   const filteredWatcherUsers = useMemo(() => {
     const q = watcherSearch.trim().toLowerCase();
     const rows = Array.isArray(users) ? users : [];
@@ -119,7 +119,7 @@ export default function TicketBulkActionModal({
         resolveUserLabel(user, pageCopy.bulkModal.userFallback).toLowerCase().includes(q),
       )
       .slice(0, 80);
-  }, [users, watcherSearch]);
+  }, [users, watcherSearch, pageCopy.bulkModal.userFallback]);
   const toggleUserId = (field, userId) => {
     const key = String(userId);
     setForm((prev) => {

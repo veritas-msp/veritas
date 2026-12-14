@@ -4,5 +4,4 @@ export {
   useAppFormatters,
   useAppLocale,
   setUserLocaleOverride,
-  clearUserLocaleOverride,
 } from "../contexts/AppGeneralSettingsContext";

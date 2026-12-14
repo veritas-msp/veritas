@@ -1,8 +1,8 @@
 import express from "express";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
-import { writeEnvFile, writeFrontendEnvFile } from "../../utils/envFile.js";
-import { getEditionPayload } from "../../utils/edition.js";
+import { writeEnvFile, writeFrontendEnvFile } from "../../utils/platform/envFile.js";
+import { getEditionPayload } from "../../utils/platform/edition.js";
 import {
   applyOfflineActivation,
   ensureFreshLicense,
@@ -11,7 +11,7 @@ import {
   isValidLicenseKeyFormat,
   normalizeLicenseKey,
   refreshProLicenseState,
-} from "../../utils/proLicense.js";
+} from "../../utils/platform/proLicense.js";
 
 const router = express.Router();
 
@@ -62,7 +62,7 @@ router.post(
         error: code,
         message:
           code === "LEASE_SECRET_MISSING"
-            ? "Configure VERITAS_LICENSE_LEASE_SECRET (same value as billing)."
+            ? "Offline activation is unavailable on this instance."
             : code === "INVALID_ACTIVATION_FILE"
               ? "Invalid offline activation file."
               : code === "LEASE_INVALID"

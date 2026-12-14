@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Icon } from "@iconify/react";
-import { WEEKDAY_ORDER } from "../../utils/slaSettingsUtils";
+import { WEEKDAY_ORDER } from "../../utils/tickets/slaSettingsUtils";
 import styles from "./OnboardingWizard.module.css";
 export default function OnboardingHoursForm({
   labels,
@@ -9,7 +9,7 @@ export default function OnboardingHoursForm({
   onApplyWeekdaysTemplate,
   disabled,
 }) {
-  const weekdayLabels = labels.weekdays || {};
+  const weekdayLabels = useMemo(() => labels.weekdays || {}, [labels.weekdays]);
   const scheduleSummary = useMemo(() => {
     const openDays = weekSchedule.filter((row) => row.enabled);
     if (!openDays.length) return labels.scheduleSummaryNone;

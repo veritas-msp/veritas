@@ -119,57 +119,6 @@
   margin-top: auto;
 }
 
-.sitesLayout {
-  display: flex;
-  gap: 2rem;
-}
-
-.sitesMenu {
-  position: sticky;
-  top: 96px;
-  align-self: flex-start;
-  width: 200px;
-  margin-left: 50px;
-  background: transparent;
-  border: none;
-  padding: 0.5rem 0;
-}
-
-.siteLink {
-  display: block;
-  padding: 0.5rem 0.75rem;
-  border-radius: 6px;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  border: none;
-  background: transparent;
-  text-align: left;
-  font-size: 14px;
-  font-weight: 400;
-  margin-bottom: 0.25rem;
-}
-
-.siteLink:hover {
-  color: var(--text-primary);
-  background: var(--bg-secondary);
-}
-
-.siteLink.active {
-  color: light-dark(#1a529a, color-mix(in srgb, #1a529a 30%, var(--msp-text)));
-  font-weight: 600;
-  background: transparent;
-}
-
-.sitesContent {
-  flex: 1;
-}
-
-.physicalCount,
-.virtualCount {
-  color: var(--text-secondary);
-}
-
 .categorySeparator {
   grid-column: 1 / -1;
   margin: 0.5rem 0 0.25rem;
@@ -237,9 +186,7 @@
   flex-shrink: 0;
 }
 
-.vlanLabel,
-.roleLabel,
-.typeLabel {
+.roleLabel {
   font-size: 10px;
   font-weight: 600;
   padding: 3px 8px;
@@ -260,19 +207,6 @@
   top: -1px;
 }
 
-.osInfo {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-}
-
-.commentIcon {
-  font-size: 0.875rem;
-  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
-  opacity: 0.8;
-  transition: opacity 0.2s ease;
-}
-
 .metricsTable {
   flex: 1 1 auto;
   display: flex;
@@ -282,30 +216,6 @@
   width: 100%;
   min-height: 0;
   position: relative;
-}
-
-.serviceTableContainer {
-  flex: 0 0 auto;
-  overflow-y: auto;
-  width: 100%;
-  padding-right: 0.25rem;
-  max-height: calc(100% - 60px);
-}
-
-.metricsTableWarning {
-  background: light-dark(#fef2f2, var(--msp-surface-2));
-  border: 1px solid #fecaca;
-  color: light-dark(#dc2626, color-mix(in srgb, #dc2626 30%, var(--msp-text)));
-  padding: 0.5rem 0.75rem;
-  border-radius: 6px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  line-height: 1.4;
-  margin-top: 1rem;
-  flex-shrink: 0;
 }
 
 .metricsTableWarningIcon {
@@ -331,13 +241,6 @@
   padding: 0.15rem 0.1rem;
 }
 
-.metricTotal {
-  font-size: 0.65rem;
-  font-weight: 600;
-  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
-  text-align: right;
-}
-
 .metricInputsRow {
   display: flex;
   align-items: center;
@@ -350,76 +253,8 @@
   color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
 }
 
-.commentHeader :global(button) {
-  padding: 10px 24px !important;
-  background: light-dark(#f3f4f6, var(--msp-surface-2)) !important;
-  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text))) !important;
-  border: 1px solid #d1d5db !important;
-  border-radius: 6px !important;
-  font-size: 14px !important;
-  font-weight: 500 !important;
-  cursor: pointer !important;
-  transition: all 0.2s ease !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  box-shadow: none !important;
-  pointer-events: auto !important;
-  position: relative !important;
-  z-index: 10 !important;
-}
-
-.commentHeader :global(button:hover:not(:disabled)) {
-  background: #e5e7eb !important;
-  border-color: #9ca3af !important;
-}
-
-.commentHeader :global(button:disabled) {
-  opacity: 0.6 !important;
-  cursor: not-allowed !important;
-}
-
 .withComment {
   min-height: 300px;
-}
-
-.serverMeta {
-  font-size: 0.7rem;
-  font-weight: inherit;
-  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
-  display: block;
-  margin-top: 0.5rem;
-  width: 100%;
-}
-
-.serverDetailsContainer {
-  width: 100%;
-  padding-bottom: 0.25rem;
-  border-bottom: 1px solid light-dark(#f3f4f6, var(--msp-border));
-  margin-bottom: 0rem;
-  margin-top: 0.5rem;
-}
-
-.serverDetails {
-  font-size: 13px;
-  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
-  margin: 0;
-  line-height: 1.5;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-  width: 100%;
-}
-
-.physicalInfo {
-  font-size: 12px;
-  color: #9ca3af;
-  margin: 0;
-  margin-top: 0.25rem;
-  line-height: 1.4;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-  width: 100%;
-  padding: 0.25rem 0;
 }
 
 @media (max-width: 1200px) {
@@ -444,20 +279,12 @@
     width: 100%;
   }
 
-  .headerRight {
-    align-self: flex-start;
-  }
-
   .serverType {
     align-self: flex-start;
   }
 
   .serverName {
     font-size: 15px;
-  }
-
-  .serverDetails {
-    font-size: 12px;
   }
 }
 
@@ -525,22 +352,6 @@
   flex-wrap: wrap;
   gap: 0.35rem;
   line-height: 1.4;
-}
-
-.serverMetaLineLeft {
-  display: inline-flex;
-  align-items: center;
-  gap: 0;
-}
-
-.serverMetaLineRight {
-  display: inline-flex;
-  align-items: center;
-  gap: 0;
-}
-
-.serverMetaSeparator {
-  margin: 0 0.35rem;
 }
 
 .flexOne {
@@ -754,20 +565,9 @@
   color: var(--text-primary);
 }
 
-.statValueWarning {
-  color: #f59e0b;
-}
-
 .statValueAvailability {
   font-size: 1rem;
   font-weight: 700;
-}
-
-.statLabel {
-  font-size: 0.6rem;
-  color: var(--text-secondary);
-  font-style: italic;
-  text-align: center;
 }
 
 .loadingRow {
@@ -839,10 +639,6 @@
 
 .statValueEventsNormal {
   color: var(--text-primary);
-}
-
-.metricInputFocused {
-  border: 2px solid;
 }
 
 .metricInputFocusedOk {
@@ -1114,28 +910,6 @@
   cursor: not-allowed;
 }
 
-.syncButtonAttention {
-  border-color: #f59e0b !important;
-  color: #f59e0b !important;
-  animation: syncPulse 1s ease-in-out infinite;
-}
-
-.syncButtonAttention:disabled {
-  animation: none;
-}
-
-@keyframes syncPulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35);
-  }
-  70% {
-    box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
-  }
-}
-
 .viewTabsContainer {
   display: flex;
   align-items: center;
@@ -1171,6 +945,12 @@
   color: var(--text-secondary);
   background: transparent;
   box-shadow: none;
+}
+
+/* Pastille de la vue active (UiKitSlidingIndicator) : même fond que .viewTabButtonActive. */
+.viewTabIndicator {
+  background: var(--bg-primary);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
 .viewTabButton:disabled {

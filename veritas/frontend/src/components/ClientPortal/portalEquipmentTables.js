@@ -1,23 +1,12 @@
-import { getEquipmentColumnLabel } from "../EquipementPage/equipmentPageI18n";
+import { getEquipmentColumnLabel } from "../EquipmentPage/equipmentPageI18n";
 import {
   getDefaultCsvExportKeys,
   getCsvExportFieldLabel,
   getCsvExportKeysForType,
   CSV_EXPORT_EXCLUDED_KEYS,
-} from "../EquipementPage/equipmentCsvExportFields";
+} from "../EquipmentPage/equipmentCsvExportFields";
 
-export const PORTAL_FAMILY_TONES = [
-  "blue",
-  "teal",
-  "violet",
-  "green",
-  "cyan",
-  "amber",
-  "orange",
-  "gray",
-];
-
-export const PORTAL_TYPE_TO_EXPORT = {
+const PORTAL_TYPE_TO_EXPORT = {
   workstations: "Ordinateurs",
   internet: "Internet",
   firewall: "Firewalls",
@@ -76,11 +65,11 @@ function formatCsvCell(value) {
   return text;
 }
 
-export function isPortalCustomFamilyKey(familyKey) {
+function isPortalCustomFamilyKey(familyKey) {
   return String(familyKey || "").startsWith("custom:");
 }
 
-export function getPortalCustomFieldKeys(customFields = []) {
+function getPortalCustomFieldKeys(customFields = []) {
   return (Array.isArray(customFields) ? customFields : [])
     .map((field) => field?.fieldKey || field?.key)
     .filter(Boolean);
@@ -229,7 +218,7 @@ export function getPortalCsvDefaultKeys(familyKey, visibleKeys = [], customField
   return getDefaultCsvExportKeys(getPortalExportType(familyKey), visibleKeys, customFields);
 }
 
-export function getPortalCsvFieldLabel(locale, familyKey, key, customFields = []) {
+function getPortalCsvFieldLabel(locale, familyKey, key, customFields = []) {
   return getCsvExportFieldLabel(locale, getPortalExportType(familyKey), key, customFields);
 }
 

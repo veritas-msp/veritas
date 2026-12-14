@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import EquipmentHoverIcon from "../EquipementPage/EquipmentHoverIcon";
+import EquipmentHoverIcon from "../EquipmentPage/EquipmentHoverIcon";
 import {
   BellIcon,
   BookTextIcon,
@@ -32,7 +32,7 @@ import {
 } from "../Misc/Sidebar/lucideAnimated";
 
 /** Clés menu admin → Lucide animé (même framework que la sidebar) */
-export const ADMIN_NAV_ANIMATED = {
+const ADMIN_NAV_ANIMATED = {
   general: SlidersHorizontalIcon,
   "login-branding": SunIcon,
   reports: FileTextIcon,
@@ -55,10 +55,11 @@ export const ADMIN_NAV_ANIMATED = {
   integrations: PlugIcon,
   license: VaultIcon,
   server: ServerIcon,
+  updates: CloudUploadIcon,
 };
 
 /** Titres de sections du menu admin */
-export const ADMIN_SECTION_ANIMATED = {
+const ADMIN_SECTION_ANIMATED = {
   general: SlidersHorizontalIcon,
   organization: UsersIcon,
   clients: BriefcaseBusinessIcon,
@@ -68,7 +69,7 @@ export const ADMIN_SECTION_ANIMATED = {
 };
 
 /** Onglets / sections courants (clés locales) */
-export const ADMIN_TAB_ANIMATED = {
+const ADMIN_TAB_ANIMATED = {
   locale: LanguagesIcon,
   appearance: SunIcon,
   organization: BriefcaseBusinessIcon,
@@ -123,7 +124,7 @@ export const ADMIN_TAB_ANIMATED = {
 };
 
 /** Iconify → Lucide animé (fallback Iconify si absent) */
-export const ADMIN_ICONIFY_ANIMATED = {
+const ADMIN_ICONIFY_ANIMATED = {
   "mdi:cog-outline": SlidersHorizontalIcon,
   "mdi:cog": SlidersHorizontalIcon,
   "mdi:palette-outline": SunIcon,
@@ -204,7 +205,7 @@ export const ADMIN_ICONIFY_ANIMATED = {
   "mdi:account-multiple-outline": UsersIcon,
 };
 
-export function resolveAdminAnimated({ key, icon, animated } = {}) {
+function resolveAdminAnimated({ key, icon, animated } = {}) {
   if (animated && typeof animated !== "string") return animated;
   if (typeof animated === "string") {
     return (

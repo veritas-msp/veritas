@@ -1,0 +1,1079 @@
+.map {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+.mapFill {
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+}
+
+/* Module section cards — same chrome as activity / vault panels */
+.mapShell {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.cyberDetailShell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cyberDetail {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  background: var(--msp-surface, #fff);
+}
+
+@keyframes cyberContentFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.contentFadeUp {
+  animation: cyberContentFadeIn var(--msp-duration, 240ms)
+    var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contentFadeUp {
+    animation: none !important;
+  }
+}
+
+.cyberDetail:has(.detailPanelTable),
+.cyberDetail:has(.detailPanelMetrics),
+.cyberDetail:has(.backupOverview) {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.detailPanelMetrics {
+  gap: var(--crm-section-toolbar-gap, 0.65rem);
+  padding: var(--crm-section-content-pad, 0.55rem 0.75rem 0.75rem);
+}
+
+.detailPanelMetrics .detailHeader {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0;
+  border-bottom: none;
+}
+
+.detailHeaderTitleRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.detailHeaderTabs {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--msp-btn-h, 2.15rem);
+}
+
+.detailHeaderTabsEnd {
+  margin-left: auto;
+}
+
+.detailHeader:has(.detailHeaderTabsEnd) .detailHeaderActions {
+  margin-left: 0.55rem;
+}
+
+.tenantTablePane {
+  flex: 1 1 auto;
+  min-height: 16rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tenantTablePane > .metricsTableHost {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.detailTitleIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--msp-accent, #2b5fab);
+}
+
+.detailHeaderActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.detailSolutionSelectControl {
+  max-width: 18rem;
+  min-height: 2.15rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--msp-border-light, #e2e8f0);
+  border-radius: 9px;
+  background: var(--msp-surface, #fff);
+  color: var(--msp-text, #0f1c2e);
+  font-size: 0.78rem;
+  font-weight: 550;
+}
+
+.detailSolutionPickerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.55rem 0.85rem;
+  margin: 0.15rem 0 0.75rem;
+}
+
+.detailSolutionPicker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  min-width: min(100%, 16rem);
+}
+
+.detailSolutionPickerLabel {
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.detailSelectedCard {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--msp-border-light, #e2e8f0);
+  border-radius: 10px;
+  background: var(--msp-surface-2, #f7f9fc);
+}
+
+.metricsBoard {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.detailPanelMetricsBare {
+  padding-top: 0.55rem;
+}
+
+.serviceTableToolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.serviceTableToolbar :global([class*="embeddedSearchBox"]) {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.serviceTableToolbar .backupTableAddBtn,
+.serviceTableToolbar .detailPrimaryBtn,
+.serviceTableToolbarActions {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.serviceTableToolbarActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.spinning {
+  animation: infraSpin 0.8s linear infinite;
+}
+
+@keyframes infraSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.backupOverview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
+/* Toolbar recherche = même chrome que Infrastructure (EquipmentPage embedded) */
+.backupInfraToolbar {
+  width: 100%;
+  flex: 0 0 auto;
+  padding: 0 !important;
+  margin: 0;
+  min-height: var(--msp-btn-h, 2.15rem);
+  box-sizing: border-box;
+}
+
+.backupOverviewInfraSearch :global([class*="embeddedSearchBox"]) {
+  width: min(280px, 100%);
+  min-width: 200px;
+  max-width: 280px;
+  height: var(--msp-btn-h, 2.15rem);
+  min-height: var(--msp-btn-h, 2.15rem);
+  margin: 0;
+  padding: 0 0.85rem;
+  box-sizing: border-box;
+}
+
+.backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]),
+.backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):hover,
+.backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):focus,
+.backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):focus-visible {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+:global(html.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchBox"]),
+:global(body.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchBox"]) {
+  background: var(--msp-surface-2);
+  border-color: var(--msp-border);
+}
+
+:global(html.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchBox"]):hover,
+:global(html.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchBox"]):focus-within,
+:global(body.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchBox"]):hover,
+:global(body.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchBox"]):focus-within {
+  border-color: var(--msp-accent);
+}
+
+:global(html.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchBox"]):focus-within,
+:global(body.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchBox"]):focus-within {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--msp-accent) 15%, transparent);
+}
+
+:global(html.dark)
+  .backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]),
+:global(html.dark)
+  .backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):hover,
+:global(html.dark)
+  .backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):focus,
+:global(html.dark)
+  .backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):focus-visible,
+:global(body.dark)
+  .backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]),
+:global(body.dark)
+  .backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):hover,
+:global(body.dark)
+  .backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):focus,
+:global(body.dark)
+  .backupOverviewInfraSearch
+  :global([class*="embeddedSearchInput"]):not([type="checkbox"]):not([type="radio"]):focus-visible {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: var(--msp-text) !important;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+:global(html.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchIcon"]),
+:global(html.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchClear"]),
+:global(body.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchIcon"]),
+:global(body.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchClear"]) {
+  background: transparent;
+  color: var(--msp-muted-light);
+}
+
+:global(html.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchInput"])::placeholder,
+:global(body.dark) .backupOverviewInfraSearch :global([class*="embeddedSearchInput"])::placeholder {
+  color: var(--msp-muted-light);
+}
+
+.backupViewSwitch {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 2px;
+  height: var(--msp-btn-h, 2.15rem);
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: var(--msp-bg, #eef3f9);
+  border: 1px solid var(--msp-border, #dde3ed);
+}
+
+.backupViewBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--msp-muted, #5c6b82);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  padding: 0 0.7rem;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.backupViewBtnActive {
+  background: var(--msp-surface, #fff);
+  color: var(--msp-text, #0f1c2e);
+  box-shadow: 0 1px 2px rgba(15, 28, 46, 0.08);
+}
+
+.backupViewBtnActive .backupTableCount {
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 12%, transparent);
+  color: var(--msp-accent, #2b5fab);
+}
+
+:global(html.dark) .backupViewSwitch,
+:global(body.dark) .backupViewSwitch {
+  background: #152033;
+  border-color: var(--msp-border-light, #2c3d5a);
+}
+
+:global(html.dark) .backupViewBtnActive,
+:global(body.dark) .backupViewBtnActive {
+  background: #1c2b44;
+  color: #e8edf5;
+  box-shadow: none;
+}
+
+/* Pastille glissante (UiKitSlidingIndicator) : même rendu que .backupViewBtnActive. */
+.backupViewIndicator {
+  background: var(--msp-surface, #fff);
+  box-shadow: 0 1px 2px rgba(15, 28, 46, 0.08);
+}
+
+:global(html.dark) .backupViewIndicator,
+:global(body.dark) .backupViewIndicator {
+  background: #1c2b44;
+  box-shadow: none;
+}
+
+.backupTableSolo {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.backupTableBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Même hauteur / structure que .serviceTableToolbar des autres onglets */
+
+.backupTableAddBtn {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--msp-btn-square, 28px);
+  height: var(--msp-btn-square, 28px);
+  min-width: var(--msp-btn-square, 28px);
+  min-height: var(--msp-btn-square, 28px);
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1px solid var(--msp-accent, #2b5fab);
+  border-radius: 999px;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.backupTableAddBtn:hover:not(:disabled) {
+  background: var(--msp-accent-dark, #1a3d75);
+  border-color: var(--msp-accent-dark, #1a3d75);
+}
+
+.backupTableAddBtn:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+.backupTableAddBtn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.backupTableCount {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.28rem;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--msp-muted, #5c6b82) 12%, transparent);
+  color: var(--msp-muted, #5c6b82);
+  font-size: 0.6rem;
+  font-weight: 650;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.backupTableHost {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.backupTableHost :global([class*="hardwarePageEmbedded"]) {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.backupTableHost :global([class*="equipmentTableSectionEmbedded"]),
+.backupTableHost :global([class*="tableScrollShell"]) {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.detailPanel:has(.backupOverview) {
+  overflow: hidden;
+  height: 100%;
+  min-height: 0;
+}
+
+.metricsTopBarActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.metricsTableHost {
+  flex: 1 1 auto;
+  min-height: 14rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.metricsTableHost :global([class*="hardwarePageEmbedded"]) {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.metricsTableHost :global([class*="equipmentTableSectionEmbedded"]),
+.metricsTableHost :global([class*="tableScrollShell"]) {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.metricsTableHost :global([class*="tableWrapperEmbedded"]) {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.detailPanelTable {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  gap: var(--crm-section-toolbar-gap, 0.65rem);
+  padding: var(--crm-section-content-pad, 0.75rem 1rem 0.85rem);
+  box-sizing: border-box;
+}
+
+.detailPanelTable :global([class*="bulkBar"]) {
+  flex: 0 0 auto;
+  margin-top: 0.35rem;
+  margin-bottom: 0;
+}
+
+.detailPanelTable .detailHeader {
+  flex-wrap: wrap;
+  row-gap: 0.55rem;
+  flex: 0 0 auto;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--msp-border-light, #e2e8f0);
+}
+
+.detailTableHost {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.detailTableHost :global([class*="hardwarePageEmbedded"]) {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.detailTableHost :global([class*="embeddedFilterBar"]) {
+  flex: 0 0 auto;
+}
+
+.detailTableHost :global([class*="equipmentTableSectionEmbedded"]),
+.detailTableHost :global([class*="tableScrollShell"]) {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.detailTableHost :global([class*="tableWrapperEmbedded"]) {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Densité lignes = infra / tickets (tableList 2.85rem) */
+.detailTableHost :global([class*="equipmentTableEmbedded"]) th,
+.detailTableHost :global([class*="equipmentTableEmbedded"]) td {
+  padding: 0.65rem 0.6rem;
+  min-height: 2.85rem;
+  height: 2.85rem;
+  box-sizing: border-box;
+  vertical-align: middle;
+}
+
+:global(html.dark) .detailPanelTable .detailHeader {
+  border-bottom-color: var(--msp-border, #3d5478);
+}
+
+.metricsBoard :global([class*="body"]) {
+  gap: 0.65rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.metricsBoard :global([class*="kpiGrid"]) {
+  flex: 0 0 auto;
+  gap: 0.65rem;
+}
+
+.metricsBoard :global([class*="kpiCard"]) {
+  border-radius: 12px;
+  border: none;
+  padding: 0.65rem 0.75rem 0.6rem;
+  background: var(--msp-surface, #fff);
+  box-shadow:
+    0 1px 2px rgba(15, 28, 46, 0.04),
+    0 6px 16px rgba(15, 28, 46, 0.06);
+}
+
+.metricsBoard :global([class*="kpiIconWrap"]) {
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 12%, #fff);
+}
+
+.metricsBoard :global([class*="kpiIcon"]) {
+  font-size: 0.88rem;
+  color: var(--msp-accent, #2b5fab);
+}
+
+.metricsBoard :global([class*="kpiLabel"]) {
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.metricsBoard :global([class*="kpiValue"]) {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.metricsBoard :global([class*="kpiSub"]) {
+  font-size: 0.64rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+:global(html.dark) .metricsBoard :global([class*="kpiCard"]) {
+  background: var(--msp-surface, #1a2540);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+:global(html.dark) .metricsBoard :global([class*="kpiIconWrap"]) {
+  background: color-mix(in srgb, var(--msp-accent, #5b8fd4) 18%, transparent);
+}
+
+.metricsBoard :global([class*="panel"]) {
+  border-radius: 12px;
+  background: var(--msp-surface, #fff);
+  box-shadow:
+    0 1px 2px rgba(15, 28, 46, 0.04),
+    0 8px 20px rgba(15, 28, 46, 0.04);
+}
+
+.metricsBoard :global([class*="chartGrid"]),
+.metricsBoard :global([class*="chartGrid3"]) {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+/* Grille de modules carrés (Cyber & Cloud) */
+
+:global(html.dark) .cyberDetail {
+  background: var(--msp-surface, #1a2540);
+}
+
+:global(html.dark) .detailSolutionSelectControl {
+  background: var(--msp-surface, #1a2540);
+  border-color: var(--msp-border, #3d5478);
+  color: var(--msp-text, #e8edf5);
+}
+
+:global(html.dark) .detailSolutionPickerLabel {
+  color: var(--msp-muted, #8fa8c4);
+}
+
+:global(html.dark) .detailSelectedCard {
+  background: var(--msp-surface-2, #152035);
+  border-color: var(--msp-border, #2a3a55);
+}
+
+:global(html.dark) .backupTableCount {
+  background: color-mix(in srgb, var(--msp-muted, #8fa8c4) 16%, transparent);
+  color: var(--msp-muted, #8fa8c4);
+}
+
+:global(html.dark) .backupTableAddBtn {
+  background: var(--msp-accent-fill, var(--msp-accent));
+  border-color: var(--msp-accent, #5b8fd4);
+  color: #0b1220;
+}
+
+:global(html.dark) .backupTableAddBtn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--msp-accent, #5b8fd4) 85%, #fff);
+  border-color: color-mix(in srgb, var(--msp-accent, #5b8fd4) 85%, #fff);
+}
+
+:global(html.dark) .detailEmptyTitle,
+:global(html.dark) .detailTitle,
+:global(html.dark) .detailPromoTitle,
+:global(html.dark) .detailListTitle {
+  color: var(--msp-text, #e8edf5);
+}
+
+:global(html.dark) .detailTitleIcon {
+  color: var(--msp-accent, #5b8fd4);
+}
+
+:global(html.dark) .detailEmptyHint,
+:global(html.dark) .detailListMeta,
+:global(html.dark) .detailEmptyCardText {
+  color: var(--msp-muted, #8fa8c4);
+}
+
+:global(html.dark) .detailListItem {
+  background: var(--msp-surface-2, #152035);
+  border-color: var(--msp-border, #2a3a55);
+}
+
+:global(html.dark) .detailListIcon {
+  background: color-mix(in srgb, var(--msp-accent, #5b8fd4) 18%, transparent);
+  color: var(--msp-accent, #5b8fd4);
+}
+
+:global(html.dark) .detailSecondaryBtn {
+  background: var(--msp-surface-2, #152035);
+  border-color: var(--msp-border, #2a3a55);
+  color: var(--msp-text, #e8edf5);
+}
+
+:global(html.dark) .detailDangerBtn {
+  color: #f97066;
+  border-color: color-mix(in srgb, #f97066 35%, var(--msp-border, #3d5478));
+}
+
+:global(html.dark) .detailDangerBtn:hover {
+  color: #fda29b;
+  background: color-mix(in srgb, #f97066 12%, transparent);
+  border-color: color-mix(in srgb, #f97066 50%, var(--msp-border, #3d5478));
+}
+
+:global(html.dark) .detailEmptyCard {
+  background: var(--msp-surface, #1a2540);
+  border-color: color-mix(in srgb, var(--msp-border, #2f4260) 80%, transparent);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    0 12px 28px -14px rgba(0, 0, 0, 0.45);
+}
+
+/* Launchpad-style service tiles (macOS squircle) — palette unique */
+
+/* Panneau preview / ajout */
+.detailPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 100%;
+  padding: 1.25rem 1.35rem 1.5rem;
+  box-sizing: border-box;
+}
+
+/* Uniformise cyber & cloud sur activity / vault / logs */
+.detailPanel.detailPanelMetrics,
+.detailPanel.detailPanelTable {
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+  gap: var(--crm-section-toolbar-gap, 0.65rem);
+  padding: var(--crm-section-content-pad, 0.55rem 0.75rem 0.75rem);
+}
+
+.detailPanel.detailPanelMetricsBare {
+  padding: var(--crm-section-content-pad, 0.75rem 1rem 0.85rem);
+  box-sizing: border-box;
+}
+
+.detailEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 100%;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.detailEmptyTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.detailEmptyHint {
+  margin: 0;
+  max-width: 26rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.detailHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.detailTitle {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--msp-text, #0f1c2e);
+  line-height: 1.25;
+}
+
+/* Même chrome rond (pill) que btnSquare / addEquipmentButton */
+.detailPrimaryBtn,
+.detailSecondaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--msp-btn-square, 28px);
+  height: var(--msp-btn-square, 28px);
+  min-width: var(--msp-btn-square, 28px);
+  min-height: var(--msp-btn-square, 28px);
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 0.95rem;
+  line-height: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background var(--msp-duration-fast, 0.14s) var(--msp-ease, ease),
+    border-color var(--msp-duration-fast, 0.14s) var(--msp-ease, ease),
+    color var(--msp-duration-fast, 0.14s) var(--msp-ease, ease),
+    transform var(--msp-duration-fast, 0.14s) var(--msp-ease-spring, ease);
+}
+
+.detailPrimaryBtn:active:not(:disabled),
+.detailSecondaryBtn:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+.detailPrimaryBtn {
+  background: var(--msp-accent-fill, var(--msp-accent));
+  border-color: var(--msp-accent, #2b5fab);
+  color: var(--msp-on-accent, #fff);
+}
+
+.detailPrimaryBtn:hover:not(:disabled) {
+  background: var(--msp-accent-dark, #1a3d75);
+  border-color: var(--msp-accent-dark, #1a3d75);
+}
+
+.detailPrimaryBtn:disabled,
+.detailSecondaryBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.detailSecondaryBtn {
+  background: var(--msp-surface, #fff);
+  border-color: var(--msp-border, #d0dae8);
+  color: var(--msp-muted, #5c6b82);
+}
+
+.detailSecondaryBtn:hover {
+  border-color: var(--msp-accent, #2b5fab);
+  color: var(--msp-accent, #2b5fab);
+}
+
+.detailDangerBtn {
+  color: #b42318;
+  border-color: color-mix(in srgb, #b42318 28%, var(--msp-border, #d0dae8));
+}
+
+.detailDangerBtn:hover {
+  color: #912018;
+  border-color: color-mix(in srgb, #b42318 45%, var(--msp-border, #d0dae8));
+  background: color-mix(in srgb, #b42318 8%, #fff);
+}
+
+.detailList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.detailListItem {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--msp-border-light, #e2e8f0);
+  border-radius: 10px;
+  background: var(--msp-surface-2, #f7f9fc);
+}
+
+.detailListIcon {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 12%, #fff);
+  color: var(--msp-accent, #2b5fab);
+  font-size: 1rem;
+}
+
+.detailListText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.detailListTitle {
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--msp-text, #0f1c2e);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detailListMeta {
+  font-size: 0.72rem;
+  color: var(--msp-muted, #5c6b82);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detailEmptyCard {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 3rem 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--msp-border-light, #d7e0ec) 70%, transparent);
+  border-radius: 16px;
+  background: var(--msp-surface, #fff);
+  box-shadow:
+    0 1px 2px rgba(15, 28, 46, 0.04),
+    0 10px 28px -14px rgba(15, 28, 46, 0.14);
+  color: var(--msp-muted, #5c6b82);
+  text-align: center;
+}
+
+.detailEmptyCardIcon {
+  font-size: 2.5rem;
+  color: var(--msp-muted-light, #8b9bb5);
+  opacity: 0.75;
+}
+
+.detailEmptyCardText {
+  margin: 0;
+  max-width: 28rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.detailPromoTitle {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.detailPromoCard .detailEmptyCardIcon {
+  color: var(--msp-accent, #2b5fab);
+  opacity: 0.9;
+}
+
+.detailEmptyCardBtn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--msp-accent, #2b5fab);
+  border-radius: 999px;
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.detailEmptyCardBtn:hover {
+  filter: brightness(1.06);
+}
+
+.mfaFilterBar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 10px;
+  background: var(--msp-surface-2, #f1f5fb);
+  border: 1px solid var(--msp-border, #d7e0ec);
+  font-size: 0.85rem;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.mfaFilterBar > :global(svg) {
+  font-size: 1.05rem;
+  color: var(--msp-primary, #2563eb);
+}
+
+.mfaFilterClear {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: none;
+  background: transparent;
+  color: var(--msp-primary, #2563eb);
+  font: inherit;
+  cursor: pointer;
+}
+
+.mfaFilterClear:hover {
+  text-decoration: underline;
+}

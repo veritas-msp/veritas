@@ -1,0 +1,115 @@
+.tableBlock {
+  margin-top: 1rem;
+}
+
+.tableBlockTitle {
+  margin: 0 0 0.5rem;
+  font-size: 0.92rem;
+  font-weight: 650;
+  color: var(--text-primary, #111827);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.tableBlockCount {
+  font-weight: 500;
+  color: var(--text-muted, #6b7280);
+  font-size: 0.82rem;
+}
+
+.infraTableWrapper {
+  border-radius: var(--msp-radius-sm, 10px);
+  border: 1px solid var(--msp-border, #c5d0df);
+  background: var(--msp-surface, #fff);
+  overflow: auto;
+  box-shadow: 0 1px 2px rgba(15, 28, 46, 0.04);
+}
+
+.infraTable {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.infraTable thead {
+  background: #f9fafb;
+}
+
+.infraTableHeaderCell {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.78rem;
+  color: var(--text-muted, #6b7280);
+  border-bottom: 1px solid var(--border-primary, #e5e7eb);
+  white-space: nowrap;
+}
+
+.infraTableCell {
+  padding: 0.45rem 0.75rem;
+  border-bottom: 1px solid var(--border-primary, #f3f4f6);
+  vertical-align: middle;
+  color: var(--text-primary, #111827);
+}
+
+.infraTableRow:nth-child(even) {
+  background: #f9fafb;
+}
+
+.infraTableRow:hover,
+.infraTableRow:nth-child(even):hover {
+  background: #f3f4f6;
+}
+
+.infraTableRow:last-child .infraTableCell {
+  border-bottom: none;
+}
+
+.infraTableEmpty {
+  padding: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--text-muted, #9ca3af);
+}
+
+/* ── Dark mode (tables + blocs partagés Backup / Services / Support) ── */
+:global(html.dark) .tableBlockTitle,
+:global(html.dark) .infraTableCell {
+  color: var(--msp-text, #e8edf5);
+}
+
+:global(html.dark) .tableBlockCount,
+:global(html.dark) .infraTableEmpty,
+:global(html.dark) .infraTableHeaderCell {
+  color: var(--msp-muted, #8fa8c4);
+}
+
+:global(html.dark) .infraTableWrapper {
+  background: var(--msp-surface, #121a28);
+  border-color: var(--msp-border, #2f4260);
+  box-shadow: none;
+}
+
+:global(html.dark) .infraTable thead {
+  background: color-mix(in srgb, var(--msp-surface-2, #152035) 92%, transparent);
+}
+
+:global(html.dark) .infraTableHeaderCell {
+  border-bottom-color: var(--msp-border, #2f4260);
+  color: var(--msp-muted, #8fa8c4);
+}
+
+:global(html.dark) .infraTableCell {
+  border-bottom-color: var(--msp-border, #2f4260);
+  color: var(--msp-text, #e8edf5);
+}
+
+:global(html.dark) .infraTableRow:nth-child(even) {
+  background: color-mix(in srgb, var(--msp-surface-2, #152035) 55%, transparent);
+}
+
+:global(html.dark) .infraTableRow:hover,
+:global(html.dark) .infraTableRow:nth-child(even):hover {
+  background: color-mix(in srgb, var(--msp-surface-2, #1a2740) 78%, transparent);
+}

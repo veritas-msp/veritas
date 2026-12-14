@@ -11,7 +11,7 @@
   --bp-wide: 1440px;
   --sidebar-rail-width: 64px;
   --sidebar-expanded-width: 200px;
-  --sidebar-drawer-width: 200px;
+  --sidebar-drawer-width: 300px;
   --app-compact-chrome: 36px;
 }
 
@@ -97,52 +97,28 @@ html.dark {
   --msp-accent-soft: rgba(90, 157, 224, 0.18);
 }
 
-html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette]),
-body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette]) {
+html.dark:not([data-skinned]),
+body.dark:not([data-skinned]) {
   background-color: #02050a !important;
 }
 
-html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not(
-    [data-skin="xp"],
-    [data-palette]
-  )::-webkit-scrollbar,
-body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not(
-    [data-skin="xp"],
-    [data-palette]
-  )::-webkit-scrollbar {
+html.dark:not([data-skinned])::-webkit-scrollbar,
+body.dark:not([data-skinned])::-webkit-scrollbar {
   width: 12px;
 }
 
-html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not(
-    [data-skin="xp"],
-    [data-palette]
-  )::-webkit-scrollbar-track,
-body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not(
-    [data-skin="xp"],
-    [data-palette]
-  )::-webkit-scrollbar-track {
+html.dark:not([data-skinned])::-webkit-scrollbar-track,
+body.dark:not([data-skinned])::-webkit-scrollbar-track {
   background: #0c1220;
 }
 
-html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not(
-    [data-skin="xp"],
-    [data-palette]
-  )::-webkit-scrollbar-thumb,
-body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not(
-    [data-skin="xp"],
-    [data-palette]
-  )::-webkit-scrollbar-thumb {
+html.dark:not([data-skinned])::-webkit-scrollbar-thumb,
+body.dark:not([data-skinned])::-webkit-scrollbar-thumb {
   background: #3a4f6e;
   border-radius: 6px;
 }
 
-html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not(
-    [data-skin="xp"],
-    [data-palette]
-  )::-webkit-scrollbar-thumb:hover,
-body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not(
-    [data-skin="xp"],
-    [data-palette]
-  )::-webkit-scrollbar-thumb:hover {
+html.dark:not([data-skinned])::-webkit-scrollbar-thumb:hover,
+body.dark:not([data-skinned])::-webkit-scrollbar-thumb:hover {
   background: #4a6185;
 }

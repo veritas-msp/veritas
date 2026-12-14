@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { fetchCheckMKIntegrationStatus } from "../api/checkmkIntegrationStatus";
+import { fetchCheckMKIntegrationStatus } from "../api/supervision/checkmkIntegrationStatus";
 
 const CACHE_MS = 60 * 1000;
 const DEFAULT_SYNC_INTERVAL_MS = 30 * 60 * 1000;
@@ -31,7 +31,7 @@ function normalizeStatus(payload) {
   };
 }
 
-export function invalidateCheckMKIntegrationCache() {
+function invalidateCheckMKIntegrationCache() {
   cachedStatus = null;
   cacheExpiresAt = 0;
 }

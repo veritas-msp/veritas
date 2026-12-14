@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
@@ -23,7 +23,7 @@ import {
   clearPrivateTicketTableColumns,
   savePrivateTicketTableColumns,
   savePublicTicketTableColumns,
-} from "../../api/tickets";
+} from "../../api/tickets/tickets";
 import {
   DEFAULT_TICKET_TABLE_COLUMNS,
   DEFAULT_TICKET_TABLE_COLUMNS_BY_SCOPE,
@@ -31,7 +31,7 @@ import {
   getConfigurableTicketColumns,
   normalizeTicketTableColumnsPageScope,
   visibleColumnsFromEditorOrder,
-} from "../../utils/ticketTableColumns";
+} from "../../utils/tickets/ticketTableColumns";
 import { interpolate } from "../../i18n/translate";
 import styles from "./TicketColumnsModal.module.css";
 

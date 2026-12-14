@@ -811,3 +811,163 @@
     transform: none;
   }
 }
+
+/* ─── Onglet Compte ─────────────────────────────────────────── */
+
+.accountStack {
+  display: grid;
+  gap: 1.75rem;
+  max-width: 880px;
+}
+
+.profileHero {
+  padding: 1.25rem 1.35rem;
+  border: 1px solid var(--msp-border-light, #eef2f7);
+  border-radius: 14px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--msp-accent, #2b5fab) 6%, var(--msp-surface, #fff)) 0%,
+    var(--msp-surface, #fff) 70%
+  );
+}
+
+.profileHeroHead {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.profileHeroName {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--msp-text, #0f1c2e);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profileHeroEmail {
+  font-size: 0.86rem;
+  color: var(--msp-muted, #5c6b82);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profileHeroMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 0.35rem;
+  font-size: 0.76rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.profileHeroMeta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.accountList {
+  display: grid;
+  border: 1px solid var(--msp-border-light, #eef2f7);
+  border-radius: 12px;
+  background: var(--msp-surface, #fff);
+  overflow: hidden;
+}
+
+.accountRow {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(0, 1.2fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--msp-border-light, #eef2f7);
+}
+
+.accountRow:last-child {
+  border-bottom: none;
+}
+
+.accountRowLabel {
+  display: grid;
+  min-width: 0;
+}
+
+.accountRowLabel .settingLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.1rem;
+}
+
+.accountRowHint {
+  font-size: 0.76rem;
+  color: var(--msp-muted, #5c6b82);
+  line-height: 1.35;
+}
+
+.accountRowValue {
+  font-size: 0.88rem;
+  color: var(--msp-text, #0f1c2e);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.accountRowMfa {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.accountRowMfa .mfaActions {
+  margin-top: 0;
+  justify-content: flex-end;
+}
+
+.mfaPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--msp-muted, #5c6b82) 14%, transparent);
+  color: var(--msp-muted, #5c6b82);
+}
+
+.mfaPill_enabled {
+  background: color-mix(in srgb, #0d8a6a 14%, transparent);
+  color: light-dark(#0d8a6a, color-mix(in srgb, #0d8a6a 40%, var(--msp-text)));
+}
+
+.mfaPill_pending {
+  background: color-mix(in srgb, #b45309 14%, transparent);
+  color: light-dark(#b45309, color-mix(in srgb, #b45309 40%, var(--msp-text)));
+}
+
+@media (max-width: 720px) {
+  .accountRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .accountRow .accountRowValue {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .accountRow .settingAction {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .accountRowMfa {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .accountRowMfa .mfaActions {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+}

@@ -1,10 +1,10 @@
-import React, { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 
 import { Icon as IconifyIcon } from "@iconify/react";
 import styles from "./Wifi.module.css";
 import commonStyles from "./ModuleCommon.module.css";
 import API_BASE_URL from "../../../config";
-import { getCheckMKReportPeriodData } from "../../../api/checkmkReportPeriod";
+import { getCheckMKReportPeriodData } from "../../../api/supervision/checkmkReportPeriod";
 import { toast } from "react-toastify";
 import { scoreToLetter, scoreToColor, letterToScore } from "../../../utils/gradeUtils";
 import LetterScale from "../common/LetterScale";
@@ -15,7 +15,10 @@ const toastOptions = {
   autoClose: 3000,
 };
 const Wifi = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => {
-  const wifiList = config?.client?.equipements?.BorneWifi || [];
+  const wifiList = useMemo(
+    () => config?.client?.equipements?.BorneWifi || [],
+    [config?.client?.equipements?.BorneWifi],
+  );
   const [checkmkMappings, setCheckmkMappings] = useState({});
   const [checkmkData, setCheckmkData] = useState({});
   const [loadingCheckMK, setLoadingCheckMK] = useState({});
@@ -109,7 +112,7 @@ const Wifi = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => {
     };
     loadWifiFromDb();
     return () => controller.abort();
-  }, [config?.client?.id]);
+  }, [config?.client?.id, setConfig]);
   const updateComment = (wifiName, comment) => {
     const updated = {
       ...data,
@@ -712,6 +715,7 @@ const Wifi = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) => {
     } catch (error) {
       toast.error(`Error during synchronization`, toastOptions);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadCheckMKData is a plain function recreated on every render
   }, [wifiList, checkmkMappings]);
   useEffect(() => {
     syncAllCheckMKRef.current = syncAllCheckMK;

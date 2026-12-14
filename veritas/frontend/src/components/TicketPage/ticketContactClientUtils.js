@@ -1,4 +1,8 @@
-import { getSiteDisplayName, getSiteId, normalizeClientSites } from "../../utils/clientSites";
+import {
+  getSiteDisplayName,
+  getSiteId,
+  normalizeClientSites,
+} from "../../utils/clients/clientSites";
 
 export function getContactClientOptions(contact, clients = []) {
   const linked = Array.isArray(contact?.clients) ? contact.clients : [];
@@ -83,18 +87,4 @@ export function getContactSiteOptions(contact, clientId, clients = []) {
         id: getSiteId(site),
         name: getSiteDisplayName(site),
       }));
-}
-
-export function resolveSiteLabel(siteId, siteOptions = [], clients = [], clientId = null) {
-  const id = String(siteId || "").trim();
-  if (!id) return "";
-  const fromOptions = (Array.isArray(siteOptions) ? siteOptions : []).find(
-    (s) => String(s.id) === id,
-  );
-  if (fromOptions?.name) return fromOptions.name;
-  const client = (Array.isArray(clients) ? clients : []).find(
-    (c) => String(c.id) === String(clientId),
-  );
-  const match = normalizeClientSites(client?.sites).find((site) => String(getSiteId(site)) === id);
-  return match ? getSiteDisplayName(match) : "";
 }

@@ -368,6 +368,47 @@
   border-bottom-width: 3px;
 }
 
+/*
+ * Cadre du module / du site actif (UiKitSlidingIndicator) : il glisse d'une tuile à
+ * l'autre au-dessus des tuiles opaques. Tant qu'il est posé, la tuile active garde
+ * l'aspect des autres (bordure fine, liseré de catégorie) : c'est le cadre qui la
+ * distingue, sans saut statique.
+ */
+.moduleNav > .moduleFrameIndicator,
+.moduleButtonsRow > .siteFrameIndicator {
+  z-index: 2;
+  border: 2px solid #4b5563;
+  border-radius: 8px;
+  background: transparent;
+}
+
+/* Le liseré de catégorie de la tuile reste visible sous le cadre. */
+.moduleNav > .moduleFrameIndicator {
+  border-bottom: 0;
+}
+
+.moduleNav[data-slide-ready] .moduleBtn.active,
+.moduleButtonsRow[data-slide-ready] .sitePill.active {
+  border-color: light-dark(#e5e7eb, var(--msp-border));
+  border-width: 1px;
+}
+
+.moduleNav[data-slide-ready] .moduleBtn.infrastructure.active {
+  border-bottom: 3px solid #3b82f6;
+}
+
+.moduleNav[data-slide-ready] .moduleBtn.cybersecurite.active {
+  border-bottom: 3px solid #ef4444;
+}
+
+.moduleNav[data-slide-ready] .moduleBtn.services.active {
+  border-bottom: 3px solid #8b5cf6;
+}
+
+.moduleNav[data-slide-ready] .moduleBtn.summary.active {
+  border-bottom: 3px solid #6b7280;
+}
+
 .groupLabel {
   font-size: 0.7rem;
   font-weight: 700;
@@ -417,34 +458,6 @@
   gap: 0.5rem;
 }
 
-.summaryActionButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 2.5rem;
-  height: 2.5rem;
-  padding: 0 0.9rem;
-  border-radius: 0.375rem;
-  border: 1px solid var(--border-primary, #2a2a4a);
-  background-color: var(--bg-secondary, #1a1a2e);
-  color: light-dark(#6b7280, color-mix(in srgb, #6b7280 30%, var(--msp-text)));
-  font-size: 0.85rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.summaryActionButton:hover:not(:disabled) {
-  background-color: #15d1a0;
-  border-color: #15d1a0;
-  color: light-dark(#0f172a, color-mix(in srgb, #0f172a 30%, var(--msp-text)));
-}
-
-.summaryActionButton:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 .sitesGroup {
   margin-left: 3rem;
 }
@@ -477,20 +490,6 @@
   border-color: #4b5563;
   border-width: 2px;
   color: light-dark(#000000, var(--msp-text));
-}
-
-.sitePillEmpty {
-  aspect-ratio: 1;
-  width: 39px;
-  height: 39px;
-  border-radius: 8px;
-  background: transparent;
-  border: 1px dashed #9ca3af;
-  opacity: 0.6;
-  pointer-events: none;
-}
-
-@media (min-width: 1025px) {
 }
 
 @media (max-width: 1024px) {
@@ -549,13 +548,6 @@
   flex-shrink: 0;
 }
 
-.titleRow {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
 .headerTitle {
   font-size: 1.5rem;
   font-weight: 700;
@@ -563,52 +555,11 @@
   color: var(--text-primary);
 }
 
-.currentSite {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.35rem 0.9rem;
-  background: linear-gradient(135deg, #1a529a 0%, #0f3a6b 100%);
-  color: white;
-  border-radius: 20px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  box-shadow: 0 2px 8px rgba(26, 82, 154, 0.3);
-  white-space: nowrap;
-}
-
 .headerSubtitle {
   font-size: 0.9rem;
   margin: 0;
   color: var(--text-secondary);
   font-weight: 400;
-}
-
-.quitButton {
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  background: transparent;
-  color: light-dark(#374151, color-mix(in srgb, #374151 30%, var(--msp-text)));
-  border: none;
-  border-radius: 8px;
-  font-size: 20px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-left: 0.75rem;
-}
-
-.quitButton:hover:not(:disabled) {
-  background: light-dark(#f9fafb, var(--msp-surface));
-}
-
-.quitButton:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 @media (max-width: 1024px) {

@@ -4,13 +4,14 @@ import Icon from "@mdi/react";
 import { mdiNas, mdiServerNetworkOutline, mdiHarddisk, mdiVhs } from "@mdi/js";
 import { Icon as IconifyIcon } from "@iconify/react";
 import styles from "./Stockage.module.css";
+import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import commonStyles from "./ModuleCommon.module.css";
 import API_BASE_URL from "../../../config";
-import { getCheckMKReportPeriodData } from "../../../api/checkmkReportPeriod";
+import { getCheckMKReportPeriodData } from "../../../api/supervision/checkmkReportPeriod";
 import { toast } from "react-toastify";
 import { scoreToLetter, scoreToColor, letterToScore } from "../../../utils/gradeUtils";
 import LetterScale from "../common/LetterScale";
-import CheckMKMappingModal from "../../AdminPage/MonitoringClientSkeleton/ClientSteps/CheckMKMappingModal";
+import CheckMKMappingModal from "../../AdminPage/supervision/MonitoringClientSkeleton/ClientSteps/CheckMKMappingModal";
 import { AlertCircleIcon, LinkIcon, RefreshIcon } from "../../Misc/Icons/AppIcons";
 
 const toastOptions = {
@@ -156,7 +157,7 @@ const Storage = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
     };
     loadStorageFromDb();
     return () => controller.abort();
-  }, [config?.client?.id]);
+  }, [config?.client?.id, setConfig]);
   const nasList = config?.client?.equipements?.NAS || [];
   const sanList = config?.client?.equipements?.SAN || [];
   const allStorageList = [
@@ -582,6 +583,7 @@ const Storage = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
     } catch (error) {
       toast.error(`Error during synchronization`, toastOptions);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadCheckMKData is a plain function recreated on every render
   }, [config?.client?.equipements?.NAS, checkmkMappings]);
   useEffect(() => {
     syncAllCheckMKRef.current = syncAllCheckMK;
@@ -2399,6 +2401,11 @@ const Storage = ({ config, setConfig, data, setData, onSyncAllCheckMKReady }) =>
                           <div className={styles.footerButtonsContainer}>
                             {}
                             <div className={styles.viewTabsContainer}>
+                              <UiKitSlidingIndicator
+                                variant="none"
+                                activeClassName={styles.viewTabButtonActive}
+                                className={styles.viewTabIndicator}
+                              />
                               {hasWarningOrCritical(storage.nom) && (
                                 <AlertCircleIcon className={styles.problemIcon} />
                               )}

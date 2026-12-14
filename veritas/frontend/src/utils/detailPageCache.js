@@ -68,13 +68,6 @@ export function invalidateDetailCache(namespace, id) {
   bucket.delete(key);
 }
 
-export function patchDetailCache(namespace, id, patcher) {
-  const current = getDetailCache(namespace, id, { ttlMs: 0 });
-  if (current == null || typeof patcher !== "function") return;
-  const next = patcher(current);
-  if (next != null) setDetailCache(namespace, id, next);
-}
-
 export const DETAIL_CACHE_NS = {
   enterprise: "enterprise",
   contact: "contact",

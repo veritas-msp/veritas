@@ -7,7 +7,7 @@ import {
   deleteKnowledgeCategory,
   listKnowledgeCategories,
   updateKnowledgeCategory,
-} from "../../services/knowledgeCategoriesService.js";
+} from "../../services/knowledge/knowledgeCategoriesService.js";
 
 const router = express.Router();
 router.use(verifyJWT);

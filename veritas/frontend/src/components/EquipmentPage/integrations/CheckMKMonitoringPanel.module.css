@@ -1,0 +1,983 @@
+.panel {
+  position: relative;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  padding-bottom: 0;
+}
+
+.panelTab {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0;
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0.85rem 1rem 1.15rem;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.panelTab > :global([class*="emptyState"]) {
+  flex: 1 1 0;
+  align-self: stretch;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.panelTabEmpty {
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.hostStateBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.ipText {
+  font-size: 0.75rem;
+  color: var(--msp-muted-light);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.panelCompact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-height: calc(100vh - 220px);
+  min-height: 0;
+}
+
+.panelTab.panelCompact {
+  max-height: calc(100vh - 260px);
+}
+
+.panelTab.panelTabBoard {
+  max-height: none;
+  height: auto;
+  flex: 1 1 auto;
+  gap: 0.85rem;
+}
+
+.boardToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0.85rem 1.05rem;
+  border: 1px solid var(--msp-border-light, #e2e8f0);
+  border-radius: 14px;
+  background: var(--msp-surface, #fff);
+  box-shadow: 0 1px 2px rgba(15, 28, 46, 0.04);
+  flex-shrink: 0;
+}
+
+.panelTabBoard .kpiGrid {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+}
+
+.panelTabBoard .kpiCard {
+  padding: 0.85rem 1.05rem 1rem;
+  border-radius: 14px;
+  background: var(--msp-surface, #fff);
+  border: 1px solid var(--msp-border-light, #e2e8f0);
+  box-shadow: 0 1px 2px rgba(15, 28, 46, 0.04);
+  gap: 0.35rem;
+  min-height: 6.5rem;
+}
+
+.panelTabBoard .kpiLabel {
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+}
+
+.panelTabBoard .kpiValue {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+/* Synthèse : la carte « Services monitorés » occupe toute la hauteur restante. */
+.panelTab.panelTabBoard {
+  height: 100%;
+}
+
+.panelTabBoard .boardStack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  flex: 1 1 auto;
+  min-height: 16rem;
+}
+
+.panelTabBoard .boardStack > .section {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.panelTabBoard .boardStack > .section > .sectionHeader {
+  flex: 0 0 auto;
+}
+
+.panelTabBoard .boardStack > .section > .tableWrap {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: none;
+}
+
+.panelTabBoard .sectionHeader {
+  padding: 0.85rem 1.05rem;
+}
+
+:global(html.dark) .boardToolbar,
+:global(body.dark) .boardToolbar,
+:global(html.dark) .panelTabBoard .kpiCard,
+:global(body.dark) .panelTabBoard .kpiCard {
+  background: var(--msp-surface, #1a2540);
+  border-color: var(--msp-border, #2a3a55);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+
+.panelReport.panelCompact {
+  max-height: none;
+  height: 100%;
+  gap: 0.55rem;
+  overflow: hidden;
+}
+
+.splitLayoutReport {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sectionReport {
+  flex: 1 1 auto;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.reportTableHost,
+.reportEventsHost {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.reportEventsToolbar {
+  flex: 0 0 auto;
+}
+
+.reportTableShell {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+
+.reportTableScroll,
+.reportEventsScroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
+}
+
+.reportTable th span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.periodBarReport {
+  flex: 0 0 auto;
+  padding: 0 0.15rem;
+  border: none;
+  background: transparent;
+}
+
+.reportEventsScroll .compactList {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  max-height: none;
+}
+
+.panelReport .filterPills {
+  flex-wrap: nowrap;
+}
+
+/* Header Main : identité hôte + KPI séparés */
+.hostHeader {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.15rem 0.1rem 0.75rem;
+  border-bottom: 1px solid var(--msp-border-light, var(--msp-border));
+}
+
+.hostIdentity {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.hostIdentityCompact {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.hostIdentityIcon {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+  font-size: 1.15rem;
+  color: var(--msp-accent, #2b5fab);
+}
+
+.hostIdentityBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.hostIdentityPrimary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.55rem;
+  min-width: 0;
+}
+
+.hostName {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--msp-text, #0f1c2e);
+  letter-spacing: -0.01em;
+  word-break: break-word;
+}
+
+.hostIdentityMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.hostMetaSep {
+  color: var(--msp-muted-light, #94a3b8);
+  font-weight: 600;
+}
+
+.hostSync {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  background: var(--msp-surface-2, #f7f9fc);
+  border: 1px solid var(--msp-border-light, #e2e8f0);
+  color: var(--msp-muted, #5c6b82);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hostSync svg {
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.kpiCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--msp-border-light, #e2e8f0);
+  border-radius: 10px;
+  background: var(--msp-surface-2, #f7f9fc);
+}
+
+.kpiPeriodRow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  margin-top: 0.1rem;
+}
+
+.splitLayout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 0.65rem;
+  align-items: stretch;
+}
+
+.splitLayoutSingle {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.splitLayout > .section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+}
+
+.tableWrapFill {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
+}
+
+.rightTabs {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.rightTab {
+  border: 1px solid var(--msp-border-light, var(--msp-border));
+  background: var(--msp-surface);
+  color: var(--msp-muted);
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rightTabActive {
+  border-color: var(--msp-accent);
+  color: var(--msp-accent);
+  background: var(--msp-accent-soft);
+}
+
+/* Pastille glissante (UiKitSlidingIndicator) : même rendu que .rightTabActive. Les
+   pastilles sont opaques : l'indicateur passe au-dessus des inactives, sous l'active. */
+.rightTabs > .rightTabIndicator {
+  z-index: 0;
+  border: 1px solid var(--msp-accent);
+  background: var(--msp-accent-soft);
+}
+
+.rightTabs [data-slide-active] {
+  position: relative;
+  z-index: 1;
+  /* Fond effacé sans fondu : la pastille qui arrive reste visible dessous. */
+  transition-property: color;
+}
+
+.compactList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.compactRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.45rem;
+  align-items: start;
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid var(--msp-border-light, var(--msp-border));
+  cursor: pointer;
+}
+
+.compactRow:hover {
+  background: var(--msp-surface-2);
+}
+
+.compactRowMain {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.compactRowTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.compactRowTitle {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--msp-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.originChip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+
+.originChipCentre {
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
+  color: light-dark(
+    var(--msp-accent, #2b5fab),
+    color-mix(in srgb, var(--msp-accent, #2b5fab) 30%, var(--msp-text))
+  );
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 28%, transparent);
+}
+
+.originChipCheckmk {
+  background: rgba(19, 186, 142, 0.12);
+  color: light-dark(#0f766e, color-mix(in srgb, #0f766e 30%, var(--msp-text)));
+  border: 1px solid rgba(19, 186, 142, 0.3);
+}
+
+.originChipNotif {
+  background: rgba(100, 116, 139, 0.12);
+  color: light-dark(#475569, color-mix(in srgb, #475569 30%, var(--msp-text)));
+  border: 1px solid rgba(100, 116, 139, 0.28);
+}
+
+.compactRowMsg {
+  font-size: 0.7rem;
+  color: var(--msp-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compactRowTime {
+  font-size: 0.65rem;
+  color: var(--msp-muted-light);
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .hostIdentity {
+    flex-wrap: wrap;
+  }
+
+  .hostSync {
+    margin-left: 0;
+  }
+
+  .splitLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .panelCompact,
+  .panelTab.panelCompact {
+    max-height: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .kpiGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kpiLabel {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--msp-muted, #5c6b82);
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.kpiValue {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--msp-text, #0f1c2e);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.kpiCard .kpiValue {
+  font-size: 1.15rem;
+}
+
+.kpiSub {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--msp-muted, #5c6b82);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kpiValueGood {
+  color: #13ba8e;
+}
+
+.kpiValueWarn {
+  color: #f59e0b;
+}
+
+.kpiValueBad {
+  color: #ef4444;
+}
+
+.kpiValueAccent {
+  color: var(--msp-accent);
+}
+
+.section {
+  background: var(--msp-surface);
+  border: 1px solid var(--msp-border-light, #e2e8f0);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(15, 28, 46, 0.04);
+  overflow: hidden;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  border-bottom: 1px solid var(--msp-border-light, #e2e8f0);
+  background: var(--msp-surface);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.sectionTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--msp-muted, #64748b);
+  min-width: 0;
+}
+
+.sectionTitleIcon {
+  color: var(--msp-accent);
+  font-size: 1rem;
+  opacity: 0.9;
+  flex-shrink: 0;
+}
+
+.sectionCount {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--msp-muted);
+  background: var(--msp-surface);
+  border: 1px solid var(--msp-border-light, var(--msp-border));
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.55rem 0.85rem;
+  border-bottom: 1px solid var(--msp-border-light, var(--msp-border));
+  align-items: center;
+  background: var(--msp-surface-2);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 140px;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.8rem;
+  border-radius: var(--msp-radius-sm, 10px);
+  border: 1px solid var(--msp-border);
+  background: var(--msp-surface);
+  color: var(--msp-text);
+}
+
+.searchInput::placeholder {
+  color: var(--msp-muted-light);
+}
+
+.searchInput:focus {
+  outline: none;
+  border-color: var(--msp-accent);
+  box-shadow: 0 0 0 2px var(--msp-accent-soft);
+}
+
+.filterPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.filterPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid var(--msp-border);
+  background: var(--msp-surface);
+  color: var(--msp-muted);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+  white-space: nowrap;
+}
+
+.filterPill:hover {
+  border-color: var(--msp-accent);
+  color: var(--msp-text);
+}
+
+.filterPillActive {
+  background: var(--msp-accent-soft);
+  border-color: var(--msp-accent);
+  color: var(--msp-accent);
+}
+
+.periodBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  padding: 0.5rem 0.85rem;
+  background: var(--msp-surface-2);
+  border-bottom: 1px solid var(--msp-border-light, var(--msp-border));
+  align-items: center;
+}
+
+.periodPill {
+  padding: 0.12rem 0.4rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid var(--msp-border);
+  background: var(--msp-surface);
+  color: var(--msp-muted);
+  cursor: pointer;
+  line-height: 1.2;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.periodPill:hover {
+  border-color: var(--msp-accent);
+  color: var(--msp-text);
+}
+
+.periodPillActive {
+  background: var(--msp-accent-fill, var(--msp-accent));
+  border-color: var(--msp-accent);
+  color: var(--msp-on-accent, #fff);
+}
+
+/* Aplat glissant (UiKitSlidingIndicator) : même rendu que .periodPillActive. Il passe
+   au-dessus des pastilles inactives (opaques), sous l'active ; le texte change de
+   couleur au rythme de la pastille. */
+:is(.periodBar, .kpiPeriodRow) > .periodPillIndicator {
+  z-index: 0;
+  border: 1px solid var(--msp-accent);
+  background: var(--msp-accent-fill, var(--msp-accent));
+}
+
+:is(.periodBar, .kpiPeriodRow)[data-slide-ready] .periodPill {
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color var(--msp-duration, 240ms) var(--msp-ease, ease-out);
+}
+
+/* Fond effacé sans fondu : la pastille qui arrive reste visible dessous. */
+:is(.periodBar, .kpiPeriodRow)[data-slide-ready] [data-slide-active] {
+  position: relative;
+  z-index: 1;
+  transition-property: color;
+}
+
+.tableWrap {
+  max-height: 420px;
+  overflow: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.table thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--msp-surface-2);
+}
+
+.table th {
+  padding: 0.55rem 0.85rem;
+  text-align: left;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--msp-muted);
+  border-bottom: 1px solid var(--msp-border);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  background: var(--msp-surface-2);
+}
+
+.table th:hover {
+  color: var(--msp-accent);
+}
+
+.table td {
+  padding: 0.55rem 0.85rem;
+  border-bottom: 1px solid var(--msp-border-light, var(--msp-border));
+  color: var(--msp-text);
+  vertical-align: middle;
+}
+
+.dataRow {
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.dataRow:hover {
+  background: var(--msp-accent-soft);
+}
+
+.table tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--msp-surface-2) 70%, transparent);
+}
+
+.statusBadge {
+  display: inline-block;
+  padding: 0.12rem 0.45rem;
+  border-radius: 6px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.serviceName {
+  font-weight: 500;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.messageCell {
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--msp-muted);
+}
+
+.timeCell {
+  font-size: 0.72rem;
+  color: var(--msp-muted-light);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.emptyMsg {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--msp-muted);
+  font-size: 0.85rem;
+}
+
+.mapCta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.9rem;
+  border: none;
+  border-radius: var(--msp-radius-sm, 10px);
+  background: var(--msp-accent-fill, var(--msp-accent));
+  color: var(--msp-on-accent, #fff);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mapCta:hover {
+  background: var(--msp-accent-dark, #1a3d75);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.65rem;
+  border-top: 1px solid var(--msp-border-light, var(--msp-border));
+  background: var(--msp-surface-2);
+}
+
+.pageBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--msp-border);
+  border-radius: var(--msp-radius-sm, 10px);
+  background: var(--msp-surface);
+  color: var(--msp-muted);
+  cursor: pointer;
+}
+
+.pageBtn:hover:not(:disabled) {
+  border-color: var(--msp-accent);
+  color: var(--msp-accent);
+  background: var(--msp-accent-soft);
+}
+
+.pageBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pageInfo {
+  font-size: 0.75rem;
+  color: var(--msp-muted);
+  padding: 0 0.5rem;
+  font-weight: 600;
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--msp-surface-3, var(--msp-surface-2)) 0%,
+    color-mix(in srgb, var(--msp-surface) 70%, var(--msp-muted-light)) 50%,
+    var(--msp-surface-3, var(--msp-surface-2)) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--msp-radius-sm, 10px);
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeletonHeader {
+  height: 1.1rem;
+  width: 180px;
+  margin: 0;
+}
+
+.skeletonKpi {
+  height: 4.25rem;
+  width: 100%;
+  border-radius: 10px;
+}
+
+.skeletonSection {
+  height: 320px;
+}
+
+:global(html.dark) .section,
+:global(body.dark) .section {
+  background: var(--msp-surface, #1a2540);
+  border-color: var(--msp-border, #2a3a55);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+
+:global(html.dark) .sectionHeader,
+:global(body.dark) .sectionHeader {
+  background: var(--msp-surface, #1a2540);
+  border-bottom-color: var(--msp-border, #2a3a55);
+}

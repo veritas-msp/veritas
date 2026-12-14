@@ -1,4 +1,4 @@
-import { getClientNumber, getClientNameWithoutCode } from "./clientDisplay";
+import { getClientNumber, getClientNameWithoutCode } from "./clients/clientDisplay";
 import { getLocalizedEquipmentTypeLabel } from "../i18n/equipmentFamilyLabels";
 import { getTabLabelsCopy } from "../i18n/tabLabelsI18n";
 function formatClientShortLabel(data) {

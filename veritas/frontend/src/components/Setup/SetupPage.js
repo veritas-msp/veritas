@@ -13,7 +13,7 @@ import {
   runSetupMigrationStep,
   saveSetupDatabase,
   saveSetupEnv,
-} from "../../api/setup";
+} from "../../api/platform/setup";
 import { showError, showSuccess } from "../../utils/toast";
 import { interpolate } from "./setupTranslations";
 import { resolveSetupError } from "./setupErrors";
@@ -24,7 +24,7 @@ import { deriveSetupPortFromApiUrl } from "./setupEnvUtils";
 import WizardAnimatedBackground from "./WizardAnimatedBackground";
 import SetupPasswordStrength from "./SetupPasswordStrength";
 import SetupMfaStep from "./SetupMfaStep";
-import { isStrongPassword, ADMIN_PASSWORD_MIN_LENGTH } from "../../utils/passwordPolicy";
+import { isStrongPassword, ADMIN_PASSWORD_MIN_LENGTH } from "../../utils/auth/passwordPolicy";
 import styles from "./SetupWizard.module.css";
 function firstIncompleteStep(steps) {
   if (!steps?.env) return 1;

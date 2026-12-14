@@ -1,7 +1,7 @@
 import express from "express";
 import verifyJWT from "../../../middleware/auth.js";
-import { isCheckmkIntegrationEnabled } from "../../../utils/checkmkIntegrationStatus.js";
-import { getCheckmkMonitoringSettings } from "../../../utils/checkmkMonitoringSettings.js";
+import { isCheckmkIntegrationEnabled } from "../../../utils/integrations/checkmkIntegrationStatus.js";
+import { getCheckmkMonitoringSettings } from "../../../utils/integrations/checkmkMonitoringSettings.js";
 
 const router = express.Router();
 

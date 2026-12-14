@@ -35,7 +35,7 @@ function computeTooltipPosition(element) {
   }
   return position;
 }
-export const useSmartTooltip = () => {
+const useSmartTooltip = () => {
   const [tooltipPosition, setTooltipPosition] = useState("bottom");
   const elementRef = useRef(null);
   const recheckPosition = useCallback(() => {

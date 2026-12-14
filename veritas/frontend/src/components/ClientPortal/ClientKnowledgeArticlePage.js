@@ -13,17 +13,17 @@ import {
   resolveKnowledgeHtml,
   togglePortalKnowledgeFavorite,
   updatePortalKnowledgeComment,
-} from "../../api/knowledgeBase";
+} from "../../api/knowledge/knowledgeBase";
 import { getClientPortalCopy } from "./clientPortalI18n";
 import { sanitizeHtml } from "../../utils/sanitizeHtml";
 import {
   extractHeadings,
   highlightHtml,
   withHeadingIds,
-} from "../KnowledgeBasePage/knowledgeArticleHelpers";
-import { KNOWLEDGE_ARTICLE_HTML_CONFIG } from "../KnowledgeBasePage/knowledgeEditorNodes";
-import kbStyles from "../KnowledgeBasePage/knowledgeBase.module.css";
-import MspPageHero from "../Misc/MspPageHero/MspPageHero";
+} from "../KnowledgeBase/knowledgeArticleHelpers";
+import { KNOWLEDGE_ARTICLE_HTML_CONFIG } from "../KnowledgeBase/knowledgeEditorNodes";
+import kbStyles from "../KnowledgeBase/knowledgeBase.module.css";
+import { PortalHeader, portalKitStyles as kitStyles } from "./kit/PortalKit";
 import portalStyles from "./ClientDashboard.module.css";
 import pageStyles from "./ClientPortalPages.module.css";
 import { askConfirm } from "../Misc/PromptDialog/askText";
@@ -307,10 +307,8 @@ export default function ClientKnowledgeArticlePage() {
 
   return (
     <div className={`${portalStyles.mainScrollFill} ${portalStyles.portalPage}`}>
-      <div className={`${portalStyles.mainContent} ${portalStyles.portalShell}`}>
-        <MspPageHero
-          className={pageStyles.portalPageHero}
-          eyebrow={t.eyebrow}
+      <div className={`${portalStyles.mainContent} ${portalStyles.portalShell} ${kitStyles.page}`}>
+        <PortalHeader
           title={article?.title || t.pageTitle}
           subtitle={article?.category || t.subtitle}
           icon="mdi:book-open-page-variant-outline"

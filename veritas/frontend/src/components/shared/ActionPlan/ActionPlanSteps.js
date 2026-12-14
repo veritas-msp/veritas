@@ -18,7 +18,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { fetchUsers } from "../../../api/users";
+import { fetchUsers } from "../../../api/platform/users";
 import ActionPlanStepModal from "./ActionPlanStepModal";
 import styles from "./ActionPlanSteps.module.css";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";

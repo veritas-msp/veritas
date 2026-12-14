@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import AppBootSkeleton from "./components/Misc/Skeleton/AppBootSkeleton";
 import PageSkeleton from "./components/Misc/Skeleton/PageSkeleton";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
@@ -8,7 +9,7 @@ import "./styles/common/toastifyOverrides.css";
 import { AuthProvider } from "./contexts/AuthContext";
 import { PermissionsProvider } from "./contexts/PermissionsContext";
 import { ThemeProvider } from "./components/ThemeProvider";
-import { getMaintenanceStatus } from "./api/maintenance";
+import { getMaintenanceStatus } from "./api/platform/maintenance";
 import AuthPage from "./components/Authentication/AuthPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import SetupGate from "./components/Setup/SetupGate";
@@ -18,6 +19,7 @@ import { getToastPosition, subscribeToastPosition } from "./utils/toastPosition"
 
 const MainApp = lazy(() => import("./components/MainApp"));
 const ResetPassword = lazy(() => import("./components/Authentication/ResetPassword"));
+const PortalSignupPage = lazy(() => import("./components/Authentication/PortalSignupPage"));
 const ClientDashboard = lazy(() => import("./components/ClientPortal/ClientDashboard"));
 const ClientPortalLayout = lazy(() => import("./components/ClientPortal/ClientPortalLayout"));
 const ClientTicketListPage = lazy(() => import("./components/ClientPortal/ClientTicketListPage"));
@@ -36,10 +38,11 @@ const ClientKnowledgeArticlePage = lazy(
   () => import("./components/ClientPortal/ClientKnowledgeArticlePage"),
 );
 const PublicKnowledgeArticlePage = lazy(
-  () => import("./components/KnowledgeBasePage/PublicKnowledgeArticlePage"),
+  () => import("./components/KnowledgeBase/PublicKnowledgeArticlePage"),
 );
 const PublicSupportFormPage = lazy(() => import("./components/TicketPage/PublicSupportFormPage"));
 const ClientDevicesPage = lazy(() => import("./components/ClientPortal/ClientDevicesPage"));
+const ClientSupervisionPage = lazy(() => import("./components/ClientPortal/ClientSupervisionPage"));
 const ClientServicesPage = lazy(() => import("./components/ClientPortal/ClientServicesPage"));
 const ClientCybersecurityPage = lazy(
   () => import("./components/ClientPortal/ClientCybersecurityPage"),
@@ -106,6 +109,25 @@ function GlobalMaintenanceTicker({ maintenanceStatus, isTickerHoverZone }) {
     </div>
   );
 }
+
+/** Pages de l'agent : silhouette de l'appli. Connexion, portail client, pages publiques : panneaux. */
+const NON_AGENT_PREFIXES = [
+  "/login",
+  "/portail",
+  "/reset-password",
+  "/setup",
+  "/client",
+  "/kb/",
+  "/public/",
+];
+function RouteLoadingFallback() {
+  const path = typeof window !== "undefined" ? window.location.pathname : "/";
+  const isAgentPage = !NON_AGENT_PREFIXES.some(
+    (prefix) => path === prefix || path.startsWith(prefix),
+  );
+  return isAgentPage ? <AppBootSkeleton /> : <PageSkeleton variant="panels" />;
+}
+
 export default function App() {
   const [maintenanceStatus, setMaintenanceStatus] = useState({
     enabled: false,
@@ -190,7 +212,7 @@ export default function App() {
             )}
             <Router>
               <SetupGate>
-                <Suspense fallback={<PageSkeleton variant="panels" />}>
+                <Suspense fallback={<RouteLoadingFallback />}>
                   <Routes>
                     <Route path="/setup" element={<SetupPage />} />
                     <Route path="/kb/:token" element={<PublicKnowledgeArticlePage />} />
@@ -207,6 +229,7 @@ export default function App() {
                       <Route path="tickets" element={<ClientTicketListPage />} />
                       <Route path="tickets/new" element={<ClientTicketCreatePage />} />
                       <Route path="tickets/:ticketId" element={<ClientTicketDetailPage />} />
+                      <Route path="supervision" element={<ClientSupervisionPage />} />
                       <Route path="devices" element={<ClientDevicesPage />} />
                       <Route path="services" element={<ClientServicesPage />} />
                       <Route path="cybersecurity" element={<ClientCybersecurityPage />} />
@@ -230,7 +253,10 @@ export default function App() {
                       }
                     />
                     <Route path="/login" element={<AuthPage />} />
+                    <Route path="/portail" element={<AuthPage />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
+                    <Route path="/portail/activation" element={<ResetPassword mode="activate" />} />
+                    <Route path="/portail/inscription" element={<PortalSignupPage />} />
                   </Routes>
                 </Suspense>
               </SetupGate>

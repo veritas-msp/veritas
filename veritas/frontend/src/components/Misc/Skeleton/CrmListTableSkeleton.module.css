@@ -1,12 +1,11 @@
-/* Aligné sur les vraies lignes CRM (padding td ~0.55rem + contenu ~1.5rem) */
+/* Les cellules gardent le padding des vraies lignes : la hauteur vient du contenu,
+   dimensionné comme les vrais éléments (bouton favori 1.75rem, icône 1.7rem…). */
 .skelRow {
   animation: skelRowIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--skel-row-delay, 0ms);
 }
 
 .skelRow td {
-  height: 2.85rem;
-  box-sizing: border-box;
   vertical-align: middle;
 }
 
@@ -20,10 +19,60 @@
 }
 
 .cell {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  min-height: 1.5rem;
-  max-width: 100%;
+  width: 100%;
+  min-width: 0;
+  min-height: 1rem;
+}
+
+.cellCenter {
+  justify-content: center;
+}
+
+.cellEnd {
+  justify-content: flex-end;
+}
+
+.cellGap {
+  gap: 0.45rem;
+}
+
+/* Miroir de .progressCell (TicketPage) : piste 6px + libellé %. */
+.progressCell {
+  gap: 0.45rem;
+  min-width: 7.5rem;
+}
+
+.progressTrack {
+  flex: 1;
+  min-width: 3.5rem;
+  height: 6px;
+  border-radius: 999px;
+}
+
+.progressLabel {
+  width: 2.4rem;
+  height: 0.6rem;
+  border-radius: 4px;
+}
+
+.dateTime {
+  width: 6.4rem;
+}
+
+/* Pastille de statut type badge (~21px de haut). */
+.genericPill {
+  height: 1.3rem;
+  width: 4.4rem;
+  border-radius: 999px;
+}
+
+/* Petit badge (~19px), ex. étiquettes. */
+.genericBadge {
+  height: 1.2rem;
+  width: 3.2rem;
+  border-radius: 999px;
 }
 
 .companyBlock {
@@ -32,14 +81,6 @@
   gap: 0.45rem;
   min-width: 0;
   max-width: 100%;
-  min-height: 1.5rem;
-}
-
-.identityText {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 1;
 }
 
 .text {
@@ -55,16 +96,18 @@
   border-radius: 4px;
 }
 
+/* Boîte de 1.7rem comme .companyIcon, pictogramme visible ~1.25rem. */
 .companyIcon {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.225rem;
   border-radius: 6px;
   flex-shrink: 0;
 }
 
 .avatar {
-  width: 1.55rem;
-  height: 1.55rem;
+  width: 1.4rem;
+  height: 1.4rem;
   border-radius: 999px;
   flex-shrink: 0;
 }
@@ -89,13 +132,13 @@
 }
 
 .modulePill {
-  height: 1.1rem;
-  width: 3.4rem;
-  border-radius: 6px;
+  height: 1.3rem;
+  width: 3.6rem;
+  border-radius: 999px;
 }
 
 .modulePillSm {
-  width: 1.6rem;
+  width: 4.4rem;
 }
 
 .date {
@@ -105,34 +148,69 @@
 }
 
 .tag {
-  height: 1.1rem;
-  width: 3rem;
-  border-radius: 6px;
+  height: 1.2rem;
+  width: 2.4rem;
+  border-radius: 999px;
 }
 
 .tagSm {
   width: 1.5rem;
 }
 
-.fav {
-  width: 1.05rem;
-  height: 1.05rem;
-  border-radius: 999px;
+/* Même encombrement que le bouton favori (1.75rem). */
+.favBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
   margin: 0 auto;
 }
 
+/* Bouton/indicateur rond de 1.75rem aligné à gauche (ex. priorité ticket). */
+.iconBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+}
+
+.fav {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 999px;
+}
+
 .chevron {
-  width: 0.7rem;
-  height: 0.95rem;
+  width: 0.45rem;
+  height: 0.7rem;
   border-radius: 3px;
   margin: 0 auto;
   opacity: 0.55;
 }
 
+/* Boutons d'action 1.75rem, pictogramme ~15px. */
+.actionBox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+}
+
 .action {
-  width: 1.55rem;
-  height: 1.55rem;
-  border-radius: 7px;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 4px;
+}
+
+.icon {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 4px;
 }
 
 .checkbox {
@@ -143,17 +221,16 @@
 }
 
 .actionsRow {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.3rem;
-  min-height: 1.5rem;
+  justify-content: flex-end;
+  gap: 2px;
 }
 
 .pillsRow {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 0.25rem;
-  min-height: 1.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

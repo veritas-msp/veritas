@@ -1,9 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { fetchGeneralSettings } from "../api/generalSettings";
+import { fetchGeneralSettings } from "../api/platform/generalSettings";
 import {
   applyDocumentLocale,
   LOCALE_STORAGE_KEY,
-  LOCALE_USER_CHOICE_KEY,
   markUserLocaleChoice,
   resolveActiveLocale,
   resolveServerDefaultLocale,
@@ -105,10 +104,7 @@ export function AppGeneralSettingsProvider({ children }) {
       window.removeEventListener("appLocaleChanged", onLocaleChanged);
     };
   }, []);
-  const defaultPageSize = useMemo(
-    () => parseDefaultPageSize(settings),
-    [settings.app_default_page_size],
-  );
+  const defaultPageSize = useMemo(() => parseDefaultPageSize(settings), [settings]);
   const value = useMemo(
     () => ({
       settings,
@@ -180,10 +176,4 @@ export function setUserLocaleOverride(locale) {
       },
     }),
   );
-}
-export function clearUserLocaleOverride() {
-  try {
-    localStorage.removeItem(LOCALE_STORAGE_KEY);
-    localStorage.removeItem(LOCALE_USER_CHOICE_KEY);
-  } catch {}
 }

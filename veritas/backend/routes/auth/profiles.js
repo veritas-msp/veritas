@@ -2,18 +2,18 @@ import express from "express";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
-import { isCommunity } from "../../utils/edition.js";
+import { isCommunity } from "../../utils/platform/edition.js";
 import {
   getProfileRow,
   resolveEffectiveProfile,
   profileHasChildren,
   PROFILE_PERMISSION_FLAGS,
-} from "../../services/profilePermissions.js";
-import { ensureProfilesSchema } from "../../services/ensureProfilesSchema.js";
+} from "../../services/auth/profilePermissions.js";
+import { ensureProfilesSchema } from "../../services/schema/ensureProfilesSchema.js";
 import {
   syncPermissionsFromModuleFlag,
   invalidateAllPermissions,
-} from "../../services/permissionService.ts";
+} from "../../services/auth/permissionService.ts";
 import { MODULE_FLAG_TO_GROUPS } from "../../config/permissionCatalog.js";
 import { isSuperAdminPresetProfile } from "../../config/permissionPresets.js";
 

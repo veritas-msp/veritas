@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { getSetupStatus } from "../../api/setup";
+import { getSetupStatus } from "../../api/platform/setup";
 import { useSetupLocale } from "./useSetupLocale";
 import { useSetupTheme } from "./useSetupTheme";
 import SetupAvailabilityScreen from "./SetupAvailabilityScreen";

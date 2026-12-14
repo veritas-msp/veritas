@@ -1578,6 +1578,3 @@ export function getHomePageCopy(locale) {
     },
   };
 }
-export function getHomePageStrings(locale) {
-  return getHomePageCopy(locale);
-}

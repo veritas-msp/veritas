@@ -1,0 +1,498 @@
+/* Formulaires partagés — rapports d'intervention & d'audit */
+
+.formStack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  /* Ne pas shrinker : laisse le parent (.formBody) scroller — évite le crop */
+  flex: 0 0 auto;
+  min-height: min-content;
+  width: 100%;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.15rem;
+}
+
+.formGridFull {
+  grid-column: 1 / -1;
+}
+
+.sectionCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  min-height: 0;
+}
+
+.sectionCardFill {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.sectionHead {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0 0 0.7rem;
+  border-bottom: 1px solid var(--msp-border-light, #eef2f7);
+}
+
+.sectionHint {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.fieldLabel {
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--msp-muted, #5c6b82);
+  letter-spacing: 0.01em;
+}
+
+.requiredMark {
+  color: #dc2626;
+  margin-left: 0.15rem;
+  font-weight: 700;
+}
+
+.fieldHint {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--msp-muted-light, #8b9bb5);
+}
+
+.fieldInput,
+.fieldTextarea,
+.fieldSelect {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.62rem 0.8rem;
+  border: 1px solid var(--msp-border, #dde3ed);
+  border-radius: 10px;
+  background: var(--msp-surface, #fff);
+  background-color: var(--msp-surface, #fff);
+  color: var(--msp-text, #0f1c2e);
+  font-size: 0.875rem;
+  font-family: inherit;
+  box-sizing: border-box;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s;
+  color-scheme: light;
+}
+
+.fieldTextarea {
+  min-height: 6.5rem;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.fieldInput::placeholder,
+.fieldTextarea::placeholder {
+  color: var(--msp-muted-light, #94a3b8);
+}
+
+.fieldInput:hover:not(:disabled),
+.fieldTextarea:hover:not(:disabled),
+.fieldSelect:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
+}
+
+.fieldInput:focus,
+.fieldTextarea:focus,
+.fieldSelect:focus {
+  outline: none;
+  border-color: var(--msp-accent, #2b5fab);
+  box-shadow: 0 0 0 3px var(--msp-accent-soft, rgba(43, 95, 171, 0.12));
+}
+
+.fieldInput:disabled,
+.fieldSelect:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  background: var(--msp-surface-2, #f7f9fc);
+}
+
+.ticketPickWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.ticketSearchWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--msp-border, #dde3ed);
+  border-radius: 10px;
+  background: var(--msp-surface, #fff);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
+}
+
+.ticketSearchWrapOpen {
+  border-color: var(--msp-accent, #2b5fab);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--msp-accent) 12%, transparent);
+}
+
+.ticketSearchIcon {
+  position: absolute;
+  left: 0.72rem;
+  font-size: 1rem;
+  color: var(--msp-muted, #5c6b82);
+  pointer-events: none;
+}
+
+.ticketSearchInput {
+  width: 100%;
+  min-height: 2.5rem;
+  border: none;
+  background: transparent;
+  padding: 0.62rem 2.2rem 0.62rem 2.35rem;
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: var(--msp-text, #0f1c2e);
+  box-sizing: border-box;
+}
+
+.ticketSearchInput:focus {
+  outline: none;
+}
+
+.ticketSearchInput:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.ticketSearchClear {
+  position: absolute;
+  right: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--msp-muted, #5c6b82);
+  cursor: pointer;
+}
+
+.ticketSearchClear:hover {
+  background: rgba(15, 28, 46, 0.06);
+  color: var(--msp-text, #0f1c2e);
+}
+
+.ticketDropdown {
+  overflow: auto;
+  border: 1px solid var(--msp-border, #dde3ed);
+  border-radius: 10px;
+  background: var(--msp-surface, #fff);
+  box-shadow: 0 12px 32px rgba(15, 28, 46, 0.14);
+}
+
+.ticketDropdownEmpty {
+  padding: 0.75rem 0.85rem;
+  font-size: 0.82rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.ticketOption {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+  padding: 0.55rem 0.85rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.ticketOption:hover,
+.ticketOptionActive {
+  background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
+}
+
+.ticketOptionSelected .ticketOptionLabel {
+  font-weight: 700;
+  color: var(--msp-accent, #2b5fab);
+}
+
+.ticketOptionLabel {
+  font-size: 0.84rem;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.ticketOptionMeta {
+  font-size: 0.72rem;
+  color: var(--msp-muted, #5c6b82);
+  text-transform: capitalize;
+}
+
+.addBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--msp-border, #c5d0df);
+  background: var(--msp-surface-2, #f7f9fc);
+  color: var(--msp-accent, #2b5fab);
+  font-size: 0.8rem;
+  font-weight: 650;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.addBtn:hover {
+  border-color: var(--msp-accent, #2b5fab);
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 10%, var(--msp-surface-2, #f7f9fc));
+}
+
+.linkBtn {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--msp-accent, #2b5fab);
+  font-size: 0.78rem;
+  font-weight: 650;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.linkBtn:hover {
+  text-decoration: underline;
+}
+
+.softPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.15rem 0 0.35rem;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.softPanelHint {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 900px) {
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .sectionCard {
+    padding: 0;
+  }
+
+  .fieldInput,
+  .fieldTextarea,
+  .fieldSelect,
+  .ticketSearchInput,
+  .addBtn,
+  .linkBtn {
+    min-height: 2.75rem;
+  }
+
+  .addBtn,
+  .linkBtn {
+    min-width: 2.75rem;
+    padding: 0.7rem 0.95rem;
+  }
+
+  .ticketSearchWrap {
+    min-height: 2.75rem;
+  }
+
+  .ticketOption {
+    min-height: 2.75rem;
+    padding: 0.75rem 0.9rem;
+  }
+}
+
+:global(html.dark) .sectionCard {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+:global(html.dark) .sectionHead {
+  border-bottom-color: var(--msp-border, #2f4260);
+}
+
+:global(html.dark) .sectionHint,
+:global(html.dark) .fieldLabel,
+:global(html.dark) .fieldHint,
+:global(html.dark) .softPanelHint {
+  color: var(--msp-muted, #9aabbf);
+}
+
+:global(html.dark) .requiredMark {
+  color: #f87171;
+}
+
+:global(html.dark) .ticketSearchWrap {
+  background: var(--msp-surface-2, #152038);
+  border-color: var(--msp-border, #2f4260);
+}
+
+:global(html.dark) .ticketSearchWrapOpen {
+  border-color: var(--msp-accent, #4a8fd4);
+  box-shadow: 0 0 0 3px var(--msp-accent-soft, rgba(74, 143, 212, 0.15));
+}
+
+:global(html.dark) .ticketSearchInput {
+  color: var(--msp-text, #e8edf5);
+}
+
+:global(html.dark) .ticketSearchIcon,
+:global(html.dark) .ticketSearchClear,
+:global(html.dark) .ticketDropdownEmpty,
+:global(html.dark) .ticketOptionMeta {
+  color: var(--msp-muted, #9aabbf);
+}
+
+:global(html.dark) .ticketDropdown {
+  background: var(--msp-surface, #1a2540);
+  border-color: var(--msp-border, #2f4260);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+:global(html.dark) .ticketOption:hover,
+:global(html.dark) .ticketOptionActive {
+  background: color-mix(in srgb, var(--msp-accent) 14%, transparent);
+}
+
+:global(html.dark) .ticketOptionLabel {
+  color: var(--msp-text, #e8edf5);
+}
+
+:global(html.dark) .ticketOptionSelected .ticketOptionLabel {
+  color: var(--msp-accent, #5a9de0);
+}
+
+:global(html.dark) .ticketSearchClear:hover {
+  background: rgba(232, 237, 245, 0.08);
+  color: var(--msp-text, #e8edf5);
+}
+
+:global(html.dark) .fieldInput,
+:global(html.dark) .fieldTextarea,
+:global(html.dark) .fieldSelect {
+  color-scheme: dark;
+  background: var(--msp-surface-2, #152038);
+  background-color: var(--msp-surface-2, #152038);
+  color: var(--msp-text, #e8edf5);
+  border-color: var(--msp-border, #2f4260);
+}
+
+:global(html.dark) .fieldInput option,
+:global(html.dark) .fieldSelect option {
+  background-color: var(--msp-surface, #1a2540);
+  color: var(--msp-text, #e8edf5);
+}
+
+:global(html.dark) .fieldInput:hover:not(:disabled),
+:global(html.dark) .fieldTextarea:hover:not(:disabled),
+:global(html.dark) .fieldSelect:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--msp-accent) 45%, transparent);
+}
+
+:global(html.dark) .fieldInput:focus,
+:global(html.dark) .fieldTextarea:focus,
+:global(html.dark) .fieldSelect:focus {
+  border-color: var(--msp-accent, #4a8fd4);
+  box-shadow: 0 0 0 3px var(--msp-accent-soft, rgba(74, 143, 212, 0.15));
+}
+
+:global(html.dark) .fieldInput:disabled,
+:global(html.dark) .fieldSelect:disabled {
+  background: var(--msp-surface, #1a2540);
+}
+
+:global(html.dark) .addBtn {
+  background: var(--msp-surface-2, #152038);
+  border-color: var(--msp-border, #2f4260);
+  color: var(--msp-accent, #5a9de0);
+}
+
+:global(html.dark) .addBtn:hover {
+  border-color: var(--msp-accent, #5a9de0);
+  background: color-mix(in srgb, var(--msp-accent, #5a9de0) 14%, var(--msp-surface-2, #152038));
+}
+
+:global(html.dark) .softPanel {
+  background: transparent;
+  border: none;
+}
+
+@media (max-width: 700px) {
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .sectionCard {
+    padding: 0;
+    border-radius: 0;
+  }
+
+  .addBtn {
+    width: 100%;
+    justify-content: center;
+    min-height: 2.75rem;
+  }
+
+  .fieldInput,
+  .fieldTextarea,
+  .fieldSelect,
+  .ticketSearchInput {
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+}

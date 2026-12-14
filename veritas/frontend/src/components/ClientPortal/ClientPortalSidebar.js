@@ -1,12 +1,13 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Icon } from "@iconify/react";
 import sidebarStyles from "../Misc/Sidebar/Sidebar.module.css";
 import SidebarTooltip from "../Misc/Sidebar/SidebarTooltip";
+import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
 import {
-  BookOpenTextIcon,
+  BookTextIcon,
   BriefcaseBusinessIcon,
   ChartColumnIncreasingIcon,
   CircleHelpIcon,
@@ -14,6 +15,7 @@ import {
   FileTextIcon,
   LaptopMinimalCheckIcon,
   MoonIcon,
+  RadioIcon,
   ShieldCheckIcon,
   SunIcon,
   TicketIcon,
@@ -76,6 +78,12 @@ const NAV_ITEMS = [
     proOnly: true,
   },
   {
+    to: "/client/supervision",
+    Icon: RadioIcon,
+    labelKey: "navSupervision",
+    badgeKey: "supervision",
+  },
+  {
     to: "/client/devices",
     Icon: LaptopMinimalCheckIcon,
     labelKey: "navDevices",
@@ -97,7 +105,7 @@ const NAV_ITEMS = [
   },
   {
     to: "/client/knowledge-base",
-    Icon: BookOpenTextIcon,
+    Icon: BookTextIcon,
     labelKey: "navKnowledgeBase",
   },
   {
@@ -169,6 +177,7 @@ export default function ClientPortalSidebar({
   copy,
   user,
   clientName,
+  brandLogo = null,
   companies = [],
   activeClientId,
   sites = [],
@@ -177,6 +186,7 @@ export default function ClientPortalSidebar({
   switching = false,
   onSwitchCompany,
   actionRequiredCount,
+  supervisionAlertCount = 0,
   onLogout,
   onCollapseChange,
 }) {
@@ -597,10 +607,20 @@ export default function ClientPortalSidebar({
                       className={sidebarStyles.logoWrapper}
                       onClick={closeMobileMenu}
                     >
-                      <div className={sidebarStyles.brandMark}>V</div>
-                      {!isCollapsed ? (
-                        <span className={sidebarStyles.logoText}>Veritas</span>
-                      ) : null}
+                      {brandLogo ? (
+                        <img
+                          src={brandLogo}
+                          alt={clientName || ""}
+                          className={`${portalStyles.brandLogo} ${isCollapsed ? portalStyles.brandLogoCollapsed : ""}`.trim()}
+                        />
+                      ) : (
+                        <>
+                          <div className={sidebarStyles.brandMark}>V</div>
+                          {!isCollapsed ? (
+                            <span className={sidebarStyles.logoText}>Veritas</span>
+                          ) : null}
+                        </>
+                      )}
                     </NavLink>
                   </SidebarTooltip>
                 ) : (
@@ -610,8 +630,20 @@ export default function ClientPortalSidebar({
                     className={sidebarStyles.logoWrapper}
                     onClick={closeMobileMenu}
                   >
-                    <div className={sidebarStyles.brandMark}>V</div>
-                    {!isCollapsed ? <span className={sidebarStyles.logoText}>Veritas</span> : null}
+                    {brandLogo ? (
+                      <img
+                        src={brandLogo}
+                        alt={clientName || ""}
+                        className={`${portalStyles.brandLogo} ${isCollapsed ? portalStyles.brandLogoCollapsed : ""}`.trim()}
+                      />
+                    ) : (
+                      <>
+                        <div className={sidebarStyles.brandMark}>V</div>
+                        {!isCollapsed ? (
+                          <span className={sidebarStyles.logoText}>Veritas</span>
+                        ) : null}
+                      </>
+                    )}
                   </NavLink>
                 )}
               </div>
@@ -704,20 +736,30 @@ export default function ClientPortalSidebar({
               }
             />
 
-            <ul className={sidebarStyles.navList} data-portal-guide="nav">
-              {navItems.map((item) => (
-                <PortalNavItem
-                  key={item.to}
-                  item={item}
-                  t={t}
-                  showTooltip={showIconTooltip}
-                  isCollapsed={isCollapsed}
-                  isMobile={isMobile}
-                  badge={item.badgeKey === "actionRequired" ? actionRequiredCount : 0}
-                  onNavigate={closeMobileMenu}
-                />
-              ))}
-            </ul>
+            <div className={portalStyles.navTrack}>
+              {/* Pastille de la page active : glisse d'une entrée à l'autre (aria-current). */}
+              <UiKitSlidingIndicator variant="none" className={sidebarStyles.navIndicator} />
+              <ul className={sidebarStyles.navList} data-portal-guide="nav">
+                {navItems.map((item) => (
+                  <PortalNavItem
+                    key={item.to}
+                    item={item}
+                    t={t}
+                    showTooltip={showIconTooltip}
+                    isCollapsed={isCollapsed}
+                    isMobile={isMobile}
+                    badge={
+                      item.badgeKey === "actionRequired"
+                        ? actionRequiredCount
+                        : item.badgeKey === "supervision"
+                          ? supervisionAlertCount
+                          : 0
+                    }
+                    onNavigate={closeMobileMenu}
+                  />
+                ))}
+              </ul>
+            </div>
 
             <div className={portalStyles.navSpacer} aria-hidden />
 

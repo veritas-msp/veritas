@@ -1,9 +1,9 @@
 import { pool } from "../../database/db.js";
 import { requireAnyPermission } from "../../middleware/permissions.js";
-import { ensureRmmJobsSchema } from "../../services/ensureRmmJobsSchema.js";
-import { addRmmScriptPresets } from "../../utils/rmmScriptPresets.js";
-import { isAgentVersionOlderThan, normalizePlatform } from "../../utils/rmmAgentPackage.js";
-import { logRmmAgentEquipmentActivity } from "../../utils/rmmEquipmentLog.js";
+import { ensureRmmJobsSchema } from "../../services/schema/ensureRmmJobsSchema.js";
+import { addRmmScriptPresets } from "../../utils/rmm/rmmScriptPresets.js";
+import { isAgentVersionOlderThan, normalizePlatform } from "../../utils/rmm/rmmAgentPackage.js";
+import { logRmmAgentEquipmentActivity } from "../../utils/rmm/rmmEquipmentLog.js";
 
 /**
  * Remote actions on RMM agents ("jobs"): run a script, reboot, control services and
@@ -14,7 +14,7 @@ import { logRmmAgentEquipmentActivity } from "../../utils/rmmEquipmentLog.js";
  * Every job is written to the equipment activity log with its author and outcome.
  */
 
-export const MIN_AGENT_VERSION_FOR_JOBS = "1.2.0";
+const MIN_AGENT_VERSION_FOR_JOBS = "1.2.0";
 const MAX_OUTPUT_CHARS = 256 * 1024;
 const MAX_RESULT_BYTES = 2 * 1024 * 1024;
 const MAX_SCRIPT_CHARS = 64 * 1024;
@@ -26,7 +26,7 @@ const SHELLS = {
 };
 const ALL_SHELLS = new Set(["powershell", "cmd", "bash", "sh", "zsh"]);
 
-export const requireRemoteActions = requireAnyPermission("rmm.remote_actions");
+const requireRemoteActions = requireAnyPermission("rmm.remote_actions");
 /** Reading jobs / scripts: RMM admins and technicians allowed to act. */
 const requireJobViewer = requireAnyPermission("rmm.remote_actions", "rmm.manage", "admin_panel.rmm");
 
@@ -520,8 +520,9 @@ export function registerRmmJobRoutes(router, { verifyJWT, verifyAgentAuth, resol
           [req.agent.id],
         );
       }
-      // Listing jobs are high-frequency and read-only: keep the activity log for actions.
-      if (!["services.list", "processes.list", "software.search"].includes(job.kind)) {
+      // Listing jobs are high-frequency and read-only, and so are the inventories Veritas
+      // queues itself (Hyper-V): keep the activity log for actions.
+      if (!["services.list", "processes.list", "software.search"].includes(job.kind) && job.created_by !== "system:virt") {
         const agent = await resolveAgentEquipmentLogTarget(req.agent.id);
         if (agent) {
           await logJob(

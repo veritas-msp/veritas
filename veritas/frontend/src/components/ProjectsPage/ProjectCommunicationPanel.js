@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { getProjectCommunications, sendProjectCommunication } from "../../api/projects";
-import { fetchContacts } from "../../api/clients";
+import { fetchContacts } from "../../api/clients/clients";
 import { useAppFormatters } from "../../hooks/useAppGeneralSettings";
 import { sanitizeHtml } from "../../utils/sanitizeHtml";
 import enterpriseStyles from "../EnterprisesPage/EnterpriseDetailPage.module.css";

@@ -1,0 +1,49 @@
+.statusOk {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.statusWarn {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.statusError {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.statusNeutral {
+  background: #e5e7eb;
+  color: #4b5563;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+:global(html.dark) .statusOk {
+  background: color-mix(in srgb, #047857 28%, transparent);
+  color: #6ee7b7;
+}
+
+:global(html.dark) .statusWarn {
+  background: color-mix(in srgb, #b45309 28%, transparent);
+  color: #fbbf24;
+}
+
+:global(html.dark) .statusError {
+  background: color-mix(in srgb, #b91c1c 30%, transparent);
+  color: #fca5a5;
+}
+
+:global(html.dark) .statusNeutral {
+  background: color-mix(in srgb, #64748b 28%, transparent);
+  color: var(--msp-muted, #cbd5e1);
+}

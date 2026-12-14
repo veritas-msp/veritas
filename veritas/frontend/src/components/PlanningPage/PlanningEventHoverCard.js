@@ -3,11 +3,14 @@ import { createPortal } from "react-dom";
 import moment from "moment";
 import { Icon } from "@iconify/react";
 import { getLinkedItemIcon } from "./planningEventFormConfig";
-import { getTicketTypeSupportLabel, getTicketTypeIcon } from "../../utils/ticketReminderEvent";
+import {
+  getTicketTypeSupportLabel,
+  getTicketTypeIcon,
+} from "../../utils/tickets/ticketReminderEvent";
 import {
   resolveSalesTaskTicketLink,
   sanitizePlanningDescriptionForDisplay,
-} from "../../utils/salesTaskPlanningEvent";
+} from "../../utils/tickets/salesTaskPlanningEvent";
 import { getAgentColor, getEventPrimaryAgentId } from "./planningAgentColors";
 import { getPlanningEventId } from "./planningEventMove";
 import styles from "./PlanningEventHoverCard.module.css";

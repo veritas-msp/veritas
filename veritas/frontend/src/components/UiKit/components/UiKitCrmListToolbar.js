@@ -3,7 +3,7 @@ import { Icon } from "@iconify/react";
 import SmartTooltip from "../../SmartTooltip";
 import kit from "../uiKitLayouts.module.css";
 import layout from "../../EnterprisesPage/EnterprisesPage.module.css";
-import equipStyles from "../../EquipementPage/EquipmentPage.module.css";
+import equipStyles from "../../EquipmentPage/EquipmentPage.module.css";
 
 /**
  * Barre d’outils liste CRM — même structure que Entreprises / Contacts / Prestataires.
@@ -226,38 +226,4 @@ export default function UiKitCrmListToolbar({
       </div>
     </div>
   );
-}
-
-export function CrmStatusChip({
-  active = false,
-  disabled = false,
-  icon,
-  label,
-  count,
-  onClick,
-  title,
-}) {
-  return (
-    <button
-      type="button"
-      className={`${layout.statusChip}${active ? ` ${layout.statusChipActive}` : ""}${
-        disabled ? ` ${layout.statusChipDisabled}` : ""
-      }`}
-      onClick={onClick}
-      disabled={disabled}
-      title={title}
-    >
-      {icon ? (
-        <span className={layout.statusChipIcon}>
-          <Icon icon={icon} aria-hidden />
-        </span>
-      ) : null}
-      {label ? <span className={layout.statusChipLabel}>{label}</span> : null}
-      {count != null ? <span className={layout.statusChipCount}>{count}</span> : null}
-    </button>
-  );
-}
-
-export function CrmStatusChipSeparator() {
-  return <span className={layout.statusChipSeparator} aria-hidden />;
 }

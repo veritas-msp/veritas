@@ -7,8 +7,9 @@ import SortableHeader from "../Misc/SortableHeader/SortableHeader";
 import styles from "./EnterprisesPage.module.css";
 import { UiKitEmptyState, UiKitScrollFadeShell, uiKitLayoutsStyles as kit } from "../UiKit";
 import { Icon } from "@iconify/react";
+import SmartTooltip from "../SmartTooltip";
 import StatusDot from "../shared/StatusDot/StatusDot";
-import ClientModal from "../AdminPage/ClientSkeleton/ClientModal";
+import ClientModal from "../AdminPage/clients/ClientSkeleton/ClientModal";
 import TicketColumnsModal from "../TicketPage/TicketColumnsModal";
 import EnterpriseBulkEditModal from "./EnterpriseBulkEditModal";
 import { useContractModuleOptions } from "../../hooks/useContractModuleOptions";
@@ -19,21 +20,21 @@ import { useAppFormatters, useAppLocale } from "../../hooks/useAppGeneralSetting
 import { getEnterprisesPageCopy } from "./enterprisesPageI18n";
 import { normalizeCompanyStatusKey } from "./enterpriseFormUtils";
 import { getLocalizedModuleLabel } from "../../i18n/contractModuleLabels";
-import { getClientOnboardingInfo } from "../../utils/clientOnboarding";
+import { getClientOnboardingInfo } from "../../utils/clients/clientOnboarding";
 import { buildEmptyModulesMap, getAllActiveModuleKeys } from "../../constants/contractModules";
 import {
   formatClientTabLabel,
   getClientNumber,
   getClientNameWithoutCode,
-} from "../../utils/clientDisplay";
-import { fetchTicketTableColumns } from "../../api/tickets";
+} from "../../utils/clients/clientDisplay";
+import { fetchTicketTableColumns } from "../../api/tickets/tickets";
 import {
   DEFAULT_ENTERPRISES_TABLE_COLUMNS,
   TICKET_TABLE_COLUMN_SORT_KEYS,
   normalizeTicketTableColumns,
   pinColumnLeft,
-} from "../../utils/ticketTableColumns";
-import mspStyles from "../CybersecuritePage/CybersecuritePage.module.css";
+} from "../../utils/tickets/ticketTableColumns";
+import mspStyles from "../CybersecurityPage/CybersecuritePage.module.css";
 import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
@@ -302,6 +303,7 @@ export default function EnterprisesPage({ onNavigate, pageParams, onPageParamsCo
       clearInterval(pollInterval);
       window.removeEventListener("refreshEnterprises", handleRefreshEnterprises);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- set up loading, polling and listeners once on mount
   }, []);
   const loadClients = async (options = {}) => {
     const silent = options.silent === true;
@@ -471,6 +473,7 @@ export default function EnterprisesPage({ onNavigate, pageParams, onPageParamsCo
           );
           if (activeModuleKeys.length === 0) values.push(copy.noModuleOptions);
           if (getClientOnboardingInfo(client)) values.push(copy.onboardingBadge);
+          if (client.activePriority) values.push(copy.priorityBadge);
           return;
         }
         if (columnId === "expiration") {
@@ -509,7 +512,7 @@ export default function EnterprisesPage({ onNavigate, pageParams, onPageParamsCo
       );
     }
     return base;
-  }, [clients, searchQuery, statusFilters, companyStatusFilters, matchesSearch]);
+  }, [clients, searchQuery, statusFilters, companyStatusFilters, matchesSearch, getContractStatus]);
   const filteredAndSortedClients = useMemo(() => {
     const filtered = [...kpiFilteredClients];
     filtered.sort((a, b) => {
@@ -577,7 +580,7 @@ export default function EnterprisesPage({ onNavigate, pageParams, onPageParamsCo
       return 0;
     });
     return filtered;
-  }, [kpiFilteredClients, sortBy, sortOrder, copy, isFavorite]);
+  }, [kpiFilteredClients, sortBy, sortOrder, isFavorite, getContractStatus]);
   const {
     paginatedItems: paginatedClients,
     totalPages,
@@ -1216,6 +1219,25 @@ export default function EnterprisesPage({ onNavigate, pageParams, onPageParamsCo
                                                         client.name ||
                                                         "-"}
                                                     </span>
+                                                    {client.activePriority ? (
+                                                      <span
+                                                        className={styles.priorityBadge}
+                                                        title={copy.priorityTooltip
+                                                          .replace(
+                                                            "{reason}",
+                                                            client.activePriority.reason || "",
+                                                          )
+                                                          .replace(
+                                                            "{date}",
+                                                            formatters.formatDate(
+                                                              client.activePriority.endsOn,
+                                                            ),
+                                                          )}
+                                                      >
+                                                        <Icon icon="mdi:flag-variant" aria-hidden />
+                                                        {copy.priorityBadge}
+                                                      </span>
+                                                    ) : null}
                                                     {onboarding ? (
                                                       <span className={styles.onboardingBadge}>
                                                         {copy.onboardingBadge}
@@ -1268,7 +1290,41 @@ export default function EnterprisesPage({ onNavigate, pageParams, onPageParamsCo
                                               return (
                                                 <td key={columnId} className={styles.colModules}>
                                                   {activeModules.length > 0 ? (
-                                                    <div className={styles.tableModules}>
+                                                    <SmartTooltip
+                                                      as="div"
+                                                      className={styles.tableModules}
+                                                      tooltipClassName={styles.modulesTooltip}
+                                                      data-tooltip-position="top-start"
+                                                      content={
+                                                        <div className={styles.modulesTooltipBody}>
+                                                          <span
+                                                            className={styles.modulesTooltipTitle}
+                                                          >
+                                                            {copy.export?.headers
+                                                              ?.contractOptions || "Options"}{" "}
+                                                            ({activeModules.length})
+                                                          </span>
+                                                          <ul className={styles.modulesTooltipList}>
+                                                            {activeModules.map((key) => (
+                                                              <li key={key}>
+                                                                <Icon
+                                                                  icon={
+                                                                    contractModules.find(
+                                                                      (mod) =>
+                                                                        mod.moduleKey === key,
+                                                                    )?.icon || "mdi:puzzle-outline"
+                                                                  }
+                                                                  aria-hidden
+                                                                />
+                                                                <span>
+                                                                  {resolveModuleLabel(key)}
+                                                                </span>
+                                                              </li>
+                                                            ))}
+                                                          </ul>
+                                                        </div>
+                                                      }
+                                                    >
                                                       {visibleModules.map((key) => (
                                                         <span
                                                           key={key}
@@ -1284,7 +1340,7 @@ export default function EnterprisesPage({ onNavigate, pageParams, onPageParamsCo
                                                           +{hiddenCount}
                                                         </span>
                                                       ) : null}
-                                                    </div>
+                                                    </SmartTooltip>
                                                   ) : (
                                                     <span className={styles.moduleTag}>
                                                       {copy.noModuleOptions}

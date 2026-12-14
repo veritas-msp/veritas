@@ -1,11 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import enterpriseDetailStyles from "../../EnterprisesPage/EnterpriseDetailPage.module.css";
-import equipStyles from "../../EquipementPage/EquipmentPage.module.css";
+import equipStyles from "../../EquipmentPage/EquipmentPage.module.css";
 import { ConfirmModal } from "../../AdminPage/AdminUi";
-import EquipmentLogDetailModal from "../../EquipementPage/EquipmentLogDetailModal";
-import { getLogModificationField } from "../../EquipementPage/equipmentLogUtils";
+import EquipmentLogDetailModal from "../../EquipmentPage/detail/EquipmentLogDetailModal";
+import { getLogModificationField } from "../../EquipmentPage/detail/equipmentLogUtils";
 import TicketColumnsModal from "../../TicketPage/TicketColumnsModal";
 import SortIcon from "../../Misc/SortableHeader/SortIcon";
 import { cycleSortState } from "../../Misc/SortableHeader/cycleSortState";
@@ -14,11 +14,11 @@ import { useDefaultPageSize } from "../../../hooks/useDefaultPageSize";
 import { usePermissions } from "../../../contexts/PermissionsContext";
 import { getLocaleTag } from "../../../i18n/locales";
 import { createTrackedAbortController } from "../../../utils/pageLoadAbort";
-import { fetchTicketTableColumns } from "../../../api/tickets";
+import { fetchTicketTableColumns } from "../../../api/tickets/tickets";
 import {
   DEFAULT_ENTERPRISE_LOGS_TABLE_COLUMNS,
   normalizeTicketTableColumns,
-} from "../../../utils/ticketTableColumns";
+} from "../../../utils/tickets/ticketTableColumns";
 import { UiKitEmptyState, UiKitTable, uiKitTableStyles as tableKit } from "../../UiKit";
 import { getActivityJournalCopy, interpolate } from "./activityJournalI18n";
 import styles from "./ActivityJournalPanel.module.css";

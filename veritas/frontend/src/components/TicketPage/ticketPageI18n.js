@@ -290,6 +290,9 @@ const TICKETS_COPY = {
       loading: "Chargement...",
       noRows: "Aucun ticket",
       majorBadge: "Majeur",
+      alertResolvedBadge: "Alerte résolue",
+      alertResolvedHint:
+        "L'alerte de supervision liée est revenue à la normale : vérifiez puis fermez le ticket.",
       restore: "Restaurer",
       restoreTitle: "Restaurer le ticket",
       purgeTitle: "Supprimer définitivement",
@@ -655,6 +658,9 @@ const TICKETS_COPY = {
       loading: "Loading...",
       noRows: "No tickets",
       majorBadge: "Major",
+      alertResolvedBadge: "Alert resolved",
+      alertResolvedHint:
+        "The linked monitoring alert is back to normal: check, then close the ticket.",
       restore: "Restore",
       restoreTitle: "Restore ticket",
       purgeTitle: "Delete permanently",
