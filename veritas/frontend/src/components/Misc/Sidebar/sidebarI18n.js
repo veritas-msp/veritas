@@ -21,6 +21,7 @@ const SIDEBAR_COPY = {
       dashboard: "Tableau de bord KPI",
       supervision: "Centre de supervision",
       campaigns: "Campagnes",
+      projects: "Projets",
       inventory: "Matériel",
       cyber: "Cybersécurité",
       cloud: "Cloud IT et services",
@@ -89,6 +90,7 @@ const SIDEBAR_COPY = {
       dashboard: "KPI Dashboard",
       supervision: "Monitoring center",
       campaigns: "Campaigns",
+      projects: "Projects",
       inventory: "Hardware",
       cyber: "Cybersecurity",
       cloud: "Cloud IT & Services",
@@ -157,6 +159,7 @@ const SIDEBAR_COPY = {
       dashboard: "KPI-Dashboard",
       supervision: "Supervisionszentrum",
       campaigns: "Kampagnen",
+      projects: "Projekte",
       inventory: "Hardware",
       cyber: "Cybersicherheit",
       cloud: "Cloud IT & Services",
@@ -225,6 +228,7 @@ const SIDEBAR_COPY = {
       dashboard: "Dashboard KPI",
       supervision: "Centro di supervisione",
       campaigns: "Campagne",
+      projects: "Progetti",
       inventory: "Materiale",
       cyber: "Cybersicurezza",
       cloud: "Cloud IT e servizi",
@@ -293,6 +297,7 @@ const SIDEBAR_COPY = {
       dashboard: "Panel KPI",
       supervision: "Centro de supervisión",
       campaigns: "Campañas",
+      projects: "Proyectos",
       inventory: "Material",
       cyber: "Ciberseguridad",
       cloud: "Cloud IT y servicios",
@@ -347,6 +352,7 @@ export function localizeDocumentLabel(key, fallbackLabel, locale) {
   if (key === "Mon") return nav.monitoring;
   if (key === "DocumentsHub") return nav.documents;
   if (key === "Campaigns") return nav.campaigns;
+  if (key === "Projects") return nav.projects;
   if (key === "EquipmentInventory") return nav.inventory;
   if (key === "KnowledgeBase") return nav.knowledgeBase;
   return fallbackLabel;

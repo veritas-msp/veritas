@@ -57,6 +57,10 @@ export const NOTIFICATION_SOURCE_OPTIONS = [
         key: "contract_expired",
         label: "Contract expired",
       },
+      {
+        key: "project_updated",
+        label: "Project created or updated",
+      },
     ],
   },
   {
@@ -222,6 +226,7 @@ export const WIRED_DISPATCH_EVENTS = new Set([
   "entreprise.contract_info_updated",
   "entreprise.contract_expiration_soon",
   "entreprise.contract_expired",
+  "entreprise.project_updated",
   "contact.created",
   "contact.updated",
   "cyber.campaign_updated",

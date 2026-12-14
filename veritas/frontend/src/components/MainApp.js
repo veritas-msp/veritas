@@ -52,6 +52,8 @@ const JobDetailPage = lazy(() => import("../components/EquipementPage/JobDetailP
 const CybersecuritePage = lazy(() => import("../components/CybersecuritePage/CybersecuritePage"));
 const CampaignsPage = lazy(() => import("../components/CampaignsPage/CampaignsPage"));
 const CampaignDetailPage = lazy(() => import("../components/CybersecuritePage/CampaignDetailPage"));
+const ProjectsPage = lazy(() => import("../components/ProjectsPage/ProjectsPage"));
+const ProjectDetailPage = lazy(() => import("../components/ProjectsPage/ProjectDetailPage"));
 const AntivirusDetailPage = lazy(
   () => import("../components/CybersecuritePage/AntivirusDetailPage"),
 );
@@ -160,6 +162,7 @@ export default function MainApp() {
   const [contactPageParams, setContactPageParams] = useState(null);
   const [prestatairePageParams, setPrestatairePageParams] = useState(null);
   const [campaignDetailData, setCampaignDetailData] = useState(null);
+  const [projectDetailData, setProjectDetailData] = useState(null);
   const [antivirusDetailData, setAntivirusDetailData] = useState(null);
   const [instanceDetailData, setInstanceDetailData] = useState(null);
   const [antispamDetailData, setAntispamDetailData] = useState(null);
@@ -176,6 +179,7 @@ export default function MainApp() {
   const [computerFleetStatsData, setComputerFleetStatsData] = useState(null);
   const [cybersecuriteParams, setCybersecuriteParams] = useState(null);
   const [campaignsParams, setCampaignsParams] = useState(null);
+  const [projectsParams, setProjectsParams] = useState(null);
   const [serviceParams, setServiceParams] = useState(null);
   const [planningParams, setPlanningParams] = useState(null);
   const [ticketPageParams, setTicketPageParams] = useState(null);
@@ -308,6 +312,12 @@ export default function MainApp() {
       const campaignId = data?.campaignId || data?.id;
       if (campaignId) {
         return `campaign-${campaignId}`;
+      }
+    }
+    if (type === "ProjectDetail") {
+      const projectId = data?.projectId || data?.id;
+      if (projectId) {
+        return `project-${projectId}`;
       }
     }
     if (type === "AntivirusDetail") {
@@ -453,6 +463,10 @@ export default function MainApp() {
       setCampaignDetailData(tab.data);
       return;
     }
+    if (tab.type === "ProjectDetail" && tab.data) {
+      setProjectDetailData(tab.data);
+      return;
+    }
     if (tab.type === "AntivirusDetail" && tab.data) {
       setAntivirusDetailData(tab.data);
       return;
@@ -515,6 +529,7 @@ export default function MainApp() {
         "ComputerFleetStats",
         "MonitoringDetail",
         "CampaignDetail",
+        "ProjectDetail",
         "AntivirusDetail",
         "AntispamDetail",
         "TenantDetail",
@@ -539,6 +554,7 @@ export default function MainApp() {
       setContactPageParams(routeState.contactPageParams);
       setPrestatairePageParams(routeState.prestatairePageParams);
       setCampaignDetailData(routeState.campaignDetailData);
+      setProjectDetailData(routeState.projectDetailData);
       setAntivirusDetailData(routeState.antivirusDetailData);
       setAntispamDetailData(routeState.antispamDetailData);
       setInstanceDetailData(routeState.instanceDetailData);
@@ -577,6 +593,7 @@ export default function MainApp() {
       setComputerFleetStatsData(routeState.computerFleetStatsData);
       setCybersecuriteParams(routeState.cybersecuriteParams);
       setCampaignsParams(routeState.campaignsParams);
+      setProjectsParams(routeState.projectsParams);
       setServiceParams(routeState.serviceParams);
       setPlanningParams(routeState.planningParams);
       if (tabTypes.includes(routeState.docType) && parsed.data) {
@@ -805,6 +822,7 @@ export default function MainApp() {
       "ComputerFleetStats",
       "MonitoringDetail",
       "CampaignDetail",
+      "ProjectDetail",
       "AntivirusDetail",
       "AntispamDetail",
       "TenantDetail",
@@ -818,6 +836,9 @@ export default function MainApp() {
       };
       if (type === "CampaignDetail" && normalizedData.id && !normalizedData.campaignId) {
         normalizedData.campaignId = normalizedData.id;
+      }
+      if (type === "ProjectDetail" && normalizedData.id && !normalizedData.projectId) {
+        normalizedData.projectId = String(normalizedData.id);
       }
       let tabId = generateTabId(type, normalizedData);
       if (type === "MonitoringDetail") {
@@ -887,6 +908,8 @@ export default function MainApp() {
       setContratDetailData(data);
     } else if (!options.background && type === "CampaignDetail" && data) {
       setCampaignDetailData(data.campaign || data);
+    } else if (!options.background && type === "ProjectDetail" && data) {
+      setProjectDetailData(data);
     } else if (!options.background && type === "AntivirusDetail" && data) {
       setAntivirusDetailData(data);
     } else if (!options.background && type === "InstanceDetail" && data) {
@@ -927,6 +950,8 @@ export default function MainApp() {
       setCybersecuriteParams(data);
     } else if (!options.background && type === "Campaigns" && data) {
       setCampaignsParams(data);
+    } else if (!options.background && type === "Projects" && data) {
+      setProjectsParams(data);
     } else if (!options.background && type === "Service" && data) {
       setServiceParams(data);
     } else if (!options.background && type === "Planning" && data) {
@@ -960,6 +985,9 @@ export default function MainApp() {
     }
     if (type !== "CampaignDetail") {
       setCampaignDetailData(null);
+    }
+    if (type !== "ProjectDetail") {
+      setProjectDetailData(null);
     }
     if (type !== "AntivirusDetail") {
       setAntivirusDetailData(null);
@@ -1012,6 +1040,9 @@ export default function MainApp() {
     }
     if (type !== "Campaigns") {
       setCampaignsParams(null);
+    }
+    if (type !== "Projects") {
+      setProjectsParams(null);
     }
     if (type !== "Service") {
       setServiceParams(null);
@@ -1496,6 +1527,10 @@ export default function MainApp() {
         return (
           <CampaignDetailPage onNavigate={handleDocSelect} campaignData={campaignDetailData} />
         );
+      case "Projects":
+        return <ProjectsPage onNavigate={handleDocSelect} pageParams={projectsParams} />;
+      case "ProjectDetail":
+        return <ProjectDetailPage onNavigate={handleDocSelect} projectData={projectDetailData} />;
       case "AntivirusDetail":
         return (
           <AntivirusDetailPage onNavigate={handleDocSelect} antivirusData={antivirusDetailData} />

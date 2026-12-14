@@ -51,6 +51,19 @@ export const PRO_FEATURE_PROMOS = {
       "Retrouvez l'historique des passages planifiés par client et par site",
     ],
   },
+  projects: {
+    title: "Projets clients",
+    icon: "mdi:briefcase-variant-outline",
+    subtitle: "Séparez les incidents des demandes qui deviennent des projets.",
+    description:
+      "Le module Projets transforme une demande client en projet suivi : plan d'action en tâches assignées et datées, échanges avec le client, temps passé face au budget, documents et rapport PDF. Le ticket d'origine reste lié au projet.",
+    bullets: [
+      "Créez un projet en un clic depuis un ticket support",
+      "Pilotez le plan d'action : tâches, assignés, échéances et retards",
+      "Suivez le temps passé face au budget et envoyez des points d'avancement",
+      "Partagez l'avancement et les documents sur le portail client",
+    ],
+  },
   vault: {
     title: "Vault documentaire",
     icon: "mdi:safe-square-outline",

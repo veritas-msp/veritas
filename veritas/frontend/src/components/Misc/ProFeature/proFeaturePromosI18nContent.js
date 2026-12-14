@@ -149,6 +149,56 @@ export const PRO_FEATURE_PROMOS_I18N = {
       ],
     },
   },
+  projects: {
+    en: {
+      title: "Client projects",
+      subtitle: "Separate incidents from requests that turn into projects.",
+      description:
+        "The Projects module turns a client request into a tracked project: an action plan of assigned, dated tasks, client communication, time spent against budget, documents and a PDF report. The source ticket stays linked to the project.",
+      bullets: [
+        "Create a project in one click from a support ticket",
+        "Run the action plan: tasks, assignees, due dates and delays",
+        "Track time spent against budget and send status updates",
+        "Share progress and documents on the client portal",
+      ],
+    },
+    de: {
+      title: "Kundenprojekte",
+      subtitle: "Trennen Sie Störungen von Anfragen, die zu Projekten werden.",
+      description:
+        "Das Projektmodul macht aus einer Kundenanfrage ein nachverfolgtes Projekt: Aktionsplan mit zugewiesenen, terminierten Aufgaben, Kundenkommunikation, Zeitaufwand gegenüber Budget, Dokumente und PDF-Bericht. Das Ursprungsticket bleibt mit dem Projekt verknüpft.",
+      bullets: [
+        "Legen Sie mit einem Klick ein Projekt aus einem Support-Ticket an",
+        "Steuern Sie den Aktionsplan: Aufgaben, Zuständige, Fristen und Verzug",
+        "Verfolgen Sie den Zeitaufwand gegenüber dem Budget und senden Sie Statusberichte",
+        "Teilen Sie Fortschritt und Dokumente im Kundenportal",
+      ],
+    },
+    it: {
+      title: "Progetti cliente",
+      subtitle: "Separa gli incidenti dalle richieste che diventano progetti.",
+      description:
+        "Il modulo Progetti trasforma una richiesta del cliente in un progetto monitorato: piano d'azione con attività assegnate e datate, comunicazione con il cliente, tempo impiegato rispetto al budget, documenti e report PDF. Il ticket di origine resta collegato al progetto.",
+      bullets: [
+        "Crea un progetto in un clic da un ticket di supporto",
+        "Gestisci il piano d'azione: attività, assegnatari, scadenze e ritardi",
+        "Monitora il tempo impiegato rispetto al budget e invia aggiornamenti",
+        "Condividi avanzamento e documenti sul portale cliente",
+      ],
+    },
+    es: {
+      title: "Proyectos de clientes",
+      subtitle: "Separe las incidencias de las solicitudes que se convierten en proyectos.",
+      description:
+        "El módulo Proyectos convierte una solicitud del cliente en un proyecto con seguimiento: plan de acción con tareas asignadas y fechadas, comunicación con el cliente, tiempo dedicado frente al presupuesto, documentos e informe PDF. El ticket de origen queda vinculado al proyecto.",
+      bullets: [
+        "Cree un proyecto en un clic desde un ticket de soporte",
+        "Dirija el plan de acción: tareas, asignados, vencimientos y retrasos",
+        "Siga el tiempo dedicado frente al presupuesto y envíe informes de avance",
+        "Comparta el avance y los documentos en el portal cliente",
+      ],
+    },
+  },
   vault: {
     en: {
       title: "Document vault",

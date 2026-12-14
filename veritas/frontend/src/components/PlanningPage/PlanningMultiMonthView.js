@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import moment from "moment";
 import { Calendar } from "react-big-calendar";
 import pageStyles from "./PlanningPage.module.css";
-import PlanningMonthDateHeader from "./PlanningMonthDateHeader";
+import { createPlanningMonthDateHeader } from "./PlanningMonthDateHeader";
 import {
   createPlanningMonthWeekWrapper,
   createPlanningMonthDateCellWrapper,
@@ -17,11 +17,14 @@ export default function PlanningMultiMonthView({
   eventPropGetter,
   onSelectSlot,
   onNavigate,
+  onDrillDown,
   onMonthEventDrop,
   onMonthEventResize,
   calendarMessages,
+  openDayLabel = "",
   culture = "fr",
 }) {
+  const dateHeader = useMemo(() => createPlanningMonthDateHeader(openDayLabel), [openDayLabel]);
   const monthDates = useMemo(
     () =>
       Array.from(
@@ -62,7 +65,8 @@ export default function PlanningMultiMonthView({
             date={monthDate}
             toolbar={false}
             selectable={Boolean(onSelectSlot)}
-            drilldownView={null}
+            drilldownView={onDrillDown ? "day" : null}
+            onDrillDown={onDrillDown ? (date) => onDrillDown(date) : undefined}
             popup
             onNavigate={onNavigate}
             onSelectSlot={onSelectSlot}
@@ -81,7 +85,7 @@ export default function PlanningMultiMonthView({
                 />
               ),
               toolbar: () => null,
-              dateHeader: PlanningMonthDateHeader,
+              dateHeader,
               weekWrapper,
               dateCellWrapper,
             }}

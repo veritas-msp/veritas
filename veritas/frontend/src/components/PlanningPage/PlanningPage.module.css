@@ -1073,6 +1073,24 @@
   color: var(--msp-accent, #2b5fab);
 }
 
+/* Day number of a month cell: opens that day (the cell itself stays click-through). */
+.monthDateLink {
+  pointer-events: auto;
+  padding: 0.05rem 0.3rem;
+  border-radius: 6px;
+  font: inherit;
+  color: inherit;
+  line-height: 1.3;
+  user-select: none;
+}
+
+.monthDateLink:hover,
+.monthDateLink:focus-visible {
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
+  color: var(--msp-accent, #2b5fab);
+  text-decoration: underline;
+}
+
 :global(.rbc-toolbar) {
   margin-bottom: 0.85rem;
   display: flex;
@@ -1433,123 +1451,6 @@
   background-color: rgba(21, 209, 160, 0.08);
   border-color: #15d1a0;
   color: #15d1a0;
-}
-
-.dayActionOverlay {
-  position: fixed;
-  inset: 0;
-  z-index: calc(var(--modal-overlay-z-index, 1200) + 2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-  background: rgba(15, 28, 46, 0.45);
-}
-
-.dayActionCard {
-  width: min(420px, 100%);
-  background: var(--msp-surface, #fff);
-  border: 1px solid var(--msp-border, #e2e8f0);
-  border-radius: 14px;
-  box-shadow: 0 20px 40px rgba(15, 28, 46, 0.18);
-  padding: 1rem 1rem 1.1rem;
-}
-
-.dayActionHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.dayActionTitle {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--msp-text, #0f1c2e);
-  line-height: 1.35;
-}
-
-.dayActionClose {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--msp-muted, #5c6b82);
-  cursor: pointer;
-}
-
-.dayActionClose:hover {
-  background: var(--msp-surface-2, #f7f9fc);
-  color: var(--msp-text, #0f1c2e);
-}
-
-.dayActionHint {
-  margin: 0.55rem 0 0.85rem;
-  font-size: 0.84rem;
-  color: var(--msp-muted, #5c6b82);
-}
-
-.dayActionButtons {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.dayActionBtnPrimary,
-.dayActionBtnSecondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  width: 100%;
-  padding: 0.65rem 0.85rem;
-  border-radius: 10px;
-  font-size: 0.86rem;
-  font-weight: 600;
-  cursor: pointer;
-  border: 1px solid transparent;
-}
-
-.dayActionBtnPrimary {
-  background: var(--msp-accent-fill, var(--msp-accent));
-  border-color: var(--msp-accent, #2b5fab);
-  color: var(--msp-on-accent, #fff);
-}
-
-.dayActionBtnPrimary:hover {
-  background: #1e4a8a;
-  border-color: #1e4a8a;
-}
-
-.dayActionBtnSecondary {
-  background: var(--msp-surface-2, #f7f9fc);
-  border-color: var(--msp-border, #e2e8f0);
-  color: var(--msp-text, #0f1c2e);
-}
-
-.dayActionBtnSecondary:hover {
-  border-color: var(--msp-accent, #2b5fab);
-  color: var(--msp-accent, #2b5fab);
-}
-
-:global(html.dark) .dayActionCard {
-  background: #152238;
-  border-color: var(--msp-border, #3d5278);
-}
-
-:global(html.dark) .dayActionTitle {
-  color: #e8edf5;
-}
-
-:global(html.dark) .dayActionBtnSecondary {
-  background: #1a2d4a;
-  border-color: var(--msp-border, #3d5278);
-  color: #e8edf5;
 }
 
 .modalOverlay {

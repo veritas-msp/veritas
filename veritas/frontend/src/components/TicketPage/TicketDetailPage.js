@@ -186,6 +186,7 @@ import { ATTACHMENT_ACCEPT } from "./ticketAttachmentAccept";
 import { AddIcon, CloseIcon } from "../Misc/Icons/AppIcons";
 import { askConfirm } from "../Misc/PromptDialog/askText";
 import { getTicketNavNeighbors } from "../../utils/ticketNavList";
+import TicketProjectLink from "../ProjectsPage/TicketProjectLink";
 const CONTRACT_FACT_STATUS_CLASS = {
   active: fs.contractFact_active,
   expiring: fs.contractFact_expiring,
@@ -7198,6 +7199,18 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
                         </div>
                       </div>
                     </>
+                  ) : null}
+
+                  {!isSalesTicketDetail ? (
+                    <TicketProjectLink
+                      ticket={ticket}
+                      clientId={ticket?.client_id || null}
+                      clientName={clientLabel !== "-" ? clientLabel : ""}
+                      onNavigate={onNavigate}
+                      fieldClassName={fs.equipmentField}
+                      labelClassName={fs.equipmentFieldLabel}
+                      dividerClassName={styles.paneSectionDivider}
+                    />
                   ) : null}
                 </RightPaneStaticSection>
               </aside>

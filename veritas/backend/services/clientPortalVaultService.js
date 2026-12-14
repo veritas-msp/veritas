@@ -20,11 +20,18 @@ function mapPortalVaultFile(row) {
     created_at: row.created_at,
   };
 }
-export async function listPortalVaultFiles(clientId, { category, search, limit, offset } = {}) {
+export async function listPortalVaultFiles(
+  clientId,
+  { category, search, limit, offset, folderId } = {},
+) {
   const ready = await ensureVisibleToClientColumn();
   if (!ready || !(await hasVisibleToClientColumn())) return [];
   const conditions = ["cf.client_id = $1", "cf.is_deleted = FALSE", "cf.visible_to_client = TRUE"];
   const values = [Number(clientId)];
+  if (folderId) {
+    values.push(String(folderId));
+    conditions.push(`cf.folder_id::text = $${values.length}`);
+  }
   if (category && category !== "all") {
     values.push(String(category));
     conditions.push(`cf.category = $${values.length}`);

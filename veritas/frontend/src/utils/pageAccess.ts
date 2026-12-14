@@ -6,6 +6,7 @@ export const PAGE_VIEW_PERMISSION: Record<string, string> = {
   Dashboard: "dashboard.view",
   Hardware: "infrastructure.view",
   Campaigns: "campaigns.view",
+  Projects: "projects.view",
   EquipmentInventory: "equipment_inventory.view",
   KnowledgeBase: "knowledge_base.view",
   Cybersecurite: "cybersecurite.view",

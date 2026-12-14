@@ -2,13 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { getCampaignSteps, updateClientCampaign } from "../../api/campaigns";
-import { useAuthContext } from "../../contexts/AuthContext";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import enterpriseStyles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
 import { formatCampaignDetail } from "./campaignDetailI18n";
 import CampaignSteps from "./CampaignSteps";
+import TimeEntriesPanel from "../shared/ActionPlan/TimeEntriesPanel";
 import styles from "./CampaignManagementPanel.module.css";
-import { AddIcon, TrashIcon } from "../Misc/Icons/AppIcons";
 
 function normalizeManagement(raw) {
   const base = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
@@ -19,13 +18,6 @@ function normalizeManagement(raw) {
   };
 }
 
-function newId() {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return crypto.randomUUID();
-  }
-  return `tmp_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-}
-
 export default function CampaignManagementPanel({
   campaign,
   clientId,
@@ -34,15 +26,11 @@ export default function CampaignManagementPanel({
   onStepsCountUpdate,
 }) {
   const locale = useAppLocale();
-  const { user: currentUser } = useAuthContext();
   const mgmt = copy?.management || {};
   const [management, setManagement] = useState(() => normalizeManagement(campaign?.management));
   const [steps, setSteps] = useState([]);
   const [stepsRefreshKey, setStepsRefreshKey] = useState(0);
   const [saving, setSaving] = useState(false);
-  const [hoursInput, setHoursInput] = useState("");
-  const [noteInput, setNoteInput] = useState("");
-  const [dateInput, setDateInput] = useState(() => new Date().toISOString().slice(0, 10));
 
   useEffect(() => {
     setManagement(normalizeManagement(campaign?.management));
@@ -100,46 +88,10 @@ export default function CampaignManagementPanel({
     onCampaignUpdate?.();
   }, [onCampaignUpdate]);
 
-  const handleAddTime = async () => {
-    const hours = Number(hoursInput);
-    if (!Number.isFinite(hours) || hours <= 0) {
-      toast.error(mgmt.invalidHours);
-      return;
-    }
-    const entry = {
-      id: newId(),
-      date: dateInput || new Date().toISOString().slice(0, 10),
-      hours,
-      note: noteInput.trim(),
-      userId: currentUser?.id || null,
-      userName: currentUser?.name || currentUser?.username || currentUser?.email || "",
-      createdAt: new Date().toISOString(),
-    };
-    const next = {
-      ...management,
-      timeEntries: [entry, ...management.timeEntries],
-    };
-    try {
-      await persistManagement(next);
-      setHoursInput("");
-      setNoteInput("");
-      toast.success(mgmt.timeAdded);
-    } catch {
-      // toast already shown
-    }
-  };
-
-  const handleDeleteTime = async (entryId) => {
-    const next = {
-      ...management,
-      timeEntries: management.timeEntries.filter((entry) => entry.id !== entryId),
-    };
-    try {
-      await persistManagement(next);
-    } catch {
-      // toast already shown
-    }
-  };
+  const handleTimeEntriesChange = useCallback(
+    (timeEntries) => persistManagement({ ...management, timeEntries }),
+    [management, persistManagement],
+  );
 
   return (
     <div className={styles.root}>
@@ -198,78 +150,12 @@ export default function CampaignManagementPanel({
           <div
             className={`${enterpriseStyles.panelBody} ${styles.panelBody} ${styles.timeBody}`.trim()}
           >
-            <p className={styles.hint}>{mgmt.timeHint}</p>
-            <div className={styles.timeForm}>
-              <label className={styles.field}>
-                <span>{mgmt.date}</span>
-                <input
-                  type="date"
-                  value={dateInput}
-                  onChange={(e) => setDateInput(e.target.value)}
-                />
-              </label>
-              <label className={styles.field}>
-                <span>{mgmt.hours}</span>
-                <input
-                  type="number"
-                  min="0.25"
-                  step="0.25"
-                  value={hoursInput}
-                  onChange={(e) => setHoursInput(e.target.value)}
-                  placeholder="1.5"
-                />
-              </label>
-              <label className={`${styles.field} ${styles.fieldGrow}`.trim()}>
-                <span>{mgmt.timeNote}</span>
-                <input
-                  type="text"
-                  value={noteInput}
-                  onChange={(e) => setNoteInput(e.target.value)}
-                  placeholder={mgmt.timeNotePlaceholder}
-                />
-              </label>
-              <button
-                type="button"
-                className={styles.primaryBtn}
-                onClick={handleAddTime}
-                disabled={saving}
-              >
-                <AddIcon aria-hidden />
-                {mgmt.addTime}
-              </button>
-            </div>
-            <ul className={styles.timeList}>
-              {management.timeEntries.length === 0 ? (
-                <li className={styles.empty}>{mgmt.timeEmpty}</li>
-              ) : (
-                management.timeEntries.map((entry) => (
-                  <li key={entry.id} className={styles.timeItem}>
-                    <div className={styles.timeMain}>
-                      <strong>
-                        {Number(entry.hours).toLocaleString(locale, { maximumFractionDigits: 2 })} h
-                      </strong>
-                      <span>
-                        {entry.date ? new Date(entry.date).toLocaleDateString(locale) : "—"}
-                      </span>
-                      {entry.userName ? (
-                        <span className={styles.muted}>{entry.userName}</span>
-                      ) : null}
-                    </div>
-                    {entry.note ? <p className={styles.timeNoteText}>{entry.note}</p> : null}
-                    <button
-                      type="button"
-                      className={styles.iconBtn}
-                      onClick={() => handleDeleteTime(entry.id)}
-                      disabled={saving}
-                      aria-label={mgmt.deleteTime}
-                      title={mgmt.deleteTime}
-                    >
-                      <TrashIcon />
-                    </button>
-                  </li>
-                ))
-              )}
-            </ul>
+            <TimeEntriesPanel
+              entries={management.timeEntries}
+              onChange={handleTimeEntriesChange}
+              saving={saving}
+              copy={mgmt}
+            />
           </div>
         </section>
       </div>

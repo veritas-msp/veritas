@@ -67,6 +67,12 @@
     // Olive is dark in both variants (see src/styles/themeVariables.js).
     root.classList.add(skin === "olive" ? "dark" : resolvedMode);
     root.setAttribute("data-mode", resolvedMode);
-    if (skin === "olive" || skin === "miami" || skin === "xp") root.setAttribute("data-skin", skin);
+    // Keep in sync with SKINS and PALETTE_SKINS in src/styles/themeVariables.js.
+    var paletteSkins = ["aurora", "paper", "terminal", "lavender"];
+    var isPalette = paletteSkins.indexOf(skin) !== -1;
+    if (skin === "olive" || skin === "miami" || skin === "xp" || isPalette) {
+      root.setAttribute("data-skin", skin);
+    }
+    if (isPalette) root.setAttribute("data-palette", "");
   } catch (e) {}
 })();

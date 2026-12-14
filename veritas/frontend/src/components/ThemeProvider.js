@@ -1,5 +1,5 @@
 import { createContext, useState, useEffect, useMemo, useCallback } from "react";
-import { applyThemeToRoot, normalizeSkin } from "../styles/themeVariables";
+import { applyThemeToRoot, isKnownSkin, normalizeSkin } from "../styles/themeVariables";
 import { getUserSetting, saveUserSetting } from "../api/userSettings";
 import {
   APP_UI_THEME_KEY,
@@ -64,7 +64,7 @@ export function ThemeProvider({ children }) {
       if (nextTheme === "dark" || nextTheme === "light") {
         setThemeState(nextTheme);
       }
-      if (["classic", "olive", "miami", "xp", "steam", "military"].includes(nextSkin)) {
+      if (isKnownSkin(nextSkin)) {
         setSkinState(normalizeSkin(nextSkin));
       }
     };

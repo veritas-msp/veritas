@@ -66,6 +66,9 @@ import {
   signSessionToken,
 } from "../../utils/authSession.js";
 import { contactBelongsToClient, pickHomeClientId } from "../../services/contactClientLinks.js";
+import { getPortalProject, listPortalProjects } from "../../services/projectsService.js";
+import { hasProjectsSchema } from "../../services/ensureProjectsSchema.js";
+import { isCommunity } from "../../utils/edition.js";
 import { listClientCustomEquipment, listEquipmentFamilies } from "../../utils/equipmentFamilies.js";
 import {
   getKnowledgeAsset,
@@ -1557,6 +1560,41 @@ router.get(
     }
   },
 );
+async function portalProjectsAvailable() {
+  if (isCommunity()) return false;
+  return hasProjectsSchema();
+}
+router.get("/projects", async (req, res) => {
+  const ctx = await getPortalContext(req, res);
+  if (!ctx) return;
+  try {
+    if (!(await portalProjectsAvailable())) return res.json({ projects: [] });
+    res.json({ projects: await listPortalProjects(ctx.clientId) });
+  } catch (err) {
+    console.error("GET /client-portal/projects:", err.message);
+    res.status(500).json({ error: "Error retrieving projects." });
+  }
+});
+router.get("/projects/:id", [param("id").isInt({ min: 1 })], async (req, res) => {
+  const validationResponse = validationErrorOrNull(req, res);
+  if (validationResponse) return;
+  const ctx = await getPortalContext(req, res);
+  if (!ctx) return;
+  try {
+    const project = (await portalProjectsAvailable())
+      ? await getPortalProject(ctx.clientId, Number(req.params.id))
+      : null;
+    if (!project) return res.status(404).json({ error: "Project not found." });
+    const files = project.vault_folder_id
+      ? await listPortalVaultFiles(ctx.clientId, { folderId: project.vault_folder_id, limit: 200 })
+      : [];
+    delete project.vault_folder_id;
+    res.json({ project, files });
+  } catch (err) {
+    console.error("GET /client-portal/projects/:id:", err.message);
+    res.status(500).json({ error: "Error retrieving project." });
+  }
+});
 router.get("/vault-files/:id/download", [param("id").isUUID()], async (req, res) => {
   const validationResponse = validationErrorOrNull(req, res);
   if (validationResponse) return;

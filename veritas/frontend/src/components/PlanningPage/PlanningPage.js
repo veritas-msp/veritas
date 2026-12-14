@@ -64,6 +64,13 @@ import { getPlanningPageCopy } from "./planningPageI18n";
 import { getPlanningEventFormCopy } from "./planningEventFormI18n";
 import { getPlanningEventHoverCardCopy } from "./planningEventHoverCardI18n";
 import { usePlanningEventTypes } from "./usePlanningEventTypes";
+import { createDefaultEventForm } from "./usePlanningEventFormModal";
+import {
+  applyEventFormFieldChange,
+  defaultNewEventSchedule,
+  scheduleForDay,
+  scheduleFromSlotSelection,
+} from "./planningSlotSelection";
 import { toast } from "react-toastify";
 import API_BASE_URL from "../../config";
 import mspStyles from "../CybersecuritePage/CybersecuritePage.module.css";
@@ -517,7 +524,6 @@ export default function PlanningPage({ onNavigate, planningParams }) {
       setSelectedClientsFilter(new Set([String(clientId)]));
     }
   }, [planningParams]);
-  const [daySlotAction, setDaySlotAction] = useState(null);
   const suppressSlotSelectUntilRef = useRef(0);
   const markSuppressSlotSelect = useCallback((durationMs = 450) => {
     suppressSlotSelectUntilRef.current = Date.now() + durationMs;
@@ -526,21 +532,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
     () => Date.now() < suppressSlotSelectUntilRef.current,
     [],
   );
-  const [eventForm, setEventForm] = useState({
-    title: "",
-    type: "intervention",
-    startDate: moment().format("YYYY-MM-DD"),
-    startTime: "09:00",
-    endDate: moment().format("YYYY-MM-DD"),
-    endTime: "12:00",
-    allDay: false,
-    businessDaysOnly: true,
-    durationDays: 1,
-    description: "",
-    clientId: null,
-    equipmentId: null,
-    assignedUserId: user?.id || null,
-  });
+  const [eventForm, setEventForm] = useState(() => createDefaultEventForm(user?.id));
   const planningLoadAbortRef = useRef(null);
   const planningEquipmentFetchedRef = useRef(new Set());
   useEffect(() => {
@@ -1219,10 +1211,10 @@ export default function PlanningPage({ onNavigate, planningParams }) {
     if (selectedTypes.size > 0) {
       filtered = filtered.filter((event) => selectedTypes.has(event.resource));
     }
-    if (selectedUsers.size === 0) {
-      return [];
-    }
     filtered = filtered.filter((event) => {
+      // Campaigns have no agent: the agent filter does not apply to them.
+      if (event._isCampaign) return true;
+      if (selectedUsers.size === 0) return false;
       const eventAssignedIds =
         Array.isArray(event.assignedUserIds) && event.assignedUserIds.length > 0
           ? event.assignedUserIds.map((id) => String(id))
@@ -1552,80 +1544,28 @@ export default function PlanningPage({ onNavigate, planningParams }) {
   const handleNavigate = (newDate) => {
     setCurrentDate(newDate);
   };
-  const getSlotDefaultTimes = (slotDate) => {
-    const base = moment(slotDate);
-    if (!base.isValid()) {
-      const fallback = moment();
-      return {
-        startTime: "09:00",
-        endTime: "12:00",
-        endDate: fallback.format("YYYY-MM-DD"),
-      };
-    }
-    const isStartOfDay = base.hour() === 0 && base.minute() === 0 && base.second() === 0;
-    if (isStartOfDay) {
-      return {
-        startTime: "09:00",
-        endTime: "12:00",
-        endDate: base.format("YYYY-MM-DD"),
-      };
-    }
-    const end = base.clone().add(1, "hour");
-    return {
-      startTime: base.format("HH:mm"),
-      endTime: end.format("HH:mm"),
-      endDate: end.format("YYYY-MM-DD"),
-    };
-  };
-  const handlePlanningSelectSlot = ({ start, agentId = null }) => {
-    if (!canClickCreate) return;
-    if (!start || shouldSuppressSlotSelect()) return;
-    const canGoToDay = view !== "day";
-    if (!canCreateEvent && !canGoToDay) return;
-    setDaySlotAction({
-      date: new Date(start),
-      slotKind: view,
-      agentId: agentId || null,
-    });
-  };
-  const handleSelectSlot = ({ start }) => {
-    handlePlanningSelectSlot({
-      start,
-    });
-  };
   useEffect(() => {
-    setDaySlotAction(null);
     markSuppressSlotSelect(350);
   }, [view, monthsShown, markSuppressSlotSelect]);
-  const handleGoToSelectedDay = () => {
-    if (!daySlotAction?.date) return;
-    setCurrentDate(new Date(daySlotAction.date));
+  const goToDay = useCallback((date) => {
+    const target = moment(date);
+    if (!target.isValid()) return;
+    setCurrentDate(target.toDate());
     setView("day");
-    setDaySlotAction(null);
-  };
-  const openCreateEventModal = (slotDate = null, { agentId = null } = {}) => {
+  }, []);
+  /** Opens the creation form; `schedule` holds the dates and hours to start from. */
+  const openCreateEventModal = (schedule = null, { agentId = null } = {}) => {
     if (!canCreateEvent) return;
-    const base =
-      slotDate instanceof Date && !Number.isNaN(slotDate.getTime()) ? moment(slotDate) : moment();
-    const { startTime, endTime, endDate } = getSlotDefaultTimes(
-      slotDate instanceof Date ? slotDate : base.toDate(),
-    );
-    const dateStr = base.format("YYYY-MM-DD");
+    const viewedDay = moment(currentDate);
+    const startSchedule =
+      schedule ||
+      (view === "day" && viewedDay.isValid() && !viewedDay.isSame(moment(), "day")
+        ? scheduleForDay(viewedDay)
+        : defaultNewEventSchedule());
     setEditingEvent(null);
     setEventForm({
-      title: "",
-      type: "intervention",
-      startDate: dateStr,
-      startTime,
-      endDate,
-      endTime,
-      allDay: false,
-      businessDaysOnly: true,
-      durationDays: 1,
-      description: "",
-      clientId: null,
-      equipmentId: null,
-      assignedUserId: agentId || user?.id || null,
+      ...createDefaultEventForm(agentId || user?.id),
+      ...startSchedule,
     });
     setSelectedClient("");
     setSelectedAssignedUsers(agentId ? [String(agentId)] : user?.id ? [String(user.id)] : []);
@@ -1637,24 +1577,19 @@ export default function PlanningPage({ onNavigate, planningParams }) {
     setAssigneeDropdownOpen(false);
     setEventModalOpen(true);
   };
-  const handleCreateEventOnSelectedDay = () => {
-    if (!daySlotAction?.date) return;
-    const selectedDate = new Date(daySlotAction.date);
-    const agentId = daySlotAction.agentId || null;
-    setDaySlotAction(null);
-    openCreateEventModal(selectedDate, {
-      agentId,
-    });
-  };
-  const formatDaySlotActionTitle = (action) => {
-    const slotMoment = moment(action.date);
-    const isMidnight = slotMoment.hour() === 0 && slotMoment.minute() === 0;
-    const showTime = (action.slotKind === "week" || action.slotKind === "day") && !isMidnight;
-    if (showTime) {
-      return capitalizeLabel(slotMoment.format("dddd D MMMM YYYY · HH:mm"));
+  /**
+   * A click or a drag on empty cells creates an event over that selection. Without the right
+   * to create, a click outside the day view opens that day.
+   */
+  const handlePlanningSelectSlot = ({ start, end, action, agentId = null }) => {
+    if (!canClickCreate || !start || shouldSuppressSlotSelect()) return;
+    if (canCreateEvent) {
+      openCreateEventModal(scheduleFromSlotSelection({ start, end, action }), { agentId });
+      return;
     }
-    return capitalizeLabel(slotMoment.format("dddd D MMMM YYYY"));
+    if (view !== "day") goToDay(start);
   };
+  const canSelectSlots = canClickCreate && (canCreateEvent || view !== "day");
   const handleNavigateMulti = (action) => {
     if (action === "TODAY") {
       setCurrentDate(moment().toDate());
@@ -1680,7 +1615,6 @@ export default function PlanningPage({ onNavigate, planningParams }) {
   const handlePlanningViewChange = useCallback(
     (nextId) => {
       markSuppressSlotSelect(500);
-      setDaySlotAction(null);
       if (nextId === "day" || nextId === "week" || nextId === "agenda") {
         setView(nextId);
         return;
@@ -1738,10 +1672,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
     );
   };
   const handleInputChange = (field, value) => {
-    setEventForm((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
+    setEventForm((prev) => applyEventFormFieldChange(prev, field, value));
   };
   const handleClientChange = (clientId) => {
     setSelectedClient(clientId);
@@ -1938,7 +1869,6 @@ export default function PlanningPage({ onNavigate, planningParams }) {
     ({ event, start, end }) => {
       if (!isPlanningEventDraggable(event)) return;
       markSuppressSlotSelect();
-      setDaySlotAction(null);
       persistEventMove(event, start, end);
     },
     [markSuppressSlotSelect, persistEventMove],
@@ -1947,7 +1877,6 @@ export default function PlanningPage({ onNavigate, planningParams }) {
     ({ event, start, end }) => {
       if (!isPlanningEventDraggable(event)) return;
       markSuppressSlotSelect();
-      setDaySlotAction(null);
       persistEventMove(event, start, end);
     },
     [markSuppressSlotSelect, persistEventMove],
@@ -1959,7 +1888,6 @@ export default function PlanningPage({ onNavigate, planningParams }) {
       );
       if (!calendarEvent || !isPlanningEventDraggable(calendarEvent)) return;
       markSuppressSlotSelect();
-      setDaySlotAction(null);
       const { start, end } = computeMonthDropRange(calendarEvent, targetDate);
       persistEventMove(calendarEvent, start, end);
     },
@@ -1969,7 +1897,6 @@ export default function PlanningPage({ onNavigate, planningParams }) {
     ({ event, start, agentId, allDay = false, preserveSchedule = false }) => {
       if (!isPlanningEventDraggable(event)) return;
       markSuppressSlotSelect();
-      setDaySlotAction(null);
       if (preserveSchedule && agentId) {
         persistEventMove(event, new Date(event.start), new Date(event.end), {
           assignedUserId: agentId,
@@ -2131,21 +2058,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
         setEvents(formattedEvents);
         toast.success(eventFormCopy.toasts.created);
       }
-      setEventForm({
-        title: "",
-        type: "intervention",
-        startDate: moment().format("YYYY-MM-DD"),
-        startTime: "09:00",
-        endDate: moment().format("YYYY-MM-DD"),
-        endTime: "12:00",
-        allDay: false,
-        businessDaysOnly: true,
-        durationDays: 1,
-        description: "",
-        clientId: null,
-        equipmentId: null,
-        assignedUserId: user?.id || null,
-      });
+      setEventForm(createDefaultEventForm(user?.id));
       setSelectedClient("");
       setSelectedAssignedUsers(user?.id ? [String(user.id)] : []);
       setSelectedLinkedItems([]);
@@ -2273,20 +2186,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
   const handleCloseModal = () => {
     setEventModalOpen(false);
     setEditingEvent(null);
-    setEventForm({
-      title: "",
-      type: "intervention",
-      startDate: moment().format("YYYY-MM-DD"),
-      startTime: "09:00",
-      endDate: moment().format("YYYY-MM-DD"),
-      endTime: "12:00",
-      allDay: false,
-      durationDays: 1,
-      description: "",
-      clientId: null,
-      equipmentId: null,
-      assignedUserId: user?.id || null,
-    });
+    setEventForm(createDefaultEventForm(user?.id));
     setSelectedClient("");
     setSelectedAssignedUsers(user?.id ? [String(user.id)] : []);
     setSelectedLinkedItems([]);
@@ -2973,11 +2873,13 @@ export default function PlanningPage({ onNavigate, planningParams }) {
                             localizer={localizer}
                             EventComponent={EventComponent}
                             eventPropGetter={eventStyleGetter}
-                            onSelectSlot={canClickCreate ? handleSelectSlot : undefined}
+                            onSelectSlot={canSelectSlots ? handlePlanningSelectSlot : undefined}
                             onNavigate={handleNavigate}
+                            onDrillDown={goToDay}
                             onMonthEventDrop={handleMonthEventDrop}
                             onMonthEventResize={handleCalendarEventResize}
                             calendarMessages={planningCopy.calendarMessages}
+                            openDayLabel={planningCopy.openDay}
                             culture={locale}
                           />
                         ) : view === "week" ? (
@@ -2986,7 +2888,8 @@ export default function PlanningPage({ onNavigate, planningParams }) {
                             events={displayEvents}
                             agents={weekAgents}
                             renderEvent={renderWeekEvent}
-                            onSelectSlot={canClickCreate ? handlePlanningSelectSlot : undefined}
+                            onSelectSlot={canSelectSlots ? handlePlanningSelectSlot : undefined}
+                            onDayClick={goToDay}
                             onEventMove={handleWeekEventMove}
                             onEventResize={handleCalendarEventResize}
                             isEventDraggable={isPlanningEventDraggable}
@@ -3013,14 +2916,14 @@ export default function PlanningPage({ onNavigate, planningParams }) {
                               view="day"
                               date={currentDate}
                               toolbar={false}
-                              selectable={canClickCreate}
+                              selectable={canSelectSlots}
                               draggableAccessor={isPlanningEventDraggable}
                               resizableAccessor={isPlanningEventDraggable}
                               resizable
                               onEventDrop={handleCalendarEventDrop}
                               onEventResize={handleCalendarEventResize}
                               onNavigate={handleNavigate}
-                              onSelectSlot={canClickCreate ? handleSelectSlot : undefined}
+                              onSelectSlot={canSelectSlots ? handlePlanningSelectSlot : undefined}
                               tooltipAccessor={() => ""}
                               style={{ height: "100%" }}
                               eventPropGetter={eventStyleGetter}
@@ -3042,61 +2945,6 @@ export default function PlanningPage({ onNavigate, planningParams }) {
           </main>
         </div>
       </div>
-
-      {daySlotAction?.date && (
-        <div
-          className={styles.dayActionOverlay}
-          onClick={() => setDaySlotAction(null)}
-          role="presentation"
-        >
-          <div
-            className={styles.dayActionCard}
-            onClick={(event) => event.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="planning-day-action-title"
-          >
-            <div className={styles.dayActionHeader}>
-              <h3 id="planning-day-action-title" className={styles.dayActionTitle}>
-                {formatDaySlotActionTitle(daySlotAction)}
-              </h3>
-              <button
-                type="button"
-                className={styles.dayActionClose}
-                onClick={() => setDaySlotAction(null)}
-                aria-label={planningCopy.dayAction.close}
-              >
-                <Icon icon="mdi:close" width={18} height={18} aria-hidden />
-              </button>
-            </div>
-            <p className={styles.dayActionHint}>{planningCopy.dayAction.hint}</p>
-            <div className={styles.dayActionButtons}>
-              {canCreateEvent ? (
-                <button
-                  type="button"
-                  className={styles.dayActionBtnPrimary}
-                  onClick={handleCreateEventOnSelectedDay}
-                >
-                  <Icon icon="mdi:calendar-plus" aria-hidden />
-                  {planningCopy.dayAction.createEvent}
-                </button>
-              ) : null}
-              {view !== "day" ? (
-                <button
-                  type="button"
-                  className={
-                    canCreateEvent ? styles.dayActionBtnSecondary : styles.dayActionBtnPrimary
-                  }
-                  onClick={handleGoToSelectedDay}
-                >
-                  <Icon icon="mdi:calendar-arrow-right" aria-hidden />
-                  {planningCopy.dayAction.goToDate}
-                </button>
-              ) : null}
-            </div>
-          </div>
-        </div>
-      )}
 
       <PlanningEventFormModal
         open={eventModalOpen}

@@ -17,6 +17,8 @@ import { getBackupModalCopy } from "../../components/EnterprisesPage/backupConfi
 import { getClientTagModalCopy } from "../../components/EnterprisesPage/clientTagModalI18n";
 import { getDomainsModalCopy } from "../../components/EnterprisesPage/domainsConfigModalI18n";
 import { getEnterpriseDetailCopy } from "../../components/EnterprisesPage/enterpriseDetailI18n";
+import { getThemeAppearanceCopy } from "../../components/Misc/ThemeAppearance/themeAppearanceI18n";
+import { getProjectsCopy } from "../../components/ProjectsPage/projectsI18n";
 import { getTabLabelsCopy } from "../tabLabelsI18n";
 
 const LOCALES = ["en", "de", "it", "es"] as const;
@@ -51,8 +53,10 @@ const CATALOGS: Record<string, (locale: string) => unknown> = {
   enterpriseDetail: getEnterpriseDetailCopy,
   macroEditor: getMacroEditorCopy,
   notificationEvent: getNotificationEventCopy,
+  projects: getProjectsCopy,
   serviceCategories: getServiceCategoriesCopy,
   tabLabels: getTabLabelsCopy,
+  themeAppearance: getThemeAppearanceCopy,
 };
 
 describe("traductions des écrans d'administration, rapports et fiches entreprise", () => {

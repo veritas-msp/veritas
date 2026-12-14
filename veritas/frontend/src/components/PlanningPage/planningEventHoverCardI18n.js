@@ -70,6 +70,10 @@ const HOVER_CARD = {
     weekView: {
       resizeStart: "Modifier le début",
       resizeEnd: "Modifier la fin",
+      agents: "Agents",
+      weekShort: "Sem. {week}",
+      emptyAgents: "Cochez un ou plusieurs agents pour afficher leur planning hebdomadaire.",
+      openDay: "Afficher cette journée",
     },
   },
   en: {
@@ -142,6 +146,10 @@ const HOVER_CARD = {
     weekView: {
       resizeStart: "Adjust start",
       resizeEnd: "Adjust end",
+      agents: "Agents",
+      weekShort: "Wk {week}",
+      emptyAgents: "Tick one or more agents to show their weekly schedule.",
+      openDay: "Show this day",
     },
   },
   de: {
@@ -214,6 +222,11 @@ const HOVER_CARD = {
     weekView: {
       resizeStart: "Beginn anpassen",
       resizeEnd: "Ende anpassen",
+      agents: "Mitarbeiter",
+      weekShort: "KW {week}",
+      emptyAgents:
+        "Wählen Sie einen oder mehrere Mitarbeiter aus, um ihre Wochenplanung anzuzeigen.",
+      openDay: "Diesen Tag anzeigen",
     },
   },
   it: {
@@ -286,6 +299,11 @@ const HOVER_CARD = {
     weekView: {
       resizeStart: "Modifica inizio",
       resizeEnd: "Modifica fine",
+      agents: "Agenti",
+      weekShort: "Sett. {week}",
+      emptyAgents:
+        "Seleziona uno o più agenti per visualizzare la loro pianificazione settimanale.",
+      openDay: "Mostra questa giornata",
     },
   },
   es: {
@@ -358,6 +376,10 @@ const HOVER_CARD = {
     weekView: {
       resizeStart: "Ajustar inicio",
       resizeEnd: "Ajustar fin",
+      agents: "Agentes",
+      weekShort: "Sem. {week}",
+      emptyAgents: "Marque uno o varios agentes para mostrar su planificación semanal.",
+      openDay: "Mostrar este día",
     },
   },
 };

@@ -3,10 +3,14 @@ import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import ActivityStatusSegmented from "../shared/ActivityStatusSegmented/ActivityStatusSegmented";
 import API_BASE_URL from "../../config";
+import { getClientMfaDetails } from "../../api/clientOffice365";
 import { formatMicrosoftTenantSummary } from "./microsoftTenantSolutionUtils";
 import { buildTenantReport } from "../ServicePage/tenantReportUtils";
 import {
+  describeAdminRoles,
+  describeMfaMethods,
   getMfaUserForUser,
+  normalizeMfaList,
   pickMfaDetailsFromSnapshot,
   userHasMfa,
   userIsAdmin,
@@ -64,6 +68,8 @@ export function MicrosoftTenantOverviewPanel({
   const [loadError, setLoadError] = useState(null);
   const [snapshot, setSnapshot] = useState(null);
   const [directoryView, setDirectoryView] = useState("licenses");
+  /** Filtre posé par les KPI MFA : null, "admin" ou "nonAdmin". */
+  const [mfaFilter, setMfaFilter] = useState(null);
   const [lastUpdate, setLastUpdate] = useState(null);
   const abortRef = useRef(null);
   const requestIdRef = useRef(0);
@@ -118,6 +124,7 @@ export function MicrosoftTenantOverviewPanel({
 
   useEffect(() => {
     setDirectoryView("licenses");
+    setMfaFilter(null);
   }, [tenantId, credentialId]);
 
   const summary = useMemo(
@@ -125,10 +132,31 @@ export function MicrosoftTenantOverviewPanel({
     [tenantItem, client],
   );
 
-  const mfaDetails = useMemo(
+  const snapshotMfa = useMemo(
     () => (snapshot ? pickMfaDetailsFromSnapshot(snapshot) : []),
     [snapshot],
   );
+  // Détail MFA par utilisateur : dans le snapshot s'il y est, sinon la table MFA du client
+  // (même source que la page du tenant).
+  const [storedMfa, setStoredMfa] = useState([]);
+  useEffect(() => {
+    if (!active || !clientId || !snapshot || snapshotMfa.length) {
+      setStoredMfa([]);
+      return undefined;
+    }
+    let cancelled = false;
+    getClientMfaDetails(clientId, { azureCredentialId: credentialId, tenantId })
+      .then((result) => {
+        if (!cancelled) setStoredMfa(normalizeMfaList(result?.userMfaDetails));
+      })
+      .catch(() => {
+        if (!cancelled) setStoredMfa([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [active, clientId, credentialId, tenantId, snapshot, snapshotMfa]);
+  const mfaDetails = snapshotMfa.length ? snapshotMfa : storedMfa;
 
   const report = useMemo(() => {
     if (!snapshot) return null;
@@ -185,9 +213,25 @@ export function MicrosoftTenantOverviewPanel({
     };
   }, [snapshot, mfaDetails]);
 
-  const userRows = useMemo(() => {
+  const allUserRows = useMemo(() => {
     const users = Array.isArray(snapshot?.users) ? snapshot.users : [];
-    return users.slice().sort((a, b) =>
+    const hasDetails = Array.isArray(mfaDetails) && mfaDetails.length > 0;
+    const withMfa = users.map((user) => {
+      const mfaUser = hasDetails ? getMfaUserForUser(user, mfaDetails) : null;
+      return {
+        ...user,
+        _mfa: mfaUser
+          ? {
+              known: true,
+              hasMfa: userHasMfa(mfaUser),
+              isAdmin: userIsAdmin(mfaUser),
+              methods: describeMfaMethods(mfaUser),
+              roles: describeAdminRoles(mfaUser.admin_role ?? mfaUser.adminRole),
+            }
+          : { known: false, hasMfa: false, isAdmin: false, methods: [], roles: [] },
+      };
+    });
+    return withMfa.sort((a, b) =>
       String(a?.name || a?.displayName || "").localeCompare(
         String(b?.name || b?.displayName || ""),
         "fr",
@@ -196,7 +240,18 @@ export function MicrosoftTenantOverviewPanel({
         },
       ),
     );
-  }, [snapshot]);
+  }, [snapshot, mfaDetails]);
+
+  const userRows = useMemo(() => {
+    if (!mfaFilter) return allUserRows;
+    const wantAdmin = mfaFilter === "admin";
+    return allUserRows.filter((row) => row._mfa.known && row._mfa.isAdmin === wantAdmin);
+  }, [allUserRows, mfaFilter]);
+
+  const toggleMfaFilter = (next) => {
+    setMfaFilter((prev) => (prev === next ? null : next));
+    setDirectoryView("users");
+  };
 
   const licenseRows = useMemo(() => {
     const licences = snapshot?.licences || snapshot?.licenses || [];
@@ -283,7 +338,7 @@ export function MicrosoftTenantOverviewPanel({
           label: (
             <span className={styles.paneHistoryLabel}>
               Utilisateurs
-              <span className={styles.paneCount}>{userRows.length}</span>
+              <span className={styles.paneCount}>{allUserRows.length}</span>
             </span>
           ),
         },
@@ -346,6 +401,13 @@ export function MicrosoftTenantOverviewPanel({
             <KpiCard
               icon="mdi:shield-account"
               label="MFA admin"
+              onClick={() => toggleMfaFilter("admin")}
+              active={mfaFilter === "admin"}
+              title={
+                mfaFilter === "admin"
+                  ? "Retirer le filtre"
+                  : "Afficher les administrateurs dans la table"
+              }
               value={securityStats.mfaAdminPct != null ? `${securityStats.mfaAdminPct} %` : "—"}
               sub={
                 securityStats.adminsTotal
@@ -365,6 +427,13 @@ export function MicrosoftTenantOverviewPanel({
             <KpiCard
               icon="mdi:account-key-outline"
               label="MFA non admin"
+              onClick={() => toggleMfaFilter("nonAdmin")}
+              active={mfaFilter === "nonAdmin"}
+              title={
+                mfaFilter === "nonAdmin"
+                  ? "Retirer le filtre"
+                  : "Afficher les utilisateurs non admin dans la table"
+              }
               value={
                 securityStats.mfaNonAdminPct != null ? `${securityStats.mfaNonAdminPct} %` : "—"
               }
@@ -402,12 +471,37 @@ export function MicrosoftTenantOverviewPanel({
                 searchPlaceholder="Rechercher une licence…"
               />
             ) : (
-              <CyberBrickItemsTable
-                brickType="Office365Users"
-                items={userRows}
-                emptyLabel="Aucun utilisateur synchronisé"
-                searchPlaceholder="Rechercher un utilisateur…"
-              />
+              <>
+                {mfaFilter ? (
+                  <div className={mapStyles.mfaFilterBar} role="status">
+                    <Icon
+                      icon={
+                        mfaFilter === "admin" ? "mdi:shield-account" : "mdi:account-key-outline"
+                      }
+                      aria-hidden
+                    />
+                    <span>
+                      {mfaFilter === "admin" ? "Administrateurs" : "Utilisateurs non admin"} ·{" "}
+                      {userRows.filter((row) => row._mfa.hasMfa).length} / {userRows.length} avec
+                      MFA
+                    </span>
+                    <button
+                      type="button"
+                      className={mapStyles.mfaFilterClear}
+                      onClick={() => setMfaFilter(null)}
+                    >
+                      <Icon icon="mdi:close" aria-hidden />
+                      Retirer le filtre
+                    </button>
+                  </div>
+                ) : null}
+                <CyberBrickItemsTable
+                  brickType="Office365Users"
+                  items={userRows}
+                  emptyLabel="Aucun utilisateur synchronisé"
+                  searchPlaceholder="Rechercher un utilisateur…"
+                />
+              </>
             )}
           </div>
         </section>

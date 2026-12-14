@@ -110,6 +110,7 @@ export const MODULE_GUARDS: Record<string, ModuleGuard> = {
     ],
   },
   "/api/tickets": { read: TICKET_READ, write: TICKET_WRITE },
+  "/api/projects": { read: ["projects.view"], write: ["projects.edit"] },
   "/api/stats": {
     read: ["home.view", "dashboard.view", "admin_panel.reports"],
     write: ["dashboard.view", "admin_panel.reports"],

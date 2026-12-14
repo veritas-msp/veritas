@@ -1,18 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import React from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
-import styles from "./CampaignStepModal.module.css";
-import { useAppLocale } from "../../hooks/useAppGeneralSettings";
-import { getCampaignDetailCopy } from "./campaignDetailI18n";
-import { getModalDropdownZIndex } from "../../utils/dropdownPortal";
+import layout from "../../EnterprisesPage/EnterpriseFormModal.module.css";
+import styles from "./ActionPlanStepModal.module.css";
+import { getModalDropdownZIndex } from "../../../utils/dropdownPortal";
 import {
   UiKitButton,
   UiKitModalNavSectionButton,
   uiKitLayoutsStyles as kit,
   useFinderNavIndicator,
-} from "../UiKit";
+} from "../../UiKit";
 
 function useFixedAnchorRect(open, anchorRef) {
   const [coords, setCoords] = useState(null);
@@ -95,7 +92,8 @@ const FORM_SECTIONS = [
   { id: "assignees", icon: "mdi:account-multiple-outline" },
 ];
 
-export default function CampaignStepModal({
+/** Create / edit one step of an action plan (campaign phases, project tasks). */
+export default function ActionPlanStepModal({
   mode,
   initialData,
   users = [],
@@ -103,10 +101,7 @@ export default function CampaignStepModal({
   onClose,
   copy,
 }) {
-  const locale = useAppLocale();
-  const localCopy = useMemo(() => getCampaignDetailCopy(locale), [locale]);
-  const detailCopy = copy || localCopy;
-  const stepModal = detailCopy.stepModal || {};
+  const stepModal = useMemo(() => copy?.stepModal || {}, [copy]);
   const isAdd = mode === "add" || mode === "create";
 
   const [activeSection, setActiveSection] = useState("general");
@@ -285,12 +280,12 @@ export default function CampaignStepModal({
             </div>
             <div className={layout.fieldStack}>
               <div className={`${layout.field} ${layout.fieldFull}`}>
-                <label className={layout.label} htmlFor="campaign-step-name">
+                <label className={layout.label} htmlFor="action-plan-step-name">
                   {stepModal.name}{" "}
                   <span className={styles.required}>{stepModal.required || "*"}</span>
                 </label>
                 <input
-                  id="campaign-step-name"
+                  id="action-plan-step-name"
                   type="text"
                   className={layout.input}
                   value={name}
@@ -314,11 +309,11 @@ export default function CampaignStepModal({
             </div>
             <div className={layout.fieldGrid2}>
               <div className={layout.field}>
-                <label className={layout.label} htmlFor="campaign-step-start">
+                <label className={layout.label} htmlFor="action-plan-step-start">
                   {stepModal.startAt || "Date de début"}
                 </label>
                 <input
-                  id="campaign-step-start"
+                  id="action-plan-step-start"
                   type="datetime-local"
                   className={layout.input}
                   value={startLocal}
@@ -331,11 +326,11 @@ export default function CampaignStepModal({
                 />
               </div>
               <div className={layout.field}>
-                <label className={layout.label} htmlFor="campaign-step-end">
+                <label className={layout.label} htmlFor="action-plan-step-end">
                   {stepModal.endAt || "Date de fin"}
                 </label>
                 <input
-                  id="campaign-step-end"
+                  id="action-plan-step-end"
                   type="datetime-local"
                   className={layout.input}
                   value={endLocal}
@@ -360,7 +355,7 @@ export default function CampaignStepModal({
             </div>
             <div className={layout.fieldStack}>
               <div className={`${layout.field} ${layout.fieldFull}`}>
-                <label className={layout.label} htmlFor="campaign-step-assignee-search">
+                <label className={layout.label} htmlFor="action-plan-step-assignee-search">
                   {stepModal.assignee || "Assigné à"}
                 </label>
                 <div className={styles.assigneePicker} ref={assigneePickerRef}>
@@ -369,7 +364,7 @@ export default function CampaignStepModal({
                   >
                     <Icon icon="mdi:magnify" className={styles.assigneeInputIcon} aria-hidden />
                     <input
-                      id="campaign-step-assignee-search"
+                      id="action-plan-step-assignee-search"
                       type="text"
                       className={styles.assigneeInput}
                       value={assigneeSearch}
@@ -477,7 +472,7 @@ export default function CampaignStepModal({
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="campaign-step-form-title"
+        aria-labelledby="action-plan-step-form-title"
       >
         <div className={layout.accentBar} aria-hidden />
         <header className={layout.header}>
@@ -491,7 +486,7 @@ export default function CampaignStepModal({
             </div>
             <div className={layout.headerText}>
               <p className={layout.eyebrow}>{stepModal.eyebrow || stepModal.name || "Phase"}</p>
-              <h2 className={layout.title} id="campaign-step-form-title">
+              <h2 className={layout.title} id="action-plan-step-form-title">
                 {isAdd ? stepModal.addTitle : stepModal.editTitle}
               </h2>
               <p className={layout.subtitle}>

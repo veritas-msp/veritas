@@ -188,6 +188,27 @@
   background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
+/* Hours picked by a press-and-drag, before the creation form opens. */
+.gridCellSelected,
+.gridCellSelected:hover {
+  background: color-mix(in srgb, var(--msp-accent) 22%, transparent);
+}
+
+.wrapSelecting {
+  user-select: none;
+  cursor: col-resize;
+}
+
+.dayHeaderClickable {
+  cursor: pointer;
+}
+
+.dayHeaderClickable:hover,
+.dayHeaderClickable:focus-visible {
+  color: var(--msp-accent, #2b5fab);
+  text-decoration: underline;
+}
+
 .eventBlockDraggable {
   cursor: grab;
   transition: opacity 0.12s ease;

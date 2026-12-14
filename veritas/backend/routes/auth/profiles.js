@@ -180,13 +180,13 @@ router.post("/", requirePermission("admin_panel.users"), async (req, res) => {
           (name, label, parent_profile,
            monitoring_enabled, infrastructure_enabled, cybersecurite_enabled, campaigns_enabled,
            planning_enabled, service_enabled, contrat_enabled, contact_enabled, prestataire_enabled,
-           configurateur_enabled, tickets_enabled, sales_enabled, dashboard_enabled,
+           configurateur_enabled, tickets_enabled, sales_enabled, projects_enabled, dashboard_enabled,
            documents_enabled, equipment_inventory_enabled, knowledge_base_enabled, administration_enabled, display_order)
          SELECT
            $1, $2, $3,
            monitoring_enabled, infrastructure_enabled, cybersecurite_enabled, campaigns_enabled,
            planning_enabled, service_enabled, TRUE, TRUE, prestataire_enabled,
-           configurateur_enabled, tickets_enabled, sales_enabled, dashboard_enabled,
+           configurateur_enabled, tickets_enabled, sales_enabled, projects_enabled, dashboard_enabled,
            documents_enabled, equipment_inventory_enabled, knowledge_base_enabled, administration_enabled,
            COALESCE($4, display_order)
          FROM v_b_users_profiles
@@ -201,8 +201,9 @@ router.post("/", requirePermission("admin_panel.users"), async (req, res) => {
           monitoring_enabled, infrastructure_enabled, cybersecurite_enabled, campaigns_enabled,
           planning_enabled, service_enabled, contrat_enabled, contact_enabled, prestataire_enabled,
           configurateur_enabled, tickets_enabled, sales_enabled, dashboard_enabled,
-          documents_enabled, equipment_inventory_enabled, knowledge_base_enabled, administration_enabled, display_order)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, TRUE, TRUE, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)`,
+          documents_enabled, equipment_inventory_enabled, knowledge_base_enabled, administration_enabled, display_order,
+          projects_enabled)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, TRUE, TRUE, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)`,
         [
           String(name).trim(),
           String(label).trim(),
@@ -224,6 +225,7 @@ router.post("/", requirePermission("admin_panel.users"), async (req, res) => {
           Boolean(body.knowledge_base_enabled),
           Boolean(body.administration_enabled),
           Number.isFinite(Number(display_order)) ? Number(display_order) : 999,
+          Boolean(body.projects_enabled),
         ],
       );
       void flagValues;

@@ -7,6 +7,7 @@ const OVERVIEW_TABS = new Set([
   "activity",
   "events",
   "vault",
+  "projects",
   "logs",
 ]);
 const SCROLL_DEBOUNCE_MS = 250;

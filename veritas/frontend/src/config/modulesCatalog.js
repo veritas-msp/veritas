@@ -34,6 +34,14 @@ export const MODULE_SECTIONS = [
         proOnly: false,
       },
       {
+        key: "Projects",
+        docType: "Projects",
+        label: "Projects",
+        description: "Client projects, action plan, time and budget",
+        icon: "mdi:briefcase-variant-outline",
+        proOnly: true,
+      },
+      {
         key: "TicketSales",
         docType: "TicketSales",
         label: "Services",

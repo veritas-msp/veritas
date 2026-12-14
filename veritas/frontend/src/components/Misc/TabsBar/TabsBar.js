@@ -136,6 +136,8 @@ function getTabIcon(type, tabData) {
       return "mdi:server";
     case "CampaignDetail":
       return "mdi:shield-check";
+    case "ProjectDetail":
+      return "mdi:briefcase-variant-outline";
     case "AntivirusDetail":
       return "mdi:shield-search";
     case "AntispamDetail":

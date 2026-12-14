@@ -9,11 +9,7 @@ import { fileURLToPath } from "url";
 import fs from "fs";
 import { dispatchNotificationEvent } from "../../services/notificationDispatcher.js";
 import { resolveFileUploadedBy } from "../../utils/fileUploadedBy.js";
-import {
-  ensureVisibleToClientColumn,
-  hasVisibleToClientColumn,
-  parseVisibleToClient,
-} from "../../utils/clientFilesVisibility.js";
+import { publishPdfToClientFiles } from "../../utils/publishPdfToClientFiles.js";
 import {
   buildCampaignSnapshotInsertPayload,
   buildRichSnapshotComparison,
@@ -1266,56 +1262,21 @@ router.post(
           error: "PDF report not found. Complete the campaign with start/end snapshots.",
         });
       }
-      await ensureVisibleToClientColumn();
-      const hasVisibility = await hasVisibleToClientColumn();
-      const shareWithClient = hasVisibility ? parseVisibleToClient(visibleToClient) : false;
       const safeCampaignName = String(campaign.name || `campagne_${campaignId}`)
         .replace(/[^a-zA-Z0-9._-]+/g, "_")
         .slice(0, 80);
-      const originalName = `Rapport_campagne_${safeCampaignName}.pdf`;
-      const storedName = `${Date.now()}_${originalName}`;
-      const destPath = path.join(CLIENT_FILES_DIR, storedName);
-      fs.copyFileSync(pdfPath, destPath);
-      const stats = fs.statSync(destPath);
-      const columns = [
-        "client_id",
-        "client_name",
-        "file_name",
-        "file_path",
-        "mime_type",
-        "size_bytes",
-        "category",
-        "description",
-        "uploaded_by",
-      ];
-      const values = [
-        Number(id),
-        campaign.client_name || null,
-        originalName,
-        storedName,
-        "application/pdf",
-        stats.size,
-        "Rapport",
-        description || `Campaign PDF report « ${campaign.name || campaignId} »`,
-        resolveFileUploadedBy(req.user),
-      ];
-      if (hasVisibility) {
-        columns.push("visible_to_client");
-        values.push(shareWithClient);
-      }
-      const placeholders = values.map((_, index) => `$${index + 1}`);
-      const returningVisibility = hasVisibility
-        ? ", visible_to_client"
-        : ", FALSE AS visible_to_client";
-      const insertResult = await pool.query(
-        `INSERT INTO v_b_client_files (${columns.join(", ")})
-       VALUES (${placeholders.join(", ")})
-       RETURNING id, client_id, client_name, file_name, mime_type, size_bytes, category, description, created_at${returningVisibility}`,
-        values,
-      );
+      const { file, visibleToClient: shareWithClient } = await publishPdfToClientFiles({
+        sourcePath: pdfPath,
+        clientId: Number(id),
+        clientName: campaign.client_name || null,
+        fileName: `Rapport_campagne_${safeCampaignName}.pdf`,
+        description: description || `Campaign PDF report « ${campaign.name || campaignId} »`,
+        visibleToClient,
+        uploadedBy: resolveFileUploadedBy(req.user),
+      });
       res.status(201).json({
         success: true,
-        file: insertResult.rows[0],
+        file,
         visibleToClient: shareWithClient,
         message: shareWithClient
           ? "Report published in documents (visible on client portal)"

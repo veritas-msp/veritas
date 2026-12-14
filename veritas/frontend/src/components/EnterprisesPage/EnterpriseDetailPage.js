@@ -99,6 +99,7 @@ import {
 } from "../../api/prestataires";
 import { exportReversibilityFolder } from "./exportReversibilityDossier";
 import EnterpriseVaultPanel from "./EnterpriseVaultPanel";
+import EnterpriseProjectsPanel from "../ProjectsPage/EnterpriseProjectsPanel";
 import { getEnterpriseVaultCopy } from "./enterpriseVaultI18n";
 import {
   splitClientAddress,
@@ -675,6 +676,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   const { isCommunity } = useVeritasEdition();
   const canEditClient = can("clients_detail.edit");
   const canDeleteClient = can("clients_detail.delete");
+  const canViewProjects = can("projects.view");
   const canReversibility = can("clients_detail.reversibility");
   const canManageTags = can("clients_detail.tags");
   const canAddCredits = can("clients_detail.credits");
@@ -940,6 +942,9 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   );
   const [vaultTabMounted, setVaultTabMounted] = useState(
     () => normalizeEnterpriseOverviewTab(initialPeripheralsUi?.overviewTab) === "vault",
+  );
+  const [projectsTabMounted, setProjectsTabMounted] = useState(
+    () => normalizeEnterpriseOverviewTab(initialPeripheralsUi?.overviewTab) === "projects",
   );
   const [antivirusData, setAntivirusData] = useState([]);
   const [, setAntispamData] = useState([]);
@@ -1586,6 +1591,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
       setActivityTabMounted(nextOverviewTab === "activity");
       setEventsTabMounted(nextOverviewTab === "events");
       setVaultTabMounted(nextOverviewTab === "vault");
+      setProjectsTabMounted(nextOverviewTab === "projects");
       setLogsTabMounted(nextOverviewTab === "logs");
       setActiveSiteFilter(saved?.siteFilter || null);
       setEquipmentSearchQuery(saved?.searchQuery || "");
@@ -1623,6 +1629,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
     if (overviewTab === "activity") setActivityTabMounted(true);
     if (overviewTab === "events") setEventsTabMounted(true);
     if (overviewTab === "vault") setVaultTabMounted(true);
+    if (overviewTab === "projects") setProjectsTabMounted(true);
     if (overviewTab === "logs") setLogsTabMounted(true);
   }, [overviewTab]);
   // Secondary data: load only when the related overview tab is first visited.
@@ -5410,12 +5417,12 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
         : null}
 
       <div
-        className={`${styles.pageBody} ${overviewTab === "vault" || overviewTab === "map" || overviewTab === "impact" || overviewTab === "cyber" || overviewTab === "backup" || overviewTab === "activity" || overviewTab === "events" || overviewTab === "logs" ? styles.pageBodyFill : ""}`.trim()}
+        className={`${styles.pageBody} ${overviewTab === "vault" || overviewTab === "map" || overviewTab === "impact" || overviewTab === "cyber" || overviewTab === "backup" || overviewTab === "activity" || overviewTab === "events" || overviewTab === "logs" || overviewTab === "projects" ? styles.pageBodyFill : ""}`.trim()}
       >
         <div className={`${styles.pageGrid} ${infoAside.gridClassName}`.trim()}>
           <InfoAsideToggle aside={infoAside} controls="enterprise-info-panel" />
           <main
-            className={`${styles.mainColumn} ${styles.mainColumnFinder} ${overviewTab === "vault" ? styles.mainColumnVault : ""} ${overviewTab === "map" || overviewTab === "impact" ? styles.mainColumnMap : ""} ${overviewTab === "cyber" || overviewTab === "backup" ? styles.mainColumnCyber : ""} ${overviewTab === "activity" || overviewTab === "events" || overviewTab === "logs" ? styles.mainColumnActivity : ""} ${overviewTab === "logs" ? styles.mainColumnLogs : ""}`.trim()}
+            className={`${styles.mainColumn} ${styles.mainColumnFinder} ${overviewTab === "vault" ? styles.mainColumnVault : ""} ${overviewTab === "map" || overviewTab === "impact" ? styles.mainColumnMap : ""} ${overviewTab === "cyber" || overviewTab === "backup" ? styles.mainColumnCyber : ""} ${overviewTab === "activity" || overviewTab === "events" || overviewTab === "logs" || overviewTab === "projects" ? styles.mainColumnActivity : ""} ${overviewTab === "logs" ? styles.mainColumnLogs : ""}`.trim()}
           >
             <div className={`${finderKit.finderLayout} ${styles.enterpriseFinderLayout}`}>
               <aside
@@ -5525,6 +5532,24 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                       ) : null
                     }
                   />
+                  {isCommunity || canViewProjects ? (
+                    <EnterpriseOverviewTabButton
+                      tabId="projects"
+                      iconify="mdi:briefcase-variant-outline"
+                      label={copy.overviewTabProjects}
+                      active={overviewTab === "projects"}
+                      onClick={() => setOverviewTab("projects")}
+                      className={`${finderKit.finderItem} ${overviewTab === "projects" ? finderKit.finderItemActive : ""}`}
+                      iconClassName={finderKit.finderItemIcon}
+                      labelClassName={finderKit.finderItemLabel}
+                      data-guide="enterprise-projects"
+                      badge={
+                        isCommunity ? (
+                          <ProFeatureBadge variant="inline" className={styles.proBadgeInline} />
+                        ) : null
+                      }
+                    />
+                  ) : null}
                   <EnterpriseOverviewTabButton
                     tabId="logs"
                     iconify="mdi:history"
@@ -6778,6 +6803,42 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                               />
                             ) : null}
                           </ProFeatureLock>
+                        </div>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {projectsTabMounted ? (
+                    <div
+                      className={overviewTabPanelClass("projects")}
+                      hidden={overviewTab !== "projects"}
+                      style={overviewTab === "projects" ? undefined : { display: "none" }}
+                      data-guide="enterprise-projects-panel"
+                    >
+                      <div className={styles.activityLayout}>
+                        <div className={styles.activityUnifiedCard}>
+                          <section
+                            className={`${styles.activityUnifiedSection} ${styles.activityUnifiedSectionSolo}`}
+                          >
+                            <div
+                              className={`${styles.activityUnifiedBody} ${styles.enterpriseTabBody}`.trim()}
+                            >
+                              <ProFeatureLock
+                                locked={isCommunity}
+                                featureLabel={copy.proFeatures.projects}
+                                featureKey="projects"
+                              >
+                                {client?.id ? (
+                                  <EnterpriseProjectsPanel
+                                    clientId={client.id}
+                                    clientName={client.name}
+                                    onNavigate={onNavigate}
+                                    active={overviewTab === "projects"}
+                                  />
+                                ) : null}
+                              </ProFeatureLock>
+                            </div>
+                          </section>
                         </div>
                       </div>
                     </div>

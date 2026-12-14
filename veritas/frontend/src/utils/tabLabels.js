@@ -124,6 +124,15 @@ export function generateTabTitle(type, data = {}, locale = "fr") {
     if (instanceName) return truncateLabel(instanceName, 28);
     return d.backupInstance;
   }
+  if (type === "ProjectDetail") {
+    const clientLabel = formatClientShortLabel({
+      name: data?.clientName,
+    });
+    const projectName = truncateLabel(data?.name, 22);
+    if (clientLabel && projectName) return `${clientLabel} · ${projectName}`;
+    if (projectName) return projectName;
+    return d.project || "Projet";
+  }
   if (type === "CampaignDetail") {
     const clientLabel = formatClientShortLabel({
       name: data?.clientName,
@@ -196,6 +205,7 @@ export function generateTabTitle(type, data = {}, locale = "fr") {
   if (type === "Prestataire") return d.prestatairesList;
   if (type === "Hardware") return d.supervisionCenter;
   if (type === "Campaigns") return d.campaignsList || d.campaigns || "Campagnes";
+  if (type === "Projects") return d.projectsList || "Projets";
   if (type === "Mon") return d.monitoringList;
   if (type === "Ticket") return d.support;
   if (type === "Dashboard") return d.dashboardKpi;

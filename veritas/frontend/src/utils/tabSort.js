@@ -41,6 +41,11 @@ export const TAB_FOLDER_GROUPS = [
     icon: "mdi:bullhorn-outline",
   },
   {
+    key: "projects",
+    types: ["Projects", "ProjectDetail"],
+    icon: "mdi:briefcase-variant-outline",
+  },
+  {
     key: "inventory",
     types: ["EquipmentInventory"],
     icon: "mdi:devices",

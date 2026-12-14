@@ -80,6 +80,8 @@ export function getCommunityTicketMacrosLimit(limits) {
 export const PRO_ONLY_DOC_TYPES = new Set([
   "Campaigns",
   "CampaignDetail",
+  "Projects",
+  "ProjectDetail",
   "Planning",
   "Dashboard",
   "TicketSales",

@@ -44,6 +44,7 @@ const PAGE_FLAGS = [
   "configurateur_enabled",
   "tickets_enabled",
   "sales_enabled",
+  "projects_enabled",
   "dashboard_enabled",
   "documents_enabled",
   "equipment_inventory_enabled",

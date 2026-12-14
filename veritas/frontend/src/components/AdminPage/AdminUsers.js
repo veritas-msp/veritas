@@ -75,6 +75,7 @@ import {
   RadioIcon,
   ShieldCheckIcon,
   SlidersHorizontalIcon,
+  SquarePenIcon,
   UsersIcon,
 } from "../Misc/Sidebar/lucideAnimated";
 import ui from "./AdminUi.module.css";
@@ -101,6 +102,7 @@ const PAGE_ACCESS_LUCIDE = {
   BookTextIcon,
   FileTextIcon,
   SlidersHorizontalIcon,
+  SquarePenIcon,
 };
 
 const PAGE_ACCESS_CARD_EASE = [0.22, 1, 0.36, 1];

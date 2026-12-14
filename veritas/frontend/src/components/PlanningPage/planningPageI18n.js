@@ -91,12 +91,7 @@ const PLANNING_PAGE = {
       support_demande: "Demande support",
       support_probleme: "Problème support",
     },
-    dayAction: {
-      close: "Fermer",
-      hint: "Que souhaitez-vous faire ?",
-      createEvent: "Créer un événement",
-      goToDate: "Aller à cette date",
-    },
+    openDay: "Afficher cette journée",
     agenda: {
       weekOf: "Semaine du",
       eventCount: "{count} événement{plural}",
@@ -224,12 +219,7 @@ const PLANNING_PAGE = {
       support_demande: "Support request",
       support_probleme: "Support issue",
     },
-    dayAction: {
-      close: "Close",
-      hint: "What would you like to do?",
-      createEvent: "Create an event",
-      goToDate: "Go to this date",
-    },
+    openDay: "Show this day",
     agenda: {
       weekOf: "Week of",
       eventCount: "{count} event{plural}",
@@ -357,12 +347,7 @@ const PLANNING_PAGE = {
       support_demande: "Support-Anfrage",
       support_probleme: "Support-Problem",
     },
-    dayAction: {
-      close: "Schließen",
-      hint: "Was möchten Sie tun?",
-      createEvent: "Ereignis erstellen",
-      goToDate: "Zu diesem Datum wechseln",
-    },
+    openDay: "Diesen Tag anzeigen",
     agenda: {
       weekOf: "Woche vom",
       eventCount: "{count} Ereignis{plural}",
@@ -490,12 +475,7 @@ const PLANNING_PAGE = {
       support_demande: "Richiesta supporto",
       support_probleme: "Problema supporto",
     },
-    dayAction: {
-      close: "Chiudi",
-      hint: "Cosa desideri fare?",
-      createEvent: "Crea un evento",
-      goToDate: "Vai a questa data",
-    },
+    openDay: "Mostra questa giornata",
     agenda: {
       weekOf: "Settimana del",
       eventCount: "{count} evento{plural}",
@@ -623,12 +603,7 @@ const PLANNING_PAGE = {
       support_demande: "Solicitud de soporte",
       support_probleme: "Problema de soporte",
     },
-    dayAction: {
-      close: "Cerrar",
-      hint: "¿Qué desea hacer?",
-      createEvent: "Crear un evento",
-      goToDate: "Ir a esta fecha",
-    },
+    openDay: "Mostrar este día",
     agenda: {
       weekOf: "Semana del",
       eventCount: "{count} evento{plural}",

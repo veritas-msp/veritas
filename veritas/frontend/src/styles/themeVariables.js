@@ -555,6 +555,9 @@ const XP_DARK = {
   "--msp-border-strong": "#5a5a5a",
 };
 
+// Skins whose whole palette comes from a few --sk-* colours (styles/paletteSkins.css).
+const PALETTE_SKINS = ["aurora", "paper", "terminal", "lavender"];
+
 export const THEME_VARIABLES = {
   classic: {
     light: CLASSIC_LIGHT,
@@ -572,6 +575,8 @@ export const THEME_VARIABLES = {
     light: XP_LIGHT,
     dark: XP_DARK,
   },
+  // Their colours live in styles/paletteSkins.css only: nothing is written inline.
+  ...Object.fromEntries(PALETTE_SKINS.map((skin) => [skin, { light: {}, dark: {} }])),
 };
 
 const MANAGED_KEYS = [
@@ -582,7 +587,13 @@ const MANAGED_KEYS = [
   ),
 ];
 
-const SKINS = ["classic", "olive", "miami", "xp"];
+const SKINS = ["classic", "olive", "miami", "xp", ...PALETTE_SKINS];
+const LEGACY_SKINS = ["steam", "military"];
+
+/** A skin the app knows, former names of Olive included. */
+export function isKnownSkin(skin) {
+  return SKINS.includes(skin) || LEGACY_SKINS.includes(skin);
+}
 
 export function normalizeSkin(skin) {
   if (skin === "steam" || skin === "military") return "olive";
@@ -602,7 +613,7 @@ export function resolveThemePalette(theme, skin = "classic") {
 export function applyThemeToRoot(theme, skin) {
   const root = document.documentElement;
   let requestedSkin = skin;
-  if (!SKINS.includes(requestedSkin) && requestedSkin !== "steam" && requestedSkin !== "military") {
+  if (!isKnownSkin(requestedSkin)) {
     try {
       requestedSkin = localStorage.getItem("theme_skin");
     } catch {
@@ -616,11 +627,9 @@ export function applyThemeToRoot(theme, skin) {
   root.classList.add(resolvedSkin === "olive" ? "dark" : mode);
   root.dataset.mode = mode;
   root.dataset.skin = resolvedSkin;
-  root.style.colorScheme =
-    resolvedSkin === "olive" ||
-    ((resolvedSkin === "miami" || resolvedSkin === "xp") && mode === "dark")
-      ? "dark"
-      : mode;
+  // Shared stylesheets target every palette skin through this one attribute.
+  root.toggleAttribute("data-palette", PALETTE_SKINS.includes(resolvedSkin));
+  root.style.colorScheme = resolvedSkin === "olive" ? "dark" : mode;
   MANAGED_KEYS.forEach((property) => {
     const value = palette[property];
     if (value == null) root.style.removeProperty(property);
@@ -631,6 +640,7 @@ export function applyThemeToRoot(theme, skin) {
     const content =
       palette["--msp-page-bg"] ||
       palette["--bg-primary"] ||
+      getComputedStyle(root).getPropertyValue("--msp-page-bg").trim() ||
       (mode === "dark" ? "#02050a" : "#e8f1fa");
     metaThemeColor.setAttribute("content", content);
   }

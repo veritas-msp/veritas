@@ -11,6 +11,7 @@ import {
   userHasMethod,
   userHasMfa,
   userIsAdmin,
+  describeAdminRoles,
 } from "../mfaDetailsUtils";
 import {
   MonitoringStepSearchBar,
@@ -133,139 +134,8 @@ const MFA_METHOD_FILTERS_LINE2 = [
     tooltip: "Filter by OATH app (TOTP codes)",
   },
 ];
-const ADMIN_ROLE_ICONS = [
-  {
-    pattern: /global\s*administrator/i,
-    icon: "mdi:earth",
-    label: "Global Administrator",
-  },
-  {
-    pattern: /teams\s*administrator/i,
-    icon: "mdi:microsoft-teams",
-    label: "Teams Administrator",
-  },
-  {
-    pattern: /exchange\s*administrator/i,
-    icon: "mdi:email-outline",
-    label: "Exchange Administrator",
-  },
-  {
-    pattern: /sharepoint\s*administrator/i,
-    icon: "mdi:microsoft-sharepoint",
-    label: "SharePoint Administrator",
-  },
-  {
-    pattern: /user\s*administrator/i,
-    icon: "mdi:account-cog",
-    label: "User Administrator",
-  },
-  {
-    pattern: /security\s*administrator/i,
-    icon: "mdi:shield-account",
-    label: "Security Administrator",
-  },
-  {
-    pattern: /privileged\s*role/i,
-    icon: "mdi:shield-key",
-    label: "Privileged Role Administrator",
-  },
-  {
-    pattern: /billing\s*administrator/i,
-    icon: "mdi:credit-card-outline",
-    label: "Billing Administrator",
-  },
-  {
-    pattern: /application\s*administrator/i,
-    icon: "mdi:application-cog",
-    label: "Application Administrator",
-  },
-  {
-    pattern: /helpdesk\s*administrator/i,
-    icon: "mdi:headset",
-    label: "Helpdesk Administrator",
-  },
-  {
-    pattern: /intune\s*administrator/i,
-    icon: "mdi:cellphone-cog",
-    label: "Intune Administrator",
-  },
-  {
-    pattern: /compliance\s*administrator/i,
-    icon: "mdi:gavel",
-    label: "Compliance Administrator",
-  },
-  {
-    pattern: /conditional\s*access/i,
-    icon: "mdi:shield-lock",
-    label: "Conditional Access Administrator",
-  },
-  {
-    pattern: /authentication\s*administrator/i,
-    icon: "mdi:fingerprint",
-    label: "Authentication Administrator",
-  },
-  {
-    pattern: /license\s*administrator/i,
-    icon: "mdi:certificate-outline",
-    label: "License Administrator",
-  },
-  {
-    pattern: /groups\s*administrator/i,
-    icon: "mdi:account-group",
-    label: "Groups Administrator",
-  },
-  {
-    pattern: /password\s*administrator/i,
-    icon: "mdi:form-textbox-password",
-    label: "Password Administrator",
-  },
-  {
-    pattern: /power\s*platform/i,
-    icon: "mdi:power",
-    label: "Power Platform Administrator",
-  },
-  {
-    pattern: /cloud\s*application/i,
-    icon: "mdi:cloud-cog",
-    label: "Cloud Application Administrator",
-  },
-  {
-    pattern: /directory\s*readers/i,
-    icon: "mdi:account-eye",
-    label: "Directory Readers",
-  },
-  {
-    pattern: /reports\s*reader/i,
-    icon: "mdi:chart-box-outline",
-    label: "Reports Reader",
-  },
-  {
-    pattern: /administrator|admin/i,
-    icon: "mdi:shield-account-outline",
-    label: null,
-  },
-];
 function getAdminRoleIcons(adminRoleString) {
-  if (adminRoleString == null || String(adminRoleString).trim() === "") return [];
-  const roles = String(adminRoleString)
-    .split(",")
-    .map((r) => r.trim())
-    .filter(Boolean);
-  const result = [];
-  const seenLabels = new Set();
-  for (const role of roles) {
-    const entry = ADMIN_ROLE_ICONS.find((e) => e.pattern.test(role));
-    const label = entry?.label || role;
-    const icon = entry?.icon || "mdi:shield-account-outline";
-    if (!seenLabels.has(label)) {
-      seenLabels.add(label);
-      result.push({
-        icon,
-        label: label || role,
-      });
-    }
-  }
-  return result;
+  return describeAdminRoles(adminRoleString).map(({ icon, label }) => ({ icon, label }));
 }
 function isLikelyServiceAccountFromUser(user) {
   const name = (user.name || user.displayName || "").toString();

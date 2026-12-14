@@ -23,7 +23,8 @@ import {
   getLinkedTypeOptions,
 } from "./planningEventFormShared";
 import { askConfirm } from "../Misc/PromptDialog/askText";
-function createDefaultEventForm(userId) {
+import { applyEventFormFieldChange } from "./planningSlotSelection";
+export function createDefaultEventForm(userId) {
   return {
     title: "",
     type: "intervention",
@@ -404,10 +405,7 @@ export function usePlanningEventFormModal({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
   const handleInputChange = useCallback((field, value) => {
-    setEventForm((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
+    setEventForm((prev) => applyEventFormFieldChange(prev, field, value));
   }, []);
   const handleClientChange = useCallback((clientId) => {
     setSelectedClient(clientId);

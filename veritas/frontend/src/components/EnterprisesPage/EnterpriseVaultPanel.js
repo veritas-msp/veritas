@@ -281,6 +281,8 @@ export default forwardRef(function EnterpriseVaultPanel(
     onNavigate = null,
     /** When false (keep-alive hidden), skip network + heavy linkage work. */
     active = true,
+    /** Folder opened once it is known (e.g. a project's folder). */
+    initialFolderId = null,
   },
   ref,
 ) {
@@ -836,6 +838,15 @@ export default forwardRef(function EnterpriseVaultPanel(
     },
     [allFolders],
   );
+  const initialFolderAppliedRef = useRef(null);
+  useEffect(() => {
+    if (!initialFolderId) return;
+    const key = `${clientId}:${initialFolderId}`;
+    if (initialFolderAppliedRef.current === key) return;
+    if (!allFolders.some((folder) => String(folder.id) === String(initialFolderId))) return;
+    initialFolderAppliedRef.current = key;
+    navigateToFolder(initialFolderId);
+  }, [allFolders, clientId, initialFolderId, navigateToFolder]);
   const openFolder = (folder) => navigateToFolder(folder.id);
   const goToBreadcrumb = (index) => {
     if (index < 0) {

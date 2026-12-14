@@ -108,6 +108,18 @@ describe("garde par module", () => {
   });
 });
 
+describe("garde des projets", () => {
+  it("lecture avec projects.view, écriture réservée à projects.edit", async () => {
+    const viewer = as({ grants: ["projects.view"] });
+    expect((await request(app).get("/api/projects/3").set(viewer)).status).toBe(200);
+    expect((await request(app).put("/api/projects/3").set(viewer)).status).toBe(403);
+    const editor = as({ grants: ["projects.edit"] });
+    expect((await request(app).post("/api/projects").set(editor)).status).toBe(200);
+    const ticketsOnly = as({ grants: ["tickets.view", "tickets.create"] });
+    expect((await request(app).get("/api/projects").set(ticketsOnly)).status).toBe(403);
+  });
+});
+
 describe("table des gardes", () => {
   it("chaque entrée a des listes read et write (ou null)", () => {
     for (const [prefix, guard] of Object.entries(MODULE_GUARDS)) {

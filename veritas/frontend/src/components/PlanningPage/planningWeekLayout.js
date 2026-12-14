@@ -12,6 +12,18 @@ export function getWeekRange(currentDate) {
     weekEnd,
   };
 }
+/** Start of the n-th hour cell of the week grid (cells run day by day, WEEK_HOUR_START to WEEK_HOUR_END). */
+export function weekSlotIndexToDate(weekStart, slotIndex) {
+  const dayIndex = Math.floor(slotIndex / WEEK_HOURS_PER_DAY);
+  const hour = WEEK_HOUR_START + (slotIndex % WEEK_HOURS_PER_DAY);
+  return moment(weekStart)
+    .startOf("day")
+    .add(dayIndex, "days")
+    .hour(hour)
+    .minute(0)
+    .second(0)
+    .millisecond(0);
+}
 export function isAllDayPlanningEvent(event) {
   if (event.schedule?.allDay === true) return true;
   if (event.schedule?.allDay === false) return false;

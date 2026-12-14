@@ -41,6 +41,15 @@ export const CLIENT_DELETION_BLOCKER_DEFS = [
     `,
   },
   {
+    key: "projects",
+    label: "Projects",
+    query: `
+      SELECT client_id::text AS client_id, COUNT(*)::int AS cnt
+      FROM v_b_clients_c_project
+      GROUP BY client_id
+    `,
+  },
+  {
     key: "equipment_services",
     label: "Services cloud & IT",
     tables: [

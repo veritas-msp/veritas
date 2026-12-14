@@ -512,14 +512,14 @@ html[data-skin="olive"]
   border-radius: 999px !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
   :is([class*="_page__"], [class*="_pageWrapper__"], [class*="_mspPage__"]) {
   background: var(--msp-page-bg) !important;
   background-color: var(--msp-page-bg) !important;
   color: var(--msp-text) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
   :is(
     [class*="_panelCard__"],
     [class*="_dataTableWrap__"],
@@ -536,24 +536,34 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
   box-shadow: none !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) .contentWrapper table th,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) .contentWrapper table td {
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+  .contentWrapper
+  table
+  th,
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+  .contentWrapper
+  table
+  td {
   background: var(--msp-surface-2) !important;
   background-color: var(--msp-surface-2) !important;
   border-color: color-mix(in srgb, var(--msp-border) 65%, transparent) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) .contentWrapper table thead th {
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+  .contentWrapper
+  table
+  thead
+  th {
   color: var(--msp-muted) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
   .contentWrapper
   table
   tbody
   tr:hover
   > td,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
   .contentWrapper
   table
   tbody
@@ -563,37 +573,50 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
   background-color: var(--msp-surface-3) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [class*="_selectedRow__"] > td,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [class*="_selectedRow__"] td {
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+  [class*="_selectedRow__"]
+  > td,
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+  [class*="_selectedRow__"]
+  td {
   background: var(--msp-accent-soft) !important;
   background-color: var(--msp-accent-soft) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
   :is([class*="_primaryBtn__"], [class*="btnPrimary"]) {
   color: var(--msp-on-accent) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
   [class*="_statusChipActive__"]
   [class*="_statusChipIcon__"] {
   background: var(--msp-accent-fill, var(--msp-accent)) !important;
   color: var(--msp-on-accent) !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
   :is([class*="_pageBtn__"], [class*="_chip__"], [class*="_bulkBtn__"]):hover {
   border-color: var(--msp-accent) !important;
   color: var(--msp-accent) !important;
 }
 
 /* Les rapports exportés restent sur la palette document. */
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-report-export],
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-report-export] *,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-report-pdf-capture],
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-report-pdf-capture] *,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-vex-report],
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-vex-report] * {
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+  [data-report-export],
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+  [data-report-export]
+  *,
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+  [data-report-pdf-capture],
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+  [data-report-pdf-capture]
+  *,
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+  [data-vex-report],
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+  [data-vex-report]
+  * {
   --bg-primary: #ffffff !important;
   --bg-secondary: #f3f5f8 !important;
   --bg-tertiary: #e8edf3 !important;
@@ -619,19 +642,33 @@ html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-vex-re
   --app-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
 }
 
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-report-export] input,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-report-export] textarea,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-report-export] select,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-report-pdf-capture] input,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+  [data-report-export]
+  input,
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+  [data-report-export]
+  textarea,
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+  [data-report-export]
+  select,
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+  [data-report-pdf-capture]
+  input,
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
   [data-report-pdf-capture]
   textarea,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"])
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
   [data-report-pdf-capture]
   select,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-vex-report] input,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-vex-report] textarea,
-html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"]) [data-vex-report] select {
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+  [data-vex-report]
+  input,
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+  [data-vex-report]
+  textarea,
+html:is([data-skin="olive"], [data-skin="miami"], [data-skin="xp"], [data-palette])
+  [data-vex-report]
+  select {
   background-color: #ffffff;
   color: #0f172a;
   border-color: #d0dae8;

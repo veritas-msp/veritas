@@ -558,3 +558,244 @@ export async function generateCampaignReportPDF(
     }
   });
 }
+
+const PROJECT_STATUS_LABELS_FR = {
+  en_preparation: "En préparation",
+  en_cours: "En cours",
+  en_pause: "En pause",
+  termine: "Terminé",
+  annule: "Annulé",
+};
+
+const TICKET_STATUS_LABELS_FR = {
+  new: "Nouveau",
+  open: "Ouvert",
+  pending: "En attente",
+  in_progress: "En cours",
+  resolved: "Résolu",
+  closed: "Fermé",
+};
+
+function fmtDay(value, locale = "fr-FR") {
+  if (!value) return "—";
+  try {
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return String(value);
+    return d.toLocaleDateString(locale, { day: "2-digit", month: "short", year: "numeric" });
+  } catch {
+    return String(value);
+  }
+}
+
+function fmtHours(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return "—";
+  return `${Number.isInteger(n) ? n : n.toFixed(1)} h`;
+}
+
+/**
+ * Project report: summary, action plan, optional time/budget, linked tickets.
+ * @param {object} data { project, steps, tickets, plannedHours, spentHours, includeTime }
+ */
+export async function generateProjectReportPDF(data, outputPath) {
+  const { project = {}, steps = [], tickets = [], includeTime = false } = data || {};
+  const branding = await loadReportBranding().catch(() => null);
+  const locale = "fr-FR";
+  const meta = {
+    clientName: project.client_name || `Client ${project.client_id}`,
+    periodLabel: `${fmtDay(project.start_date, locale)} – ${fmtDay(project.end_date, locale)}`,
+    generatedAt: `Généré le ${fmtDate(new Date(), locale)}`,
+  };
+  const doneCount = steps.filter((s) => s.completed).length;
+
+  return new Promise((resolve, reject) => {
+    try {
+      const doc = new PDFDocument({
+        size: "A4",
+        margin: MARGIN,
+        autoFirstPage: true,
+        bufferPages: true,
+      });
+      const stream = fs.createWriteStream(outputPath);
+      doc.pipe(stream);
+      drawBrandedHeader(doc, branding, meta);
+
+      const navy = branding?.style?.navy || "#1e3a5f";
+      const accent = branding?.style?.accent || "#0f766e";
+      doc.fillColor(navy).font("Helvetica-Bold").fontSize(18).text("Rapport de projet", MARGIN);
+      doc.moveDown(0.25);
+      doc
+        .fillColor("#334155")
+        .font("Helvetica")
+        .fontSize(11)
+        .text(project.name || "Projet", MARGIN, doc.y, { width: CONTENT_WIDTH });
+      doc.moveDown(0.7);
+
+      // Progress card
+      ensureSpace(doc, branding, meta, 80);
+      const cardY = doc.y;
+      const progress = Math.min(100, Math.max(0, Number(project.global_progress) || 0));
+      doc.roundedRect(MARGIN, cardY, CONTENT_WIDTH, 64, 6).strokeColor("#cbd5e1").lineWidth(1);
+      doc.stroke();
+      doc
+        .fillColor("#0f172a")
+        .font("Helvetica-Bold")
+        .fontSize(9)
+        .text("Avancement", MARGIN + 12, cardY + 10);
+      doc
+        .font("Helvetica-Bold")
+        .fontSize(16)
+        .text(`${progress} %`, MARGIN + 12, cardY + 24);
+      doc
+        .fillColor("#64748b")
+        .font("Helvetica")
+        .fontSize(8)
+        .text(`${doneCount} / ${steps.length} tâche(s) terminée(s)`, MARGIN + 12, cardY + 46);
+      const barX = MARGIN + 150;
+      const barW = CONTENT_WIDTH - 170;
+      doc.roundedRect(barX, cardY + 30, barW, 8, 4).fill("#e2e8f0");
+      if (progress > 0) {
+        doc.roundedRect(barX, cardY + 30, Math.max(8, (barW * progress) / 100), 8, 4).fill(accent);
+      }
+      doc
+        .fillColor("#334155")
+        .font("Helvetica")
+        .fontSize(8)
+        .text(
+          `Statut : ${PROJECT_STATUS_LABELS_FR[project.status] || project.status || "—"}`,
+          barX,
+          cardY + 12,
+          { width: barW },
+        );
+      doc.y = cardY + 76;
+
+      sectionTitle(doc, branding, meta, "1. Synthèse");
+      writeKvGrid(
+        doc,
+        [
+          ["Client", meta.clientName],
+          ["Chef de projet", project.referent_name || "—"],
+          ["Début", fmtDay(project.start_date, locale)],
+          ["Échéance", fmtDay(project.end_date, locale)],
+          [
+            "Ticket d'origine",
+            project.source_ticket_number ? `#${project.source_ticket_number}` : "—",
+          ],
+          ["Tickets liés", String(tickets.length)],
+        ],
+        branding,
+        meta,
+      );
+      const description = String(project.description || "").trim();
+      if (description) {
+        doc.fillColor("#334155").font("Helvetica").fontSize(9.5);
+        doc.text(description.slice(0, 4000), MARGIN, doc.y, { width: CONTENT_WIDTH });
+        doc.moveDown(0.8);
+      }
+
+      sectionTitle(doc, branding, meta, "2. Plan d'action");
+      if (!steps.length) {
+        doc.fillColor("#64748b").font("Helvetica-Oblique").fontSize(9);
+        doc.text("Aucune tâche dans le plan d'action.", MARGIN, doc.y);
+        doc.moveDown(0.6);
+      } else {
+        const cw = [24, 210, 120, 145];
+        let ty = doc.y;
+        doc.rect(MARGIN, ty, CONTENT_WIDTH, 18).fill("#f1f5f9");
+        doc.fillColor("#0f172a").font("Helvetica-Bold").fontSize(8);
+        doc.text("#", MARGIN + 6, ty + 5);
+        doc.text("Tâche", MARGIN + cw[0] + 6, ty + 5);
+        doc.text("Assigné(s)", MARGIN + cw[0] + cw[1] + 6, ty + 5);
+        doc.text("Période / état", MARGIN + cw[0] + cw[1] + cw[2] + 6, ty + 5);
+        ty += 18;
+        doc.y = ty;
+        doc.font("Helvetica").fontSize(8);
+        steps.forEach((step, i) => {
+          const nameHeight = doc.heightOfString(String(step.name || "—"), { width: cw[1] - 8 });
+          const rowH = Math.max(16, nameHeight + 8);
+          ensureSpace(doc, branding, meta, rowH + 2);
+          ty = doc.y;
+          if (i % 2 === 0) doc.rect(MARGIN, ty, CONTENT_WIDTH, rowH).fill("#fafafa");
+          const assignees = (step.assignees || []).map((a) => a.label).filter(Boolean);
+          const period =
+            step.start_at || step.end_at
+              ? `${fmtDay(step.start_at, locale)} – ${fmtDay(step.end_at, locale)}`
+              : "—";
+          doc.fillColor(step.completed ? "#15803d" : "#334155");
+          doc.text(step.completed ? "OK" : String(i + 1), MARGIN + 6, ty + 4, { width: cw[0] - 8 });
+          doc.fillColor("#0f172a").text(String(step.name || "—"), MARGIN + cw[0] + 6, ty + 4, {
+            width: cw[1] - 8,
+          });
+          doc
+            .fillColor("#334155")
+            .text(assignees.join(", ") || "—", MARGIN + cw[0] + cw[1] + 6, ty + 4, {
+              width: cw[2] - 8,
+              height: rowH - 4,
+              ellipsis: true,
+            });
+          doc.text(
+            `${period}${step.completed ? " · Terminée" : ""}`,
+            MARGIN + cw[0] + cw[1] + cw[2] + 6,
+            ty + 4,
+            { width: cw[3] - 8 },
+          );
+          doc.y = ty + rowH;
+        });
+        doc.moveDown(0.8);
+      }
+
+      let sectionIndex = 3;
+      if (includeTime) {
+        sectionTitle(doc, branding, meta, `${sectionIndex}. Temps & budget`);
+        sectionIndex += 1;
+        const budgetHours = Number(project.budget_hours);
+        const spent = Number(data.spentHours) || 0;
+        const rows = [
+          ["Heures planifiées", fmtHours(data.plannedHours)],
+          ["Heures passées", fmtHours(spent)],
+          [
+            "Forfait vendu",
+            Number.isFinite(budgetHours) && budgetHours > 0 ? fmtHours(budgetHours) : "—",
+          ],
+          [
+            "Reste au forfait",
+            Number.isFinite(budgetHours) && budgetHours > 0 ? fmtHours(budgetHours - spent) : "—",
+          ],
+        ];
+        if (project.budget_amount != null && project.budget_amount !== "") {
+          rows.push(["Budget", `${Number(project.budget_amount).toLocaleString(locale)} €`]);
+        }
+        writeKvGrid(doc, rows, branding, meta);
+      }
+
+      if (tickets.length) {
+        sectionTitle(doc, branding, meta, `${sectionIndex}. Tickets liés`);
+        tickets.forEach((ticket) => {
+          ensureSpace(doc, branding, meta, 14);
+          doc
+            .fillColor("#0f172a")
+            .font("Helvetica")
+            .fontSize(8.5)
+            .text(
+              `• #${ticket.ticket_number} — ${ticket.title || "—"} (${TICKET_STATUS_LABELS_FR[ticket.status] || ticket.status || "—"})`,
+              MARGIN,
+              doc.y,
+              { width: CONTENT_WIDTH },
+            );
+          doc.moveDown(0.15);
+        });
+      }
+
+      const pages = doc.bufferedPageRange();
+      for (let i = 0; i < pages.count; i += 1) {
+        doc.switchToPage(pages.start + i);
+        drawBrandedFooter(doc, branding, i + 1, pages.count);
+      }
+      stream.on("finish", () => resolve(outputPath));
+      stream.on("error", (err) => reject(err));
+      doc.end();
+    } catch (err) {
+      reject(err);
+    }
+  });
+}

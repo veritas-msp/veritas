@@ -19,6 +19,11 @@ const PAGES_ACCESS_CONFIG = [
     accessKey: "campaigns_enabled",
   },
   {
+    key: "Projects",
+    label: "Projects",
+    accessKey: "projects_enabled",
+  },
+  {
     key: "EquipmentInventory",
     label: "Device inventory",
     accessKey: "equipment_inventory_enabled",

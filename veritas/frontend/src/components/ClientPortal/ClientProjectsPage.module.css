@@ -1,0 +1,379 @@
+.projectGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 0.85rem;
+}
+
+.projectCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--msp-border, var(--portal-border, #e4e8ee));
+  border-radius: var(--msp-radius, 16px);
+  background: var(--msp-surface, var(--portal-surface, #fff));
+  box-shadow: var(--msp-shadow-panel, 0 8px 22px -12px rgba(15, 28, 46, 0.2));
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.projectCard:hover {
+  border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 45%, var(--msp-border, #e4e8ee));
+}
+
+.projectCard:focus-visible {
+  outline: 2px solid var(--msp-accent, #2b5fab);
+  outline-offset: 2px;
+}
+
+.projectCardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.projectCardName {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--msp-text, var(--portal-text, #0f1c2e));
+  overflow-wrap: anywhere;
+}
+
+.projectCardDesc {
+  margin: 0;
+  color: var(--msp-muted, #5c6b82);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.projectCardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.78rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.projectCardMetaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.projectCardMetaItem :global(svg) {
+  flex-shrink: 0;
+  font-size: 0.95rem;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.statusBadge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status_en_preparation {
+  background: var(--msp-surface-2, #f4f7fb);
+  color: var(--msp-muted, #5c6b82);
+}
+
+.status_en_cours {
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
+  color: var(--msp-accent, #2b5fab);
+}
+
+.status_en_pause {
+  background: rgba(217, 119, 6, 0.12);
+  color: #b45309;
+}
+
+.status_termine {
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.progressHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.progressPct {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--msp-text, var(--portal-text, #0f1c2e));
+}
+
+.progressTrack {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--msp-surface-3, #e8eef5);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--msp-accent, #2b5fab);
+  transition: width 0.4s ease;
+}
+
+.progressFillDone {
+  background: #16a34a;
+}
+
+.progressLarge .progressPct {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.progressLarge .progressTrack {
+  height: 12px;
+}
+
+.overviewGrid {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 1.25rem 1.75rem;
+}
+
+.overviewFacts {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
+.description {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--msp-text, var(--portal-text, #0f1c2e));
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timelineItem {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+}
+
+.timelineItem:last-child {
+  padding-bottom: 0;
+}
+
+.timelineItem::before {
+  content: "";
+  position: absolute;
+  top: 30px;
+  bottom: 2px;
+  left: 13px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--msp-border-light, var(--msp-border, #e2e8f0));
+}
+
+.timelineItem:last-child::before {
+  display: none;
+}
+
+.timelineItemDone::before {
+  background: rgba(22, 163, 74, 0.45);
+}
+
+.timelineMarker {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--msp-border, #d0dae8);
+  border-radius: 50%;
+  background: var(--msp-surface, #fff);
+  color: var(--msp-muted-light, #7a8aa3);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.timelineItemDone .timelineMarker {
+  border-color: #16a34a;
+  background: #16a34a;
+  color: #fff;
+  font-size: 1.05rem;
+}
+
+.timelineBody {
+  min-width: 0;
+  padding-top: 0.2rem;
+}
+
+.timelineHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+}
+
+.timelineName {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--msp-text, var(--portal-text, #0f1c2e));
+  overflow-wrap: anywhere;
+}
+
+.timelineItemDone .timelineName {
+  color: var(--msp-muted, #5c6b82);
+}
+
+.timelineState {
+  flex-shrink: 0;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--msp-surface-2, #f4f7fb);
+  color: var(--msp-muted, #5c6b82);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.timelineItemDone .timelineState {
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+}
+
+.timelineDates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+  margin: 0.25rem 0 0;
+  font-size: 0.78rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.timelineDates > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.timelineDesc {
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--msp-muted, #5c6b82);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.docGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.85rem;
+}
+
+.backLinkInline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  color: var(--msp-accent, #2b5fab);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.backLinkInline:hover {
+  text-decoration: underline;
+}
+
+:global(html.dark) .status_en_pause {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fbbf24;
+}
+
+:global(html.dark) .status_termine,
+:global(html.dark) .timelineItemDone .timelineState {
+  background: rgba(74, 222, 128, 0.16);
+  color: #4ade80;
+}
+
+:global(html.dark) .progressFillDone {
+  background: #4ade80;
+}
+
+:global(html.dark) .timelineItemDone::before {
+  background: rgba(74, 222, 128, 0.4);
+}
+
+:global(html.dark) .timelineItemDone .timelineMarker {
+  border-color: #22c55e;
+  background: #22c55e;
+  color: #052e16;
+}
+
+@media (max-width: 860px) {
+  .overviewGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .projectGrid {
+    grid-template-columns: 1fr;
+  }
+}

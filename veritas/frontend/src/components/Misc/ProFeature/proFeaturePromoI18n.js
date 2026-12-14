@@ -71,6 +71,10 @@ const SIDEBAR_MODULES_PROMO = {
         label: "Campagnes cybersécurité",
         description: "Sensibilisation, simulations de phishing et conformité",
       },
+      projects: {
+        label: "Projets clients",
+        description: "Plan d'action, temps, budget et portail client",
+      },
     },
   },
   en: {
@@ -100,6 +104,10 @@ const SIDEBAR_MODULES_PROMO = {
       campaigns: {
         label: "Cybersecurity campaigns",
         description: "Awareness, phishing simulations and compliance",
+      },
+      projects: {
+        label: "Client projects",
+        description: "Action plan, time, budget and client portal",
       },
     },
   },
@@ -131,6 +139,10 @@ const SIDEBAR_MODULES_PROMO = {
         label: "Cybersicherheitskampagnen",
         description: "Sensibilisierung, Phishing-Simulationen und Compliance",
       },
+      projects: {
+        label: "Kundenprojekte",
+        description: "Aktionsplan, Zeit, Budget und Kundenportal",
+      },
     },
   },
   it: {
@@ -160,6 +172,10 @@ const SIDEBAR_MODULES_PROMO = {
       campaigns: {
         label: "Campagne cybersicurezza",
         description: "Sensibilizzazione, simulazioni phishing e conformità",
+      },
+      projects: {
+        label: "Progetti cliente",
+        description: "Piano d'azione, tempo, budget e portale cliente",
       },
     },
   },
@@ -191,6 +207,10 @@ const SIDEBAR_MODULES_PROMO = {
         label: "Campañas de ciberseguridad",
         description: "Sensibilización, simulaciones de phishing y cumplimiento",
       },
+      projects: {
+        label: "Proyectos de clientes",
+        description: "Plan de acción, tiempo, presupuesto y portal cliente",
+      },
     },
   },
 };
@@ -210,6 +230,10 @@ const SIDEBAR_PRO_PAGE_META = [
   {
     id: "campaigns",
     icon: "mdi:shield-lock",
+  },
+  {
+    id: "projects",
+    icon: "mdi:briefcase-variant-outline",
   },
 ];
 const CYBER_CAMPAIGNS_PROMO = {

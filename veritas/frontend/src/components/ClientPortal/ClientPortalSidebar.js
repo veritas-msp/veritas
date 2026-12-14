@@ -7,6 +7,7 @@ import sidebarStyles from "../Misc/Sidebar/Sidebar.module.css";
 import SidebarTooltip from "../Misc/Sidebar/SidebarTooltip";
 import {
   BookOpenTextIcon,
+  BriefcaseBusinessIcon,
   ChartColumnIncreasingIcon,
   CircleHelpIcon,
   CloudIcon,
@@ -25,6 +26,7 @@ import { useTheme } from "../../hooks/useTheme";
 import { useBreakpoint } from "../../hooks/useBreakpoint";
 import { useSidebarGuide } from "../../hooks/useSidebarGuide";
 import { useAppLocale, setUserLocaleOverride } from "../../hooks/useAppGeneralSettings";
+import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { APP_LOCALES } from "../../i18n/locales";
 import portalStyles from "./ClientPortalSidebar.module.css";
 
@@ -66,6 +68,12 @@ const NAV_ITEMS = [
     Icon: TicketIcon,
     labelKey: "navSupport",
     badgeKey: "actionRequired",
+  },
+  {
+    to: "/client/projects",
+    Icon: BriefcaseBusinessIcon,
+    labelKey: "navProjects",
+    proOnly: true,
   },
   {
     to: "/client/devices",
@@ -173,6 +181,11 @@ export default function ClientPortalSidebar({
   onCollapseChange,
 }) {
   const t = copy.layout;
+  const { isCommunity: isCommunityEdition } = useVeritasEdition();
+  const navItems = useMemo(
+    () => NAV_ITEMS.filter((item) => !item.proOnly || !isCommunityEdition),
+    [isCommunityEdition],
+  );
   const location = useLocation();
   const navigate = useNavigate();
   const locale = useAppLocale();
@@ -692,7 +705,7 @@ export default function ClientPortalSidebar({
             />
 
             <ul className={sidebarStyles.navList} data-portal-guide="nav">
-              {NAV_ITEMS.map((item) => (
+              {navItems.map((item) => (
                 <PortalNavItem
                   key={item.to}
                   item={item}

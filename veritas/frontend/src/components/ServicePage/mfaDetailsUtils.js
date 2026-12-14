@@ -211,3 +211,202 @@ export function userHasMethod(mfaUser, methodKey) {
   if (!methodKey) return false;
   return getMfaMethods(mfaUser).includes(String(methodKey).toLowerCase());
 }
+
+/** Méthodes MFA affichables : icône et libellé (mot de passe / Windows Hello ne comptent pas). */
+export const MFA_METHOD_META = {
+  microsoftauthenticatorauthenticationmethod: {
+    icon: "mdi:cellphone-key",
+    label: "Microsoft Authenticator",
+  },
+  phoneauthenticationmethod: { icon: "mdi:phone-message-outline", label: "Téléphone / SMS" },
+  fido2authenticationmethod: { icon: "mdi:usb-flash-drive-outline", label: "Clé FIDO2" },
+  softwareoathauthenticationmethod: {
+    icon: "mdi:shield-key-outline",
+    label: "Application OATH (TOTP)",
+  },
+  temporaryaccesspassauthenticationmethod: {
+    icon: "mdi:timer-lock-outline",
+    label: "Passe d'accès temporaire",
+  },
+  emailauthenticationmethod: { icon: "mdi:email-lock-outline", label: "E-mail" },
+};
+
+/** Méthodes MFA connues d'un utilisateur, sans doublon, avec icône et libellé. */
+export function describeMfaMethods(mfaUser) {
+  const seen = new Set();
+  const out = [];
+  for (const key of getMfaMethods(mfaUser)) {
+    if (IGNORED_MFA_METHODS.has(key) || seen.has(key)) continue;
+    seen.add(key);
+    out.push({ key, ...(MFA_METHOD_META[key] || { icon: "mdi:help-circle-outline", label: key }) });
+  }
+  return out;
+}
+
+/**
+ * Rôles d'administration Entra ID : icône et libellé. Ordre = priorité d'affichage
+ * (Global Administrator d'abord). Un rôle inconnu garde son nom Microsoft.
+ */
+export const ADMIN_ROLE_META = [
+  {
+    pattern: /global\s*administrator/i,
+    icon: "mdi:earth",
+    label: "Administrateur général",
+    name: "Global Administrator",
+  },
+  {
+    pattern: /privileged\s*role/i,
+    icon: "mdi:shield-key",
+    label: "Administrateur de rôle privilégié",
+    name: "Privileged Role Administrator",
+  },
+  {
+    pattern: /security\s*administrator/i,
+    icon: "mdi:shield-account",
+    label: "Administrateur de la sécurité",
+    name: "Security Administrator",
+  },
+  {
+    pattern: /conditional\s*access/i,
+    icon: "mdi:shield-lock",
+    label: "Administrateur de l'accès conditionnel",
+    name: "Conditional Access Administrator",
+  },
+  {
+    pattern: /teams\s*administrator/i,
+    icon: "mdi:microsoft-teams",
+    label: "Administrateur Teams",
+    name: "Teams Administrator",
+  },
+  {
+    pattern: /exchange\s*administrator/i,
+    icon: "mdi:email-outline",
+    label: "Administrateur Exchange",
+    name: "Exchange Administrator",
+  },
+  {
+    pattern: /sharepoint\s*administrator/i,
+    icon: "mdi:microsoft-sharepoint",
+    label: "Administrateur SharePoint",
+    name: "SharePoint Administrator",
+  },
+  {
+    pattern: /user\s*administrator/i,
+    icon: "mdi:account-cog",
+    label: "Administrateur des utilisateurs",
+    name: "User Administrator",
+  },
+  {
+    pattern: /billing\s*administrator/i,
+    icon: "mdi:credit-card-outline",
+    label: "Administrateur de facturation",
+    name: "Billing Administrator",
+  },
+  {
+    pattern: /cloud\s*application/i,
+    icon: "mdi:cloud-cog",
+    label: "Administrateur d'applications cloud",
+    name: "Cloud Application Administrator",
+  },
+  {
+    pattern: /application\s*administrator/i,
+    icon: "mdi:application-cog",
+    label: "Administrateur d'applications",
+    name: "Application Administrator",
+  },
+  {
+    pattern: /helpdesk\s*administrator/i,
+    icon: "mdi:headset",
+    label: "Administrateur du support technique",
+    name: "Helpdesk Administrator",
+  },
+  {
+    pattern: /intune\s*administrator/i,
+    icon: "mdi:cellphone-cog",
+    label: "Administrateur Intune",
+    name: "Intune Administrator",
+  },
+  {
+    pattern: /compliance\s*administrator/i,
+    icon: "mdi:gavel",
+    label: "Administrateur de la conformité",
+    name: "Compliance Administrator",
+  },
+  {
+    pattern: /authentication\s*administrator/i,
+    icon: "mdi:fingerprint",
+    label: "Administrateur de l'authentification",
+    name: "Authentication Administrator",
+  },
+  {
+    pattern: /license\s*administrator/i,
+    icon: "mdi:certificate-outline",
+    label: "Administrateur de licences",
+    name: "License Administrator",
+  },
+  {
+    pattern: /groups\s*administrator/i,
+    icon: "mdi:account-group",
+    label: "Administrateur de groupes",
+    name: "Groups Administrator",
+  },
+  {
+    pattern: /password\s*administrator/i,
+    icon: "mdi:form-textbox-password",
+    label: "Administrateur de mots de passe",
+    name: "Password Administrator",
+  },
+  {
+    pattern: /power\s*platform/i,
+    icon: "mdi:power",
+    label: "Administrateur Power Platform",
+    name: "Power Platform Administrator",
+  },
+  {
+    pattern: /global\s*reader/i,
+    icon: "mdi:book-open-variant",
+    label: "Lecteur général",
+    name: "Global Reader",
+  },
+  {
+    pattern: /directory\s*readers/i,
+    icon: "mdi:account-eye",
+    label: "Lecteurs de répertoire",
+    name: "Directory Readers",
+  },
+  {
+    pattern: /reports\s*reader/i,
+    icon: "mdi:chart-box-outline",
+    label: "Lecteur de rapports",
+    name: "Reports Reader",
+  },
+];
+
+/**
+ * Rôles d'un utilisateur (chaîne « Rôle A, Rôle B »), sans doublon, triés par importance.
+ * @param {string | null | undefined} adminRoleString
+ */
+export function describeAdminRoles(adminRoleString) {
+  if (adminRoleString == null || String(adminRoleString).trim() === "") return [];
+  const roles = String(adminRoleString)
+    .split(",")
+    .map((r) => r.trim())
+    .filter(Boolean);
+  const seen = new Set();
+  const out = [];
+  for (const role of roles) {
+    const index = ADMIN_ROLE_META.findIndex((e) => e.pattern.test(role));
+    const entry = index >= 0 ? ADMIN_ROLE_META[index] : null;
+    const label = entry?.label || role;
+    if (seen.has(label)) continue;
+    seen.add(label);
+    out.push({
+      key: entry?.name || role,
+      icon: entry?.icon || "mdi:shield-account-outline",
+      label,
+      name: entry?.name || role,
+      rank: index >= 0 ? index : ADMIN_ROLE_META.length,
+    });
+  }
+  return out.sort((a, b) => a.rank - b.rank);
+}

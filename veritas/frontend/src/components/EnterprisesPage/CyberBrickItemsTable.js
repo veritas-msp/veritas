@@ -379,6 +379,129 @@ function getColumns(brickType) {
           get: (item) => (item?.accountEnabled === false ? "Bloqué" : "Actif"),
         },
         {
+          key: "mfa",
+          label: "MFA",
+          get: (item) => {
+            const mfa = item?._mfa;
+            if (!mfa?.known) return "—";
+            return `${mfa.hasMfa ? "MFA active" : "Sans MFA"}${mfa.isAdmin ? " · admin" : ""}`;
+          },
+          sortValue: (item) => (item?._mfa?.known ? (item._mfa.hasMfa ? 2 : 1) : 0),
+          render: (item) => {
+            const mfa = item?._mfa;
+            if (!mfa?.known) return <span title="Pas de donnée MFA">—</span>;
+            const label = mfa.hasMfa ? "MFA active" : "Sans MFA";
+            return (
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <Icon
+                  icon={mfa.hasMfa ? "mdi:shield-check" : "mdi:shield-off-outline"}
+                  width={18}
+                  height={18}
+                  style={{ color: mfa.hasMfa ? "#2f9e6e" : "#d14343" }}
+                  aria-hidden
+                />
+                <span>{mfa.hasMfa ? "Oui" : "Non"}</span>
+                {mfa.isAdmin ? (
+                  <span title={`Administrateur · ${label}`} style={{ display: "inline-flex" }}>
+                    <Icon
+                      icon="mdi:shield-crown-outline"
+                      width={16}
+                      height={16}
+                      style={{ color: "#b7791f" }}
+                      aria-label="Administrateur"
+                    />
+                  </span>
+                ) : null}
+              </span>
+            );
+          },
+        },
+        {
+          key: "mfaMethods",
+          label: "Méthodes MFA",
+          get: (item) => {
+            const methods = item?._mfa?.methods || [];
+            return methods.length ? methods.map((m) => m.label).join(", ") : "—";
+          },
+          sortValue: (item) => (item?._mfa?.methods || []).length,
+          render: (item) => {
+            const methods = item?._mfa?.methods || [];
+            if (!methods.length) return "—";
+            return (
+              <span
+                style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+                aria-label={methods.map((m) => m.label).join(", ")}
+              >
+                {methods.map((m) => (
+                  <span key={m.key} title={m.label} style={{ display: "inline-flex" }}>
+                    <Icon
+                      icon={m.icon}
+                      width={18}
+                      height={18}
+                      style={{ color: "var(--msp-muted, #5c6b82)" }}
+                      aria-hidden
+                    />
+                  </span>
+                ))}
+              </span>
+            );
+          },
+        },
+        {
+          key: "adminRoles",
+          label: "Droits",
+          get: (item) => {
+            const roles = item?._mfa?.roles || [];
+            if (roles.length) return roles.map((r) => r.label).join(", ");
+            return item?._mfa?.isAdmin ? "Administrateur" : "—";
+          },
+          // Global Administrator d'abord, puis par nombre de rôles.
+          sortValue: (item) => {
+            const roles = item?._mfa?.roles || [];
+            if (!roles.length) return item?._mfa?.isAdmin ? 1 : 0;
+            return 1000 - roles[0].rank * 10 + roles.length;
+          },
+          render: (item) => {
+            const roles = item?._mfa?.roles || [];
+            if (!roles.length) {
+              if (!item?._mfa?.isAdmin) return "—";
+              return (
+                <span title="Administrateur" style={{ display: "inline-flex" }}>
+                  <Icon
+                    icon="mdi:shield-account-outline"
+                    width={18}
+                    height={18}
+                    style={{ color: "#b7791f" }}
+                    aria-label="Administrateur"
+                  />
+                </span>
+              );
+            }
+            return (
+              <span
+                style={{ display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}
+                aria-label={roles.map((r) => r.label).join(", ")}
+              >
+                {roles.map((r) => (
+                  <span
+                    key={r.key}
+                    title={r.label === r.name ? r.label : `${r.label} (${r.name})`}
+                    style={{ display: "inline-flex" }}
+                  >
+                    <Icon
+                      icon={r.icon}
+                      width={18}
+                      height={18}
+                      style={{ color: r.rank === 0 ? "#c2410c" : "#b7791f" }}
+                      aria-hidden
+                    />
+                  </span>
+                ))}
+              </span>
+            );
+          },
+        },
+        {
           key: "lastLogin",
           label: "Dernière connexion",
           get: (item) => formatDateValue(item?.lastLoginDate),

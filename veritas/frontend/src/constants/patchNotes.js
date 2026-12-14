@@ -5,6 +5,19 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.0",
+    date: "2026-12-14",
+    highlights: [
+      "Nouveau module Projets (Pro) : les demandes client qui deviennent des projets sont suivies à part des incidents, dans une page Projets et un onglet Projets sur chaque fiche entreprise.",
+      "Fiche ticket : « Créer un projet » ouvre un projet pré-rempli (client, titre, description). Le ticket reste ouvert et affiche un badge vers son projet ; « Rattacher à un projet » relie un autre ticket du même client.",
+      "Fiche projet sur le modèle des campagnes : vue d'ensemble, plan d'action (tâches glissables, assignées, datées, retards signalés), communication client par e-mail avec historique, temps passé face au budget, tickets liés.",
+      "Documents du projet : dossier dédié dans le coffre-fort, rapport PDF téléchargeable et publiable dans le coffre, visible ou non par le client.",
+      "Portail client : rubrique Projets en lecture seule avec l'avancement, le plan d'action et les documents partagés. Le temps, le budget et les notes internes ne sont jamais montrés.",
+      "Profils : nouveau droit d'accès « Projets » (consulter / modifier) et nouvel événement de notification « Projet créé ou mis à jour ».",
+      "Campagnes : le plan d'action et le suivi du temps reposent désormais sur les mêmes briques que les projets, sans changement visible.",
+    ],
+  },
+  {
     version: "2.0.78",
     date: "2026-12-14",
     highlights: [

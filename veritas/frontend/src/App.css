@@ -38,54 +38,55 @@ body {
     color 0.3s ease;
 }
 
-html:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"]) body.dark {
+html:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
+  body.dark {
   background-color: #0f0f23 !important;
 }
 
 /* Hover lignes de tableaux (mode dark) — overlay visible sur toutes les tables app */
-html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"])
+html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
   .contentWrapper
   table
   tbody
   tr:hover
   > td,
-html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"])
-  .contentWrapper
-  table
-  tbody
-  tr:focus-visible
-  > td,
-body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"])
-  .contentWrapper
-  table
-  tbody
-  tr:hover
-  > td,
-body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"])
+html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
   .contentWrapper
   table
   tbody
   tr:focus-visible
   > td,
-html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"])
+body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
+  .contentWrapper
+  table
+  tbody
+  tr:hover
+  > td,
+body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
+  .contentWrapper
+  table
+  tbody
+  tr:focus-visible
+  > td,
+html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
   .main-content
   table
   tbody
   tr:hover
   > td,
-html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"])
+html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
   .main-content
   table
   tbody
   tr:focus-visible
   > td,
-body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"])
+body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
   .main-content
   table
   tbody
   tr:hover
   > td,
-body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"])
+body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
   .main-content
   table
   tbody
@@ -95,42 +96,42 @@ body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"]
   transition: box-shadow 0.12s ease;
 }
 
-html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"])
+html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
   .contentWrapper
   table
   tbody
   tr:hover,
-html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"])
-  .contentWrapper
-  table
-  tbody
-  tr:focus-visible,
-body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"])
-  .contentWrapper
-  table
-  tbody
-  tr:hover,
-body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"])
+html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
   .contentWrapper
   table
   tbody
   tr:focus-visible,
-html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"])
+body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
+  .contentWrapper
+  table
+  tbody
+  tr:hover,
+body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
+  .contentWrapper
+  table
+  tbody
+  tr:focus-visible,
+html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
   .main-content
   table
   tbody
   tr:hover,
-html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"])
+html.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
   .main-content
   table
   tbody
   tr:focus-visible,
-body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"])
+body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
   .main-content
   table
   tbody
   tr:hover,
-body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"])
+body.dark:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette])
   .main-content
   table
   tbody
@@ -230,7 +231,8 @@ html[data-agent-impersonation="1"][data-sidebar-layout="horizontal"] .contentWra
   );
 }
 
-html:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"]).dark .contentWrapper {
+html:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette]).dark
+  .contentWrapper {
   background-color: #0f0f23;
 }
 
@@ -270,7 +272,8 @@ html:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"]).dar
     color 0.3s ease;
 }
 
-html:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"]).dark .main-content {
+html:not([data-skin="olive"]):not([data-skin="miami"]):not([data-skin="xp"], [data-palette]).dark
+  .main-content {
   background-color: #0f0f23;
 }
 

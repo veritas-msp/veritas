@@ -1,8 +1,15 @@
-.list {
+.wrap {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  width: min(100%, 28rem);
+  width: min(100%, 40rem);
+}
+
+/* Two columns when there is room: each theme's light and dark variants side by side. */
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 0.35rem;
 }
 
 .row {

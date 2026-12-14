@@ -13,6 +13,7 @@ import {
   segmentToPercentStyle,
   timedSegmentMinutesToRange,
   weekResizeBoundsToPercentStyle,
+  weekSlotIndexToDate,
 } from "./planningWeekLayout";
 import { getPlanningEventColors, getAgentColor } from "./planningAgentColors";
 import { PLANNING_EVENT_DRAG_MIME, getPlanningEventId } from "./planningEventMove";
@@ -230,6 +231,7 @@ export default function PlanningWeekResourceView({
   renderEvent,
   getEventColors = getPlanningEventColors,
   onSelectSlot,
+  onDayClick,
   onEventMove,
   onEventResize,
   isEventDraggable,
@@ -237,6 +239,9 @@ export default function PlanningWeekResourceView({
   weekCopy,
 }) {
   const [dragOverAgentId, setDragOverAgentId] = useState(null);
+  // Hours being picked by a press-and-drag in one agent's row: { agentId, from, to }.
+  const [slotSelection, setSlotSelection] = useState(null);
+  const slotSelectionRef = useRef(null);
   const scrollAreaRef = useRef(null);
   const [hourWidth, setHourWidth] = useState(HOUR_COLUMN_MAX_WIDTH);
   useLayoutEffect(() => {
@@ -262,6 +267,60 @@ export default function PlanningWeekResourceView({
     el.scrollLeft = Math.max(0, todayIndex * dayWidth - dayWidth / 2);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [weekKey, dayWidth]);
+  // Stop listening if the view goes away in the middle of a selection.
+  useEffect(() => () => slotSelectionRef.current?.stop(), []);
+  /** Press on an hour, drag along the row, release: one event over those hours. */
+  const beginSlotSelection = (pointerEvent, agentId, slotIndex) => {
+    if (!onSelectSlot || pointerEvent.button !== 0) return;
+    slotSelectionRef.current?.stop();
+    const slotCount = WEEK_DAY_COUNT * WEEK_HOURS_PER_DAY;
+    const gridEl = pointerEvent.currentTarget.parentElement;
+    const selectedWeekStart = weekStart.clone();
+    const state = { agentId: String(agentId), from: slotIndex, to: slotIndex };
+    const handleMove = (event) => {
+      const rect = gridEl?.getBoundingClientRect();
+      if (!rect?.width) return;
+      const index = Math.max(
+        0,
+        Math.min(slotCount - 1, Math.floor(((event.clientX - rect.left) / rect.width) * slotCount)),
+      );
+      if (index === state.to) return;
+      state.to = index;
+      setSlotSelection({ agentId: state.agentId, from: state.from, to: index });
+    };
+    const stop = () => {
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerup", handleUp);
+      window.removeEventListener("pointercancel", stop);
+      if (slotSelectionRef.current === state) slotSelectionRef.current = null;
+      setSlotSelection(null);
+    };
+    function handleUp() {
+      stop();
+      const first = Math.min(state.from, state.to);
+      const last = Math.max(state.from, state.to);
+      onSelectSlot({
+        start: weekSlotIndexToDate(selectedWeekStart, first).toDate(),
+        end: weekSlotIndexToDate(selectedWeekStart, last).add(1, "hour").toDate(),
+        action: first === last ? "click" : "select",
+        agentId: state.agentId,
+      });
+    }
+    state.stop = stop;
+    slotSelectionRef.current = state;
+    window.addEventListener("pointermove", handleMove);
+    window.addEventListener("pointerup", handleUp);
+    window.addEventListener("pointercancel", stop);
+    setSlotSelection({ agentId: state.agentId, from: slotIndex, to: slotIndex });
+  };
+  const isSlotSelected = (agentId, slotIndex) => {
+    if (!slotSelection || slotSelection.agentId !== String(agentId)) return false;
+    return (
+      slotIndex >= Math.min(slotSelection.from, slotSelection.to) &&
+      slotIndex <= Math.max(slotSelection.from, slotSelection.to)
+    );
+  };
+  const weekLabels = weekCopy?.weekView || {};
   const weekDays = Array.from(
     {
       length: WEEK_DAY_COUNT,
@@ -343,7 +402,7 @@ export default function PlanningWeekResourceView({
   };
   const allowDrop = Boolean(onEventMove);
   return (
-    <div className={styles.wrap}>
+    <div className={`${styles.wrap} ${slotSelection ? styles.wrapSelecting : ""}`}>
       <div className={styles.scrollArea} ref={scrollAreaRef}>
         <div
           className={styles.gridTable}
@@ -354,17 +413,28 @@ export default function PlanningWeekResourceView({
           <div className={styles.headerRow}>
             <div className={`${styles.cornerCell} ${styles.headerCorner}`}>
               <Icon icon="mdi:account-group-outline" aria-hidden />
-              <span>Agents</span>
+              <span>{weekLabels.agents || "Agents"}</span>
             </div>
             <div className={styles.headerGrid}>
-              <div className={styles.weekBanner}>Sem. {weekStart.isoWeek()}</div>
+              <div className={styles.weekBanner}>
+                {(weekLabels.weekShort || "Sem. {week}").replace("{week}", weekStart.isoWeek())}
+              </div>
               <div className={styles.dayHeaderRow}>
                 {weekDays.map((day) => (
                   <div
                     key={day.format("YYYY-MM-DD")}
-                    className={`${styles.dayHeaderCell} ${day.isSame(moment(), "day") ? styles.dayHeaderToday : ""} ${allowDrop ? styles.dayHeaderDropTarget : ""}`}
+                    className={`${styles.dayHeaderCell} ${day.isSame(moment(), "day") ? styles.dayHeaderToday : ""} ${allowDrop ? styles.dayHeaderDropTarget : ""} ${onDayClick ? styles.dayHeaderClickable : ""}`}
                     style={{
                       width: dayWidth,
+                    }}
+                    role={onDayClick ? "button" : undefined}
+                    tabIndex={onDayClick ? 0 : undefined}
+                    title={onDayClick ? weekLabels.openDay : undefined}
+                    onClick={onDayClick ? () => onDayClick(day.toDate()) : undefined}
+                    onKeyDown={(event) => {
+                      if (!onDayClick || (event.key !== "Enter" && event.key !== " ")) return;
+                      event.preventDefault();
+                      onDayClick(day.toDate());
                     }}
                     onDragOver={(event) => {
                       if (!allowDrop) return;
@@ -405,7 +475,8 @@ export default function PlanningWeekResourceView({
             <div className={styles.emptyRow}>
               <div className={styles.cornerCell} />
               <div className={styles.emptyMessage}>
-                Cochez un ou plusieurs agents pour afficher leur planning hebdomadaire.
+                {weekLabels.emptyAgents ||
+                  "Cochez un ou plusieurs agents pour afficher leur planning hebdomadaire."}
               </div>
             </div>
           ) : (
@@ -459,53 +530,56 @@ export default function PlanningWeekResourceView({
                     }}
                   >
                     <div className={styles.gridBackground}>
-                      {weekDays.map((day) =>
-                        hours.map((hour) => (
-                          <div
-                            key={`${agent.id}-${day.format("YYYY-MM-DD")}-${hour}`}
-                            className={`${styles.gridCell} ${day.isSame(moment(), "day") ? styles.gridCellToday : ""} ${onSelectSlot ? styles.gridCellInteractive : ""}`}
-                            style={{
-                              width: hourWidth,
-                            }}
-                            onClick={() => {
-                              if (!onSelectSlot) return;
-                              onSelectSlot({
-                                start: day.clone().hour(hour).minute(0).second(0).toDate(),
-                                agentId: agent.id,
-                              });
-                            }}
-                            onKeyDown={(event) => {
-                              if (!onSelectSlot || (event.key !== "Enter" && event.key !== " ")) {
-                                return;
+                      {weekDays.map((day, dayIndex) =>
+                        hours.map((hour, hourIndex) => {
+                          const slotIndex = dayIndex * WEEK_HOURS_PER_DAY + hourIndex;
+                          return (
+                            <div
+                              key={`${agent.id}-${day.format("YYYY-MM-DD")}-${hour}`}
+                              className={`${styles.gridCell} ${day.isSame(moment(), "day") ? styles.gridCellToday : ""} ${onSelectSlot ? styles.gridCellInteractive : ""} ${isSlotSelected(agent.id, slotIndex) ? styles.gridCellSelected : ""}`}
+                              style={{
+                                width: hourWidth,
+                              }}
+                              onPointerDown={(event) =>
+                                beginSlotSelection(event, agent.id, slotIndex)
                               }
-                              event.preventDefault();
-                              onSelectSlot({
-                                start: day.clone().hour(hour).minute(0).second(0).toDate(),
-                                agentId: agent.id,
-                              });
-                            }}
-                            onDragOver={(event) => {
-                              if (!allowDrop) return;
-                              event.preventDefault();
-                              event.dataTransfer.dropEffect = "move";
-                            }}
-                            onDrop={(event) => {
-                              event.preventDefault();
-                              event.stopPropagation();
-                              clearDragOverAgent();
-                              const eventId = event.dataTransfer.getData(PLANNING_EVENT_DRAG_MIME);
-                              if (!eventId) return;
-                              handleDropOnTimedSlot(eventId, day, hour, agent.id);
-                            }}
-                            role={onSelectSlot ? "button" : undefined}
-                            tabIndex={onSelectSlot ? 0 : undefined}
-                            title={
-                              onSelectSlot
-                                ? `${day.format("dddd D MMMM")} · ${String(hour).padStart(2, "0")}:00`
-                                : undefined
-                            }
-                          />
-                        )),
+                              onKeyDown={(event) => {
+                                if (!onSelectSlot || (event.key !== "Enter" && event.key !== " ")) {
+                                  return;
+                                }
+                                event.preventDefault();
+                                const start = day.clone().hour(hour).minute(0).second(0);
+                                onSelectSlot({
+                                  start: start.toDate(),
+                                  end: start.clone().add(1, "hour").toDate(),
+                                  action: "click",
+                                  agentId: agent.id,
+                                });
+                              }}
+                              onDragOver={(event) => {
+                                if (!allowDrop) return;
+                                event.preventDefault();
+                                event.dataTransfer.dropEffect = "move";
+                              }}
+                              onDrop={(event) => {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                clearDragOverAgent();
+                                const eventId =
+                                  event.dataTransfer.getData(PLANNING_EVENT_DRAG_MIME);
+                                if (!eventId) return;
+                                handleDropOnTimedSlot(eventId, day, hour, agent.id);
+                              }}
+                              role={onSelectSlot ? "button" : undefined}
+                              tabIndex={onSelectSlot ? 0 : undefined}
+                              title={
+                                onSelectSlot
+                                  ? `${day.format("dddd D MMMM")} · ${String(hour).padStart(2, "0")}:00`
+                                  : undefined
+                              }
+                            />
+                          );
+                        }),
                       )}
                     </div>
 

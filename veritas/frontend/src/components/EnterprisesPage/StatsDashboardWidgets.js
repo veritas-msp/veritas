@@ -126,9 +126,33 @@ function colorForIndex(index) {
   return STATS_CHART_COLORS[index % STATS_CHART_COLORS.length];
 }
 
-export function KpiCard({ icon, label, value, sub, tone = "neutral", className = "" }) {
+export function KpiCard({
+  icon,
+  label,
+  value,
+  sub,
+  tone = "neutral",
+  className = "",
+  onClick = null,
+  active = false,
+  title = undefined,
+}) {
+  const clickable = typeof onClick === "function";
+  const classes = [
+    styles.kpiCard,
+    styles[`kpi_${tone}`] || "",
+    clickable ? styles.kpiCardClickable : "",
+    clickable && active ? styles.kpiCardActive : "",
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const Tag = clickable ? "button" : "div";
   return (
-    <div className={`${styles.kpiCard} ${styles[`kpi_${tone}`] || ""} ${className}`.trim()}>
+    <Tag
+      className={classes}
+      {...(clickable ? { type: "button", onClick, "aria-pressed": active, title } : {})}
+    >
       <div className={styles.kpiHead}>
         <div className={styles.kpiIconWrap}>
           <Icon icon={icon} className={styles.kpiIcon} />
@@ -137,7 +161,7 @@ export function KpiCard({ icon, label, value, sub, tone = "neutral", className =
       </div>
       <span className={styles.kpiValue}>{value}</span>
       {sub ? <span className={styles.kpiSub}>{sub}</span> : null}
-    </div>
+    </Tag>
   );
 }
 

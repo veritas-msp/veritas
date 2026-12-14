@@ -45,6 +45,10 @@ const ClientCybersecurityPage = lazy(
   () => import("./components/ClientPortal/ClientCybersecurityPage"),
 );
 const ClientContractPage = lazy(() => import("./components/ClientPortal/ClientContractPage"));
+const ClientProjectsPage = lazy(() => import("./components/ClientPortal/ClientProjectsPage"));
+const ClientProjectDetailPage = lazy(
+  () => import("./components/ClientPortal/ClientProjectDetailPage"),
+);
 const SetupPage = lazy(() => import("./components/Setup/SetupPage"));
 
 function normalizeTickerGap(value) {
@@ -207,6 +211,8 @@ export default function App() {
                       <Route path="services" element={<ClientServicesPage />} />
                       <Route path="cybersecurity" element={<ClientCybersecurityPage />} />
                       <Route path="contract" element={<ClientContractPage />} />
+                      <Route path="projects" element={<ClientProjectsPage />} />
+                      <Route path="projects/:projectId" element={<ClientProjectDetailPage />} />
                       <Route path="knowledge-base" element={<ClientKnowledgeBasePage />} />
                       <Route
                         path="knowledge-base/:articleId"

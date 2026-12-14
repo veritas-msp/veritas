@@ -3,6 +3,8 @@ export const DOC_TYPE_ACCESS_KEY = {
   Hardware: "Hardware",
   Campaigns: "Campaigns",
   CampaignDetail: "Campaigns",
+  Projects: "Projects",
+  ProjectDetail: "Projects",
   EquipmentInventory: "EquipmentInventory",
   Equipment: "Hardware",
   EquipmentDetail: "Hardware",
@@ -53,6 +55,7 @@ const QUERY_KEYS = {
   ComputerFleetStats: ["equipmentType", "siteFilter", "client_number", "familyLabel", "familyIcon"],
   Cybersecurite: ["tab", "clientId"],
   Campaigns: ["clientId"],
+  Projects: ["clientId"],
   Service: ["tab", "clientId"],
   Contrat: ["openClientId", "highlight"],
   Contact: ["openContactId", "highlight"],
@@ -122,6 +125,12 @@ export function buildAgentPath(docType, data = null, options = {}) {
     case "CampaignDetail": {
       const campaignId = d.campaignId || d.id;
       return campaignId ? `/campaigns/${encodeSeg(campaignId)}` : "/campaigns";
+    }
+    case "Projects":
+      return appendQuery("/projects", d, docType);
+    case "ProjectDetail": {
+      const projectId = d.projectId || d.id;
+      return projectId ? `/projects/${encodeSeg(projectId)}` : "/projects";
     }
     case "EquipmentDetail":
       return appendQuery("/supervision/items", d, docType);
@@ -331,6 +340,25 @@ export function parseAgentPath(pathname, search = "") {
       re: /^\/campaigns$/,
       run: () => ({
         docType: "Campaigns",
+        data: Object.keys(query).length ? query : null,
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/projects\/(\d+)$/,
+      run: ([, projectId]) => ({
+        docType: "ProjectDetail",
+        data: {
+          projectId: decodeURIComponent(projectId),
+          id: decodeURIComponent(projectId),
+        },
+        adminTab: null,
+      }),
+    },
+    {
+      re: /^\/projects$/,
+      run: () => ({
+        docType: "Projects",
         data: Object.keys(query).length ? query : null,
         adminTab: null,
       }),
@@ -703,6 +731,7 @@ export function routeToMainAppState(parsed) {
     contactPageParams: null,
     prestatairePageParams: null,
     campaignDetailData: null,
+    projectDetailData: null,
     antivirusDetailData: null,
     antispamDetailData: null,
     tenantDetailData: null,
@@ -717,6 +746,7 @@ export function routeToMainAppState(parsed) {
     computerFleetStatsData: null,
     cybersecuriteParams: null,
     campaignsParams: null,
+    projectsParams: null,
     serviceParams: null,
     planningParams: null,
   };
@@ -741,6 +771,9 @@ export function routeToMainAppState(parsed) {
       break;
     case "CampaignDetail":
       state.campaignDetailData = data?.campaign ? data.campaign : data;
+      break;
+    case "ProjectDetail":
+      state.projectDetailData = data;
       break;
     case "AntivirusDetail":
       state.antivirusDetailData = data;
@@ -783,6 +816,9 @@ export function routeToMainAppState(parsed) {
       break;
     case "Campaigns":
       state.campaignsParams = data;
+      break;
+    case "Projects":
+      state.projectsParams = data;
       break;
     case "Service":
       state.serviceParams = data;
