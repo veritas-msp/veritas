@@ -6,7 +6,7 @@ import { Icon } from "@iconify/react";
 import sidebarStyles from "../Misc/Sidebar/Sidebar.module.css";
 import SidebarTooltip from "../Misc/Sidebar/SidebarTooltip";
 import {
-  BookTextIcon,
+  BookOpenTextIcon,
   ChartColumnIncreasingIcon,
   CircleHelpIcon,
   CloudIcon,
@@ -89,7 +89,7 @@ const NAV_ITEMS = [
   },
   {
     to: "/client/knowledge-base",
-    Icon: BookTextIcon,
+    Icon: BookOpenTextIcon,
     labelKey: "navKnowledgeBase",
   },
   {

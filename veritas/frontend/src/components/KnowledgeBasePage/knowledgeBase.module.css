@@ -1795,6 +1795,21 @@ button.heroActionBtn {
   background: var(--msp-border, #c5d0df);
 }
 
+.slashGroup {
+  padding: 0.3rem 0.55rem 0.2rem;
+  color: var(--msp-muted, #5b6b80);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.slashGroupSpaced {
+  margin-top: 0.3rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--msp-border-light, #dbe3ee);
+}
+
 .slashItem {
   display: flex;
   align-items: center;
@@ -1867,15 +1882,19 @@ button.heroActionBtn {
   padding: 0;
   border: 0;
   border-radius: 6px;
-  background: var(--msp-surface-2, #eef3f8);
-  color: var(--msp-text, #1a1b1e);
+  background: transparent;
+  color: var(--msp-muted, #5b6b80);
+  font-size: 1.15rem;
   cursor: pointer;
-  box-shadow: inset 0 0 0 1px var(--msp-border, #c5d0df);
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
 }
 
-.blockPlus:hover {
-  background: var(--msp-surface, #fff);
-  color: var(--msp-accent, #2b5fab);
+.blockPlus:hover,
+.blockPlus:focus-visible {
+  background: var(--msp-surface-2, #eef3f8);
+  color: var(--msp-text, #1a1b1e);
 }
 
 .embedPrompt {
@@ -1896,8 +1915,31 @@ button.heroActionBtn {
 }
 
 .embedPromptTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
   font-weight: 700;
   font-size: 0.92rem;
+}
+
+.embedPromptIcon {
+  flex-shrink: 0;
+  font-size: 1.15rem;
+}
+
+.embedPromptHint,
+.embedPromptError {
+  margin-top: -0.3rem;
+  font-size: 0.76rem;
+}
+
+.embedPromptHint {
+  color: var(--msp-muted, #5b6b80);
+}
+
+.embedPromptError {
+  color: var(--msp-danger, #c92a2a);
+  font-weight: 600;
 }
 
 .embedPromptActions {
@@ -2322,6 +2364,145 @@ button.heroActionBtn {
   color: var(--msp-accent, #2b5fab);
   font-weight: 650;
   text-decoration: none;
+}
+
+.editorArea :global(.kb-embed),
+.readerBody :global(.kb-embed) {
+  display: flex;
+  flex-direction: column;
+  margin: 0.9rem 0;
+  overflow: hidden;
+  border: 1px solid var(--msp-border, #c5d0df);
+  border-radius: 12px;
+  background: var(--msp-surface-2, #eef3f8);
+}
+
+.editorArea :global(.kb-embed-bar),
+.readerBody :global(.kb-embed-bar) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  padding: 0.4rem 0.7rem;
+  background: var(--msp-surface, #fff);
+  border-bottom: 1px solid var(--msp-border, #c5d0df);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.editorArea :global(.kb-embed-bar) {
+  cursor: grab;
+}
+
+.editorArea :global(.kb-embed-name),
+.readerBody :global(.kb-embed-name) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editorArea :global(.kb-embed-open),
+.readerBody :global(.kb-embed-open) {
+  flex-shrink: 0;
+  color: var(--msp-accent, #2b5fab);
+  text-decoration: none;
+}
+
+.editorArea :global(.kb-embed-frame),
+.readerBody :global(.kb-embed-frame) {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: light-dark(#fff, var(--msp-surface));
+}
+
+.editorArea :global(.kb-embed-wide .kb-embed-frame),
+.readerBody :global(.kb-embed-wide .kb-embed-frame) {
+  aspect-ratio: 16 / 9;
+  height: auto;
+}
+
+.editorArea :global(.kb-embed-medium .kb-embed-frame),
+.readerBody :global(.kb-embed-medium .kb-embed-frame) {
+  height: 26rem;
+}
+
+.editorArea :global(.kb-embed-tall .kb-embed-frame),
+.readerBody :global(.kb-embed-tall .kb-embed-frame) {
+  height: 38rem;
+}
+
+.editorArea :global(.kb-embed-audio .kb-embed-frame),
+.readerBody :global(.kb-embed-audio .kb-embed-frame) {
+  height: 22rem;
+}
+
+.editorArea :global(.kb-link-card),
+.readerBody :global(.kb-link-card) {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 34rem;
+  margin: 0.6rem 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--msp-border, #c5d0df);
+  border-radius: 10px;
+  background: var(--msp-surface, #fff);
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.12s ease;
+}
+
+.editorArea :global(.kb-link-card:hover),
+.readerBody :global(.kb-link-card:hover) {
+  background: var(--msp-surface-2, #eef3f8);
+}
+
+.editorArea :global(.kb-link-card-icon),
+.readerBody :global(.kb-link-card-icon) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 8px;
+  background: var(--msp-surface-2, #eef3f8);
+  font-size: 1.05rem;
+}
+
+.editorArea :global(.kb-link-card-pdf .kb-link-card-icon),
+.readerBody :global(.kb-link-card-pdf .kb-link-card-icon) {
+  background: #e03131;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.editorArea :global(.kb-link-card-body),
+.readerBody :global(.kb-link-card-body) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.editorArea :global(.kb-link-card-title),
+.readerBody :global(.kb-link-card-title) {
+  overflow: hidden;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editorArea :global(.kb-link-card-url),
+.readerBody :global(.kb-link-card-url) {
+  overflow: hidden;
+  color: var(--msp-muted, #5b6b80);
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .editorArea :global(.kb-math),

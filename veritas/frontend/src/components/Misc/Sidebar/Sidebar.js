@@ -8,6 +8,7 @@ import SidebarAccessNavItem from "./SidebarAccessNavItem";
 import { Icon } from "@iconify/react";
 import {
   AudioLinesIcon,
+  BookOpenTextIcon,
   BookTextIcon,
   BriefcaseBusinessIcon,
   BugIcon,
@@ -16,7 +17,7 @@ import {
   CircleHelpIcon,
   CloudUploadIcon,
   EllipsisIcon,
-  FileTextIcon,
+  FileChartColumnIcon,
   HeartHandshakeIcon,
   HomeIcon,
   LaptopMinimalCheckIcon,
@@ -1005,7 +1006,7 @@ export default function Sidebar({
                                 onSelect("KnowledgeBase");
                                 if (isMobile) setShowMenu(false);
                               }}
-                              icon={<BookTextIcon className={styles.itemIcon} />}
+                              icon={<BookOpenTextIcon className={styles.itemIcon} />}
                               label={showSidebarLabels ? copy.nav.knowledgeBase : null}
                             />
                           )}
@@ -1069,7 +1070,7 @@ export default function Sidebar({
                                 onSelect("Report");
                                 if (isMobile) setShowMenu(false);
                               }}
-                              icon={<FileTextIcon className={styles.itemIcon} />}
+                              icon={<FileChartColumnIcon className={styles.itemIcon} />}
                               label={showSidebarLabels ? copy.nav.reports : null}
                             />
                           )}

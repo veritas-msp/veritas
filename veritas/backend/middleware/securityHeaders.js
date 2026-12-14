@@ -28,6 +28,41 @@ function isApiLikePath(path) {
 
 const API_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
+/**
+ * Sites intégrables dans un article de la base de connaissance (bloc vidéo et intégrations du
+ * menu « + »). Liste tenue en phase avec `frames` dans
+ * frontend/src/components/KnowledgeBasePage/knowledgeEmbedProviders.js.
+ */
+export const EMBED_FRAME_SOURCES = [
+  "https://www.youtube.com",
+  "https://www.youtube-nocookie.com",
+  "https://player.vimeo.com",
+  "https://www.loom.com",
+  "https://www.dailymotion.com",
+  "https://open.spotify.com",
+  "https://w.soundcloud.com",
+  "https://www.google.com",
+  "https://www.openstreetmap.org",
+  "https://drive.google.com",
+  "https://docs.google.com",
+  "https://calendar.google.com",
+  "https://onedrive.live.com",
+  "https://*.sharepoint.com",
+  "https://view.officeapps.live.com",
+  "https://forms.office.com",
+  "https://forms.microsoft.com",
+  "https://forms.cloud.microsoft",
+  "https://app.powerbi.com",
+  "https://www.figma.com",
+  "https://embed.figma.com",
+  "https://miro.com",
+  "https://www.canva.com",
+  "https://codepen.io",
+  "https://airtable.com",
+  "https://form.typeform.com",
+  "https://calendly.com",
+];
+
 /** Same-origin SPA: allow app assets + Iconify CDN fetches used by @iconify/react. */
 const SPA_CSP = [
   "default-src 'self'",
@@ -37,7 +72,7 @@ const SPA_CSP = [
   "font-src 'self' data:",
   "connect-src 'self' https://api.iconify.design https://api.simplesvg.com https://api.unisvg.com",
   "worker-src 'self' blob:",
-  "frame-src 'self'",
+  `frame-src 'self' ${EMBED_FRAME_SOURCES.join(" ")}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

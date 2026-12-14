@@ -13,6 +13,7 @@ import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
 import Highlight from "@tiptap/extension-highlight";
 import Underline from "@tiptap/extension-underline";
+import { TextSelection } from "@tiptap/pm/state";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import {
@@ -23,12 +24,116 @@ import {
 } from "../../api/knowledgeBase";
 import { KNOWLEDGE_EDITOR_NODES, toVideoEmbedSrc, CustomEmoji } from "./knowledgeEditorNodes";
 import { buildEmojiMap, normalizeEmojiName } from "./knowledgeEmojiHelpers";
+import {
+  EMBED_PROVIDERS,
+  getEmbedProvider,
+  linkTitle,
+  resolveEmbed,
+  resolveLink,
+} from "./knowledgeEmbedProviders";
 import styles from "./knowledgeBase.module.css";
 
 const EMPTY_DOC = { type: "doc", content: [{ type: "paragraph" }] };
 const MENU_MARGIN = 12;
 const MENU_WIDTH = 320;
 const MENU_MAX_HEIGHT = 420;
+const LIST_ITEMS = new Set(["listItem", "taskItem"]);
+const PLUS_SIZE = 24;
+const PLUS_GAP = 30;
+
+function foldText(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase();
+}
+
+/**
+ * Bloc survolé, comme les poignées de Notion : l'élément de liste le plus proche, sinon le
+ * bloc de premier niveau (paragraphe, titre, tableau, encadré, image…). La souris peut être
+ * dans la marge de gauche : seule la hauteur compte.
+ */
+function findLineBlock(view, clientX, clientY) {
+  const rect = view.dom.getBoundingClientRect();
+  if (clientY < rect.top || clientY > rect.bottom) return null;
+  const x = Math.min(Math.max(clientX, rect.left + 4), rect.right - 4);
+  let hit = null;
+  try {
+    hit = view.posAtCoords({ left: x, top: clientY });
+  } catch {
+    hit = null;
+  }
+  if (!hit) return null;
+  const { doc } = view.state;
+  const $pos = doc.resolve(hit.pos);
+  const chain = [];
+  for (let depth = 1; depth <= $pos.depth; depth += 1) {
+    chain.push({ node: $pos.node(depth), pos: $pos.before(depth) });
+  }
+  if (!chain.length) {
+    const inner = hit.inside >= 0 ? doc.nodeAt(hit.inside) : null;
+    if (inner) chain.push({ node: inner, pos: hit.inside });
+    else if ($pos.nodeAfter) chain.push({ node: $pos.nodeAfter, pos: hit.pos });
+    else if ($pos.nodeBefore) {
+      chain.push({ node: $pos.nodeBefore, pos: hit.pos - $pos.nodeBefore.nodeSize });
+    }
+  }
+  if (!chain.length) return null;
+  const item = [...chain].reverse().find((entry) => LIST_ITEMS.has(entry.node.type.name));
+  const target = item || chain[0];
+  const dom = view.nodeDOM(target.pos);
+  if (!dom || typeof dom.getBoundingClientRect !== "function") return null;
+  const box = dom.getBoundingClientRect();
+  if (clientY < box.top - 14 || clientY > box.bottom + 14) return null;
+  return { ...target, dom, box };
+}
+
+/** Position du « + » : centré sur la première ligne du bloc, dans la marge de gauche. */
+function lineSpot(view, target) {
+  const { node, pos, dom, box } = target;
+  let textPos = null;
+  if (node.isTextblock) textPos = pos + 1;
+  else if (!node.isAtom) {
+    node.descendants((child, offset) => {
+      if (textPos != null) return false;
+      if (child.isTextblock) {
+        textPos = pos + 1 + offset + 1;
+        return false;
+      }
+      return true;
+    });
+  }
+  let top = box.top;
+  let bottom = Math.min(box.bottom, box.top + PLUS_SIZE);
+  if (textPos != null) {
+    try {
+      const caret = view.coordsAtPos(textPos);
+      if (caret.top - box.top < 40) {
+        top = caret.top;
+        bottom = caret.bottom;
+      }
+    } catch {
+      /* garde le haut du bloc */
+    }
+  }
+  const container =
+    LIST_ITEMS.has(node.type.name) && dom.parentElement ? dom.parentElement : view.dom;
+  return {
+    top: Math.round((top + bottom) / 2 - PLUS_SIZE / 2),
+    left: Math.round(Math.max(4, container.getBoundingClientRect().left - PLUS_GAP)),
+  };
+}
+
+/** Ligne vide réutilisable telle quelle par le « + » (paragraphe ou titre sans texte). */
+function isBlankLine(node) {
+  if (!node) return false;
+  const line = LIST_ITEMS.has(node.type.name) && node.childCount === 1 ? node.firstChild : node;
+  return (
+    Boolean(line) &&
+    (line.type.name === "paragraph" || line.type.name === "heading") &&
+    line.content.size === 0
+  );
+}
 
 function placeMenuNear(anchor) {
   const width = MENU_WIDTH;
@@ -113,10 +218,54 @@ function slashCommands(copy, localeTag) {
       keys: "Ctrl ⇧ 9",
       run: (editor) => editor.chain().focus().toggleOrderedList().run(),
     },
-    { id: "image", group: "media", label: s.image, icon: "mdi:image-outline", run: "image" },
-    { id: "video", group: "media", label: s.video, icon: "mdi:play-box-outline", run: "video" },
-    { id: "pdf", group: "media", label: s.pdf, icon: "mdi:file-pdf-box", run: "pdf" },
-    { id: "attachment", group: "media", label: s.attachment, icon: "mdi:paperclip", run: "file" },
+    {
+      id: "image",
+      group: "media",
+      label: s.image,
+      icon: "mdi:image-outline",
+      keywords: "photo picture capture",
+      run: "image",
+    },
+    {
+      id: "video",
+      group: "media",
+      label: s.video,
+      icon: "mdi:play-box-outline",
+      keywords: "video youtube vimeo loom",
+      run: "video",
+    },
+    {
+      id: "pdf",
+      group: "media",
+      label: s.pdf,
+      icon: "mdi:file-pdf-box",
+      keywords: "pdf document lecteur reader",
+      run: "pdf",
+    },
+    {
+      id: "pdfLink",
+      group: "media",
+      label: s.pdfLink,
+      icon: "mdi:file-link-outline",
+      keywords: "pdf lien link url",
+      run: "pdfLink",
+    },
+    {
+      id: "bookmark",
+      group: "media",
+      label: s.bookmark,
+      icon: "mdi:bookmark-outline",
+      keywords: "lien link url signet web site page",
+      run: "bookmark",
+    },
+    {
+      id: "attachment",
+      group: "media",
+      label: s.attachment,
+      icon: "mdi:paperclip",
+      keywords: "fichier file",
+      run: "file",
+    },
     {
       id: "table",
       group: "blocks",
@@ -187,6 +336,13 @@ function slashCommands(copy, localeTag) {
         editor.chain().focus().insertContent(formatStamp(localeTag, "datetime")).run(),
     },
     {
+      id: "customEmoji",
+      group: "inserts",
+      label: s.customEmoji || "Emoji custom",
+      icon: "mdi:emoticon-outline",
+      run: "emoji",
+    },
+    {
       id: "calloutInfo",
       group: "notices",
       label: s.calloutInfo,
@@ -214,14 +370,21 @@ function slashCommands(copy, localeTag) {
       icon: "mdi:alert-octagon-outline",
       run: (editor) => editor.chain().focus().setCallout("danger").run(),
     },
-    {
-      id: "customEmoji",
-      group: "inserts",
-      label: s.customEmoji || "Emoji custom",
-      icon: "mdi:emoticon-outline",
-      run: "emoji",
-    },
+    ...EMBED_PROVIDERS.map((provider) => ({
+      id: `embed-${provider.id}`,
+      group: provider.group,
+      label: embedLabel(provider, s),
+      icon: provider.icon,
+      color: provider.color,
+      keywords: `${provider.keywords} embed integration intégration`,
+      run: "embed",
+      provider: provider.id,
+    })),
   ];
+}
+
+function embedLabel(provider, slashCopy) {
+  return (provider.labelKey && slashCopy?.[provider.labelKey]) || provider.name || provider.id;
 }
 
 function formatStamp(localeTag, kind) {
@@ -301,6 +464,11 @@ export default function KnowledgeBaseEditor({
   const [emojiMenu, setEmojiMenu] = useState(null);
   const [emojiIndex, setEmojiIndex] = useState(0);
   const [plus, setPlus] = useState(null);
+  const [hover, setHover] = useState(null);
+  const pointerRef = useRef(null);
+  const hoverFrameRef = useRef(0);
+  const hoverRef = useRef(() => {});
+  const plusSlashRef = useRef(null);
   const [fileKind, setFileKind] = useState("image");
   const [ask, setAsk] = useState(null);
   const [bubble, setBubble] = useState(null);
@@ -336,13 +504,11 @@ export default function KnowledgeBaseEditor({
   }, [emojisProp]);
 
   const filtered = useMemo(() => {
-    const q = String(slash?.query || "")
-      .toLowerCase()
-      .trim();
+    const q = foldText(slash?.query).trim();
     return commands.filter(
       (item) =>
         item.label &&
-        (!q || item.label.toLowerCase().includes(q) || item.id.toLowerCase().includes(q)),
+        (!q || [item.label, item.id, item.keywords].some((value) => foldText(value).includes(q))),
     );
   }, [commands, slash]);
 
@@ -389,6 +555,8 @@ export default function KnowledgeBaseEditor({
           json: current.getJSON(),
           html: current.getHTML(),
         });
+        // Comme dans Notion, le « + » s'efface pendant la frappe et revient au mouvement de souris.
+        setHover(null);
         chromeRef.current(current);
       },
       onSelectionUpdate: ({ editor: current }) => {
@@ -472,6 +640,59 @@ export default function KnowledgeBaseEditor({
 
   chromeRef.current = syncChrome;
 
+  hoverRef.current = () => {
+    const pointer = pointerRef.current;
+    const area = areaRef.current;
+    if (!editable || !editor || editor.isDestroyed || !pointer || !area) {
+      setHover(null);
+      return;
+    }
+    const rect = area.getBoundingClientRect();
+    if (
+      pointer.x < rect.left ||
+      pointer.x > rect.right ||
+      pointer.y < rect.top ||
+      pointer.y > rect.bottom
+    ) {
+      setHover(null);
+      return;
+    }
+    const target = findLineBlock(editor.view, pointer.x, pointer.y);
+    if (!target) {
+      setHover(null);
+      return;
+    }
+    const spot = lineSpot(editor.view, target);
+    setHover((prev) =>
+      prev && prev.pos === target.pos && prev.top === spot.top && prev.left === spot.left
+        ? prev
+        : { pos: target.pos, ...spot },
+    );
+  };
+
+  const trackPointer = useCallback((event) => {
+    pointerRef.current = { x: event.clientX, y: event.clientY };
+    // Sur le « + » lui-même (hors de la zone d'édition) : il reste en place.
+    if (event.target?.closest?.("[data-kb-line-plus]")) return;
+    if (hoverFrameRef.current) return;
+    hoverFrameRef.current = window.requestAnimationFrame(() => {
+      hoverFrameRef.current = 0;
+      hoverRef.current();
+    });
+  }, []);
+
+  const leavePointer = useCallback(() => {
+    pointerRef.current = null;
+    setHover(null);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (hoverFrameRef.current) window.cancelAnimationFrame(hoverFrameRef.current);
+    },
+    [],
+  );
+
   useEffect(() => {
     if (!editor) return;
     editor.setEditable(Boolean(editable));
@@ -509,6 +730,7 @@ export default function KnowledgeBaseEditor({
     async (item) => {
       if (!editor || !item) return;
       if (slash && !slash.fromPlus) deleteSlashToken(editor);
+      plusSlashRef.current = null;
       setSlash(null);
       if (item.run === "image") {
         pickFile("image");
@@ -516,6 +738,14 @@ export default function KnowledgeBaseEditor({
       }
       if (item.run === "pdf") {
         pickFile("pdf");
+        return;
+      }
+      if (item.run === "embed") {
+        setAsk({ kind: "embed", provider: item.provider, value: "" });
+        return;
+      }
+      if (item.run === "bookmark" || item.run === "pdfLink") {
+        openAsk(item.run);
         return;
       }
       if (item.run === "file") {
@@ -545,6 +775,49 @@ export default function KnowledgeBaseEditor({
       event?.preventDefault?.();
       if (!editor || !ask) return;
       const value = String(ask.value || "").trim();
+      if (ask.kind === "embed") {
+        if (!value) return;
+        const provider = getEmbedProvider(ask.provider);
+        const result = resolveEmbed(ask.provider, value);
+        if (!provider || result.error) {
+          const message = copy.slash[result.error] || copy.slash.embedInvalid;
+          setAsk((current) => (current ? { ...current, error: message } : current));
+          return;
+        }
+        setAsk(null);
+        if (provider.node === "video") {
+          editor.chain().focus().setVideoEmbed({ src: result.src, provider: "embed" }).run();
+          return;
+        }
+        editor
+          .chain()
+          .focus()
+          .setWebEmbed({
+            src: result.src,
+            url: result.url,
+            provider: provider.id,
+            size: provider.size,
+            title: embedLabel(provider, copy.slash),
+          })
+          .run();
+        return;
+      }
+      if (ask.kind === "bookmark" || ask.kind === "pdfLink") {
+        if (!value) return;
+        const href = resolveLink(value);
+        if (!href) {
+          setAsk((current) => (current ? { ...current, error: copy.slash.embedInvalid } : current));
+          return;
+        }
+        setAsk(null);
+        const kind = ask.kind === "pdfLink" ? "pdf" : "web";
+        editor
+          .chain()
+          .focus()
+          .setLinkCard({ href, kind, title: linkTitle(href, kind) })
+          .run();
+        return;
+      }
       setAsk(null);
       if (!value) return;
       if (ask.kind === "video") {
@@ -574,6 +847,10 @@ export default function KnowledgeBaseEditor({
         const asset = await uploadKnowledgeAsset(articleId, file);
         if (!asset?.url) return;
         const src = resolveKnowledgeAssetUrl(asset.url);
+        if (fileKind === "pdfLink") {
+          editor.chain().focus().setLinkCard({ href: src, title: file.name, kind: "pdf" }).run();
+          return;
+        }
         if (fileKind === "image" || file.type.startsWith("image/")) {
           editor.chain().focus().setImage({ src, alt: file.name }).run();
           return;
@@ -618,6 +895,54 @@ export default function KnowledgeBaseEditor({
     [plus, editor],
   );
 
+  /**
+   * « + » de ligne, comme dans Notion : crée une ligne sous le bloc (au-dessus avec Alt),
+   * ou réutilise la ligne si elle est vide, puis y tape « / » pour ouvrir le menu filtrable.
+   */
+  const addLineBlock = useCallback(
+    (event) => {
+      event?.preventDefault?.();
+      event?.stopPropagation?.();
+      if (!editor || !editable) return;
+      const { state, view } = editor;
+      let target = null;
+      if (hover) {
+        const node = state.doc.nodeAt(hover.pos);
+        if (node) target = { node, pos: hover.pos };
+      }
+      if (!target) {
+        const { $from } = state.selection;
+        if ($from.depth < 1) return;
+        target = { node: $from.parent, pos: $from.before() };
+      }
+      const { node, pos } = target;
+      const isItem = LIST_ITEMS.has(node.type.name);
+      let tr = state.tr;
+      let at;
+      if (isBlankLine(node)) {
+        at = pos + (isItem ? 2 : 1);
+      } else {
+        const insertAt = event?.altKey ? pos : pos + node.nodeSize;
+        const paragraph = state.schema.nodes.paragraph.create();
+        const fresh = isItem
+          ? node.type.create(node.type.name === "taskItem" ? { checked: false } : null, paragraph)
+          : paragraph;
+        tr = tr.insert(insertAt, fresh);
+        at = insertAt + (isItem ? 2 : 1);
+      }
+      try {
+        tr = tr.insertText("/", at);
+        tr = tr.setSelection(TextSelection.create(tr.doc, at + 1)).scrollIntoView();
+      } catch {
+        return;
+      }
+      plusSlashRef.current = at;
+      view.dispatch(tr);
+      view.focus();
+    },
+    [editor, editable, hover],
+  );
+
   useEffect(() => {
     if (!emojiMenu) return undefined;
     const onKey = (event) => {
@@ -658,12 +983,38 @@ export default function KnowledgeBaseEditor({
         event.preventDefault();
         applyCommand(filtered[slashIndex]);
       } else if (event.key === "Escape") {
+        // Échap juste après le « + » : retire le « / » tapé pour l'utilisateur.
+        const at = plusSlashRef.current;
+        plusSlashRef.current = null;
+        const { selection, doc } = editor?.state || {};
+        if (
+          at != null &&
+          selection?.empty &&
+          selection.from === at + 1 &&
+          doc.textBetween(at, at + 1) === "/"
+        ) {
+          editor
+            .chain()
+            .deleteRange({ from: at, to: at + 1 })
+            .run();
+        }
         setSlash(null);
       }
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [slash, filtered, slashIndex, applyCommand]);
+  }, [slash, filtered, slashIndex, applyCommand, editor]);
+
+  useEffect(() => {
+    if (!slash) plusSlashRef.current = null;
+  }, [slash]);
+
+  useEffect(() => {
+    if (!slash) return;
+    menuRef.current
+      ?.querySelector?.('[data-active="true"]')
+      ?.scrollIntoView?.({ block: "nearest" });
+  }, [slash, slashIndex]);
 
   useEffect(() => {
     if (!slash?.fromPlus) return undefined;
@@ -700,6 +1051,7 @@ export default function KnowledgeBaseEditor({
     const onScroll = () => {
       setSlash((current) => (current?.fromPlus ? null : current));
       chromeRef.current(editor);
+      hoverRef.current();
     };
     el.addEventListener("scroll", onScroll, { passive: true });
     return () => el.removeEventListener("scroll", onScroll);
@@ -721,7 +1073,7 @@ export default function KnowledgeBaseEditor({
   );
 
   const accept =
-    fileKind === "pdf"
+    fileKind === "pdf" || fileKind === "pdfLink"
       ? "application/pdf"
       : fileKind === "file"
         ? "*/*"
@@ -731,8 +1083,29 @@ export default function KnowledgeBaseEditor({
 
   if (!editor) return null;
 
+  const plusSpot = editable && !slash && !emojiMenu ? hover || plus : null;
+  const askProvider = ask?.kind === "embed" ? getEmbedProvider(ask.provider) : null;
+  const askTitle =
+    ask?.kind === "embed"
+      ? askProvider?.id === "googleMaps"
+        ? copy.slash.mapsPrompt
+        : String(copy.slash.embedPrompt || "{name}").replace(
+            "{name}",
+            askProvider ? embedLabel(askProvider, copy.slash) : "",
+          )
+      : ask?.kind === "bookmark"
+        ? copy.slash.bookmarkPrompt
+        : ask?.kind === "pdfLink"
+          ? copy.slash.pdfLinkPrompt
+          : ask?.kind === "math"
+            ? copy.slash.mathPrompt
+            : ask?.kind === "link"
+              ? copy.linkPrompt
+              : copy.slash.videoPrompt;
+  const askPlaceholder = ask?.kind === "math" ? "E = mc^2" : askProvider?.example || "https://";
+
   return (
-    <div className={styles.editorBody}>
+    <div className={styles.editorBody} onMouseMove={trackPointer} onMouseLeave={leavePointer}>
       <div className={styles.editorBar}>
         {tool(
           editor.isActive("bold"),
@@ -798,14 +1171,15 @@ export default function KnowledgeBaseEditor({
         accept={accept}
         onChange={onFile}
       />
-      {editable && plus && !slash && !emojiMenu ? (
+      {plusSpot ? (
         <button
           type="button"
-          data-kb-plus
+          data-kb-line-plus
           className={styles.blockPlus}
-          style={{ top: plus.top, left: plus.left }}
-          onClick={openPlusMenu}
-          title={copy.insertBlock}
+          style={{ top: plusSpot.top, left: plusSpot.left }}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={addLineBlock}
+          title={copy.insertBlockHint || copy.insertBlock}
           aria-label={copy.insertBlock}
         >
           <Icon icon="mdi:plus" />
@@ -820,12 +1194,22 @@ export default function KnowledgeBaseEditor({
               role="listbox"
             >
               {filtered.map((item, index) => {
-                const showSep = index > 0 && filtered[index - 1].group !== item.group;
+                const newGroup = index === 0 || filtered[index - 1].group !== item.group;
+                const groupLabel = newGroup ? copy.slash.groups?.[item.group] : null;
                 return (
                   <div key={item.id}>
-                    {showSep ? <div className={styles.slashSep} /> : null}
+                    {groupLabel ? (
+                      <div
+                        className={`${styles.slashGroup} ${index > 0 ? styles.slashGroupSpaced : ""}`}
+                      >
+                        {groupLabel}
+                      </div>
+                    ) : newGroup && index > 0 ? (
+                      <div className={styles.slashSep} />
+                    ) : null}
                     <button
                       type="button"
+                      data-active={index === slashIndex ? "true" : undefined}
                       className={`${styles.slashItem} ${index === slashIndex ? styles.slashItemActive : ""}`}
                       onMouseDown={(event) => {
                         event.preventDefault();
@@ -833,7 +1217,10 @@ export default function KnowledgeBaseEditor({
                       }}
                     >
                       <span className={styles.slashIcon}>
-                        <Icon icon={item.icon} />
+                        <Icon
+                          icon={item.icon}
+                          color={index === slashIndex ? undefined : item.color}
+                        />
                       </span>
                       <span className={styles.slashLabel}>{item.label}</span>
                       {item.keys ? <span className={styles.slashKeys}>{item.keys}</span> : null}
@@ -939,20 +1326,45 @@ export default function KnowledgeBaseEditor({
       {ask ? (
         <form className={styles.embedPrompt} onSubmit={submitAsk}>
           <div className={styles.embedPromptTitle}>
-            {ask.kind === "math"
-              ? copy.slash.mathPrompt
-              : ask.kind === "link"
-                ? copy.linkPrompt
-                : copy.slash.videoPrompt}
+            {askProvider ? (
+              <Icon
+                icon={askProvider.icon}
+                color={askProvider.color}
+                className={styles.embedPromptIcon}
+              />
+            ) : null}
+            {askTitle}
           </div>
           <input
             className={styles.search}
             value={ask.value}
-            onChange={(event) => setAsk((current) => ({ ...current, value: event.target.value }))}
-            placeholder={ask.kind === "math" ? "E = mc^2" : "https://"}
+            onChange={(event) =>
+              setAsk((current) => ({ ...current, value: event.target.value, error: null }))
+            }
+            placeholder={askPlaceholder}
+            aria-invalid={ask.error ? "true" : undefined}
             autoFocus
           />
+          {ask.error ? (
+            <div className={styles.embedPromptError} role="alert">
+              {ask.error}
+            </div>
+          ) : ask.kind === "embed" ? (
+            <div className={styles.embedPromptHint}>{copy.slash.embedHint}</div>
+          ) : null}
           <div className={styles.embedPromptActions}>
+            {ask.kind === "pdfLink" ? (
+              <button
+                type="button"
+                className={styles.secondaryBtn}
+                onClick={() => {
+                  setAsk(null);
+                  pickFile("pdfLink");
+                }}
+              >
+                {copy.slash.pdfUpload}
+              </button>
+            ) : null}
             {ask.kind === "video" ? (
               <button
                 type="button"

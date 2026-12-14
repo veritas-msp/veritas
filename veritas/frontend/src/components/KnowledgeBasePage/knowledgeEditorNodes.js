@@ -274,6 +274,198 @@ export const PdfEmbed = Node.create({
   },
 });
 
+const EMBED_SIZES = new Set(["wide", "medium", "tall", "audio"]);
+const EMBED_ALLOW = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+
+function embedSize(value) {
+  return EMBED_SIZES.has(value) ? value : "tall";
+}
+
+function WebEmbedView({ node, selected }) {
+  const { src, url, title } = node.attrs;
+  const size = embedSize(node.attrs.size);
+  return (
+    <NodeViewWrapper
+      as="div"
+      className={`kb-embed kb-embed-${size}${selected ? " ProseMirror-selectednode" : ""}`}
+      data-type="web-embed"
+    >
+      <div className="kb-embed-bar" contentEditable={false} data-drag-handle>
+        <span className="kb-embed-name">{title || "Embed"}</span>
+        {url ? (
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="kb-embed-open"
+            onClick={(event) => event.stopPropagation()}
+          >
+            ↗
+          </a>
+        ) : null}
+      </div>
+      {src ? (
+        <iframe
+          src={src}
+          title={title || "Embed"}
+          className="kb-embed-frame"
+          loading="lazy"
+          allow={EMBED_ALLOW}
+          allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+      ) : null}
+    </NodeViewWrapper>
+  );
+}
+
+/** Contenu externe intégré dans un cadre (Google Maps, Docs, Figma, Miro…). */
+export const WebEmbed = Node.create({
+  name: "webEmbed",
+  group: "block",
+  atom: true,
+  selectable: true,
+  draggable: true,
+  addAttributes() {
+    return {
+      src: {
+        default: null,
+        parseHTML: (el) =>
+          el.getAttribute("data-src") || el.querySelector?.("iframe")?.getAttribute("src") || null,
+      },
+      url: { default: null, parseHTML: (el) => el.getAttribute("data-url") || null },
+      provider: { default: "", parseHTML: (el) => el.getAttribute("data-provider") || "" },
+      size: { default: "tall", parseHTML: (el) => embedSize(el.getAttribute("data-size")) },
+      title: { default: "", parseHTML: (el) => el.getAttribute("data-title") || "" },
+    };
+  },
+  parseHTML() {
+    return [{ tag: "div[data-type='web-embed']" }];
+  },
+  renderHTML({ node }) {
+    const { src, url, provider, title } = node.attrs;
+    const size = embedSize(node.attrs.size);
+    const bar = [
+      "div",
+      { class: "kb-embed-bar" },
+      ["span", { class: "kb-embed-name" }, title || "Embed"],
+    ];
+    if (url) {
+      bar.push([
+        "a",
+        { class: "kb-embed-open", href: url, target: "_blank", rel: "noopener noreferrer" },
+        "↗",
+      ]);
+    }
+    return [
+      "div",
+      {
+        "data-type": "web-embed",
+        "data-provider": provider || "",
+        "data-size": size,
+        "data-src": src || "",
+        "data-url": url || "",
+        "data-title": title || "",
+        class: `kb-embed kb-embed-${size}`,
+      },
+      bar,
+      [
+        "iframe",
+        {
+          src: src || "",
+          title: title || "Embed",
+          class: "kb-embed-frame",
+          loading: "lazy",
+          allow: EMBED_ALLOW,
+          allowfullscreen: "true",
+          referrerpolicy: "strict-origin-when-cross-origin",
+          frameborder: "0",
+        },
+      ],
+    ];
+  },
+  addNodeView() {
+    return ReactNodeViewRenderer(WebEmbedView);
+  },
+  addCommands() {
+    return {
+      setWebEmbed:
+        (attrs) =>
+        ({ commands }) =>
+          commands.insertContent({ type: this.name, attrs }),
+    };
+  },
+});
+
+function linkHost(href) {
+  try {
+    return new URL(href).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
+/** Signet : carte cliquable vers une page web ou un PDF (ouvert dans un nouvel onglet). */
+export const LinkCard = Node.create({
+  name: "linkCard",
+  group: "block",
+  atom: true,
+  selectable: true,
+  draggable: true,
+  addAttributes() {
+    return {
+      href: { default: null, parseHTML: (el) => el.getAttribute("href") || null },
+      title: {
+        default: "",
+        parseHTML: (el) =>
+          el.getAttribute("data-title") ||
+          el.querySelector?.(".kb-link-card-title")?.textContent ||
+          "",
+      },
+      kind: {
+        default: "web",
+        parseHTML: (el) => (el.getAttribute("data-kind") === "pdf" ? "pdf" : "web"),
+      },
+    };
+  },
+  parseHTML() {
+    return [{ tag: "a[data-type='link-card']" }];
+  },
+  renderHTML({ node }) {
+    const href = node.attrs.href || "";
+    const kind = node.attrs.kind === "pdf" ? "pdf" : "web";
+    const host = linkHost(href);
+    const title = node.attrs.title || host || href;
+    return [
+      "a",
+      {
+        "data-type": "link-card",
+        "data-kind": kind,
+        "data-title": title,
+        href,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        class: `kb-link-card kb-link-card-${kind}`,
+      },
+      ["span", { class: "kb-link-card-icon" }, kind === "pdf" ? "PDF" : "🔗"],
+      [
+        "span",
+        { class: "kb-link-card-body" },
+        ["span", { class: "kb-link-card-title" }, title],
+        ["span", { class: "kb-link-card-url" }, host || href],
+      ],
+    ];
+  },
+  addCommands() {
+    return {
+      setLinkCard:
+        (attrs) =>
+        ({ commands }) =>
+          commands.insertContent({ type: this.name, attrs }),
+    };
+  },
+});
+
 export const Attachment = Node.create({
   name: "attachment",
   group: "block",
@@ -448,6 +640,8 @@ export const KNOWLEDGE_EDITOR_NODES = [
   ToggleBlock,
   VideoEmbed,
   PdfEmbed,
+  WebEmbed,
+  LinkCard,
   Attachment,
   MathBlock,
   PageBreak,
@@ -514,6 +708,10 @@ export const KNOWLEDGE_ARTICLE_HTML_CONFIG = {
     "data-name",
     "data-title",
     "data-emoji",
+    "data-provider",
+    "data-size",
+    "data-url",
+    "data-kind",
     "type",
     "checked",
     "controls",
@@ -527,6 +725,8 @@ export const KNOWLEDGE_ARTICLE_HTML_CONFIG = {
     "name",
     "mime",
     "draggable",
+    "loading",
+    "referrerpolicy",
   ],
   ADD_TAGS: ["iframe", "video", "source", "details", "summary"],
   ADD_ATTR: [

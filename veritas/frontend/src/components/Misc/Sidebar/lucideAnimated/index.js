@@ -1,5 +1,6 @@
 export { AudioLinesIcon } from "./audio-lines";
 export { BellIcon } from "./bell";
+export { BookOpenTextIcon } from "./book-open-text";
 export { BookTextIcon } from "./book-text";
 export { BugIcon } from "./bug";
 export { BriefcaseBusinessIcon } from "./briefcase-business";
@@ -10,6 +11,7 @@ export { CloudIcon } from "./cloud";
 export { CloudUploadIcon } from "./cloud-upload";
 export { DatabaseIcon } from "./database";
 export { EllipsisIcon } from "./ellipsis";
+export { FileChartColumnIcon } from "./file-chart-column";
 export { FileTextIcon } from "./file-text";
 export { HeartHandshakeIcon } from "./heart-handshake";
 export { HomeIcon } from "./home";
