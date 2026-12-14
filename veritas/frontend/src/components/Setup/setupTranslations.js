@@ -55,13 +55,51 @@ const en = {
   },
   availability: {
     checking: "Checking installation…",
-    serverTitle: "Veritas server unreachable",
-    serverBody:
-      "The web app cannot reach the Veritas API. Check that the backend container/service is running, then try again.",
-    databaseTitle: "Database unreachable",
-    databaseBody:
-      "The Veritas server is up, but PostgreSQL does not respond. Check that the database is running and that DATABASE_URL is correct.",
-    hint: "Initial setup only opens when the database is reachable and installation is still incomplete.",
+    detailNoResponse: "{{request}} → no response (connection refused or blocked)",
+    detailTimeout: "{{request}} → no answer after {{seconds}} s",
+    detailNotJson: "{{request}} → HTTP {{status}}, {{contentType}} instead of JSON",
+    reasons: {
+      offline: {
+        title: "You're offline, not Veritas",
+        body: "Your browser has no network connection at all. Check your Wi-Fi or cable — Veritas will be waiting on the other side, and this page retries by itself once you're back.",
+      },
+      refused: {
+        title: "Nobody's home",
+        body: "We knocked on the Veritas server's door and nothing came back, not even a no. The backend is probably stopped, or the address is wrong: start the service (or its container) and try again.",
+      },
+      timeout: {
+        title: "The server is playing hard to get",
+        body: "We waited {{seconds}} seconds and got nothing but silence. The backend may be stuck, overloaded or still starting: give it a moment, then try again.",
+      },
+      gateway: {
+        title: "The doorman answered, the server didn't",
+        body: "The proxy in front of Veritas is up, but the backend behind it isn't answering. Check that the backend container is running and that the proxy can reach it.",
+      },
+      unavailable: {
+        title: "Veritas is catching its breath",
+        body: "The server answered, but says it can't serve anyone right now (maintenance, restart or overload). Wait a little, then try again.",
+      },
+      crashed: {
+        title: "The server tripped over something",
+        body: "Veritas answered with an internal error. It's alive, just not feeling great: its logs will say exactly what went wrong.",
+      },
+      notFound: {
+        title: "Wrong door",
+        body: "Something answers at this address, but it has never heard of the Veritas API. Check the API address set for the web app (REACT_APP_API_BASE_URL) or the proxy's /api route.",
+      },
+      notApi: {
+        title: "That's not the API talking",
+        body: "The address answered with a web page instead of the API. The web app probably points at itself or at another site: check the API address (REACT_APP_API_BASE_URL) and the proxy's /api route.",
+      },
+      unexpected: {
+        title: "An answer nobody saw coming",
+        body: "The server replied with a code Veritas never normally sends. Try again; if it sticks, the server logs will tell the rest.",
+      },
+      database: {
+        title: "The server is up, its memory isn't",
+        body: "Veritas answers, but PostgreSQL doesn't. Check that the database is running and that DATABASE_URL is correct.",
+      },
+    },
     retry: "Retry",
     retrying: "Retrying…",
   },
@@ -263,13 +301,51 @@ const fr = {
   },
   availability: {
     checking: "Vérification de l'installation…",
-    serverTitle: "Serveur Veritas injoignable",
-    serverBody:
-      "L'interface ne peut pas joindre l'API Veritas. Vérifiez que le service backend est démarré, puis réessayez.",
-    databaseTitle: "Base de données injoignable",
-    databaseBody:
-      "Le serveur Veritas répond, mais PostgreSQL ne répond pas. Vérifiez que la base est démarrée et que DATABASE_URL est correct.",
-    hint: "La configuration initiale ne s'affiche que lorsque la base est joignable et que l'installation n'est pas terminée.",
+    detailNoResponse: "{{request}} → aucune réponse (connexion refusée ou bloquée)",
+    detailTimeout: "{{request}} → pas de réponse après {{seconds}} s",
+    detailNotJson: "{{request}} → HTTP {{status}}, {{contentType}} au lieu de JSON",
+    reasons: {
+      offline: {
+        title: "C'est vous qui êtes hors ligne, pas Veritas",
+        body: "Votre navigateur n'a plus aucune connexion réseau. Vérifiez le Wi-Fi ou le câble : Veritas vous attend de l'autre côté, et cette page réessaie toute seule dès votre retour.",
+      },
+      refused: {
+        title: "Personne au bout du fil",
+        body: "On a frappé à la porte du serveur Veritas et rien n'est revenu, pas même un refus. Le backend est sans doute arrêté, ou l'adresse est mauvaise : démarrez le service (ou son conteneur) et réessayez.",
+      },
+      timeout: {
+        title: "Le serveur se fait désirer",
+        body: "Après {{seconds}} secondes d'attente, toujours rien. Le backend est peut-être bloqué, surchargé ou encore en train de démarrer : laissez-lui un instant, puis réessayez.",
+      },
+      gateway: {
+        title: "Le portier répond, le serveur non",
+        body: "Le proxy devant Veritas est bien là, mais le backend derrière lui ne répond pas. Vérifiez que le conteneur backend tourne et que le proxy peut le joindre.",
+      },
+      unavailable: {
+        title: "Veritas reprend son souffle",
+        body: "Le serveur répond, mais indique qu'il ne peut servir personne pour l'instant (maintenance, redémarrage ou surcharge). Patientez un peu, puis réessayez.",
+      },
+      crashed: {
+        title: "Le serveur s'est pris les pieds dans le tapis",
+        body: "Veritas a répondu par une erreur interne. Il est vivant, mais pas en forme : ses journaux diront exactement ce qui a coincé.",
+      },
+      notFound: {
+        title: "Mauvaise porte",
+        body: "Quelque chose répond à cette adresse, mais n'a jamais entendu parler de l'API Veritas. Vérifiez l'adresse de l'API configurée pour l'interface (REACT_APP_API_BASE_URL) ou la route /api du proxy.",
+      },
+      notApi: {
+        title: "Ce n'est pas l'API qui parle",
+        body: "L'adresse a répondu par une page web au lieu de l'API. L'interface pointe sans doute vers elle-même ou vers un autre site : vérifiez l'adresse de l'API (REACT_APP_API_BASE_URL) et la route /api du proxy.",
+      },
+      unexpected: {
+        title: "Une réponse que personne n'attendait",
+        body: "Le serveur a renvoyé un code que Veritas n'envoie jamais d'habitude. Réessayez ; si ça persiste, ses journaux en diront plus.",
+      },
+      database: {
+        title: "Le serveur est debout, sa mémoire non",
+        body: "Veritas répond, mais PostgreSQL ne répond pas. Vérifiez que la base est démarrée et que DATABASE_URL est correct.",
+      },
+    },
     retry: "Réessayer",
     retrying: "Nouvelle tentative…",
   },
@@ -472,13 +548,51 @@ const de = {
   },
   availability: {
     checking: "Installation wird geprüft…",
-    serverTitle: "Veritas-Server nicht erreichbar",
-    serverBody:
-      "Die Web-App erreicht die Veritas-API nicht. Prüfen Sie, ob der Backend-Dienst läuft, und versuchen Sie es erneut.",
-    databaseTitle: "Datenbank nicht erreichbar",
-    databaseBody:
-      "Der Veritas-Server antwortet, aber PostgreSQL nicht. Prüfen Sie, ob die Datenbank läuft und DATABASE_URL korrekt ist.",
-    hint: "Die Erstinstallation erscheint nur, wenn die Datenbank erreichbar ist und die Installation noch unvollständig ist.",
+    detailNoResponse: "{{request}} → keine Antwort (Verbindung abgelehnt oder blockiert)",
+    detailTimeout: "{{request}} → keine Antwort nach {{seconds}} s",
+    detailNotJson: "{{request}} → HTTP {{status}}, {{contentType}} statt JSON",
+    reasons: {
+      offline: {
+        title: "Offline sind Sie, nicht Veritas",
+        body: "Ihr Browser hat gerade keinerlei Netzwerkverbindung. Prüfen Sie WLAN oder Kabel – Veritas wartet auf der anderen Seite, und diese Seite versucht es von selbst erneut, sobald Sie zurück sind.",
+      },
+      refused: {
+        title: "Niemand zu Hause",
+        body: "Wir haben beim Veritas-Server angeklopft, und nichts kam zurück, nicht einmal ein Nein. Das Backend ist vermutlich gestoppt oder die Adresse falsch: Starten Sie den Dienst (oder seinen Container) und versuchen Sie es erneut.",
+      },
+      timeout: {
+        title: "Der Server lässt auf sich warten",
+        body: "Nach {{seconds}} Sekunden Warten: Funkstille. Das Backend hängt, ist überlastet oder startet noch – geben Sie ihm einen Moment und versuchen Sie es erneut.",
+      },
+      gateway: {
+        title: "Der Pförtner antwortet, der Server nicht",
+        body: "Der Proxy vor Veritas läuft, aber das Backend dahinter antwortet nicht. Prüfen Sie, ob der Backend-Container läuft und für den Proxy erreichbar ist.",
+      },
+      unavailable: {
+        title: "Veritas holt kurz Luft",
+        body: "Der Server antwortet, kann aber gerade niemanden bedienen (Wartung, Neustart oder Überlast). Warten Sie kurz und versuchen Sie es erneut.",
+      },
+      crashed: {
+        title: "Der Server ist gestolpert",
+        body: "Veritas hat mit einem internen Fehler geantwortet. Er lebt, ist aber nicht in Form – seine Logs verraten, was schiefgelaufen ist.",
+      },
+      notFound: {
+        title: "Falsche Tür",
+        body: "Unter dieser Adresse antwortet etwas, das die Veritas-API nicht kennt. Prüfen Sie die API-Adresse der Web-App (REACT_APP_API_BASE_URL) oder die /api-Route des Proxys.",
+      },
+      notApi: {
+        title: "Hier spricht nicht die API",
+        body: "Die Adresse hat mit einer Webseite statt der API geantwortet. Die Web-App zeigt vermutlich auf sich selbst oder eine andere Website: Prüfen Sie die API-Adresse (REACT_APP_API_BASE_URL) und die /api-Route des Proxys.",
+      },
+      unexpected: {
+        title: "Eine Antwort, mit der niemand gerechnet hat",
+        body: "Der Server hat einen Code geliefert, den Veritas sonst nie sendet. Versuchen Sie es erneut; wenn es bleibt, verraten die Server-Logs mehr.",
+      },
+      database: {
+        title: "Der Server steht, sein Gedächtnis nicht",
+        body: "Der Veritas-Server antwortet, aber PostgreSQL nicht. Prüfen Sie, ob die Datenbank läuft und DATABASE_URL korrekt ist.",
+      },
+    },
     retry: "Erneut versuchen",
     retrying: "Wird erneut versucht…",
   },
@@ -682,13 +796,51 @@ const it = {
   },
   availability: {
     checking: "Verifica dell'installazione…",
-    serverTitle: "Server Veritas non raggiungibile",
-    serverBody:
-      "L'interfaccia non riesce a contattare l'API Veritas. Verificate che il servizio backend sia avviato, poi riprovate.",
-    databaseTitle: "Database non raggiungibile",
-    databaseBody:
-      "Il server Veritas risponde, ma PostgreSQL no. Verificate che il database sia avviato e che DATABASE_URL sia corretto.",
-    hint: "La configurazione iniziale appare solo quando il database è raggiungibile e l'installazione non è ancora completa.",
+    detailNoResponse: "{{request}} → nessuna risposta (connessione rifiutata o bloccata)",
+    detailTimeout: "{{request}} → nessuna risposta dopo {{seconds}} s",
+    detailNotJson: "{{request}} → HTTP {{status}}, {{contentType}} invece di JSON",
+    reasons: {
+      offline: {
+        title: "Offline siete voi, non Veritas",
+        body: "Il browser non ha più alcuna connessione di rete. Controllate il Wi-Fi o il cavo: Veritas vi aspetta dall'altra parte, e questa pagina riprova da sola appena tornate.",
+      },
+      refused: {
+        title: "Non risponde nessuno",
+        body: "Abbiamo bussato alla porta del server Veritas e non è tornato nulla, nemmeno un no. Probabilmente il backend è fermo o l'indirizzo è sbagliato: avviate il servizio (o il suo container) e riprovate.",
+      },
+      timeout: {
+        title: "Il server si fa desiderare",
+        body: "Dopo {{seconds}} secondi di attesa, ancora silenzio. Il backend potrebbe essere bloccato, sovraccarico o ancora in avvio: dategli un momento, poi riprovate.",
+      },
+      gateway: {
+        title: "Il portiere risponde, il server no",
+        body: "Il proxy davanti a Veritas è attivo, ma il backend dietro di lui non risponde. Verificate che il container backend sia avviato e raggiungibile dal proxy.",
+      },
+      unavailable: {
+        title: "Veritas riprende fiato",
+        body: "Il server risponde, ma per ora non può servire nessuno (manutenzione, riavvio o sovraccarico). Aspettate un attimo, poi riprovate.",
+      },
+      crashed: {
+        title: "Il server è inciampato",
+        body: "Veritas ha risposto con un errore interno. È vivo, ma non in forma: i suoi log diranno esattamente cosa si è inceppato.",
+      },
+      notFound: {
+        title: "Porta sbagliata",
+        body: "A questo indirizzo risponde qualcosa che non ha mai sentito parlare dell'API Veritas. Verificate l'indirizzo dell'API configurato per l'interfaccia (REACT_APP_API_BASE_URL) o la route /api del proxy.",
+      },
+      notApi: {
+        title: "Non è l'API a parlare",
+        body: "L'indirizzo ha risposto con una pagina web invece dell'API. L'interfaccia punta probabilmente a sé stessa o a un altro sito: verificate l'indirizzo dell'API (REACT_APP_API_BASE_URL) e la route /api del proxy.",
+      },
+      unexpected: {
+        title: "Una risposta che nessuno si aspettava",
+        body: "Il server ha restituito un codice che Veritas di solito non invia mai. Riprovate; se persiste, i log del server diranno di più.",
+      },
+      database: {
+        title: "Il server è in piedi, la sua memoria no",
+        body: "Il server Veritas risponde, ma PostgreSQL no. Verificate che il database sia avviato e che DATABASE_URL sia corretto.",
+      },
+    },
     retry: "Riprova",
     retrying: "Nuovo tentativo…",
   },
@@ -891,13 +1043,51 @@ const es = {
   },
   availability: {
     checking: "Comprobando la instalación…",
-    serverTitle: "Servidor Veritas inaccesible",
-    serverBody:
-      "La interfaz no puede contactar con la API de Veritas. Compruebe que el servicio backend está en marcha e inténtelo de nuevo.",
-    databaseTitle: "Base de datos inaccesible",
-    databaseBody:
-      "El servidor Veritas responde, pero PostgreSQL no. Compruebe que la base está en marcha y que DATABASE_URL es correcto.",
-    hint: "La configuración inicial solo aparece cuando la base es accesible y la instalación aún no ha terminado.",
+    detailNoResponse: "{{request}} → sin respuesta (conexión rechazada o bloqueada)",
+    detailTimeout: "{{request}} → sin respuesta tras {{seconds}} s",
+    detailNotJson: "{{request}} → HTTP {{status}}, {{contentType}} en lugar de JSON",
+    reasons: {
+      offline: {
+        title: "Sin conexión está usted, no Veritas",
+        body: "Su navegador no tiene ninguna conexión de red. Compruebe el Wi-Fi o el cable: Veritas le espera al otro lado, y esta página lo reintenta sola en cuanto vuelva.",
+      },
+      refused: {
+        title: "No hay nadie en casa",
+        body: "Llamamos a la puerta del servidor Veritas y no volvió nada, ni siquiera un no. Lo más probable es que el backend esté detenido o que la dirección sea incorrecta: inicie el servicio (o su contenedor) e inténtelo de nuevo.",
+      },
+      timeout: {
+        title: "El servidor se hace de rogar",
+        body: "Tras {{seconds}} segundos de espera, silencio total. El backend puede estar bloqueado, sobrecargado o arrancando todavía: dele un momento e inténtelo de nuevo.",
+      },
+      gateway: {
+        title: "El portero responde, el servidor no",
+        body: "El proxy delante de Veritas funciona, pero el backend que tiene detrás no responde. Compruebe que el contenedor backend está en marcha y que el proxy puede alcanzarlo.",
+      },
+      unavailable: {
+        title: "Veritas está recuperando el aliento",
+        body: "El servidor responde, pero indica que ahora no puede atender a nadie (mantenimiento, reinicio o sobrecarga). Espere un poco e inténtelo de nuevo.",
+      },
+      crashed: {
+        title: "El servidor ha tropezado",
+        body: "Veritas ha respondido con un error interno. Está vivo, pero no en forma: sus registros dirán exactamente qué ha fallado.",
+      },
+      notFound: {
+        title: "Puerta equivocada",
+        body: "Algo responde en esta dirección, pero nunca ha oído hablar de la API de Veritas. Compruebe la dirección de la API configurada en la interfaz (REACT_APP_API_BASE_URL) o la ruta /api del proxy.",
+      },
+      notApi: {
+        title: "No es la API la que habla",
+        body: "La dirección ha respondido con una página web en lugar de la API. La interfaz probablemente apunta a sí misma o a otro sitio: compruebe la dirección de la API (REACT_APP_API_BASE_URL) y la ruta /api del proxy.",
+      },
+      unexpected: {
+        title: "Una respuesta que nadie esperaba",
+        body: "El servidor ha devuelto un código que Veritas nunca suele enviar. Inténtelo de nuevo; si persiste, los registros del servidor dirán más.",
+      },
+      database: {
+        title: "El servidor está en pie, su memoria no",
+        body: "El servidor Veritas responde, pero PostgreSQL no. Compruebe que la base está en marcha y que DATABASE_URL es correcto.",
+      },
+    },
     retry: "Reintentar",
     retrying: "Reintentando…",
   },

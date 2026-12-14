@@ -4,6 +4,7 @@ import { getSetupStatus } from "../../api/platform/setup";
 import { useSetupLocale } from "./useSetupLocale";
 import { useSetupTheme } from "./useSetupTheme";
 import SetupAvailabilityScreen from "./SetupAvailabilityScreen";
+import { databaseUnavailable, diagnoseSetupStatusFailure } from "./setupAvailability";
 
 export default function SetupGate({ children }) {
   const location = useLocation();
@@ -12,7 +13,8 @@ export default function SetupGate({ children }) {
   const { theme, setTheme } = useSetupTheme();
   const [ready, setReady] = useState(false);
   const [retrying, setRetrying] = useState(false);
-  const [unavailableReason, setUnavailableReason] = useState(null);
+  // Ce qui empêche d'ouvrir Veritas (serveur, réseau, base…) ; null quand tout répond.
+  const [unavailable, setUnavailable] = useState(null);
   const hasBeenReadyRef = useRef(false);
   const checkSeqRef = useRef(0);
 
@@ -28,7 +30,7 @@ export default function SetupGate({ children }) {
           status.unavailableReason === "database" ||
           (status.databaseReachable === false && !status.needsSetup)
         ) {
-          setUnavailableReason("database");
+          setUnavailable(databaseUnavailable());
           setReady(true);
           hasBeenReadyRef.current = true;
           if (location.pathname === "/setup") {
@@ -37,7 +39,7 @@ export default function SetupGate({ children }) {
           return;
         }
 
-        setUnavailableReason(null);
+        setUnavailable(null);
         const onSetup = location.pathname === "/setup";
         if (status.needsSetup && !onSetup) {
           setReady(false);
@@ -51,9 +53,9 @@ export default function SetupGate({ children }) {
         }
         setReady(true);
         hasBeenReadyRef.current = true;
-      } catch {
+      } catch (err) {
         if (seq !== checkSeqRef.current) return;
-        setUnavailableReason("server");
+        setUnavailable(diagnoseSetupStatusFailure(err, { online: navigator.onLine !== false }));
         setReady(true);
         hasBeenReadyRef.current = true;
         if (location.pathname === "/setup") {
@@ -72,6 +74,15 @@ export default function SetupGate({ children }) {
     }
     check();
   }, [check]);
+
+  // Hors ligne : on réessaie tout seul dès que le réseau revient.
+  const isOffline = unavailable?.reason === "offline";
+  useEffect(() => {
+    if (!isOffline) return undefined;
+    const onOnline = () => check({ isRetry: true });
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, [isOffline, check]);
 
   if (!ready) {
     return (
@@ -105,10 +116,10 @@ export default function SetupGate({ children }) {
     );
   }
 
-  if (unavailableReason) {
+  if (unavailable) {
     return (
       <SetupAvailabilityScreen
-        reason={unavailableReason}
+        diagnosis={unavailable}
         locale={locale}
         onLocaleChange={setLocale}
         theme={theme}

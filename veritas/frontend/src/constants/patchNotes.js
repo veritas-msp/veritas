@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.35",
+    date: "2026-12-14",
+    highlights: [
+      "Écran « serveur injoignable » : le message dit maintenant ce qui s'est vraiment passé, avec un brin d'humour. Navigateur hors ligne, serveur qui ne répond pas, attente trop longue, proxy sans backend (502/504), maintenance (503), erreur interne (500), mauvaise adresse (404), page web au lieu de l'API ou base de données arrêtée : chaque cas a son titre et ce qu'il faut vérifier.",
+      "Sous le message, une ligne technique donne la requête et ce qu'elle a renvoyé (par exemple « GET …/api/setup/status → HTTP 502 Bad Gateway »), prête à copier dans un ticket.",
+      "La phrase sur la configuration initiale a disparu, la page n'attend plus sans fin au-delà de 15 secondes, et elle réessaie toute seule quand le réseau revient.",
+    ],
+  },
+  {
     version: "2.1.34",
     date: "2026-12-14",
     highlights: [
