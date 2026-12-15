@@ -17,6 +17,12 @@
   gap: 0.65rem;
 }
 
+/* The shared list-page rule `.mspContentList .tabContent > *` gives every child
+   flex: 1, which split the page height between the KPI row and the list. */
+.pageStack > div.kpiRow {
+  flex: 0 0 auto;
+}
+
 .kpiCard {
   position: relative;
   display: flex;
@@ -691,6 +697,14 @@
 
 .formContent {
   overflow-y: auto;
+}
+
+/* The shared modal rule `.content > div:only-child` (flex: 1 1 0, overflow hidden)
+   collapses the field stack to 0 in this auto-height shell: keep its natural height
+   and let .formContent scroll once the shell reaches its max height. */
+.formShell .formContent > div:only-child {
+  flex: 0 0 auto;
+  overflow: visible;
 }
 
 .toggleRow {

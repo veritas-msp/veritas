@@ -466,19 +466,19 @@ export const TAB_LAUNCHER_SECTIONS = [
         opensTab: true,
       },
       {
-        docType: "Projects",
-        icon: "mdi:briefcase-variant-outline",
-        labelKey: "projects",
-        descKey: "projectsDesc",
-        accessKey: "Projects",
-        proOnly: true,
-      },
-      {
         docType: "TicketSales",
         icon: "mdi:briefcase-outline",
         labelKey: "sales",
         descKey: "salesDesc",
         accessKey: "TicketSales",
+        proOnly: true,
+      },
+      {
+        docType: "Projects",
+        icon: "mdi:briefcase-variant-outline",
+        labelKey: "projects",
+        descKey: "projectsDesc",
+        accessKey: "Projects",
         proOnly: true,
       },
       {

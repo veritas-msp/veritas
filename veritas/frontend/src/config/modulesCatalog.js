@@ -34,19 +34,19 @@ const MODULE_SECTIONS = [
         proOnly: false,
       },
       {
-        key: "Projects",
-        docType: "Projects",
-        label: "Projects",
-        description: "Client projects, action plan, time and budget",
-        icon: "mdi:briefcase-variant-outline",
-        proOnly: true,
-      },
-      {
         key: "TicketSales",
         docType: "TicketSales",
         label: "Services",
         description: "Interventions and installations",
         icon: "mdi:briefcase-outline",
+        proOnly: true,
+      },
+      {
+        key: "Projects",
+        docType: "Projects",
+        label: "Projects",
+        description: "Client projects, action plan, time and budget",
+        icon: "mdi:briefcase-variant-outline",
         proOnly: true,
       },
       {

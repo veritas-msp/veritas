@@ -885,22 +885,6 @@ export default function Sidebar({
                               label={showSidebarLabels ? copy.nav.support : null}
                             />
                           )}
-                          {!!access["Projects"] && (
-                            <SidebarAccessNavItem
-                              key="Projects"
-                              itemKey="Projects"
-                              href={buildAgentPath("Projects")}
-                              showTooltip={showIconTooltip}
-                              tooltip={copy.nav.projects}
-                              className={`${styles.navItem} ${current === "Projects" || current === "ProjectDetail" ? styles.active : ""}`}
-                              onClick={() => {
-                                onSelect("Projects");
-                                if (isMobile) setShowMenu(false);
-                              }}
-                              icon={<SquarePenIcon className={styles.itemIcon} />}
-                              label={showSidebarLabels ? copy.nav.projects : null}
-                            />
-                          )}
                           {!!access["TicketSales"] && (
                             <SidebarAccessNavItem
                               key="TicketSales"
@@ -915,6 +899,22 @@ export default function Sidebar({
                               }}
                               icon={<BriefcaseBusinessIcon className={styles.itemIcon} />}
                               label={showSidebarLabels ? copy.nav.sales : null}
+                            />
+                          )}
+                          {!!access["Projects"] && (
+                            <SidebarAccessNavItem
+                              key="Projects"
+                              itemKey="Projects"
+                              href={buildAgentPath("Projects")}
+                              showTooltip={showIconTooltip}
+                              tooltip={copy.nav.projects}
+                              className={`${styles.navItem} ${current === "Projects" || current === "ProjectDetail" ? styles.active : ""}`}
+                              onClick={() => {
+                                onSelect("Projects");
+                                if (isMobile) setShowMenu(false);
+                              }}
+                              icon={<SquarePenIcon className={styles.itemIcon} />}
+                              label={showSidebarLabels ? copy.nav.projects : null}
                             />
                           )}
                           {!!access["Planning"] && (
