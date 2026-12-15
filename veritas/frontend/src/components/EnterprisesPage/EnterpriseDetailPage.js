@@ -8275,6 +8275,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
         <UnifiSiteLinkModal
           open={unifiLinkModalOpen}
           clientId={client.id}
+          clientName={client.name || client.nom || ""}
           onClose={() => setUnifiLinkModalOpen(false)}
           onSaved={(link) => setUnifiLink(link)}
         />

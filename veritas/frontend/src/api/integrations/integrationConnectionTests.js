@@ -47,7 +47,17 @@ export async function testHycuConnection({ apiUrl, apiKey, username, password, v
   return handleTestResponse(res);
 }
 
-export async function testUnifiConnection({ api = "site-manager", apiKey } = {}) {
+/**
+ * `api: "all"` teste la clé Site Manager, l'accès par site (connecteur Network) et, si
+ * renseignée, la clé Carrier Fabric, en un appel.
+ */
+export async function testUnifiConnection({
+  api = "site-manager",
+  apiKey,
+  siteManagerKey,
+  networkKey,
+  carrierKey,
+} = {}) {
   const res = await fetch(`${API_BASE_URL}/unifi/test`, {
     method: "POST",
     credentials: "include",
@@ -57,6 +67,9 @@ export async function testUnifiConnection({ api = "site-manager", apiKey } = {})
     body: JSON.stringify({
       api,
       apiKey,
+      UNIFI_SITE_MANAGER_API_KEY: siteManagerKey,
+      UNIFI_NETWORK_API_KEY: networkKey,
+      UNIFI_CARRIER_FABRIC_API_KEY: carrierKey,
     }),
   });
   return handleTestResponse(res);

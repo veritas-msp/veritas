@@ -5,6 +5,10 @@ import { encrypt, decrypt } from "../../utils/auth/encryption.js";
 import { getUnifiConfigStatus } from "../../utils/integrations/unifiIntegrationStatus.js";
 import { ensureIntegrationTenantsSchema } from "../../services/schema/ensureIntegrationTenantsSchema.js";
 import {
+  closeUnifiAlertsForClient,
+  refreshUnifiAlertsForClient,
+} from "../../utils/supervision/integrationAlerts/unifi.js";
+import {
   fetchLocalNetworkDevices,
   testLocalNetworkConnection,
 } from "../integrations/unifi/utils.js";
@@ -53,10 +57,39 @@ async function ensureDedicatedColumns() {
   await ensureIntegrationTenantsSchema();
 }
 
+/** Relit l'entreprise en arrière-plan : la réponse n'attend pas l'API UniFi. */
+function refreshAlertsLater(clientId) {
+  refreshUnifiAlertsForClient(clientId).catch((err) =>
+    console.warn(`[unifi] relecture des alertes du client ${clientId}:`, err?.message || err),
+  );
+}
+
 router.get("/global-status", async (_req, res) => {
   try {
     const status = await getUnifiConfigStatus();
     res.json({ success: true, ...status });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+/**
+ * Toutes les entreprises liées : liste de l'administration et repérage, dans la fenêtre
+ * de liaison, d'un site déjà lié à une autre entreprise.
+ */
+router.get("/links", async (_req, res) => {
+  try {
+    await ensureDedicatedColumns();
+    const { rows } = await pool.query(
+      `SELECT u.*, c.name AS client_name
+         FROM v_b_clients_unifi u
+         JOIN v_b_clients c ON c.id = u.client_id
+        ORDER BY LOWER(c.name)`,
+    );
+    res.json({
+      success: true,
+      links: rows.map((row) => ({ ...mapRow(row), clientName: row.client_name || null })),
+    });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -272,6 +305,7 @@ router.put("/:clientId", async (req, res) => {
           networkSite,
         ],
       );
+      refreshAlertsLater(clientId);
       return res.json({ success: true, link: mapRow(result.rows[0]) });
     }
 
@@ -285,10 +319,10 @@ router.put("/:clientId", async (req, res) => {
     const subscriberName =
       body.subscriberName != null ? String(body.subscriberName).trim() || null : null;
 
-    if ((hostId && !siteId) || (!hostId && siteId)) {
+    if (!hostId || !siteId) {
       return res.status(400).json({
         success: false,
-        error: "hostId and siteId must be provided together",
+        error: "hostId and siteId are required",
       });
     }
 
@@ -309,6 +343,7 @@ router.put("/:clientId", async (req, res) => {
       [clientId, hostId, hostName, siteId, siteName, subscriberId, subscriberName],
     );
 
+    refreshAlertsLater(clientId);
     res.json({ success: true, link: mapRow(result.rows[0]) });
   } catch (err) {
     res.status(err.status && err.status < 500 ? err.status : 500).json({
@@ -326,7 +361,8 @@ router.delete("/:clientId", async (req, res) => {
       return res.status(400).json({ success: false, error: "Invalid client id" });
     }
     await pool.query(`DELETE FROM v_b_clients_unifi WHERE client_id = $1`, [clientId]);
-    res.json({ success: true });
+    const closedAlerts = await closeUnifiAlertsForClient(clientId).catch(() => 0);
+    res.json({ success: true, closedAlerts });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }

@@ -81,6 +81,13 @@ function normalizeMac(mac) {
     .replace(/[^a-f0-9]/g, "");
 }
 
+function deviceFeatures(device = {}) {
+  const raw = device.features;
+  // Network Integration API : tableau (["switching", "accessPoint"]) ou objet par fonction.
+  const list = Array.isArray(raw) ? raw : raw && typeof raw === "object" ? Object.keys(raw) : [];
+  return list.map((f) => String(f || "").toLowerCase());
+}
+
 function classifyUnifiDevice(device = {}) {
   const model = String(
     device.model ||
@@ -94,14 +101,37 @@ function classifyUnifiDevice(device = {}) {
   const productLine = String(device.productLine || device.product_line || "").toLowerCase();
   const shortname = String(device.shortname || device.model || "").toLowerCase();
   const typeHint = String(device.type || device.deviceType || device.category || "").toLowerCase();
-  const features = Array.isArray(device.features)
-    ? device.features.map((f) => String(f || "").toLowerCase())
-    : [];
+  const features = deviceFeatures(device);
   const featureBlob = features.join(" ");
   const blob = `${model} ${name} ${productLine} ${shortname} ${typeHint} ${featureBlob}`;
+  // Le nom est libre (« Switch près de la gateway ») : seul le modèle désigne une passerelle.
+  const hardwareBlob = `${model} ${shortname} ${typeHint}`;
 
   const hasFeature = (...needles) =>
     features.some((f) => needles.some((n) => f === n || f.includes(n)));
+
+  // Une UDM / UCG annonce aussi « switching » : la passerelle passe avant le switch.
+  if (
+    hasFeature("gateway", "securitygateway") ||
+    /\b(udm|uxg|ucg|ugw|usg|udr|ux\d*|dream.?(machine|router)|cloud.?gateway|security.?gateway|unifi.?express)\b/.test(
+      hardwareBlob,
+    ) ||
+    typeHint.includes("ugw") ||
+    typeHint === "gateway" ||
+    /^(udm|uxg|ucg|ugw|usg|udr|ux)/i.test(shortname)
+  ) {
+    return {
+      category: "gateway",
+      moduleKey: "Routeur",
+    };
+  }
+  if (/\b(uck|cloud.?key|unvr|unas)\b/.test(hardwareBlob) || /^(uck|unvr|unas)/i.test(shortname)) {
+    // Consoles sans fonction réseau (Cloud Key, NVR, NAS) : supervisées, non importables.
+    return {
+      category: "console",
+      moduleKey: null,
+    };
+  }
 
   if (
     hasFeature("accesspoint", "access_point", "wifi", "wireless", "uap") ||
@@ -133,13 +163,7 @@ function classifyUnifiDevice(device = {}) {
       moduleKey: "Routeur",
     };
   }
-  if (
-    hasFeature("gateway", "routing", "firewall", "securitygateway") ||
-    /\b(udm|uxg|ucg|ugw|gateway|dream.?machine|cloud.?gateway|security.?gateway)\b/.test(blob) ||
-    typeHint.includes("ugw") ||
-    typeHint === "gateway" ||
-    /^(udm|uxg|ucg|ugw)/i.test(shortname)
-  ) {
+  if (hasFeature("routing", "firewall") || /\bgateway\b/.test(hardwareBlob)) {
     return {
       category: "gateway",
       moduleKey: "Routeur",
@@ -155,6 +179,29 @@ function classifyUnifiDevice(device = {}) {
     category: "other",
     moduleKey: null,
   };
+}
+
+/** État numérique du contrôleur local (`stat/device`). */
+const LOCAL_DEVICE_STATES = {
+  0: "offline",
+  1: "online",
+  2: "pending_adoption",
+  4: "updating",
+  5: "provisioning",
+  6: "heartbeat_missed",
+  7: "adopting",
+  9: "adoption_error",
+  10: "adoption_failed",
+  11: "isolated",
+};
+
+function deviceStatus(raw = {}) {
+  for (const value of [raw.status, raw.state, raw.connectionState]) {
+    if (typeof value === "number") return LOCAL_DEVICE_STATES[value] || String(value);
+    const text = String(value ?? "").trim();
+    if (text) return text;
+  }
+  return "";
 }
 
 export function normalizeUnifiDevice(raw = {}, { hostId = null, siteId = null } = {}) {
@@ -174,13 +221,77 @@ export function normalizeUnifiDevice(raw = {}, { hostId = null, siteId = null } 
     ip: raw.ip || raw.ipAddress || raw.ip_address || raw.ipMgmt || "",
     version: raw.version || raw.firmware || raw.firmwareVersion || "",
     serial: raw.serial || raw.serialNumber || raw.serial_number || "",
-    status: raw.status || raw.state || raw.connectionState || "",
+    status: deviceStatus(raw),
+    isConsole: raw.isConsole === true,
     hostId: hostId || raw.hostId || raw.host_id || null,
     siteId: siteId || raw.siteId || raw.site_id || null,
     category: classification.category,
     moduleKey: classification.moduleKey,
     raw,
   };
+}
+
+/** Console Site Manager → forme utilisée par l'interface. */
+export function mapUnifiHost(raw = {}) {
+  const reported = raw.reportedState || {};
+  const hardware = reported.hardware || raw.hardware || {};
+  const state = String(reported.state || reported.deviceState || raw.status || "").toLowerCase();
+  let isOnline = null;
+  if (raw.isOnline === true || ["connected", "online"].includes(state)) isOnline = true;
+  else if (raw.isOnline === false || ["disconnected", "offline"].includes(state)) isOnline = false;
+  return {
+    id: raw.id || raw.hostId || raw.host_id || null,
+    name:
+      reported.name ||
+      reported.hostname ||
+      raw.userData?.name ||
+      raw.hostname ||
+      raw.name ||
+      raw.id ||
+      null,
+    model: hardware.name || hardware.shortname || hardware.model || raw.model || "",
+    ip: raw.ipAddress || reported.ip || reported.ipAddrs?.[0] || raw.ip || "",
+    isOnline,
+    type: raw.type || null,
+  };
+}
+
+/** Site Site Manager → { id, hostId, name, internalName }. */
+export function mapUnifiSite(raw = {}) {
+  const meta = raw.meta || raw.siteMeta || {};
+  const id = raw.siteId || raw.id || raw.site_id || null;
+  return {
+    id,
+    hostId: raw.hostId || raw.host_id || meta.hostId || null,
+    name: meta.desc || meta.name || raw.name || raw.siteName || id,
+    internalName: meta.name || null,
+  };
+}
+
+/**
+ * `/v1/devices` regroupe les appareils par console ([{ hostId, hostName, devices: [...] }]).
+ * Ne garde que ceux de `hostId` : une entrée sans console identifiée n'est attribuée à
+ * personne (mieux vaut aucune alerte qu'une alerte chez le mauvais client).
+ */
+export function flattenHostDevices(entries = [], hostId) {
+  const wanted = String(hostId || "");
+  const items = [];
+  for (const entry of Array.isArray(entries) ? entries : []) {
+    if (Array.isArray(entry?.devices)) {
+      const entryHost = String(entry.hostId || entry.host_id || "");
+      if (wanted && entryHost !== wanted) continue;
+      for (const device of entry.devices) {
+        const deviceHost = String(device?.hostId || device?.host_id || entryHost);
+        if (wanted && deviceHost !== wanted) continue;
+        items.push({ ...device, hostId: deviceHost, hostName: entry.hostName || null });
+      }
+    } else if (entry && (entry.mac || entry.id || entry.name)) {
+      const deviceHost = String(entry.hostId || entry.host_id || "");
+      if (wanted && deviceHost !== wanted) continue;
+      items.push(entry);
+    }
+  }
+  return items;
 }
 
 export async function listAllHosts(apiKey) {
@@ -217,66 +328,64 @@ export async function listAllSites(apiKey) {
   return items;
 }
 
+/**
+ * Appareils d'une seule console. Le filtre de l'API s'écrit `hostIds[]` ; la réponse est
+ * de toute façon refiltrée (`flattenHostDevices`) pour ne jamais mélanger les consoles.
+ */
 export async function listDevicesForHost(apiKey, hostId) {
+  if (!hostId) return [];
   const items = [];
   let nextToken = null;
   do {
     const payload = await fetchUiApi("/v1/devices", {
       apiKey,
       query: {
-        hostIds: hostId,
+        "hostIds[]": [hostId],
         pageSize: 200,
         nextToken: nextToken || undefined,
       },
     });
-    const page = extractUiList(payload);
-    // Site Manager may return [{ hostId, devices: [...] }, ...]
-    page.forEach((entry) => {
-      if (Array.isArray(entry?.devices)) {
-        entry.devices.forEach((device) => {
-          items.push({
-            ...device,
-            hostId: device.hostId || entry.hostId || hostId,
-            siteId: device.siteId || entry.siteId || null,
-          });
-        });
-      } else if (entry?.mac || entry?.id || entry?.name) {
-        items.push(entry);
-      }
-    });
+    items.push(...flattenHostDevices(extractUiList(payload), hostId));
     nextToken = payload?.nextToken || payload?.next_token || null;
   } while (nextToken);
   return items;
 }
 
-async function listNetworkSitesViaConnector({ networkApiKey, hostId }) {
-  if (!networkApiKey || !hostId) return [];
-  const path = `/v1/connector/consoles/${encodeURIComponent(hostId)}/proxy/network/integration/v1/sites`;
+async function fetchConnectorPages(path, apiKey, limit) {
+  const items = [];
+  let offset = 0;
+  for (;;) {
+    const payload = await fetchUiApi(path, { apiKey, query: { offset, limit } });
+    const page = extractUiList(payload);
+    items.push(...page);
+    const total = Number(payload?.totalCount ?? payload?.total ?? NaN);
+    offset += page.length;
+    if (!page.length || (Number.isFinite(total) && offset >= total) || page.length < limit) break;
+  }
+  return items;
+}
+
+function connectorBase(hostId) {
+  return `/v1/connector/consoles/${encodeURIComponent(hostId)}/proxy/network/integration/v1`;
+}
+
+/**
+ * Sites Network d'une console via le connecteur cloud, ou null si le connecteur n'est pas
+ * joignable (console hors ligne, firmware trop ancien, clé sans accès).
+ */
+export async function listNetworkSitesViaConnector({ networkApiKey, hostId }) {
+  if (!networkApiKey || !hostId) return null;
   try {
-    const items = [];
-    let offset = 0;
-    const limit = 100;
-    for (;;) {
-      const payload = await fetchUiApi(path, {
-        apiKey: networkApiKey,
-        query: { offset, limit },
-      });
-      const page = extractUiList(payload);
-      items.push(...page);
-      const total = Number(payload?.totalCount ?? payload?.total ?? NaN);
-      offset += page.length;
-      if (!page.length || (Number.isFinite(total) && offset >= total) || page.length < limit) break;
-    }
+    const items = await fetchConnectorPages(`${connectorBase(hostId)}/sites`, networkApiKey, 100);
     return items
       .map((raw) => ({
         id: raw.id || raw.siteId || raw.site_id || null,
-        name: raw.name || raw.meta?.desc || raw.meta?.name || raw.siteName || raw.id || null,
-        raw,
+        name: raw.name || raw.meta?.desc || raw.siteName || null,
+        internalName: raw.internalReference || raw.meta?.name || null,
       }))
       .filter((site) => site.id);
-  } catch (err) {
-    if (err.status === 404 || err.status === 501) return [];
-    throw err;
+  } catch {
+    return null;
   }
 }
 
@@ -288,96 +397,39 @@ function normalizeSiteLabel(value) {
 }
 
 /**
- * Site Manager site IDs and Network Integration site IDs can differ.
- * Resolve the Network site UUID for a linked Site Manager site.
+ * Identifiant Network (UUID) du site Site Manager lié : les deux API n'emploient pas le
+ * même identifiant. Correspondance exacte (id, nom, nom interne) ou console à site unique ;
+ * jamais d'approximation, qui rattacherait le mauvais site.
  */
-export async function resolveNetworkSiteId({
-  networkApiKey,
-  hostId,
-  siteId,
-  siteName = null,
-  siteManagerApiKey = null,
-}) {
-  if (!networkApiKey || !hostId || !siteId) return null;
-  const networkSites = await listNetworkSitesViaConnector({ networkApiKey, hostId });
-  if (!networkSites.length) return null;
-
-  const byId = networkSites.find((site) => String(site.id) === String(siteId));
+export function pickNetworkSiteId(networkSites = [], { siteId = null, siteNames = [] } = {}) {
+  if (!Array.isArray(networkSites) || !networkSites.length) return null;
+  const byId = networkSites.find((site) => siteId && String(site.id) === String(siteId));
   if (byId) return byId.id;
-
-  const targetNames = new Set([siteName].filter(Boolean).map(normalizeSiteLabel).filter(Boolean));
-
-  if (siteManagerApiKey) {
-    try {
-      const smSites = await listAllSites(siteManagerApiKey);
-      const sm = smSites.find((site) => {
-        const id = site.siteId || site.id || site.site_id;
-        return String(id || "") === String(siteId);
-      });
-      if (sm) {
-        [sm.meta?.desc, sm.meta?.name, sm.name, sm.siteName, sm.description]
-          .filter(Boolean)
-          .map(normalizeSiteLabel)
-          .filter(Boolean)
-          .forEach((label) => targetNames.add(label));
-      }
-    } catch {
-      /* ignore SM lookup failures */
-    }
-  }
-
-  if (targetNames.size) {
-    const byName = networkSites.find((site) => targetNames.has(normalizeSiteLabel(site.name)));
+  const targets = new Set(siteNames.map(normalizeSiteLabel).filter(Boolean));
+  if (targets.size) {
+    const byName = networkSites.find((site) => targets.has(normalizeSiteLabel(site.name)));
     if (byName) return byName.id;
-
-    // Loose match: Network "Default" often maps to the only / primary SM site name.
-    const loose = networkSites.find((site) => {
-      const label = normalizeSiteLabel(site.name);
-      return [...targetNames].some((target) => label.includes(target) || target.includes(label));
-    });
-    if (loose) return loose.id;
+    const byInternal = networkSites.find((site) =>
+      targets.has(normalizeSiteLabel(site.internalName)),
+    );
+    if (byInternal) return byInternal.id;
   }
-
-  // Single-site console: safe to use the only Network site.
   if (networkSites.length === 1) return networkSites[0].id;
   return null;
 }
 
+/** Appareils d'un site Network via le connecteur cloud, ou null si la lecture échoue. */
 export async function fetchNetworkDevicesViaConnector({ networkApiKey, hostId, siteId }) {
-  if (!networkApiKey || !hostId || !siteId) return [];
-  const path = `/v1/connector/consoles/${encodeURIComponent(hostId)}/proxy/network/integration/v1/sites/${encodeURIComponent(siteId)}/devices`;
+  if (!networkApiKey || !hostId || !siteId) return null;
   try {
-    const items = [];
-    let offset = 0;
-    const limit = 200;
-    for (;;) {
-      const payload = await fetchUiApi(path, {
-        apiKey: networkApiKey,
-        query: { offset, limit },
-      });
-      const page = extractUiList(payload);
-      items.push(...page);
-      const total = Number(payload?.totalCount ?? payload?.total ?? NaN);
-      offset += page.length;
-      if (!page.length || (Number.isFinite(total) && offset >= total) || page.length < limit) break;
-    }
-    return items;
-  } catch (err) {
-    if (err.status === 404 || err.status === 501) return [];
-    throw err;
+    return await fetchConnectorPages(
+      `${connectorBase(hostId)}/sites/${encodeURIComponent(siteId)}/devices`,
+      networkApiKey,
+      200,
+    );
+  } catch {
+    return null;
   }
-}
-
-export function extractDeviceSiteId(device = {}) {
-  return (
-    device.siteId ||
-    device.site_id ||
-    device.site?.siteId ||
-    device.site?.id ||
-    device.site?.site_id ||
-    (Array.isArray(device.sites) ? device.sites[0]?.siteId || device.sites[0]?.id : null) ||
-    null
-  );
 }
 
 export async function listCarrierSubscribers(apiKey) {

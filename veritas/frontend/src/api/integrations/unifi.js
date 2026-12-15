@@ -10,6 +10,18 @@ async function handleJson(res) {
   return data;
 }
 
+/** Consoles du tenant avec leurs sites : `{ consoles: [{ id, name, model, ip, isOnline, sites }] }`. */
+export async function fetchUnifiConsoles() {
+  const res = await fetch(`${API_BASE_URL}/unifi/consoles`, { credentials: "include" });
+  return handleJson(res);
+}
+
+/** Toutes les entreprises liées à UniFi : `{ links: [{ clientId, clientName, hostId, siteId… }] }`. */
+export async function fetchClientUnifiLinks() {
+  const res = await fetch(`${API_BASE_URL}/client-unifi/links`, { credentials: "include" });
+  return handleJson(res);
+}
+
 export async function fetchUnifiHosts() {
   const res = await fetch(`${API_BASE_URL}/unifi/hosts`, { credentials: "include" });
   return handleJson(res);

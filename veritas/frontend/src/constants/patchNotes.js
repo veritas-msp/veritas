@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.43",
+    date: "2026-12-15",
+    highlights: [
+      "UniFi, centre de supervision : une entreprise ne reçoit plus que les appareils de sa console et de son site. Auparavant, faute de filtre correct, chaque entreprise liée recevait les appareils hors ligne de tout le tenant UniFi (par exemple une Dream Machine Pro rangée sur une autre console). Les alertes ainsi mal rattachées se ferment d'elles-mêmes au relevé suivant.",
+      "Lecture site par site via le connecteur cloud UniFi ; sur une console à plusieurs sites que l'on ne peut pas séparer, seuls les appareils déjà importés dans le matériel de l'entreprise ouvrent une alerte. Dissocier une entreprise ferme aussitôt ses alertes UniFi ; changer son lien la relit tout de suite.",
+      "Fiche entreprise → « Lier un site UniFi » refait : consoles avec modèle, IP, état et nombre de sites, recherche, site choisi d'office quand la console n'en a qu'un, aperçu des appareils qui seront supervisés, avertissement quand la console ou le site est déjà lié à une autre entreprise. « Importer depuis UniFi » suit la même présentation.",
+      "Administration → Intégrations → UniFi : une seule clé Site Manager (clés Network et Carrier Fabric en options avancées), test qui vérifie aussi la lecture par site, nouvel onglet « Entreprises liées » avec la console et le site de chaque entreprise, consoles introuvables ou hors ligne et sites partagés signalés.",
+    ],
+  },
+  {
     version: "2.1.42",
     date: "2026-12-15",
     highlights: [

@@ -5,5 +5,125 @@
 
 .accentBarUnifi {
   height: 4px;
+  flex-shrink: 0;
   background: linear-gradient(90deg, #033a85 0%, #0559c9 45%, #4da3ff 100%);
+}
+
+/* ── Connexion ──────────────────────────────────────────── */
+
+.advancedToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  align-self: flex-start;
+  padding: 0.2rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--msp-text, #0f1c2e);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.advancedToggle:hover {
+  color: var(--msp-accent, #2b5fab);
+}
+
+.advancedBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1px dashed var(--msp-border, #dde3ed);
+}
+
+.howItWorks {
+  flex: 0 0 auto;
+  margin: 1.25rem 0 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--msp-border, #dde3ed);
+  background: var(--msp-surface-2, #f8fafc);
+}
+
+.howItWorksTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.howItWorks ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--msp-muted, #5c6b82);
+}
+
+/* ── Entreprises liées ──────────────────────────────────── */
+
+.linksCount {
+  margin: 0 0 0.6rem;
+  font-size: 0.76rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+/* Doublé pour primer sur .tableScroll (feuille Bitdefender) : la colonne défile déjà. */
+.linksScroll.linksScroll {
+  max-height: none;
+  overflow: visible;
+}
+
+.linksCompany {
+  font-weight: 600;
+}
+
+.subline {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.7rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.muted {
+  color: var(--msp-muted, #5c6b82);
+}
+
+.emptyState {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 1.1rem;
+  border-radius: 10px;
+  border: 1px dashed var(--msp-border, #dde3ed);
+  font-size: 0.82rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+/* ── Tons (doublés pour primer sur .metaRow dd) ─────────── */
+
+.tone_ok.tone_ok {
+  color: light-dark(#047857, #34d399);
+}
+
+.tone_ko.tone_ko {
+  color: light-dark(#b91c1c, #f87171);
+}
+
+.tone_warn.tone_warn {
+  color: light-dark(#b45309, #fbbf24);
+}
+
+.tone_unknown.tone_unknown {
+  color: var(--msp-muted, #5c6b82);
 }
