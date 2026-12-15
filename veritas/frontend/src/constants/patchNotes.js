@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.44",
+    date: "2026-12-15",
+    highlights: [
+      'Prestations → Tâches → rapport PDF : la génération échouait avec le message « Attempting to parse an unsupported color function "color" » quand le thème Olive ou un thème sombre était actif. Le rapport se génère de nouveau, et ses pages restent sur fond blanc en couleurs claires quel que soit le thème.',
+      "Tous les rapports PDF (tâches, campagnes, KPI, parc, rapports personnalisés) convertissent désormais avant la capture les couleurs modernes que le moteur d'export ne sait pas lire, au lieu d'échouer.",
+    ],
+  },
+  {
     version: "2.1.43",
     date: "2026-12-15",
     highlights: [

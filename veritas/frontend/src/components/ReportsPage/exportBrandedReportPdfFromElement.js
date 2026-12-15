@@ -107,6 +107,72 @@ function prepareCloneForPdf(clone, width = PDF_CAPTURE_WIDTH_PORTRAIT) {
   }
 }
 
+/**
+ * html2canvas 1.4 ne lit que hex / rgb / hsl : une couleur calculée en color(), oklch(),
+ * lab()… (color-mix, branche sombre d'un light-dark) fait échouer toute la capture.
+ */
+const UNSUPPORTED_COLOR_TEST = /\b(?:color|oklch|oklab|lab|lch)\(/i;
+const UNSUPPORTED_COLOR_TOKENS = /\b(?:color|oklch|oklab|lab|lch)\([^()]*\)/gi;
+const CAPTURED_COLOR_PROPS = [
+  "color",
+  "background-color",
+  "background-image",
+  "border-top-color",
+  "border-right-color",
+  "border-bottom-color",
+  "border-left-color",
+  "outline-color",
+  "text-decoration-color",
+  "-webkit-text-stroke-color",
+  "box-shadow",
+  "text-shadow",
+];
+
+function createRgbaResolver() {
+  const cache = new Map();
+  let ctx = null;
+  return (token) => {
+    if (cache.has(token)) return cache.get(token);
+    let rgba = "rgba(0, 0, 0, 0)";
+    try {
+      if (!ctx) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1;
+        canvas.height = 1;
+        ctx = canvas.getContext("2d", { willReadFrequently: true });
+      }
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = "rgba(0, 0, 0, 0)";
+      ctx.fillStyle = token;
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+      rgba = `rgba(${r}, ${g}, ${b}, ${Math.round((a / 255) * 1000) / 1000})`;
+    } catch {
+      // couleur illisible : transparente plutôt qu'un export bloqué
+    }
+    cache.set(token, rgba);
+    return rgba;
+  };
+}
+
+/** Réécrit en rgba, dans le document cloné par html2canvas, les couleurs qu'il ne sait pas lire. */
+function normalizeUnsupportedColors(root) {
+  const doc = root?.ownerDocument;
+  const view = doc?.defaultView;
+  if (!view) return;
+  const toRgba = createRgbaResolver();
+  const nodes = [doc.documentElement, doc.body, root, ...root.querySelectorAll("*")];
+  for (const node of nodes) {
+    if (!node?.style) continue;
+    const computed = view.getComputedStyle(node);
+    for (const prop of CAPTURED_COLOR_PROPS) {
+      const value = computed.getPropertyValue(prop);
+      if (!value || !UNSUPPORTED_COLOR_TEST.test(value)) continue;
+      node.style.setProperty(prop, value.replace(UNSUPPORTED_COLOR_TOKENS, toRgba), "important");
+    }
+  }
+}
+
 /** Coupe le bas blanc du canvas pour éviter une 2e page vide. */
 function trimCanvasBottom(canvas) {
   try {
@@ -436,6 +502,7 @@ export async function exportTaskReportPdfFromElement(
     `width:${pageW}px`,
     "background:#ffffff",
     "color:#0f172a",
+    "color-scheme:light",
     "opacity:0",
     "pointer-events:none",
     "z-index:-1",
@@ -458,6 +525,9 @@ export async function exportTaskReportPdfFromElement(
     const makePage = () => {
       const page = document.createElement("div");
       page.setAttribute("data-pdf-page", "true");
+      // Classe de la preview (.chrome) : sans elle, les pages perdent color-scheme:light et
+      // les --msp-* clairs, et un thème sombre ou Olive repeint les cartes en couleurs sombres.
+      if (clone.className) page.className = clone.className;
       const sourceStyle = clone.getAttribute("style");
       if (sourceStyle) page.setAttribute("style", sourceStyle);
       const fontFamily = getComputedStyle(clone).fontFamily;
@@ -474,6 +544,7 @@ export async function exportTaskReportPdfFromElement(
       page.style.background = "#ffffff";
       page.style.color = "#0f172a";
       page.style.position = "relative";
+      page.style.colorScheme = "light";
       page.style.opacity = "1";
       if (fontFamily) page.style.fontFamily = fontFamily;
       wrap.appendChild(page);
@@ -682,6 +753,7 @@ export async function exportTaskReportPdfFromElement(
           el.style.overflow = "hidden";
           el.style.background = "#ffffff";
           prepareCloneForPdf(el, pageW);
+          normalizeUnsupportedColors(el);
         },
       });
       let imgData;
@@ -763,6 +835,7 @@ export async function exportBrandedReportPdfFromElement(
     `width:${captureWidth}px`,
     "background:#ffffff",
     "color:#0f172a",
+    "color-scheme:light",
     "opacity:0",
     "pointer-events:none",
     "z-index:-1",
@@ -797,6 +870,7 @@ export async function exportBrandedReportPdfFromElement(
         el.style.maxWidth = `${captureWidth}px`;
         el.style.opacity = "1";
         prepareCloneForPdf(el, captureWidth);
+        normalizeUnsupportedColors(el);
       },
     });
     return canvasToPdf(canvas, { asBlob, fileName, documentTitle, jpegQuality });
