@@ -1,5 +1,5 @@
 import { Icon } from "@iconify/react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { fetchSupervisionAlertsHistoryPage } from "../../../api/supervision/supervisionAlerts";
@@ -16,6 +16,12 @@ const HISTORY_MAX_PAGES = 4;
 
 /** Pause entre deux défilements de la file, et à chaque extrémité. */
 const SCROLL_EVERY_MS = 9000;
+/** Écran tactile : après un toucher, la file ne défile plus seule pendant ce délai. */
+const TOUCH_HOLD_MS = 45 * 1000;
+/** Volet d'une alerte laissé ouvert sans qu'on y touche : il se referme seul. */
+const DETAIL_IDLE_MS = 2 * 60 * 1000;
+/** Glisser vers la droite d'au moins cette distance (px) referme le volet. */
+const SWIPE_CLOSE_PX = 90;
 
 function useNow(everyMs = 15000) {
   const [now, setNow] = useState(() => Date.now());
@@ -92,12 +98,13 @@ function useWakeLock() {
 }
 
 /**
- * Fait défiler la file d'un écran à l'autre, puis revient en haut : sur un écran mural,
- * personne ne touche la souris.
+ * Fait défiler la file d'un écran à l'autre, puis revient en haut. `isHeld()` le suspend :
+ * volet ouvert, ou quelqu'un vient de toucher l'écran (il lit, on ne lui retire pas la ligne).
  */
-function useAutoScroll(containerRef) {
+function useAutoScroll(containerRef, isHeld) {
   useEffect(() => {
     const timer = setInterval(() => {
+      if (isHeld?.()) return;
       const scroller = containerRef.current?.querySelector("[data-tv-scroll]");
       if (!scroller) return;
       const max = scroller.scrollHeight - scroller.clientHeight;
@@ -110,12 +117,43 @@ function useAutoScroll(containerRef) {
       });
     }, SCROLL_EVERY_MS);
     return () => clearInterval(timer);
-  }, [containerRef]);
+  }, [containerRef, isHeld]);
+}
+
+/**
+ * Glisser le volet vers la droite pour le refermer (écran tactile). Les zones où l'on fait
+ * défiler ou sélectionner du texte (sortie de la sonde, champs) ne déclenchent rien.
+ */
+function useSwipeToClose(onClose) {
+  const startRef = useRef(null);
+  return {
+    onPointerDown: (event) => {
+      if (event.pointerType !== "touch") return;
+      if (event.target.closest?.("pre, input, textarea, select, canvas, [data-tv-no-swipe]")) {
+        return;
+      }
+      startRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    },
+    onPointerUp: (event) => {
+      const start = startRef.current;
+      startRef.current = null;
+      if (!start || start.id !== event.pointerId) return;
+      const dx = event.clientX - start.x;
+      const dy = Math.abs(event.clientY - start.y);
+      if (dx >= SWIPE_CLOSE_PX && dy < dx * 0.6) onClose?.();
+    },
+    onPointerCancel: () => {
+      startRef.current = null;
+    },
+  };
 }
 
 /**
  * Mode TV du centre de supervision : plein écran, gros caractères, compteurs et heure en
  * tête, la file défile seule. Échap (ou le bouton) le referme.
+ *
+ * Écran tactile : toucher une alerte ouvre son volet sur la droite (glisser vers la droite,
+ * toucher à côté ou Échap le referme ; sans y toucher, il se referme seul au bout de 2 min).
  */
 export default function SupervisionTvView({
   copy = {},
@@ -133,10 +171,36 @@ export default function SupervisionTvView({
   ageUnits = {},
   localeTag,
   onExit,
+  /** Volet de l'alerte touchée (rendu dans le plein écran), ou null. */
+  detail = null,
+  onCloseDetail,
+  /**
+   * Une fenêtre est ouverte par-dessus (suivi, pause) : Échap est pour elle, et le volet ne
+   * se referme pas tout seul pendant qu'on y écrit.
+   */
+  holdDetail = false,
+  /**
+   * Reçoit le calque plein écran (null à la sortie) : les fenêtres de la page s'y ouvrent,
+   * sinon le navigateur ne les montre pas tant que le calque est en plein écran.
+   */
+  onRootNode,
   children,
 }) {
   const rootRef = useRef(null);
   const now = useNow();
+  // Dernier toucher (doigt, souris, molette, clavier) : suspend le défilement automatique.
+  const lastTouchRef = useRef(0);
+  const detailOpen = Boolean(detail);
+  const stateRef = useRef({ detailOpen, holdDetail, onCloseDetail });
+  stateRef.current = { detailOpen, holdDetail, onCloseDetail };
+  const isHeld = useCallback(
+    () =>
+      stateRef.current.detailOpen ||
+      stateRef.current.holdDetail ||
+      Date.now() - lastTouchRef.current < TOUCH_HOLD_MS,
+    [],
+  );
+  const swipe = useSwipeToClose(() => stateRef.current.onCloseDetail?.());
   const clock = new Date(now).toLocaleTimeString(localeTag || undefined, {
     hour: "2-digit",
     minute: "2-digit",
@@ -223,7 +287,35 @@ export default function SupervisionTvView({
     </div>
   );
   useWakeLock();
-  useAutoScroll(rootRef);
+  useAutoScroll(rootRef, isHeld);
+
+  useEffect(() => {
+    onRootNode?.(rootRef.current);
+    return () => onRootNode?.(null);
+  }, [onRootNode]);
+
+  // Tout toucher compte, y compris dans le volet et les fenêtres ouvertes dans le calque.
+  useEffect(() => {
+    const node = rootRef.current;
+    if (!node) return undefined;
+    const touched = () => {
+      lastTouchRef.current = Date.now();
+    };
+    const events = ["pointerdown", "wheel", "keydown", "input"];
+    events.forEach((name) => node.addEventListener(name, touched, { passive: true }));
+    return () => events.forEach((name) => node.removeEventListener(name, touched));
+  }, []);
+
+  // Volet oublié ouvert : l'écran mural revient de lui-même à la file.
+  useEffect(() => {
+    if (!detailOpen) return undefined;
+    lastTouchRef.current = Date.now();
+    const timer = setInterval(() => {
+      const { holdDetail: held, onCloseDetail: close } = stateRef.current;
+      if (!held && Date.now() - lastTouchRef.current >= DETAIL_IDLE_MS) close?.();
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [detailOpen]);
 
   // Plein écran sur le calque lui-même ; sans l'API, il couvre quand même toute la fenêtre.
   useEffect(() => {
@@ -232,8 +324,13 @@ export default function SupervisionTvView({
     const onFullscreenChange = () => {
       if (!document.fullscreenElement) onExit?.();
     };
+    // Échap : d'abord la fenêtre ouverte (elle se ferme seule), puis le volet, puis le mode TV.
     const onKey = (event) => {
-      if (event.key === "Escape") onExit?.();
+      if (event.key !== "Escape") return;
+      const { detailOpen: open, holdDetail: held, onCloseDetail: close } = stateRef.current;
+      if (held) return;
+      if (open) close?.();
+      else onExit?.();
     };
     document.addEventListener("fullscreenchange", onFullscreenChange);
     document.addEventListener("keydown", onKey);
@@ -315,6 +412,15 @@ export default function SupervisionTvView({
           children
         )}
       </div>
+      {detail ? (
+        <div className={styles.detailLayer}>
+          {/* Toucher à côté du volet le referme. */}
+          <div className={styles.detailScrim} aria-hidden onClick={() => onCloseDetail?.()} />
+          <div className={styles.detailDrawer} {...swipe}>
+            {detail}
+          </div>
+        </div>
+      ) : null}
     </div>,
     document.body,
   );

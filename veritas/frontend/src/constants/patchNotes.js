@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.42",
+    date: "2026-12-15",
+    highlights: [
+      "Centre de supervision, mode TV (écrans tactiles) : toucher une alerte ouvre son volet sur la droite, avec tout ce qu'il propose : créer ou ouvrir le suivi, mettre en pause, historique de l'alerte, message de la sonde, courbes, alertes précédentes et doublons. Les boutons sont à la taille d'un doigt.",
+      "Le volet se referme en touchant à côté, en le glissant vers la droite, avec ✕ ou Échap ; laissé sans qu'on y touche, il se referme seul au bout de 2 minutes. Les fenêtres Suivi et Pause s'ouvrent dans le plein écran, sans le quitter ; les liens vers l'équipement, l'entreprise, le ticket ou l'historique complet quittent d'abord le mode TV.",
+      "Mode TV : chaque ligne montre son suivi avec la pastille du nombre de notes (ou « Créer un suivi » pour une alerte à prendre), à toucher pour ouvrir la fenêtre du suivi. La file ne défile plus seule tant qu'un volet ou une fenêtre est ouvert, ni pendant 45 secondes après un toucher.",
+    ],
+  },
+  {
     version: "2.1.41",
     date: "2026-12-15",
     highlights: [

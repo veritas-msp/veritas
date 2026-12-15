@@ -335,7 +335,10 @@ export default function SupervisionOpsQueue({
   toolbarMenuItems = [],
   /** Premier chargement : vraie toolbar + en-têtes, lignes en skeleton. */
   loading = false,
-  /** Mode TV : pas de barre, pas d'actions ni de pagination, gros caractères. */
+  /**
+   * Mode TV : pas de barre ni de pagination, gros caractères. Écran tactile : une ligne touchée
+   * ouvre son volet, la colonne de droite garde le suivi (et sa pastille) ou « Créer un suivi ».
+   */
   tvMode = false,
 }) {
   const columns = copy.columns || {};
@@ -806,23 +809,21 @@ export default function SupervisionOpsQueue({
             <span className={styles.ownerNone}>—</span>
           )}
         </td>
-        {tvMode ? null : (
-          <td className={styles.actionsCol} onClick={(e) => e.stopPropagation()}>
-            <div className={styles.rowActions}>
-              <SmartTooltip content={toggleLabel}>
-                <button
-                  type="button"
-                  className={`${styles.iconAction} ${styles.groupToggle}`}
-                  aria-expanded={row.open}
-                  aria-label={`${toggleLabel} · ${deviceName}`}
-                  onClick={() => toggleGroup(row.key)}
-                >
-                  <Icon icon="mdi:chevron-down" aria-hidden />
-                </button>
-              </SmartTooltip>
-            </div>
-          </td>
-        )}
+        <td className={styles.actionsCol} onClick={(e) => e.stopPropagation()}>
+          <div className={styles.rowActions}>
+            <SmartTooltip content={toggleLabel}>
+              <button
+                type="button"
+                className={`${styles.iconAction} ${styles.groupToggle}`}
+                aria-expanded={row.open}
+                aria-label={`${toggleLabel} · ${deviceName}`}
+                onClick={() => toggleGroup(row.key)}
+              >
+                <Icon icon="mdi:chevron-down" aria-hidden />
+              </button>
+            </SmartTooltip>
+          </div>
+        </td>
       </tr>
     );
   };
@@ -929,7 +930,7 @@ export default function SupervisionOpsQueue({
                   <col className={styles.colTrend} />
                   <col className={styles.colWhen} />
                   <col className={styles.colOwner} />
-                  {tvMode ? null : <col className={styles.colActions} />}
+                  <col className={styles.colActions} />
                 </colgroup>
                 <thead>
                   <tr>
@@ -975,11 +976,9 @@ export default function SupervisionOpsQueue({
                       onSort={handleSort}
                       sortAria={sortAriaFor(n2.columns?.owner)}
                     />
-                    {tvMode ? null : (
-                      <th className={styles.actionsCol}>
-                        <span className={layout.srOnly}>{columns.actions || "Actions"}</span>
-                      </th>
-                    )}
+                    <th className={styles.actionsCol}>
+                      <span className={layout.srOnly}>{columns.actions || "Actions"}</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1290,78 +1289,75 @@ export default function SupervisionOpsQueue({
                               <span className={styles.ownerNone}>—</span>
                             )}
                           </td>
-                          {tvMode ? null : (
-                            <td className={styles.actionsCol} onClick={(e) => e.stopPropagation()}>
-                              <div
-                                className={styles.rowActions}
-                                role="group"
-                                aria-label={copy.actionsAria || "Actions"}
-                              >
-                                {item.__leaving || isChild ? null : item.intervention ? (
-                                  // Suivi en cours : il remplace le bouton « Créer un suivi ».
-                                  <SmartTooltip
-                                    content={
-                                      item.intervention.lastEntry ||
-                                      interpolate(n2.followOpen || "#{number}", {
-                                        number: String(item.intervention.number ?? ""),
-                                      })
-                                    }
+                          {/* Mode TV aussi : le suivi et sa pastille (nombre de notes) se voient
+                              de loin et s'ouvrent d'un doigt. */}
+                          <td className={styles.actionsCol} onClick={(e) => e.stopPropagation()}>
+                            <div
+                              className={styles.rowActions}
+                              role="group"
+                              aria-label={copy.actionsAria || "Actions"}
+                            >
+                              {item.__leaving || isChild ? null : item.intervention ? (
+                                // Suivi en cours : il remplace le bouton « Créer un suivi ».
+                                <SmartTooltip
+                                  content={
+                                    item.intervention.lastEntry ||
+                                    interpolate(n2.followOpen || "#{number}", {
+                                      number: String(item.intervention.number ?? ""),
+                                    })
+                                  }
+                                >
+                                  <button
+                                    type="button"
+                                    className={`${styles.iconAction} ${styles.followBadgeBtn} ${item.intervention.status === "waiting" ? styles.followWaiting : ""}`}
+                                    aria-label={interpolate(n2.followCountAria || "{count}", {
+                                      count: String(item.intervention.entryCount || 0),
+                                    })}
+                                    onClick={() => onOpenFollow?.(item)}
                                   >
-                                    <button
-                                      type="button"
-                                      className={`${styles.iconAction} ${styles.followBadgeBtn} ${item.intervention.status === "waiting" ? styles.followWaiting : ""}`}
-                                      aria-label={interpolate(n2.followCountAria || "{count}", {
-                                        count: String(item.intervention.entryCount || 0),
-                                      })}
-                                      onClick={() => onOpenFollow?.(item)}
-                                    >
-                                      <Icon icon="mdi:clipboard-text-outline" aria-hidden />
-                                      {item.intervention.entryCount > 0 ? (
-                                        <span className={styles.followBadge}>
-                                          {item.intervention.entryCount > 99
-                                            ? "99+"
-                                            : item.intervention.entryCount}
-                                        </span>
-                                      ) : null}
-                                    </button>
-                                  </SmartTooltip>
-                                ) : primary?.kind === "take" ? (
-                                  <SmartTooltip content={primary.label}>
-                                    <button
-                                      type="button"
-                                      className={`${styles.iconAction} ${styles.iconActionTake}`}
-                                      disabled={busy}
-                                      aria-label={primary.label}
-                                      onClick={runPrimary}
-                                    >
-                                      <Icon
-                                        icon={busy ? "mdi:loading" : primary.icon}
-                                        aria-hidden
-                                      />
-                                    </button>
-                                  </SmartTooltip>
-                                ) : null}
-                                {!item.__leaving && linkedTicketId ? (
-                                  <SmartTooltip
-                                    content={
-                                      linkedTicketNumber
-                                        ? `${n2.menu?.openTicket || "Ticket"} #${linkedTicketNumber}`
-                                        : n2.menu?.openTicket
-                                    }
+                                    <Icon icon="mdi:clipboard-text-outline" aria-hidden />
+                                    {item.intervention.entryCount > 0 ? (
+                                      <span className={styles.followBadge}>
+                                        {item.intervention.entryCount > 99
+                                          ? "99+"
+                                          : item.intervention.entryCount}
+                                      </span>
+                                    ) : null}
+                                  </button>
+                                </SmartTooltip>
+                              ) : primary?.kind === "take" ? (
+                                <SmartTooltip content={primary.label}>
+                                  <button
+                                    type="button"
+                                    className={`${styles.iconAction} ${styles.iconActionTake}`}
+                                    disabled={busy}
+                                    aria-label={primary.label}
+                                    onClick={runPrimary}
                                   >
-                                    <button
-                                      type="button"
-                                      className={styles.iconAction}
-                                      aria-label={n2.menu?.openTicket}
-                                      onClick={() => menuHandlers.onOpenTicket(item)}
-                                    >
-                                      <Icon icon="mdi:ticket-outline" aria-hidden />
-                                    </button>
-                                  </SmartTooltip>
-                                ) : null}
-                              </div>
-                            </td>
-                          )}
+                                    <Icon icon={busy ? "mdi:loading" : primary.icon} aria-hidden />
+                                  </button>
+                                </SmartTooltip>
+                              ) : null}
+                              {!tvMode && !item.__leaving && linkedTicketId ? (
+                                <SmartTooltip
+                                  content={
+                                    linkedTicketNumber
+                                      ? `${n2.menu?.openTicket || "Ticket"} #${linkedTicketNumber}`
+                                      : n2.menu?.openTicket
+                                  }
+                                >
+                                  <button
+                                    type="button"
+                                    className={styles.iconAction}
+                                    aria-label={n2.menu?.openTicket}
+                                    onClick={() => menuHandlers.onOpenTicket(item)}
+                                  >
+                                    <Icon icon="mdi:ticket-outline" aria-hidden />
+                                  </button>
+                                </SmartTooltip>
+                              ) : null}
+                            </div>
+                          </td>
                         </tr>
                       );
                     })}

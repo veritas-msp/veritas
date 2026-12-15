@@ -21,6 +21,10 @@ export default function SupervisionFollowModal({
   refreshKey = 0,
   /** Droit « voir » seulement : on lit le suivi sans rien y changer. */
   readOnly = false,
+  /** Où ouvrir la fenêtre : le calque plein écran du mode TV, sinon la page. */
+  container = null,
+  /** Écran tactile (mode TV) : pas de clavier virtuel qui surgit à l’ouverture. */
+  touch = false,
   onChanged,
   onClose,
 }) {
@@ -82,7 +86,7 @@ export default function SupervisionFollowModal({
               localeTag={localeTag}
               currentUserId={currentUserId}
               refreshKey={refreshKey}
-              autoFocusNote={!readOnly}
+              autoFocusNote={!readOnly && !touch}
               readOnly={readOnly}
               columns
               onChanged={onChanged}
@@ -91,6 +95,6 @@ export default function SupervisionFollowModal({
         </div>
       </div>
     </div>,
-    document.body,
+    container || document.body,
   );
 }

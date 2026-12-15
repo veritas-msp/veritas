@@ -2396,9 +2396,42 @@
   font-size: 1.1rem;
 }
 
-/* Rien à cliquer sur un écran mural : pas de survol, pas de main. */
+/* Écran tactile : toucher une ligne ouvre son volet ; un retour visuel sous le doigt. */
 .tvMode .dataRowClickable {
-  cursor: default;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.tvMode .dataRowClickable:active > td {
+  background: color-mix(in srgb, var(--msp-accent, #4a7fd4) 14%, transparent);
+}
+
+.tvMode .colActions {
+  width: 6rem;
+}
+
+/* Suivi (pastille du nombre de notes), « Créer un suivi », déplier : à la taille d'un doigt. */
+.tvMode .iconAction,
+.tvMode .followBadgeBtn {
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
+  font-size: 1.55rem;
+}
+
+.tvMode .iconAction:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.tvMode .followBadge {
+  top: -9px;
+  right: -11px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  font-size: 0.9rem;
+  line-height: 26px;
+  box-shadow: 0 0 0 3px var(--msp-bg, #0b1626);
 }
 
 /* Client en période de priorité (vendanges…) : se voit d'un coup d'œil dans la file. */

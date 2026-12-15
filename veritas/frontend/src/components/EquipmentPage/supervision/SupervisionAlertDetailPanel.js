@@ -68,6 +68,8 @@ export default function SupervisionAlertDetailPanel({
   mergedAlerts = [],
   busy = false,
   handlers = {},
+  /** Mode TV (écran tactile) : plus grand, boutons à la taille d'un doigt. */
+  tv = false,
   onClose,
 }) {
   const d = n2.detail || {};
@@ -131,7 +133,7 @@ export default function SupervisionAlertDetailPanel({
   const ownerIsMe = isHandledBy(item, currentUserId);
 
   return (
-    <aside className={styles.panel} aria-label={item.title}>
+    <aside className={`${styles.panel} ${tv ? styles.panelTv : ""}`} aria-label={item.title}>
       <header className={styles.head}>
         <span className={styles.headPills}>
           <span className={`${styles.sevPill} ${severityClass(item.severity)}`}>

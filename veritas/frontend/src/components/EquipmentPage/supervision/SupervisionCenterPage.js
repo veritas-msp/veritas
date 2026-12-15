@@ -860,7 +860,26 @@ export default function MonitoringCenterPage({
   );
   const sidePanel = selectedItem ? "detail" : maintenanceOpen ? "maintenance" : null;
   const [tvMode, setTvMode] = useState(false);
-  const exitTvMode = useCallback(() => setTvMode(false), []);
+  // Mode TV (écran tactile) : alerte touchée, à part de celle du volet de la page.
+  const [tvSelectedId, setTvSelectedId] = useState(null);
+  // Calque plein écran du mode TV : les fenêtres (suivi, pause) s'y ouvrent pour rester visibles.
+  const [tvRoot, setTvRoot] = useState(null);
+  const exitTvMode = useCallback(() => {
+    setTvMode(false);
+    setTvSelectedId(null);
+  }, []);
+  const closeTvDetail = useCallback(() => setTvSelectedId(null), []);
+  const tvSelectedItem = useMemo(
+    () =>
+      !tvMode || tvSelectedId == null
+        ? null
+        : visibleQueue.find((item) => String(item.id) === String(tvSelectedId)) || null,
+    [tvMode, visibleQueue, tvSelectedId],
+  );
+  // Alerte retombée pendant qu'on la regardait : le volet se ferme et ne revient pas seul.
+  useEffect(() => {
+    if (tvSelectedId != null && !tvSelectedItem) setTvSelectedId(null);
+  }, [tvSelectedId, tvSelectedItem]);
   const detailHandlers = {
     onAck: canActOnAlerts ? handleAckAlert : undefined,
     onOpenTicket: (item) => handleOpenLinkedTicket(item),
@@ -870,6 +889,24 @@ export default function MonitoringCenterPage({
     onMaintenance: canActOnAlerts ? (item) => setMaintenanceItem(item) : undefined,
     onOpenFollow: (item) => openFollow(item),
     onInterventionChanged: () => loadActiveAlerts(),
+  };
+  /**
+   * Mode TV : ce qui mène à une autre page (équipement, entreprise, ticket, historique) quitte
+   * d'abord le plein écran ; le reste (suivi, pause) s'ouvre par-dessus, sans le quitter.
+   */
+  const leavingTv = (open) =>
+    open
+      ? (target, options) => {
+          if (!options?.background) exitTvMode();
+          open(target, options);
+        }
+      : undefined;
+  const tvDetailHandlers = {
+    ...detailHandlers,
+    onOpenTicket: leavingTv(detailHandlers.onOpenTicket),
+    onOpenDevice: leavingTv(detailHandlers.onOpenDevice),
+    onOpenClient: leavingTv(detailHandlers.onOpenClient),
+    onOpenHistory: leavingTv(detailHandlers.onOpenHistory),
   };
 
   const tb = n2.toolbar || {};
@@ -1093,6 +1130,32 @@ export default function MonitoringCenterPage({
       ageUnits={n2.age}
       localeTag={localeTag}
       onExit={exitTvMode}
+      onRootNode={setTvRoot}
+      holdDetail={Boolean(follow || maintenanceItem)}
+      onCloseDetail={closeTvDetail}
+      detail={
+        tvSelectedItem ? (
+          <SupervisionAlertDetailPanel
+            key={tvSelectedItem.id}
+            tv
+            item={tvSelectedItem}
+            n2={n2}
+            w={wcopy}
+            localeTag={localeTag}
+            currentUserId={currentUserId}
+            historyVersion={historyVersion}
+            mergedAlerts={allVisibleQueue.filter(
+              (child) =>
+                child.isMergeChild &&
+                tvSelectedItem.alertId &&
+                String(child.parentAlertId) === String(tvSelectedItem.alertId),
+            )}
+            busy={alertActionBusyId === tvSelectedItem.id}
+            handlers={tvDetailHandlers}
+            onClose={closeTvDetail}
+          />
+        ) : null
+      }
       priorityBanner={
         <SupervisionPriorityBanner
           tv
@@ -1112,6 +1175,13 @@ export default function MonitoringCenterPage({
         currentUserId={currentUserId}
         n2={n2}
         searchQuery={opsSearchQuery}
+        selectedId={tvSelectedItem?.id ?? null}
+        onSelectItem={(item) =>
+          setTvSelectedId((id) => (String(id) === String(item.id) ? null : item.id))
+        }
+        onAck={canActOnAlerts ? handleAckAlert : undefined}
+        onOpenFollow={(item) => openFollow(item)}
+        busyId={alertActionBusyId}
         localeTag={localeTag}
         copy={pageCopy.ops}
         animateNewRows
@@ -1311,6 +1381,8 @@ export default function MonitoringCenterPage({
         currentUserId={currentUserId}
         refreshKey={workflowRefreshKey}
         readOnly={!canActOnAlerts}
+        container={tvMode ? tvRoot : null}
+        touch={tvMode}
         onChanged={() => loadActiveAlerts()}
         onClose={() => setFollow(null)}
       />
@@ -1318,6 +1390,7 @@ export default function MonitoringCenterPage({
         open={Boolean(maintenanceItem)}
         item={maintenanceItem}
         busy={triageModalBusy}
+        container={tvMode ? tvRoot : null}
         onConfirm={handleConfirmMaintenance}
         onClose={() => {
           if (triageModalBusy) return;

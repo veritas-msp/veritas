@@ -98,7 +98,15 @@ function defaultCustomUntil() {
  * Seule façon de faire taire une alerte de supervision : une portée, une date de fin
  * toujours, un motif. Remplace Ignorer, Maintenance et Mute pour le N2.
  */
-export default function SupervisionPauseModal({ open, item, busy = false, onConfirm, onClose }) {
+export default function SupervisionPauseModal({
+  open,
+  item,
+  busy = false,
+  /** Où ouvrir la fenêtre : le calque plein écran du mode TV, sinon la page. */
+  container = null,
+  onConfirm,
+  onClose,
+}) {
   const locale = useAppLocale();
   const t = COPY[locale] || (String(locale).startsWith("fr") ? COPY.fr : COPY.en);
   const [scope, setScope] = useState("service");
@@ -313,6 +321,6 @@ export default function SupervisionPauseModal({ open, item, busy = false, onConf
         </form>
       </div>
     </div>,
-    document.getElementById("modal-root") || document.body,
+    container || document.getElementById("modal-root") || document.body,
   );
 }
