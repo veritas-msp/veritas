@@ -98,6 +98,11 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
           hint: "Prévenir l'utilisateur attribué à l'événement.",
           recipients: "L'utilisateur attribué",
         },
+        "planning.tour_published": {
+          label: "Tournée publiée",
+          hint: "Prévenir le technicien quand sa tournée est publiée au planning.",
+          recipients: "Le technicien de la tournée",
+        },
         "documents.vault_shared": {
           label: "Ajout d'un document au coffre-fort",
           hint: "Prévenir les comptes portail actifs quand un document est rendu visible côté client.",
@@ -391,6 +396,11 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
           hint: "Notify the user assigned to the event.",
           recipients: "The assigned user",
         },
+        "planning.tour_published": {
+          label: "Round published",
+          hint: "Notify the technician when their round is published to the planning.",
+          recipients: "The technician of the round",
+        },
         "documents.vault_shared": {
           label: "Document added to vault",
           hint: "Notify active portal accounts when a document is made visible to the client.",
@@ -682,6 +692,11 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
           label: "Planungstermin erstellt",
           hint: "Den dem Termin zugewiesenen Benutzer benachrichtigen.",
           recipients: "Der zugewiesene Benutzer",
+        },
+        "planning.tour_published": {
+          label: "Tour veröffentlicht",
+          hint: "Den Techniker benachrichtigen, wenn seine Tour in der Planung veröffentlicht wird.",
+          recipients: "Der Techniker der Tour",
         },
         "documents.vault_shared": {
           label: "Dokument zum Tresor hinzugefügt",
@@ -977,6 +992,11 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
           hint: "Avvisare l'utente assegnato all'evento.",
           recipients: "L'utente assegnato",
         },
+        "planning.tour_published": {
+          label: "Giro pubblicato",
+          hint: "Avvisare il tecnico quando il suo giro viene pubblicato nella pianificazione.",
+          recipients: "Il tecnico del giro",
+        },
         "documents.vault_shared": {
           label: "Documento aggiunto alla cassaforte",
           hint: "Avvisare gli account portale attivi quando un documento diventa visibile al cliente.",
@@ -1269,6 +1289,11 @@ const ADMIN_NOTIFICATION_CENTER_COPY = {
           label: "Evento de planificación creado",
           hint: "Avisar al usuario asignado al evento.",
           recipients: "El usuario asignado",
+        },
+        "planning.tour_published": {
+          label: "Ruta publicada",
+          hint: "Avisar al técnico cuando su ruta se publica en la planificación.",
+          recipients: "El técnico de la ruta",
         },
         "documents.vault_shared": {
           label: "Documento añadido a la caja fuerte",

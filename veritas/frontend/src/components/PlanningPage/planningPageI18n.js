@@ -30,6 +30,8 @@ const PLANNING_PAGE = {
       week: "Semaine",
       day: "Jour",
       agenda: "Agenda",
+      tour: "Tournée",
+      openTour: "Voir la tournée",
       viewsAria: "Vues du planning",
       weekLabel: "Semaine {week} · {monthYear}",
     },
@@ -158,6 +160,8 @@ const PLANNING_PAGE = {
       week: "Week",
       day: "Day",
       agenda: "Agenda",
+      tour: "Round",
+      openTour: "Open the round",
       viewsAria: "Schedule views",
       weekLabel: "Week {week} · {monthYear}",
     },
@@ -286,6 +290,8 @@ const PLANNING_PAGE = {
       week: "Woche",
       day: "Tag",
       agenda: "Agenda",
+      tour: "Tour",
+      openTour: "Tour öffnen",
       viewsAria: "Planungsansichten",
       weekLabel: "Woche {week} · {monthYear}",
     },
@@ -414,6 +420,8 @@ const PLANNING_PAGE = {
       week: "Settimana",
       day: "Giorno",
       agenda: "Agenda",
+      tour: "Giro",
+      openTour: "Apri il giro",
       viewsAria: "Viste pianificazione",
       weekLabel: "Settimana {week} · {monthYear}",
     },
@@ -542,6 +550,8 @@ const PLANNING_PAGE = {
       week: "Semana",
       day: "Día",
       agenda: "Agenda",
+      tour: "Ruta",
+      openTour: "Abrir la ruta",
       viewsAria: "Vistas de planificación",
       weekLabel: "Semana {week} · {monthYear}",
     },
@@ -652,6 +662,7 @@ function formatToolbarLabel(activeView, date, monthsShown, t) {
   const m = moment(date);
   switch (activeView) {
     case "day":
+    case "tour":
       return m.format("dddd D MMMM YYYY");
     case "week":
       return interpolate(t.toolbar.weekLabel, {

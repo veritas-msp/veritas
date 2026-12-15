@@ -120,6 +120,20 @@ describe("garde des projets", () => {
   });
 });
 
+describe("garde des tournées", () => {
+  it("réservée au planning ; le technicien coche ses arrêts avec planning.view", async () => {
+    const technician = as({ grants: ["planning.view"] });
+    expect((await request(app).get("/api/planning-tours/day").set(technician)).status).toBe(200);
+    expect(
+      (await request(app).patch("/api/planning-tours/t1/stops/s1").set(technician)).status,
+    ).toBe(200);
+    const planner = as({ grants: ["planning.edit"] });
+    expect((await request(app).put("/api/planning-tours/day").set(planner)).status).toBe(200);
+    const ticketsOnly = as({ grants: ["tickets.view"] });
+    expect((await request(app).get("/api/planning-tours/day").set(ticketsOnly)).status).toBe(403);
+  });
+});
+
 describe("table des gardes", () => {
   it("chaque entrée a des listes read et write (ou null)", () => {
     for (const [prefix, guard] of Object.entries(MODULE_GUARDS)) {

@@ -25,6 +25,7 @@ import {
   validatePresetAvatarId,
 } from "../../utils/auth/userAvatar.js";
 import { findPortalUserByEmail } from "../../utils/portal/contactPortal.js";
+import { releaseTechnicianTourEvents } from "../../services/planning/planningToursService.js";
 import {
   attachProfilesToUser,
   ensureUserHasProfile,
@@ -806,7 +807,19 @@ router.delete("/:id", verifyJWT, requirePermission("admin_panel.users"), async (
         });
       }
     }
-    await pool.query("DELETE FROM v_b_users WHERE id = $1", [id]);
+    const db = await pool.connect();
+    try {
+      await db.query("BEGIN");
+      // Their rounds go with them: the interventions those rounds planned are dealt with first.
+      await releaseTechnicianTourEvents(db, id);
+      await db.query("DELETE FROM v_b_users WHERE id = $1", [id]);
+      await db.query("COMMIT");
+    } catch (err) {
+      await db.query("ROLLBACK").catch(() => {});
+      throw err;
+    } finally {
+      db.release();
+    }
     res.json({
       success: true,
     });

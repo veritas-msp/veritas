@@ -38,6 +38,7 @@ import { ensureRmmAgentPlatformSchema } from "./ensureRmmAgentPlatformSchema.js"
 import { ensureRmmJobsSchema } from "./ensureRmmJobsSchema.js";
 import { ensureReportTemplatesSchema } from "./ensureReportTemplatesSchema.js";
 import { ensureProjectsSchema } from "./ensureProjectsSchema.js";
+import { ensurePlanningToursSchema } from "./ensurePlanningToursSchema.js";
 import { runIncrementalAvrilMigrations } from "../../utils/schema/incrementalAvrilMigrations.js";
 export async function runPostSetupSchemaMigrations() {
   await ensureProfilesSchema();
@@ -101,4 +102,5 @@ export async function runPostSetupSchemaMigrations() {
   await ensureRmmJobsSchema();
   await ensureReportTemplatesSchema();
   await ensureProjectsSchema();
+  await ensurePlanningToursSchema();
 }

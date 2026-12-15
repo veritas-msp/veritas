@@ -570,6 +570,19 @@
   padding-bottom: 0.35rem;
 }
 
+.calendarBodyTour {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0.35rem 0.15rem;
+}
+
+@media (max-width: 860px) {
+  .calendarBodyTour {
+    overflow: auto;
+  }
+}
+
 .calendarDayWrapper {
   flex: 1;
   min-height: 0;

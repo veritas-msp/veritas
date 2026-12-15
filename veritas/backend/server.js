@@ -74,11 +74,13 @@ import emailRoutes from "./routes/mail/email.js";
 import testsRoutes from "./routes/config/connectionTests.js";
 import supportReportRoutes from "./routes/reporting/supportReport.js";
 import eventsRoutes from "./routes/planning/events.js";
+import planningToursRoutes from "./routes/planning/tours.js";
 import ticketsRoutes from "./routes/tickets/tickets.js";
 import projectsRoutes from "./routes/projects/projects.js";
 import notificationsRoutes from "./routes/notifications/notifications.js";
 import subscriptionsRoutes from "./routes/notifications/subscriptions.js";
 import globalSearchRoutes from "./routes/search/globalSearch.js";
+import geocodeRoutes from "./routes/search/geocode.js";
 import bitdefenderRouter from "./routes/integrations/bitdefender.js";
 import mailinblackRouter from "./routes/integrations/mailinblack.js";
 import rmmRouter from "./routes/rmm/rmm.js";
@@ -357,11 +359,13 @@ app.use("/api/stats", statsRoutes);
 app.use("/api/tech-news", techNewsRoutes);
 app.use("/api/email", requireProAuth, emailRoutes);
 app.use("/api/events", requireProAuth, eventsRoutes);
+app.use("/api/planning-tours", requireProAuth, planningToursRoutes);
 app.use("/api/tickets", ticketsRoutes);
 app.use("/api/projects", projectsRoutes);
 app.use("/api/notifications", notificationsRoutes);
 app.use("/api/subscriptions", subscriptionsRoutes);
 app.use("/api/search", globalSearchRoutes);
+app.use("/api/geocode", geocodeRoutes);
 app.use("/api/rmm", rmmRouter);
 // Same router without /api (agents installed with the old address): portal accounts are
 // confined the same way as under /api.

@@ -1,3 +1,4 @@
+import { searchAddress } from "../../api/platform/geocode";
 function createSiteId() {
   if (typeof crypto !== "undefined" && crypto.randomUUID) {
     return crypto.randomUUID();
@@ -229,33 +230,28 @@ export function serializeSitesForCompare(sites) {
     })),
   );
 }
+/**
+ * Position of a site from its address. The search goes through the Veritas server: the
+ * page itself may not call the mapping service (content security policy).
+ */
 export async function geocodeSiteAddress(site) {
   const query = buildSiteGeocodeQuery(site);
   if (!query) {
     throw new Error("Address is insufficient for geolocation.");
   }
-  const url = new URL("https://nominatim.openstreetmap.org/search");
-  url.searchParams.set("q", query);
-  url.searchParams.set("format", "json");
-  url.searchParams.set("limit", "1");
-  url.searchParams.set("addressdetails", "0");
-  const response = await fetch(url.toString(), {
-    headers: {
-      Accept: "application/json",
-      "Accept-Language": "fr",
-    },
-  });
-  if (!response.ok) {
+  let results;
+  try {
+    results = await searchAddress(query, { lang: "fr", limit: 1 });
+  } catch {
     throw new Error("Unable to reach the mapping service.");
   }
-  const results = await response.json();
-  if (!Array.isArray(results) || results.length === 0) {
+  const hit = results[0];
+  if (!hit) {
     throw new Error("No location found for this address.");
   }
-  const hit = results[0];
   return {
-    latitude: Number(hit.lat),
-    longitude: Number(hit.lon),
+    latitude: Number(hit.latitude),
+    longitude: Number(hit.longitude),
   };
 }
 export function siteHasCoordinates(site) {

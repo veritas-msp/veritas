@@ -589,10 +589,11 @@ export async function forceDeleteClientWithLinkedItems(clientId) {
       "rmm_agents",
     );
 
-    // 2) Sweep every table that has a client_id column (except tickets — preserved)
+    // 2) Sweep every table that has a client_id column (except tickets — preserved — and the
+    //    stops of technician rounds, which keep the visit and lose the company: step 3)
     const clientIdTables = await listTablesWithClientIdColumn(db);
     const swept = await deleteFromClientIdTables(db, id, clientIdTables, {
-      excludeTables: ["v_b_tickets"],
+      excludeTables: ["v_b_tickets", "v_b_planning_tour_stops"],
     });
     Object.assign(purged, swept);
 

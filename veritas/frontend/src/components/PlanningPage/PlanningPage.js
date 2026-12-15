@@ -27,6 +27,7 @@ import PlanningWeekResourceView from "./PlanningWeekResourceView";
 import PlanningMultiMonthView from "./PlanningMultiMonthView";
 import PlanningMonthEventBar from "./PlanningMonthEventBar";
 import PlanningAgendaView from "./PlanningAgendaView";
+import PlanningTourView from "./tours/PlanningTourView";
 import { planningEventStyleGetter } from "./planningEventStyles";
 import {
   getAgentColor,
@@ -87,7 +88,7 @@ const PLANNING_CLIENTS_CACHE_TTL_MS = 5 * 60 * 1000;
 const PLANNING_CLIENT_MODULES_CACHE_KEY = "planning_client_modules_cache_v1";
 const PLANNING_CLIENT_MODULES_CACHE_TTL_MS = 5 * 60 * 1000;
 const PLANNING_PREFERENCES_SETTING = "planning_pinned_agents";
-const PLANNING_VIEWS = new Set(["month", "week", "day", "agenda"]);
+const PLANNING_VIEWS = new Set(["month", "week", "day", "agenda", "tour"]);
 function normalizePinnedAgentIds(value, fallbackUserId) {
   const raw = Array.isArray(value) ? value : Array.isArray(value?.agentIds) ? value.agentIds : [];
   const ids = raw.map(String).filter(Boolean);
@@ -110,12 +111,19 @@ function normalizePlanningPreferences(value, fallbackUserId) {
   const view = PLANNING_VIEWS.has(raw.view) ? raw.view : "month";
   const monthsNum = Number(raw.monthsShown);
   const monthsShown = [1, 2, 3].includes(monthsNum) ? monthsNum : 3;
+  const tourTechnicianId =
+    typeof raw.tourTechnicianId === "string" && raw.tourTechnicianId.trim()
+      ? raw.tourTechnicianId.trim()
+      : fallbackUserId
+        ? String(fallbackUserId)
+        : null;
   return {
     agentIds,
     teamIds,
     selectedAgentIds: selectedAgentIds.length > 0 ? selectedAgentIds : agentIds,
     view,
     monthsShown,
+    tourTechnicianId,
   };
 }
 const EVENT_META_MARKER = "<!--VERITAS_EVENT_META:";
@@ -405,11 +413,24 @@ export default function PlanningPage({ onNavigate, planningParams }) {
     [locale, eventFormCopy, catalogTypes],
   );
   const hoverCardCopy = useMemo(() => getPlanningEventHoverCardCopy(locale), [locale]);
+  const tourEventHoverCardCopy = useMemo(
+    () => ({
+      ...hoverCardCopy,
+      footer: { ...hoverCardCopy.footer, edit: planningCopy.toolbar.openTour },
+    }),
+    [hoverCardCopy, planningCopy],
+  );
   // Set before rendering: labels computed during this render must already be localised.
   if (moment.locale() !== momentLocaleCode(locale)) moment.locale(momentLocaleCode(locale));
   const [currentDate, setCurrentDate] = useState(new Date());
   const [view, setView] = useState("month");
   const [monthsShown, setMonthsShown] = useState(3);
+  /** Planning › Round: whose day is shown, and the round's guard against losing changes. */
+  const [tourTechnicianId, setTourTechnicianId] = useState(user?.id ? String(user.id) : null);
+  const tourLeaveGuardRef = useRef(null);
+  const registerTourLeaveGuard = useCallback((guard) => {
+    tourLeaveGuardRef.current = guard;
+  }, []);
   const [eventModalOpen, setEventModalOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState(null);
   const [events, setEvents] = useState([]);
@@ -566,6 +587,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
         setSelectedUsers(new Set(prefs.selectedAgentIds));
         setView(prefs.view);
         setMonthsShown(prefs.monthsShown);
+        setTourTechnicianId(prefs.tourTechnicianId);
       } catch (error) {
         console.error("Error chargement préférences planning:", error);
         if (!cancelled) {
@@ -575,6 +597,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
           setSelectedUsers(new Set(prefs.selectedAgentIds));
           setView(prefs.view);
           setMonthsShown(prefs.monthsShown);
+          setTourTechnicianId(prefs.tourTechnicianId);
         }
       } finally {
         if (!cancelled) setPlanningPreferencesLoaded(true);
@@ -593,6 +616,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
         selectedAgentIds: [...selectedUsers].map(String),
         view,
         monthsShown,
+        tourTechnicianId: tourTechnicianId || undefined,
       }).catch((error) => {
         console.error("Error sauvegarde préférences planning:", error);
       });
@@ -604,6 +628,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
     selectedUsers,
     view,
     monthsShown,
+    tourTechnicianId,
     user?.id,
     planningPreferencesLoaded,
   ]);
@@ -814,6 +839,9 @@ export default function PlanningPage({ onNavigate, planningParams }) {
           ? false
           : Boolean(event.ticket_id || eventMeta.ticketReminder),
         isSalesPmTask: privacyRedacted ? false : Boolean(eventMeta.salesPmTask),
+        // Created by a technician round: moved and edited from the round, not here.
+        isTourStop: Boolean(eventMeta.tourStop),
+        tourId: eventMeta.tourStop ? eventMeta.tourId || null : null,
         salesKind: privacyRedacted ? null : eventMeta.kind || null,
         pmTaskId: privacyRedacted ? null : eventMeta.pmTaskId || null,
         createdAt: privacyRedacted ? null : event.created_at || null,
@@ -1274,9 +1302,17 @@ export default function PlanningPage({ onNavigate, planningParams }) {
     users,
     planningCopy.defaults.agent,
   ]);
-  const toggleUser = (userId) => {
+  const toggleUser = async (userId) => {
     const newSelected = new Set(selectedUsers);
     const userIdStr = String(userId);
+    if (view === "tour") {
+      // In the round view, an agent of the list opens their day.
+      if (userIdStr === String(tourTechnicianId)) return;
+      if (tourLeaveGuardRef.current && !(await tourLeaveGuardRef.current())) return;
+      setFocusedAgentId(userIdStr);
+      setTourTechnicianId(userIdStr);
+      return;
+    }
     setFocusedAgentId(userIdStr);
     if (newSelected.has(userIdStr)) {
       newSelected.delete(userIdStr);
@@ -1592,13 +1628,24 @@ export default function PlanningPage({ onNavigate, planningParams }) {
     if (view !== "day") goToDay(start);
   };
   const canSelectSlots = canClickCreate && (canCreateEvent || view !== "day");
-  const handleNavigateMulti = (action) => {
+  /** The round view asks before its unsaved changes are dropped. */
+  const confirmLeaveTour = useCallback(
+    async () => (view === "tour" && tourLeaveGuardRef.current ? tourLeaveGuardRef.current() : true),
+    [view],
+  );
+  const handleNavigateMulti = async (action) => {
+    if (!(await confirmLeaveTour())) return;
     if (action === "TODAY") {
       setCurrentDate(moment().toDate());
       return;
     }
     const next = moment(currentDate);
-    const unit = view === "week" || view === "agenda" ? "week" : view === "day" ? "day" : "month";
+    const unit =
+      view === "week" || view === "agenda"
+        ? "week"
+        : view === "day" || view === "tour"
+          ? "day"
+          : "month";
     if (action === "PREV") next.subtract(1, unit);
     else if (action === "NEXT") next.add(1, unit);
     setCurrentDate(next.toDate());
@@ -1611,13 +1658,15 @@ export default function PlanningPage({ onNavigate, planningParams }) {
       { id: "month-2", label: planningCopy.formatMonthsButton(2) },
       { id: "month-3", label: planningCopy.formatMonthsButton(3) },
       { id: "agenda", label: planningCopy.toolbar.agenda },
+      { id: "tour", label: planningCopy.toolbar.tour },
     ],
     [planningCopy],
   );
   const handlePlanningViewChange = useCallback(
-    (nextId) => {
+    async (nextId) => {
+      if (nextId !== "tour" && !(await confirmLeaveTour())) return;
       markSuppressSlotSelect(500);
-      if (nextId === "day" || nextId === "week" || nextId === "agenda") {
+      if (nextId === "day" || nextId === "week" || nextId === "agenda" || nextId === "tour") {
         setView(nextId);
         return;
       }
@@ -1627,7 +1676,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
         setMonthsShown(Number(monthsMatch[1]));
       }
     },
-    [markSuppressSlotSelect],
+    [markSuppressSlotSelect, confirmLeaveTour],
   );
   const PlanningToolbar = (toolbarProps) => {
     const nav = toolbarProps?.onNavigate || handleNavigateMulti;
@@ -2084,8 +2133,43 @@ export default function PlanningPage({ onNavigate, planningParams }) {
       setSaving(false);
     }
   };
+  /** Opens the round an event comes from, on its technician and day. */
+  const openTourForEvent = (event) => {
+    const technician = String(event?.assignedUserId || event?.assignedUserIds?.[0] || "");
+    const start = moment(event?.start);
+    if (technician) setTourTechnicianId(technician);
+    if (start.isValid()) setCurrentDate(start.toDate());
+    markSuppressSlotSelect(500);
+    setView("tour");
+  };
+  /** Events again after a round changed the planning (no loading screen). */
+  const refreshPlanningEvents = async () => {
+    try {
+      const [eventsList, usersList, clientsList] = await Promise.all([
+        fetchEvents(),
+        fetchUsers().catch(() => []),
+        loadPlanningClientsListCached(),
+      ]);
+      const eventClientIds = [
+        ...new Set(
+          (Array.isArray(eventsList) ? eventsList : [])
+            .map((e) => resolvePlanningEventClientId(e))
+            .filter(Boolean),
+        ),
+      ];
+      const hydratedClients = await hydrateClientsEquipements(eventClientIds, clientsList);
+      setClients(hydratedClients);
+      setEvents(formatEventsWithEnrichedData(eventsList, hydratedClients, usersList));
+    } catch (error) {
+      console.error("Error while reloading planning events:", error);
+    }
+  };
   const handleSelectEvent = (event) => {
     if (event?.privacy_redacted || event?._rawData?.privacy_redacted) return;
+    if (event?.isTourStop) {
+      openTourForEvent(event);
+      return;
+    }
     if (event._isCampaign && event._campaignData && onNavigate) {
       onNavigate("CampaignDetail", {
         campaign: event._campaignData,
@@ -2204,21 +2288,30 @@ export default function PlanningPage({ onNavigate, planningParams }) {
     ({ close }) => {
       const canEditThisEvent =
         !event?.privacy_redacted && (Boolean(event?._isCampaign) || canEditEvent);
+      // A round's event opens its round (read-only without the right to edit).
+      const isTourEvent = Boolean(event?.isTourStop) && !event?.privacy_redacted;
       return (
         <PlanningEventHoverCard
           event={event}
           users={users}
           onNavigate={onNavigate}
           onClose={close}
-          onAssignAgent={event?.privacy_redacted ? undefined : handleAssignAgentFromTooltip}
-          copy={hoverCardCopy}
+          onAssignAgent={
+            event?.privacy_redacted || isTourEvent ? undefined : handleAssignAgentFromTooltip
+          }
+          copy={isTourEvent ? tourEventHoverCardCopy : hoverCardCopy}
           onEdit={
-            canEditThisEvent
+            isTourEvent
               ? () => {
                   close();
-                  handleSelectEvent(event);
+                  openTourForEvent(event);
                 }
-              : undefined
+              : canEditThisEvent
+                ? () => {
+                    close();
+                    handleSelectEvent(event);
+                  }
+                : undefined
           }
         />
       );
@@ -2808,57 +2901,59 @@ export default function PlanningPage({ onNavigate, planningParams }) {
                 </aside>
 
                 <div
-                  className={`${finderKit.finderContent} ${styles.planningFinderContent} ${view === "week" || view === "day" || view === "agenda" || view === "month" ? styles.mainColumnFill : ""}`.trim()}
+                  className={`${finderKit.finderContent} ${styles.planningFinderContent} ${view === "week" || view === "day" || view === "agenda" || view === "month" || view === "tour" ? styles.mainColumnFill : ""}`.trim()}
                 >
                   {
                     <div className={`${styles.planningPanelCard} ${styles.planningFinderPanel}`}>
                       <header className={styles.planningHeader}>
-                        <UiKitCrmListToolbar
-                          className={styles.planningHeaderTop}
-                          searchValue={searchQuery}
-                          onSearchChange={setSearchQuery}
-                          onSearchClear={() => setSearchQuery("")}
-                          searchPlaceholder={planningCopy.search.placeholder}
-                          searchAriaLabel={planningCopy.search.aria}
-                          clearSearchLabel={planningCopy.search.clear}
-                          filters={
-                            <>
-                              {planningTypes.map((type) => {
-                                const count = typeCounts[type.value] || 0;
-                                const active = selectedTypes.has(type.value);
-                                const tip = `${type.label} · ${count}`;
-                                return (
-                                  <SmartTooltip key={type.value} content={tip}>
-                                    <button
-                                      type="button"
-                                      className={`${layout.statusChip} ${active ? layout.statusChipActive : ""} ${count === 0 ? layout.statusChipDisabled : ""}`}
-                                      onMouseDown={(e) => e.preventDefault()}
-                                      onClick={() => toggleTypeFilter(type.value)}
-                                      disabled={count === 0}
-                                      aria-label={tip}
-                                      aria-pressed={active}
-                                    >
-                                      <span className={layout.statusChipIcon}>
-                                        <Icon icon={type.icon} aria-hidden />
-                                      </span>
-                                      <span className={layout.statusChipLabel}>{type.label}</span>
-                                      <span className={layout.statusChipCount}>{count}</span>
-                                    </button>
-                                  </SmartTooltip>
-                                );
-                              })}
-                            </>
-                          }
-                          filtersAriaLabel={planningCopy.filters?.types || "Types"}
-                          createAction={
-                            canCreateEvent
-                              ? {
-                                  label: planningCopy.newEvent,
-                                  onClick: () => openCreateEventModal(),
-                                }
-                              : null
-                          }
-                        />
+                        {view !== "tour" ? (
+                          <UiKitCrmListToolbar
+                            className={styles.planningHeaderTop}
+                            searchValue={searchQuery}
+                            onSearchChange={setSearchQuery}
+                            onSearchClear={() => setSearchQuery("")}
+                            searchPlaceholder={planningCopy.search.placeholder}
+                            searchAriaLabel={planningCopy.search.aria}
+                            clearSearchLabel={planningCopy.search.clear}
+                            filters={
+                              <>
+                                {planningTypes.map((type) => {
+                                  const count = typeCounts[type.value] || 0;
+                                  const active = selectedTypes.has(type.value);
+                                  const tip = `${type.label} · ${count}`;
+                                  return (
+                                    <SmartTooltip key={type.value} content={tip}>
+                                      <button
+                                        type="button"
+                                        className={`${layout.statusChip} ${active ? layout.statusChipActive : ""} ${count === 0 ? layout.statusChipDisabled : ""}`}
+                                        onMouseDown={(e) => e.preventDefault()}
+                                        onClick={() => toggleTypeFilter(type.value)}
+                                        disabled={count === 0}
+                                        aria-label={tip}
+                                        aria-pressed={active}
+                                      >
+                                        <span className={layout.statusChipIcon}>
+                                          <Icon icon={type.icon} aria-hidden />
+                                        </span>
+                                        <span className={layout.statusChipLabel}>{type.label}</span>
+                                        <span className={layout.statusChipCount}>{count}</span>
+                                      </button>
+                                    </SmartTooltip>
+                                  );
+                                })}
+                              </>
+                            }
+                            filtersAriaLabel={planningCopy.filters?.types || "Types"}
+                            createAction={
+                              canCreateEvent
+                                ? {
+                                    label: planningCopy.newEvent,
+                                    onClick: () => openCreateEventModal(),
+                                  }
+                                : null
+                            }
+                          />
+                        ) : null}
                         {/* Masqué (place conservée) tant que la vue préférée n'est pas connue. */}
                         <div
                           style={{
@@ -2872,9 +2967,31 @@ export default function PlanningPage({ onNavigate, planningParams }) {
                       </header>
 
                       <div
-                        className={`${styles.calendarBody} ${mainContentEnter ? styles.planningContentEnter : styles.planningContentPending} ${view === "month" ? styles.calendarBodyMonth : ""} ${view === "month" && monthsShown === 1 ? styles.calendarBodyMonthSingle : ""} ${view === "week" ? styles.calendarBodyWeek : ""} ${view === "day" ? styles.calendarBodyDay : ""} ${view === "agenda" ? styles.calendarBodyAgenda : ""}`}
+                        className={`${styles.calendarBody} ${mainContentEnter ? styles.planningContentEnter : styles.planningContentPending} ${view === "month" ? styles.calendarBodyMonth : ""} ${view === "month" && monthsShown === 1 ? styles.calendarBodyMonthSingle : ""} ${view === "week" ? styles.calendarBodyWeek : ""} ${view === "day" ? styles.calendarBodyDay : ""} ${view === "agenda" ? styles.calendarBodyAgenda : ""} ${view === "tour" ? styles.calendarBodyTour : ""}`}
                       >
-                        {loading ? (
+                        {view === "tour" ? (
+                          <PlanningTourView
+                            date={moment(currentDate).format("YYYY-MM-DD")}
+                            technicianId={tourTechnicianId}
+                            onTechnicianChange={(id) => {
+                              setTourTechnicianId(id);
+                              setFocusedAgentId(id);
+                            }}
+                            currentUser={user}
+                            canEdit={canEditEvent}
+                            canOpenTicket={
+                              can("planning.open_ticket") ||
+                              can("tickets.view") ||
+                              can("sales.view")
+                            }
+                            canOpenPlanningTicket={can("planning.open_ticket")}
+                            events={events}
+                            clients={clients}
+                            locale={locale}
+                            onPlanningChanged={refreshPlanningEvents}
+                            registerLeaveGuard={registerTourLeaveGuard}
+                          />
+                        ) : loading ? (
                           <div
                             className={styles.calendarSkeleton}
                             role="status"

@@ -4,6 +4,7 @@ import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission, requireAnyPermission } from "../../middleware/permissions.js";
 import { userHasAnyPermission } from "../../services/auth/permissionService.ts";
+import { hasPlanningToursSchema } from "../../services/schema/ensurePlanningToursSchema.js";
 import fs from "fs";
 import path from "path";
 import multer from "multer";
@@ -423,10 +424,25 @@ async function requireTicketCommentEditPermission(req, res, next) {
   }
 }
 /**
+ * Planned in a published technician round (Planning › Tour), as a planning event would be.
+ * Drafts do not count: a round only takes tickets its planner may see.
+ */
+async function isTicketInTour(ticketId) {
+  if (!(await hasPlanningToursSchema())) return false;
+  const { rows } = await pool.query(
+    `SELECT 1 FROM v_b_planning_tour_stops s
+       JOIN v_b_planning_tours t ON t.id = s.tour_id
+      WHERE s.ticket_id = $1 AND t.status = 'published'
+      LIMIT 1`,
+    [ticketId],
+  );
+  return rows.length > 0;
+}
+/**
  * Reading a ticket (with its internal notes): the list right of its kind (support or
  * services), or a ticket of one's own (requester, assignee, creator), or — with « open the
- * ticket from the event » — a ticket linked to a planning event. Creating tickets alone
- * does not open every ticket.
+ * ticket from the event » — a ticket linked to a planning event or planned in a round.
+ * Creating tickets alone does not open every ticket.
  */
 async function requireTicketReadAccess(req, res, next) {
   // Malformed id: the handler answers 400.
@@ -450,7 +466,10 @@ async function requireTicketReadAccess(req, res, next) {
       (id) => id != null && String(id) === userId,
     );
     if (ownTicket) return next();
-    if (ticket.has_event && (await userHasAnyPermission(req.user, ["planning.open_ticket"]))) {
+    if (
+      (ticket.has_event || (await isTicketInTour(req.params.id))) &&
+      (await userHasAnyPermission(req.user, ["planning.open_ticket"]))
+    ) {
       return next();
     }
     return res.status(403).json({

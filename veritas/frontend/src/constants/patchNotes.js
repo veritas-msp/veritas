@@ -5,6 +5,18 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.41",
+    date: "2026-12-15",
+    highlights: [
+      "Planning : nouvelle vue « Tournée » pour préparer la journée d'un technicien. On y ajoute ses tickets à planifier, ses rendez-vous du jour, des adresses libres et une pause ; les heures de passage et les trajets sont calculés, avec une carte de la tournée.",
+      "Alertes sur chaque arrêt : retard sur un rendez-vous à heure fixe, passage hors des disponibilités du demandeur, chevauchement avec un autre rendez-vous, fin de journée dépassée. « Optimiser » réordonne les arrêts pour rouler moins en respectant ces contraintes.",
+      "« Publier » crée les interventions dans le planning du technicien et le prévient (notification « Tournée publiée », réglable dans le centre de notifications). Il suit sa tournée, coche ses arrêts faits ou non faits, ouvre l'itinéraire dans Google Maps ou imprime sa feuille de route.",
+      "Dans le calendrier, les interventions d'une tournée ouvrent la tournée et se déplacent depuis celle-ci. Les trajets sont des estimations (distance et vitesse moyenne, hors trafic).",
+      "Droits et confidentialité : préparer une tournée demande de modifier le planning, la publier aussi d'y créer des événements ; on n'y ajoute que des tickets qu'on peut consulter. Le planning privé d'un technicien reste privé : ses collègues ne voient de sa tournée que les heures, et un rendez-vous privé d'un autre ne s'y intègre pas.",
+      "Sites des entreprises : la recherche de position d'une adresse passe désormais par le serveur (elle était bloquée par la politique de sécurité du navigateur).",
+    ],
+  },
+  {
     version: "2.1.40",
     date: "2026-12-15",
     highlights: [
