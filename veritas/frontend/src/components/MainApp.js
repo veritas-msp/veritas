@@ -1789,7 +1789,7 @@ export default function MainApp() {
       case "User":
         return <UserProfile user={user} onNavigate={handleDocSelect} />;
       case "Update":
-        return <UpdatePage />;
+        return <UpdatePage onOpenPage={handleDocSelect} />;
       case "PatchNotes":
         return <PatchNotesPage />;
       case "UiKit":

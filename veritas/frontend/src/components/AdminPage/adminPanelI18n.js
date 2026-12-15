@@ -50,7 +50,6 @@ const ADMIN_NAV_STRUCTURE = [
       { key: "emails", icon: "mdi:email-edit-outline" },
       { key: "mail-collect", icon: "mdi:email-outline" },
       { key: "notifications", icon: "mdi:bell-badge-outline" },
-      { key: "maintenance", icon: "mdi:bullhorn-outline" },
     ],
   },
   {
@@ -77,6 +76,8 @@ const ADMIN_NAV_STRUCTURE = [
     items: [
       { key: "server", icon: "mdi:server-outline" },
       { key: "updates", icon: "mdi:arrow-up-bold-circle-outline" },
+      // À côté de « Mise à jour » : c'est le bandeau qui prévient les utilisateurs avant.
+      { key: "maintenance", icon: "mdi:bullhorn-outline" },
       { key: "license", icon: "mdi:key-variant" },
     ],
   },

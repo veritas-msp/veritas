@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.39",
+    date: "2026-12-15",
+    highlights: [
+      "Mise à jour : un bouton « Message de maintenance » ouvre directement le bandeau qui prévient les utilisateurs avant de lancer la mise à jour, depuis l'administration comme depuis le menu du compte.",
+      "Administration : « Message de maintenance » passe dans la section Plateforme, juste après « Mise à jour ». Son adresse (/admin/maintenance) ne change pas.",
+    ],
+  },
+  {
     version: "2.1.38",
     date: "2026-12-14",
     highlights: [

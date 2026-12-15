@@ -152,7 +152,11 @@ function UnavailablePanel({ t }) {
   );
 }
 
-export default function UpdatePage() {
+/**
+ * @param onNavigate inside the administration: opens another of its pages by key
+ * @param onOpenPage from the account menu: opens an application page (here, the administration)
+ */
+export default function UpdatePage({ onNavigate, onOpenPage } = {}) {
   const locale = useAppLocale();
   const t = useMemo(() => getUpdatePageCopy(locale), [locale]);
   const [state, setState] = useState(null);
@@ -237,6 +241,13 @@ export default function UpdatePage() {
       setSending(false);
       setConfirmOpen(false);
     }
+  };
+
+  // Same permission as this page (admin_panel.maintenance): whoever sees it can open the banner.
+  const canOpenMaintenance = Boolean(onNavigate || onOpenPage);
+  const openMaintenance = () => {
+    if (onNavigate) onNavigate("maintenance");
+    else onOpenPage?.("Admin", { tab: "maintenance" });
   };
 
   const info = state?.info;
@@ -424,6 +435,16 @@ export default function UpdatePage() {
                             disabled={busy || !state.available}
                           >
                             {running ? t.updating : t.update}
+                          </Btn>
+                        ) : null}
+                        {canOpenMaintenance ? (
+                          <Btn
+                            variant="secondary"
+                            icon="mdi:bullhorn-outline"
+                            onClick={openMaintenance}
+                            title={t.maintenanceHint}
+                          >
+                            {t.maintenance}
                           </Btn>
                         ) : null}
                         {githubUrl ? (
