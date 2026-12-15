@@ -11,7 +11,9 @@ import {
 } from "../../../scripts/skinSurfaces.mjs";
 
 describe("skinSurfaces.generated.css", () => {
-  it("est à jour (sinon : node scripts/skinSurfaces.mjs)", async () => {
+  // Relit et compile tout le CSS du projet : seul il prend 2 à 3 s, mais dépasse les 5 s par
+  // défaut quand toute la suite tourne en parallèle (hook pre-push sur une machine chargée).
+  it("est à jour (sinon : node scripts/skinSurfaces.mjs)", { timeout: 30_000 }, async () => {
     const expected = await buildSkinSurfacesCss();
     expect(fs.readFileSync(OUTPUT, "utf8")).toBe(expected);
   });
