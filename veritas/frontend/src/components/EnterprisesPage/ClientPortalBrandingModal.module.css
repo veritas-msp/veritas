@@ -11,11 +11,19 @@
 }
 
 .grid {
-  /* Le conteneur du formulaire impose display:flex à ses enfants. */
-  display: grid !important;
+  display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
   gap: 1.5rem;
   align-items: start;
+}
+
+/* Le conteneur du formulaire (.content > div:only-child) étire son enfant unique en flex à la
+   hauteur visible et masque le reste : la grille garde ici sa hauteur naturelle pour que
+   .content défile. */
+.content > .grid:only-child {
+  display: grid;
+  flex: none;
+  overflow: visible;
 }
 
 .fields {

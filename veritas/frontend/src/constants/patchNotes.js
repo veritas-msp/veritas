@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.45",
+    date: "2026-12-15",
+    highlights: [
+      "Fiche entreprise → « Personnaliser le portail client » : la fenêtre « Portail client de l'entreprise » défile de nouveau jusqu'en bas ; les réglages qui dépassaient la hauteur de l'écran étaient masqués.",
+      "Fiche entreprise : les actions rapides de la colonne de droite restent toutes sur une seule ligne, les boutons se resserrant légèrement quand la place manque.",
+    ],
+  },
+  {
     version: "2.1.44",
     date: "2026-12-15",
     highlights: [
