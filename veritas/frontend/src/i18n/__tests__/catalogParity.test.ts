@@ -19,6 +19,7 @@ import { getDomainsModalCopy } from "../../components/EnterprisesPage/solutions/
 import { getEnterpriseDetailCopy } from "../../components/EnterprisesPage/enterpriseDetailI18n";
 import { getThemeAppearanceCopy } from "../../components/Misc/ThemeAppearance/themeAppearanceI18n";
 import { getProjectsCopy } from "../../components/ProjectsPage/projectsI18n";
+import { getSupervisionAlertSourceRulesCopy } from "../../components/EquipmentPage/supervision/supervisionAlertSourceRulesI18n";
 import { getTabLabelsCopy } from "../tabLabelsI18n";
 
 const LOCALES = ["en", "de", "it", "es"] as const;
@@ -55,6 +56,7 @@ const CATALOGS: Record<string, (locale: string) => unknown> = {
   notificationEvent: getNotificationEventCopy,
   projects: getProjectsCopy,
   serviceCategories: getServiceCategoriesCopy,
+  supervisionAlertSourceRules: getSupervisionAlertSourceRulesCopy,
   tabLabels: getTabLabelsCopy,
   themeAppearance: getThemeAppearanceCopy,
 };

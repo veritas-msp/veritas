@@ -7,6 +7,10 @@
  * pollers de `services/integrationAlertsPoller.js` interrogent les outils, à cadence lente.
  */
 import { pool } from "../../../database/db.js";
+import {
+  isSupervisionAlertAllowedBySource,
+  isSupervisionFamilyMonitored,
+} from "../supervisionAlertRules.js";
 
 function slugKey(value, max = 80) {
   return (
@@ -73,22 +77,28 @@ export function buildIntegrationAlert({
   };
 }
 
+/**
+ * Règles d'alerte : type de matériel non surveillé (toutes sources) et réglage
+ * « Par provenance » de l'outil (coupé, ou critiques seulement).
+ */
+export function filterIntegrationAlertsByRules(alerts, rules) {
+  return (Array.isArray(alerts) ? alerts : []).filter(
+    (alert) =>
+      (!alert.meta?.family || isSupervisionFamilyMonitored(alert.meta.family, rules)) &&
+      isSupervisionAlertAllowedBySource(alert, rules),
+  );
+}
+
 async function filterMuted(clientId, alerts) {
   const { getClientMonitoringAlertPolicy, isClientMonitoringAlertsSuspended } =
     await import("../clientMonitoringAlerts.js");
   const { areMonitoringAlertsEnabled, getEquipmentAlertSettings } =
     await import("../equipmentMonitoringAlerts.js");
-  const { getSupervisionAlertRules, isSupervisionFamilyMonitored } =
-    await import("../supervisionAlertRules.js");
+  const { getSupervisionAlertRules } = await import("../supervisionAlertRules.js");
   const policy = await getClientMonitoringAlertPolicy(clientId).catch(() => null);
   if (policy && isClientMonitoringAlertsSuspended(policy)) return [];
-  // Type de matériel non surveillé (Règles d'alerte) : aucune alerte, quelle que soit la source.
   const rules = await getSupervisionAlertRules().catch(() => null);
-  if (rules) {
-    alerts = alerts.filter(
-      (alert) => !alert.meta?.family || isSupervisionFamilyMonitored(alert.meta.family, rules),
-    );
-  }
+  if (rules) alerts = filterIntegrationAlertsByRules(alerts, rules);
   const muted = new Set();
   const byEquipment = new Map();
   for (const alert of alerts) {

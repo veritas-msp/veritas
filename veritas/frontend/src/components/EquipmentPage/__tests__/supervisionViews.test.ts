@@ -119,6 +119,18 @@ describe("TV wall", () => {
     expect(next.arrived.map((item: { id: string }) => item.id)).toEqual(["9"]);
     expect(detectNewArrivals(next.known, [open, mine, fresh]).arrived).toEqual([]);
   });
+
+  it("leaves out alerts of a tool set to arrive without popup or sound", () => {
+    const first = detectNewArrivals(null, [open]);
+    const loud = { id: "mk:1:eq:cpu", workflowStatus: "open", domain: "devices" };
+    const quiet = { id: "bd:1:ep:threat", workflowStatus: "open", domain: "devices" };
+    const next = detectNewArrivals(first.known, [open, loud, quiet], {
+      isSilent: (item: { id: string }) => item.id.startsWith("bd:"),
+    });
+    expect(next.arrived.map((item: { id: string }) => item.id)).toEqual(["mk:1:eq:cpu"]);
+    // Connue quand même : elle ne surgit pas plus tard si on remet le son.
+    expect(next.known.has("bd:1:ep:threat")).toBe(true);
+  });
 });
 
 describe("alert actions", () => {

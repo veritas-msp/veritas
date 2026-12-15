@@ -69,6 +69,31 @@ export function resolveAlertSource(alert) {
   return { tool: "veritas", channel: channelOverride };
 }
 
+/**
+ * Provenances réglables dans Règles d'alerte › Par provenance (même liste que le serveur),
+ * avec les outils dont elles montrent le logo. Les alertes de Veritas sans outil
+ * (échéances, alerte test) n'en dépendent pas.
+ */
+export const ALERT_SOURCE_RULES = [
+  { key: "checkmk", tools: ["checkmk"] },
+  { key: "proxmox", tools: ["proxmox"] },
+  { key: "virt", tools: ["hyperv", "aws", "azure"] },
+  { key: "bitdefender", tools: ["bitdefender"] },
+  { key: "unifi", tools: ["unifi"] },
+  { key: "hycu", tools: ["hycu"] },
+  { key: "mailinblack", tools: ["mailinblack"] },
+  { key: "ovh", tools: ["ovh"] },
+  { key: "rmm", tools: ["veritas"] },
+];
+
+/** Réglage « Par provenance » dont dépend une alerte, ou null (alerte de Veritas). */
+export function alertSourceRuleKey(alert) {
+  const { tool, channel } = resolveAlertSource(alert);
+  if (tool === "veritas") return channel === "agent" ? "rmm" : null;
+  if (VIRT_TOOLS.has(tool)) return "virt";
+  return ALERT_SOURCE_RULES.some((rule) => rule.key === tool) ? tool : null;
+}
+
 const COPY = {
   fr: {
     column: "Provenance",

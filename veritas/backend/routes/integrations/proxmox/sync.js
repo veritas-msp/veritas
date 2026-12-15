@@ -393,8 +393,11 @@ async function reconcileAlerts(cluster, desired) {
   const { areMonitoringAlertsEnabled, getEquipmentAlertSettings } =
     await import("../../../utils/supervision/equipmentMonitoringAlerts.js");
 
-  const { getSupervisionAlertRules, isSupervisionFamilyMonitored } =
-    await import("../../../utils/supervision/supervisionAlertRules.js");
+  const {
+    getSupervisionAlertRules,
+    isSupervisionAlertAllowedBySource,
+    isSupervisionFamilyMonitored,
+  } = await import("../../../utils/supervision/supervisionAlertRules.js");
 
   let wanted = desired;
   const policy = await getClientMonitoringAlertPolicy(cluster.clientId).catch(() => null);
@@ -402,6 +405,8 @@ async function reconcileAlerts(cluster, desired) {
   // Serveurs non surveillés (Règles d'alerte) : rien à ouvrir, les alertes ouvertes se résolvent.
   const rules = await getSupervisionAlertRules().catch(() => null);
   if (rules && !isSupervisionFamilyMonitored(FAMILY, rules)) wanted = [];
+  // Proxmox coupé ou réglé sur « critiques seulement » (Règles d'alerte › Par provenance).
+  if (rules) wanted = wanted.filter((a) => isSupervisionAlertAllowedBySource(a, rules));
   if (wanted.length) {
     const muted = new Set();
     for (const equipmentId of new Set(wanted.map((a) => a.equipmentId))) {

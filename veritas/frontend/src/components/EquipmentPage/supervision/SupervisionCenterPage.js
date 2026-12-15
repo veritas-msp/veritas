@@ -65,6 +65,8 @@ import {
 } from "./supervisionViews";
 import SupervisionNewAlertPopup from "./SupervisionNewAlertPopup";
 import { useSupervisionAlertSound } from "./useSupervisionAlertSound";
+import { useSupervisionAlertRules } from "../../../hooks/useSupervisionAlertRules";
+import { isAlertSourceSilent } from "./supervisionAlertRulesConfig";
 
 /** Préfixe des alertes de démonstration : jamais envoyées au serveur. */
 const TEST_ALERT_PREFIX = "test:demo:";
@@ -197,6 +199,10 @@ export default function MonitoringCenterPage({
   // Le flux temps réel ne se réabonne pas quand on coupe ou remet le son.
   const playSoundRef = useRef(playAlertSound);
   playSoundRef.current = playAlertSound;
+  // Règles d'alerte › Par provenance : un outil peut arriver dans la file sans popup ni son.
+  const { rules: alertRules, applyRules: applyAlertRules } = useSupervisionAlertRules();
+  const alertRulesRef = useRef(alertRules);
+  alertRulesRef.current = alertRules;
   const [nowMs, setNowMs] = useState(() => Date.now());
   const knownQueueIdsRef = useRef(null);
   const queueLoadedRef = useRef(false);
@@ -373,7 +379,9 @@ export default function MonitoringCenterPage({
   // par le flux temps réel ou par le rafraîchissement périodique.
   useEffect(() => {
     if (!queueLoadedRef.current) return;
-    const { known, arrived } = detectNewArrivals(knownQueueIdsRef.current, visibleQueue);
+    const { known, arrived } = detectNewArrivals(knownQueueIdsRef.current, visibleQueue, {
+      isSilent: (item) => isAlertSourceSilent(item, alertRulesRef.current),
+    });
     knownQueueIdsRef.current = known;
     if (!arrived.length) return;
     const at = Date.now();
@@ -512,7 +520,11 @@ export default function MonitoringCenterPage({
         if (payload?.type !== "alert" || !payload.alert) return;
         applyAlertResult(payload);
         // Retour à la normale constaté par la supervision (pas un clic d'un technicien).
-        if (payload.action === "resolved" && !payload.actorUserId) {
+        if (
+          payload.action === "resolved" &&
+          !payload.actorUserId &&
+          !isAlertSourceSilent(payload.alert, alertRulesRef.current)
+        ) {
           playSoundRef.current?.("supervision_resolved");
         }
         if (
@@ -1284,8 +1296,10 @@ export default function MonitoringCenterPage({
         title={n2.rulesLink}
         subtitle={n2.rulesSubtitle}
         closeLabel={n2.rulesClose}
-        onSaved={() => {
-          // Le serveur ferme les alertes des types non surveillés juste après l'enregistrement.
+        onSaved={(saved) => {
+          // Popup et son par provenance : pris en compte tout de suite dans cette page.
+          applyAlertRules?.(saved);
+          // Le serveur ferme les alertes des types et outils coupés juste après l'enregistrement.
           window.setTimeout(() => loadActiveAlerts(), 1500);
         }}
         onClose={() => setRulesOpen(false)}

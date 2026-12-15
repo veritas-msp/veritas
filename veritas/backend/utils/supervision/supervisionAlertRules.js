@@ -359,6 +359,103 @@ const SUPERVISION_FAMILIES = [
     label: "Contracts",
   },
 ];
+/**
+ * Provenance des alertes (Règles d'alerte › Par provenance) : l'outil qui lève l'alerte,
+ * reconnu au préfixe de `queue_item_id` posé par chaque synchro. Les alertes de Veritas
+ * lui-même (échéances d'inventaire, alerte test) n'en dépendent pas : elles ont leurs blocs.
+ */
+export const SUPERVISION_ALERT_SOURCES = [
+  { key: "checkmk", label: "Checkmk", prefixes: ["mk:"], metaSources: ["monitoring_reconcile"] },
+  { key: "proxmox", label: "Proxmox VE", prefixes: ["pve:"] },
+  { key: "virt", label: "Hyper-V, AWS, Azure", prefixes: ["virt:"] },
+  { key: "bitdefender", label: "Bitdefender", prefixes: ["bd:"] },
+  { key: "unifi", label: "UniFi", prefixes: ["unifi:"] },
+  { key: "hycu", label: "HYCU", prefixes: ["hycu:"] },
+  { key: "mailinblack", label: "Mailinblack", prefixes: ["mib:"] },
+  { key: "ovh", label: "OVHcloud", prefixes: ["ovh:"] },
+  { key: "rmm", label: "Veritas RMM agent", prefixes: ["rmm-"], domains: ["rmm"] },
+];
+const SOURCE_KEYS = new Set(SUPERVISION_ALERT_SOURCES.map((s) => s.key));
+/** Clé réservée, à la racine des règles, des réglages par provenance. */
+const SOURCES_KEY = "__sources";
+const SOURCE_MIN_SEVERITIES = new Set(["warning", "critical"]);
+const DEFAULT_SOURCE_RULE = { enabled: true, minSeverity: "warning", notify: true };
+
+function normalizeSourceRule(raw) {
+  const input = raw && typeof raw === "object" ? raw : {};
+  const minSeverity = String(input.minSeverity || "").toLowerCase();
+  return {
+    enabled: input.enabled !== false,
+    minSeverity: SOURCE_MIN_SEVERITIES.has(minSeverity)
+      ? minSeverity
+      : DEFAULT_SOURCE_RULE.minSeverity,
+    notify: input.notify !== false,
+  };
+}
+
+/** Réglage complet de chaque provenance connue (valeurs par défaut pour les manquantes). */
+export function normalizeSupervisionSourceRules(raw) {
+  const input = raw && typeof raw === "object" ? raw : {};
+  const out = {};
+  for (const source of SUPERVISION_ALERT_SOURCES) {
+    out[source.key] = normalizeSourceRule(input[source.key]);
+  }
+  return out;
+}
+
+/**
+ * Provenance d'une alerte (ou d'une alerte voulue par une synchro) : clé de
+ * SUPERVISION_ALERT_SOURCES, ou null pour une alerte de Veritas sans outil.
+ */
+export function resolveSupervisionAlertSourceKey(alert) {
+  const queueItemId = String(alert?.queueItemId || alert?.queue_item_id || "");
+  const domain = String(alert?.domain || "").toLowerCase();
+  const metaSource = String(alert?.meta?.source || "").toLowerCase();
+  for (const source of SUPERVISION_ALERT_SOURCES) {
+    if (source.prefixes.some((prefix) => queueItemId.startsWith(prefix))) return source.key;
+  }
+  for (const source of SUPERVISION_ALERT_SOURCES) {
+    if (source.domains?.includes(domain)) return source.key;
+    if (source.metaSources?.includes(metaSource)) return source.key;
+  }
+  return null;
+}
+
+/** Réglage d'une provenance (les provenances inconnues ou absentes restent actives). */
+export function getSupervisionSourceRule(sourceKey, rules) {
+  if (!SOURCE_KEYS.has(sourceKey)) return { ...DEFAULT_SOURCE_RULE };
+  return normalizeSourceRule(rules?.[SOURCES_KEY]?.[sourceKey]);
+}
+
+/**
+ * Vrai si la provenance laisse passer une alerte de cette gravité : coupée, plus rien ;
+ * « critiques seulement », les warnings (et infos) restent dehors.
+ */
+export function isSupervisionSourceAlertAllowed(sourceKey, severity, rules) {
+  if (!sourceKey) return true;
+  const rule = getSupervisionSourceRule(sourceKey, rules);
+  if (!rule.enabled) return false;
+  if (rule.minSeverity === "critical") {
+    return String(severity || "").toLowerCase() === "critical";
+  }
+  return true;
+}
+
+/** Même test, appliqué à une alerte (provenance lue sur l'alerte). */
+export function isSupervisionAlertAllowedBySource(alert, rules) {
+  return isSupervisionSourceAlertAllowed(
+    resolveSupervisionAlertSourceKey(alert),
+    alert?.severity,
+    rules,
+  );
+}
+
+/** Faux quand la provenance est réglée pour arriver sans popup ni son. */
+export function isSupervisionSourceNotifying(sourceKey, rules) {
+  if (!sourceKey) return true;
+  return getSupervisionSourceRule(sourceKey, rules).notify;
+}
+
 const criteriaByKey = new Map(SUPERVISION_ALERT_CRITERIA.map((c) => [c.key, c]));
 function getCriteriaForFamily(familyKey) {
   const key = String(familyKey || "").toLowerCase();
@@ -454,6 +551,7 @@ export function buildDefaultSupervisionAlertRules() {
       rules[family.key][criterion.key] = buildDefaultRuleValue(criterion);
     }
   }
+  rules[SOURCES_KEY] = normalizeSupervisionSourceRules(null);
   return rules;
 }
 function mergeStoredRules(stored) {
@@ -475,6 +573,7 @@ function mergeStoredRules(stored) {
     // (toutes sources) ; ses règles détaillées gardent leur réglage pour la réactivation.
     merged[family.key][FAMILY_MONITORED_KEY] = inputFamily[FAMILY_MONITORED_KEY] !== false;
   }
+  merged[SOURCES_KEY] = normalizeSupervisionSourceRules(input[SOURCES_KEY]);
   return merged;
 }
 function getSupervisionCriterionRule(familyKey, criterionKey, rules) {
@@ -597,12 +696,19 @@ export async function isSupervisionAlertAllowed({
   const key = criterionKey || resolveCriterionFromMonitorStatus(monitorStatus, source);
   if (!key) return true;
   if (isRetiredSupervisionCriterion(key)) return false;
+  // Réglage « Par provenance » : Checkmk ou agent RMM coupé, ou réglé sur « critiques seulement ».
+  const sourceKey = source === "rmm" ? "rmm" : source === "checkmk" ? "checkmk" : null;
+  const severity = ["high", "urgent"].includes(getSupervisionCriterionSeverity(family, key, rules))
+    ? "critical"
+    : "warning";
+  if (!isSupervisionSourceAlertAllowed(sourceKey, severity, rules)) return false;
   return isSupervisionCriterionEnabled(family, key, rules);
 }
 export function getSupervisionAlertRulesPayload(rules) {
   return {
     families: SUPERVISION_FAMILIES,
     criteria: SUPERVISION_ALERT_CRITERIA,
+    sources: SUPERVISION_ALERT_SOURCES.map(({ key, label }) => ({ key, label })),
     rules: rules || buildDefaultSupervisionAlertRules(),
   };
 }

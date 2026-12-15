@@ -21,6 +21,7 @@ import {
   getSupervisionAlertRules,
   isRetiredSupervisionCriterion,
   isSupervisionCriterionEnabled,
+  isSupervisionSourceAlertAllowed,
 } from "./supervisionAlertRules.js";
 
 function slugPart(value, max = 80) {
@@ -126,9 +127,17 @@ function buildDesiredMonitoringAlerts({
   const familyKey = String(family || "").toLowerCase();
   if (!clientId || !equipmentId || !familyKey) return [];
 
-  const allowCritical = isSupervisionCriterionEnabled(familyKey, "monitor_critical", rules);
-  const allowWarning = isSupervisionCriterionEnabled(familyKey, "monitor_warning", rules);
-  const allowNoData = isSupervisionCriterionEnabled(familyKey, "no_data", rules);
+  // Règles par type de matériel, puis réglage « Par provenance » de Checkmk (coupé ou
+  // critiques seulement ; « synchro cassée » compte comme un warning).
+  const allowCritical =
+    isSupervisionCriterionEnabled(familyKey, "monitor_critical", rules) &&
+    isSupervisionSourceAlertAllowed("checkmk", "critical", rules);
+  const allowWarning =
+    isSupervisionCriterionEnabled(familyKey, "monitor_warning", rules) &&
+    isSupervisionSourceAlertAllowed("checkmk", "warning", rules);
+  const allowNoData =
+    isSupervisionCriterionEnabled(familyKey, "no_data", rules) &&
+    isSupervisionSourceAlertAllowed("checkmk", "warning", rules);
 
   const summary = computeMonitoringSummary(monitoringData, lastSyncedAt, hostDetails, {
     liveOnly: true,

@@ -19,11 +19,19 @@ import {
 } from "../../../hooks/useSupervisionAlertRules";
 import {
   SUPERVISION_FAMILIES,
+  getSourceRule,
   isFamilyMonitored,
   normalizeRulesTree,
   setFamilyMonitored,
+  setSourceRule,
 } from "../../EquipmentPage/supervision/supervisionAlertRulesConfig";
 import { getSupervisionAlertRulesCopy } from "../../EquipmentPage/supervision/supervisionAlertRulesPanelI18n";
+import { AlertSourceLogo } from "../../EquipmentPage/supervision/SupervisionAlertSource";
+import {
+  ALERT_SOURCE_RULES,
+  ALERT_SOURCE_TOOLS,
+} from "../../EquipmentPage/supervision/supervisionAlertProvenance";
+import { getSupervisionAlertSourceRulesCopy } from "../../EquipmentPage/supervision/supervisionAlertSourceRulesI18n";
 import {
   BLOCK_CRITERIA,
   CHECKMK_COLUMNS,
@@ -237,8 +245,9 @@ function NumberField({ value, unit, onChange, disabled, min, max }) {
 }
 
 /**
- * Administration › Règles d'alerte, en 3 blocs simples (Checkmk, agents RMM, échéances).
- * Même stockage qu'avant : chaque réglage écrit les critères correspondants.
+ * Administration › Règles d'alerte : types de matériel, provenance (outil qui lève l'alerte),
+ * Checkmk, agents RMM, échéances. Même stockage qu'avant : chaque réglage écrit les critères
+ * correspondants, et les réglages par provenance sous la clé réservée `__sources`.
  */
 /** Sans la coque de l'administration : pour la fenêtre ouverte depuis le centre de supervision. */
 function EmbeddedShell({ loading, loadingMessage, children }) {
@@ -251,6 +260,7 @@ export default function AdminSupervisionAlertRules({ embedded = false, onSaved }
   const locale = useAppLocale();
   const t = COPY[locale] || (String(locale).startsWith("fr") ? COPY.fr : COPY.en);
   const familyCopy = useMemo(() => getSupervisionAlertRulesCopy(locale), [locale]);
+  const sourceCopy = useMemo(() => getSupervisionAlertSourceRulesCopy(locale), [locale]);
   const { rules, catalog, applyRules, loading } = useSupervisionAlertRules();
   const families = catalog?.families?.length ? catalog.families : SUPERVISION_FAMILIES;
   const criteria = catalog?.criteria?.length ? catalog.criteria : undefined;
@@ -365,6 +375,90 @@ export default function AdminSupervisionAlertRules({ embedded = false, onSaved }
               </label>
             );
           })}
+        </div>
+      </SettingsSection>
+
+      <SettingsSection
+        icon="mdi:source-branch"
+        title={sourceCopy.title}
+        description={sourceCopy.hint}
+      >
+        <div className={s.tableWrap}>
+          <table className={s.table}>
+            <thead>
+              <tr>
+                <th>{sourceCopy.columns.tool}</th>
+                <th title={sourceCopy.columnHints.enabled} className={s.center}>
+                  {sourceCopy.columns.enabled}
+                </th>
+                <th title={sourceCopy.columnHints.level}>{sourceCopy.columns.level}</th>
+                <th title={sourceCopy.columnHints.notify} className={s.center}>
+                  {sourceCopy.columns.notify}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {ALERT_SOURCE_RULES.map((source) => {
+                const rule = getSourceRule(draft, source.key);
+                const name =
+                  sourceCopy.tools[source.key] ||
+                  ALERT_SOURCE_TOOLS[source.tools[0]]?.name ||
+                  source.key;
+                return (
+                  <tr
+                    key={source.key}
+                    className={rule.enabled ? "" : s.rowOff}
+                    data-source={source.key}
+                  >
+                    <td>
+                      <span className={s.sourceCell}>
+                        <span className={s.sourceLogos}>
+                          {source.tools.map((tool) => (
+                            <AlertSourceLogo key={tool} meta={ALERT_SOURCE_TOOLS[tool]} />
+                          ))}
+                        </span>
+                        <span className={s.sourceName}>{name}</span>
+                        {rule.enabled ? null : <span className={s.offTag}>{sourceCopy.off}</span>}
+                      </span>
+                    </td>
+                    <td className={s.center}>
+                      <Switch
+                        checked={rule.enabled}
+                        disabled={saving}
+                        onChange={(on) =>
+                          setDraft((prev) => setSourceRule(prev, source.key, { enabled: on }))
+                        }
+                      />
+                    </td>
+                    <td>
+                      <select
+                        className={s.select}
+                        value={rule.minSeverity}
+                        disabled={saving || !rule.enabled}
+                        onChange={(e) =>
+                          setDraft((prev) =>
+                            setSourceRule(prev, source.key, { minSeverity: e.target.value }),
+                          )
+                        }
+                      >
+                        <option value="warning">{sourceCopy.levels.warning}</option>
+                        <option value="critical">{sourceCopy.levels.critical}</option>
+                      </select>
+                    </td>
+                    <td className={s.center}>
+                      <Switch
+                        checked={rule.enabled && rule.notify}
+                        disabled={saving || !rule.enabled}
+                        onChange={(on) =>
+                          setDraft((prev) => setSourceRule(prev, source.key, { notify: on }))
+                        }
+                      />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       </SettingsSection>
 

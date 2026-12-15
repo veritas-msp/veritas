@@ -9,6 +9,9 @@ import {
   getSupervisionAlertRules,
   isRetiredSupervisionCriterion,
   isSupervisionCriterionEnabled,
+  isSupervisionSourceAlertAllowed,
+  isSupervisionSourceNotifying,
+  resolveSupervisionAlertSourceKey,
 } from "./supervisionAlertRules.js";
 import {
   getCheckmkMonitoringSettings,
@@ -616,6 +619,11 @@ async function enrichSupervisionAlertsLiveContext(alerts = []) {
       family && criterionKey && rules
         ? isSupervisionCriterionEnabled(family, criterionKey, rules)
         : null;
+    // Règles d'alerte › Par provenance : outil coupé (ou critiques seulement), sans popup ni son.
+    const sourceKey = resolveSupervisionAlertSourceKey(alert);
+    const sourceAllowed =
+      sourceKey && rules ? isSupervisionSourceAlertAllowed(sourceKey, alert.severity, rules) : null;
+    const sourceNotify = sourceKey && rules ? isSupervisionSourceNotifying(sourceKey, rules) : true;
     const ip = eq?.ip || alert.meta?.ip || null;
     const serial = eq?.serial || alert.meta?.serial || null;
     const mac = eq?.mac || alert.meta?.mac || null;
@@ -649,6 +657,9 @@ async function enrichSupervisionAlertsLiveContext(alerts = []) {
       clientPriority: toAlertPriority(prioritiesByClient.get(String(alert.clientId))),
       family,
       ruleEnabled,
+      sourceKey,
+      sourceAllowed,
+      sourceNotify,
       eqAlertsEnabled: eqSettings == null ? true : eqSettings.alertsEnabled !== false,
       eqSuspended: isAlertSuspensionActive(eqSettings),
       linkedTicketNumber: linkedTicketNumber ? String(linkedTicketNumber) : null,

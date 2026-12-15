@@ -75,6 +75,36 @@
   color: var(--msp-muted, #5c6b82);
 }
 
+/* Bloc « Par provenance » : logo(s) de l'outil, puis son nom. */
+.sourceCell {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.sourceLogos {
+  display: inline-flex;
+  gap: 0.2rem;
+  flex-shrink: 0;
+}
+
+.sourceName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rowOff .sourceCell {
+  color: var(--msp-muted, #5c6b82);
+}
+
+.rowOff .sourceLogos {
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+
 .select {
   width: 100%;
   min-width: 180px;

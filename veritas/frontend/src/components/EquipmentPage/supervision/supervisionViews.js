@@ -120,7 +120,7 @@ export function syncFreshness(status, now = Date.now()) {
  * @param {Set<string> | null} known
  * @param {any[]} items
  */
-export function detectNewArrivals(known, items = []) {
+export function detectNewArrivals(known, items = [], { isSilent } = {}) {
   const list = Array.isArray(items) ? items : [];
   const next = new Set(list.map((item) => String(item?.id || "")).filter(Boolean));
   if (!known) return { known: next, arrived: [] };
@@ -131,7 +131,9 @@ export function detectNewArrivals(known, items = []) {
       workflowOf(item) === "open" &&
       !item.isMergeChild &&
       !item.muted &&
-      !isDeadlineItem(item),
+      !isDeadlineItem(item) &&
+      // Outil réglé « sans popup ni son » (Règles d'alerte › Par provenance).
+      !isSilent?.(item),
   );
   return { known: next, arrived };
 }

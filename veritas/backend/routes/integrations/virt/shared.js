@@ -407,9 +407,19 @@ export async function reconcileVirtAlerts(connection, desired) {
   const { areMonitoringAlertsEnabled, getEquipmentAlertSettings } =
     await import("../../../utils/supervision/equipmentMonitoringAlerts.js");
 
+  const {
+    getSupervisionAlertRules,
+    isSupervisionAlertAllowedBySource,
+    isSupervisionFamilyMonitored,
+  } = await import("../../../utils/supervision/supervisionAlertRules.js");
+
   let wanted = desired;
   const policy = await getClientMonitoringAlertPolicy(connection.clientId).catch(() => null);
   if (policy && isClientMonitoringAlertsSuspended(policy)) wanted = [];
+  // Règles d'alerte : serveurs non surveillés, ou virtualisation coupée / critiques seulement.
+  const rules = await getSupervisionAlertRules().catch(() => null);
+  if (rules && !isSupervisionFamilyMonitored(FAMILY, rules)) wanted = [];
+  if (rules) wanted = wanted.filter((a) => isSupervisionAlertAllowedBySource(a, rules));
   if (wanted.length) {
     const muted = new Set();
     for (const equipmentId of new Set(wanted.map((a) => a.equipmentId))) {

@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.40",
+    date: "2026-12-15",
+    highlights: [
+      "Règles d'alerte : nouveau bloc « Par provenance », avec une ligne par outil intégré (Checkmk, Proxmox, virtualisation Hyper-V / AWS / Azure, Bitdefender, UniFi, HYCU, Mailinblack, OVHcloud, agent RMM Veritas).",
+      "Pour chaque outil : couper ses alertes (celles déjà ouvertes se ferment à l'enregistrement), ne garder que ses critiques, ou faire arriver ses alertes dans la file sans popup ni son.",
+      "Les alertes Bitdefender, UniFi, HYCU, Mailinblack, OVH, Proxmox et de virtualisation suivent désormais ces réglages ; la virtualisation respecte aussi « Types de matériel surveillés ».",
+    ],
+  },
+  {
     version: "2.1.39",
     date: "2026-12-15",
     highlights: [

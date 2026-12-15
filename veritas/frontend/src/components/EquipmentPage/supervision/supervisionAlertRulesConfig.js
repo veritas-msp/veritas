@@ -1,4 +1,5 @@
 import { resolveEquipmentFamilyForAlerts } from "../../../api/equipment/equipmentMonitoringAlerts";
+import { ALERT_SOURCE_RULES, alertSourceRuleKey } from "./supervisionAlertProvenance";
 
 const SEVERITIES = new Set(["low", "normal", "high", "urgent"]);
 
@@ -444,11 +445,61 @@ export function normalizeRulesTree(
     }
     merged[familyKey][FAMILY_MONITORED_KEY] = inputFamily[FAMILY_MONITORED_KEY] !== false;
   }
+  merged[SOURCES_KEY] = normalizeSourceRules(input[SOURCES_KEY]);
   return merged;
 }
 
 /** Clé réservée de l'interrupteur « Surveiller ce type de matériel » (une par famille). */
 const FAMILY_MONITORED_KEY = "__monitored";
+
+/** Clé réservée, à la racine des règles, des réglages « Par provenance ». */
+const SOURCES_KEY = "__sources";
+const SOURCE_MIN_SEVERITIES = new Set(["warning", "critical"]);
+
+function normalizeSourceRule(raw) {
+  const input = raw && typeof raw === "object" ? raw : {};
+  const minSeverity = String(input.minSeverity || "").toLowerCase();
+  return {
+    enabled: input.enabled !== false,
+    minSeverity: SOURCE_MIN_SEVERITIES.has(minSeverity) ? minSeverity : "warning",
+    notify: input.notify !== false,
+  };
+}
+
+/** Réglage complet de chaque provenance (tout, avec popup et son, par défaut). */
+export function normalizeSourceRules(raw) {
+  const input = raw && typeof raw === "object" ? raw : {};
+  const out = {};
+  for (const { key } of ALERT_SOURCE_RULES) out[key] = normalizeSourceRule(input[key]);
+  return out;
+}
+
+/** `{ enabled, minSeverity, notify }` d'une provenance. */
+export function getSourceRule(rules, sourceKey) {
+  return normalizeSourceRule(rules?.[SOURCES_KEY]?.[sourceKey]);
+}
+
+/** Modifie une partie du réglage d'une provenance (`{ enabled }`, `{ notify }`…). */
+export function setSourceRule(rules, sourceKey, patch) {
+  const sources = normalizeSourceRules(rules?.[SOURCES_KEY]);
+  return {
+    ...(rules || {}),
+    [SOURCES_KEY]: {
+      ...sources,
+      [sourceKey]: normalizeSourceRule({ ...sources[sourceKey], ...(patch || {}) }),
+    },
+  };
+}
+
+/**
+ * Vrai quand l'alerte doit entrer dans la file sans popup ni son : son outil est réglé
+ * « sans popup ni son » dans Règles d'alerte › Par provenance.
+ */
+export function isAlertSourceSilent(alert, rules) {
+  const key = alertSourceRuleKey(alert);
+  if (!key) return false;
+  return !getSourceRule(rules, key).notify;
+}
 
 export function isFamilyMonitored(rules, familyKey) {
   return rules?.[familyKey]?.[FAMILY_MONITORED_KEY] !== false;

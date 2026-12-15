@@ -64,7 +64,10 @@ router.get("/active", verifyJWT, canView, async (_req, res) => {
               "battery_soon",
             ].includes(key);
           })
-    ).filter((alert) => alert.ruleEnabled !== false);
+    ).filter(
+      // Règle coupée, ou outil coupé / réglé sur « critiques seulement » (Par provenance).
+      (alert) => alert.ruleEnabled !== false && alert.sourceAllowed !== false,
+    );
     res.json({
       alerts: visible,
       meta: {
