@@ -3,32 +3,128 @@
 </p>
 
 <p align="center">
-  <strong>Self-hosted MSP platform combining PSA, ITSM, and RMM in one place.</strong>
+  <strong>Self-hosted MSP platform: PSA, ticketing, monitoring and RMM in one place.</strong>
 </p>
 
 <p align="center">
   <a href="https://veritas-msp.com">Website</a> ·
+  <a href="https://veritas-msp.com/#pricing">Pricing</a> ·
   <a href="./EDITIONS.md">Editions</a> ·
   <a href="https://github.com/veritas-msp">GitHub Organization</a>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-AGPL%20v3-blue.svg" alt="License: AGPL v3">
-  <img src="https://img.shields.io/badge/Deployment-on--premise-2ea44f" alt="On-premise">
+  <img src="https://img.shields.io/badge/Deployment-self--hosted-2ea44f" alt="Self-hosted">
+  <img src="https://img.shields.io/badge/RMM-Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-14b8a6" alt="RMM agent: Windows, Linux, macOS">
   <img src="https://img.shields.io/badge/Open%20Core-Community%20%2B%20Pro-6366f1" alt="Open Core">
 </p>
 
 ---
 
+## Quick start
+
+```bash
+git clone https://github.com/veritas-msp/veritas.git && cd veritas
+cp .env.docker.example .env
+docker compose up -d --build
+```
+
+Then open **http://SERVER_IP:3000/setup**: the wizard configures the secrets and the database. More options in [Deploy with Docker](#deploy-with-docker).
+
 ## Overview
 
-**Veritas** centralizes day-to-day MSP operations: companies and contacts (PSA), support tickets (ITSM), infrastructure supervision, and RMM. Everything runs on your own infrastructure.
+**Veritas** is built by an MSP, for MSPs. Companies, contacts, support tickets, monitoring, the RMM agent, the client portal and reports share one database that runs on your own infrastructure, instead of five tools that don't talk to each other.
+
+The Community edition is free (AGPL-3.0) and usable on its own. Features marked **Pro** need a [Veritas Pro](https://veritas-msp.com/#pricing) key; see [Editions](#editions).
+
+### Support & ticketing
+
+- Ticket views (public or private), intake forms, ITIL categories, macros, templates and a solution catalog
+- Mentions, watchers, reminders, ticket split and side conversations with vendors
+- Client sign-off on the fix and a 1-to-5-star satisfaction rating
+- SLAs and support credits tracked in real time **(Pro)**
+- Email-to-ticket from IMAP, Microsoft 365 or Gmail, with quarantine and sender blocking **(Pro)**
+- Knowledge-base articles suggested while you work on a ticket
+- Optional AI with your own key (OpenAI, Anthropic, Mammouth): priority, suggested reply, runbook
+
+### Monitoring center
+
+- One alert queue for every source, with the origin of each alert
+- Alert rules by device family and by source, maintenance windows, follow-ups and history
+- Create a pre-filled ticket or project from an alert; related incidents grouped together
+- TV mode for the team screen, "alert resolved" notices, priority clients banner
+- Sources: the Veritas RMM agent, plus Checkmk, Proxmox VE, UniFi, Hyper-V, AWS, Azure, Microsoft 365 and backup jobs (HYCU, AWS Backup, Azure Backup) **(Pro integrations)**
+
+### RMM agent
+
+One .NET core with native packages for **Windows** 10/11 and Server 2016+, **Linux** x64/ARM64 (Debian, Ubuntu, RHEL family, SUSE, Arch, Raspberry Pi OS) and **macOS** 13+.
+
+- Inventory: hardware, software, services, pending OS updates, Defender, firewall, BitLocker
+- CPU, RAM, disk and temperature metrics with a health score, configurable retention
+- Remote actions: scripts (PowerShell, cmd, bash, sh, zsh) and a shared script library, reboot, services, processes
+- OS updates (security only or all) and software installs with winget, apt, dnf, zypper, pacman, snap or Homebrew
+- Every action is logged with its author on the equipment record
+- Deployed with an MSI (GPO, Intune) or one `curl | sh` command; remote updates are SHA-256 verified, with automatic rollback on Linux and macOS
+
+Details: [veritas/RMM/Agents/README.md](./veritas/RMM/Agents/README.md).
+
+### Companies, assets & cloud
+
+- Multi-site companies with a map and CSV import, custom contracts, tags and notes
+- Infrastructure map and impact analysis: see which services fail when a host goes down
+- Hardware by family: servers, firewalls, switches, Wi-Fi, storage, UPS, VoIP, video surveillance, custom families
+- Antivirus, antispam and backup dashboards, with Bitdefender GravityZone and Mailinblack connectors
+- Microsoft 365 tenants through Graph: licenses, users, MFA, Secure Score, alerts **(Pro)**
+- Domain renewals (OVHcloud) and SSL certificate monitoring
+- Company report as a PDF, with an AI-written summary when AI is enabled
+
+### Client portal
+
+- Branded per company, self sign-up through invitation links, MFA
+- Tickets, assets, services, monitoring alerts (without internal notes), contract and knowledge base
+- Projects **(Pro)**, document vault and encrypted credential sharing with limited views and duration **(Pro)**
+- Public support form per company, with a captcha
+
+### Services, projects & scheduling (Pro)
+
+- Billable service tickets with tasks, time spent, breaks deducted, credit debit and a branded PDF report
+- Projects with action plan, client updates, time and linked tickets
+- Calendar with day, week, month and agenda views, custom event types
+- Technician routes: optimized stop order on an OpenStreetMap map, route sheet sent to the technician
+
+### Reports & KPIs (Pro)
+
+- Asset and monitoring-status reports, custom templates with fields, photos, checklist and signature
+- Support, assets, company and knowledge-base cockpits, AI briefing
+- Scheduled PDF reports by email
+- Microsoft 365 MFA adoption campaigns: diagnosis, targeted emails, PDF report
+
+### Knowledge base
+
+- Real-time collaborative editing, Markdown, collections, comments on a passage, history
+- Shared with clients in the portal or through a public link
+
+### Platform
+
+- Docker Compose (PostgreSQL, Node.js backend, nginx frontend), setup wizard, installable web app
+- Updates from the web UI, scheduled database backups with restore
+- UI in English, French, German, Italian and Spanish; 9 themes in light and dark
+- TOTP MFA, account lockout, CSRF protection, rate limiting
+- Profiles with a permission matrix per page and action, teams
+- Notifications to Microsoft Teams or any HTTP webhook; WhatsApp Business messages turned into tickets **(Pro)**
+
+### Not available yet
+
+SSO (SAML / OIDC), remote desktop in the RMM agent, and a global audit log (history is kept per ticket, equipment and provider). Mobile devices (iOS, Android, ChromeOS) are not covered by the agent: they need an MDM.
+
+### Repository layout
 
 | Component | Path |
 |-----------|------|
 | API & database | `veritas/backend` |
 | Web UI | `veritas/frontend` |
-| Windows RMM agent | `veritas/RMM/Agents/windows` |
+| RMM agents (Windows, Linux, macOS) | `veritas/RMM/Agents` |
 
 This repository is a monorepo: clone once, then run with Docker or from source.
 
@@ -139,7 +235,20 @@ Put a reverse proxy (nginx, Traefik, Caddy, …) in front of port 3000 for TLS. 
 
 ## Editions
 
-Community and Pro differ in modules and quotas (companies, contacts, agents, RMM endpoints, etc.). Details: [EDITIONS.md](./EDITIONS.md).
+**Community** is free under AGPL-3.0, with these limits:
+
+| Resource | Community | Pro |
+|----------|-----------|-----|
+| MSP agent accounts (technicians, admins) | 5 | Per subscription |
+| Companies | 100 | Unlimited |
+| Contacts | 300 | Unlimited |
+| Client portal accounts | 3 | Unlimited |
+| RMM agents | 25 | Per plan |
+| Support tickets | Unlimited | Unlimited |
+
+**Pro** adds billable services and projects, scheduling and technician routes, SLAs and support credits, email-to-ticket, the Microsoft 365, Checkmk, Proxmox, UniFi and backup integrations, reports and KPI dashboards, MFA campaigns, the document vault and priority support. Pricing is public on [veritas-msp.com](https://veritas-msp.com/#pricing).
+
+Full scope and enforcement rules: [EDITIONS.md](./EDITIONS.md).
 
 ## License
 
