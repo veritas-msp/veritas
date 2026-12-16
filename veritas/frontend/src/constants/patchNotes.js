@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.50",
+    date: "2026-12-16",
+    highlights: [
+      "Agent RMM : la mise à jour de l'agent n'échoue plus sur « Package checksum mismatch ». Le serveur annonce toujours l'empreinte du fichier MSI qu'il sert réellement, même si le manifest.json ne correspond pas à ce build ; un fichier remplacé par une copie qui garde sa date d'origine est bien recalculé, et les logs disent d'où vient un échec (empreinte, fichier modifié en route ou paquet changé).",
+      "Fiche équipement → Actions à distance remises en page : en-tête en carte comme les autres onglets, Redémarrer / Éteindre à droite, scripts en deux cadres qui défilent chacun avec le bouton Exécuter sous le script choisi, Services et Processus avec un bouton Charger dans l'état vide.",
+      "Checkmk : le journal Logs › Synchronisations est de nouveau lisible (les cartes étaient écrasées en simples traits) et la section Temps réel défile jusqu'à « Mise en place dans Checkmk ».",
+      "Webhook Checkmk : avertissement clair quand Checkmk n'a jamais appelé Veritas, mise en place réécrite en 5 langues, script de notification en Python (JSON toujours valide, erreurs écrites dans notify.log) et commande curl pour tester depuis le serveur Checkmk ; enregistrer un réglage du webhook n'efface plus le dernier appel reçu.",
+    ],
+  },
+  {
     version: "2.1.49",
     date: "2026-12-16",
     highlights: [
