@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 import ConfirmModal from "../../Misc/ConfirmModal/ConfirmModal";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../../hooks/useCommonCopy";
+import { useVeritasEdition } from "../../../hooks/useVeritasEdition";
 import { getEnterpriseConfigModalsCopy } from "./enterpriseConfigModalsI18n";
 import { interpolate } from "../../../i18n/translate";
 import { fetchClientModules, saveClientModules } from "../../../api/clients/clients";
@@ -611,6 +612,8 @@ export default function BackupConfigModal({
   const copy = useMemo(() => getBackupModalCopy(locale), [locale]);
   const configCopy = useMemo(() => getEnterpriseConfigModalsCopy(locale), [locale]);
   const common = useCommonCopy();
+  // Checkmk and HYCU mappings are Pro integrations.
+  const { isCommunity } = useVeritasEdition();
   const focusedMode = FOCUSED_SECTIONS.has(initialSection);
   const [activeSection, setActiveSection] = useState(initialSection);
   const [instances, setInstances] = useState([]);
@@ -875,8 +878,8 @@ export default function BackupConfigModal({
     setActiveSection("edit-job");
   };
   const isSelectedHycu = Boolean(selectedInstance && isHycuLogiciel(selectedInstance.logiciel));
-  const canMapCheckmkJobs = Boolean(selectedInstance && !isSelectedHycu);
-  const canMapHycuJobs = Boolean(selectedInstance && isSelectedHycu);
+  const canMapCheckmkJobs = Boolean(selectedInstance && !isSelectedHycu && !isCommunity);
+  const canMapHycuJobs = Boolean(selectedInstance && isSelectedHycu && !isCommunity);
   const openJobMapping = (job) => {
     if ((!canMapCheckmkJobs && !canMapHycuJobs) || !job?.id) return;
     setMappingJob(job);

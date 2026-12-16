@@ -1061,7 +1061,7 @@ export default function MonitoringCenterPage({
     onOpenClient: handleOpenClient,
     onOpenHistory: openHistoryDrawer,
     onMaintenance: canActOnAlerts ? (item) => setMaintenanceItem(item) : undefined,
-    onRefresh: canActOnAlerts ? refreshAlert : undefined,
+    onRefresh: canActOnAlerts && !isCommunity ? refreshAlert : undefined,
     onOpenFollow: (item) => openFollow(item),
     onInterventionChanged: () => loadActiveAlerts(),
   };
@@ -1432,7 +1432,10 @@ export default function MonitoringCenterPage({
                           onMaintenance={
                             canActOnAlerts ? (item) => setMaintenanceItem(item) : undefined
                           }
-                          onRefresh={canActOnAlerts ? refreshAlert : undefined}
+                          onRefresh={
+                            // « Rafraîchir le statut » relit Checkmk, intégration Pro.
+                            canActOnAlerts && !isCommunity ? refreshAlert : undefined
+                          }
                           onOpenHistory={openHistoryDrawer}
                           busyId={alertActionBusyId}
                           localeTag={localeTag}

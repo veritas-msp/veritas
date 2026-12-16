@@ -1,119 +1,168 @@
 # Veritas: Community & Pro Editions
 
 > Public reference for the Open Core model (Community AGPL + Pro commercial).  
-> Last updated: August 2026.
+> Last updated: December 2026. This page describes what the code enforces; when the two disagree, the code wins and this page is the bug.
 
 ---
 
 ## 1. Business model
 
-| Edition | Distribution | Code license | Monetization |
-|---------|--------------|--------------|--------------|
+| Edition | Distribution | Code license | Price |
+|---------|--------------|--------------|-------|
 | **Community** | Open source, self-hosted | [AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html) | Free |
-| **Pro** | Binary / private repo + license key | Veritas commercial license | Subscription (TBD) |
+| **Pro** | Same code + license key | Veritas commercial license | Subscription, per user (§1.1) |
+| **Advanced** | Commercial offer | Veritas commercial license | On quote |
 
-**Chosen model:** Open Core. The PSA core is public; Pro value (integrations, RMM, reports, advanced SLA, etc.) remains paid.
+**Chosen model:** Open Core. The PSA core, the supervision center, assets, cybersecurity dashboards, the knowledge base and the RMM agent are public and usable on their own; Pro adds billable services, scheduling, projects, reports and KPIs, customization and the integrations listed in §2.7.
+
+The application only knows two editions, **Community** and **Pro**: Advanced is a commercial package (support, onboarding, specific terms) on top of Pro, not a separate build.
+
+### 1.1 Pro pricing
+
+| | Monthly | Annual |
+|---|---|---|
+| Base | 69 € / month | 759 € / year |
+| Per user | 5.99 € per user per month | 65.89 € per user per year |
+| Minimum | 5 users | 5 users |
+
+- **Users** are the billing unit: the active internal accounts of the MSP (§2.5). Client portal contacts are not users and are not billed.
+- **RMM endpoints are unlimited** in Pro, whatever their operating system.
+- **One key runs on 2 instances** (production + test) by default; the license server refuses more (`instance_limit`).
+- Public prices: [veritas-msp.com](https://veritas-msp.com/#pricing).
 
 ---
 
-## 2. Community scope (validated)
+## 2. Community scope
 
 ### 2.1 User modules (sidebar)
 
 | UI module | Technical key | Community | Pro |
 |-----------|---------------|:---------:|:---:|
-| Companies | `Contrat` / `contrat_enabled` | ✅ | ✅ |
-| Contacts | `Contact` / `contact_enabled` | ✅ | ✅ |
-| Support (ticketing) | `Ticket` / `tickets_enabled` | ✅ | ✅ |
+| Home | `Home` | ✅ (light, §2.6) | ✅ |
+| Companies | `Contrat` | ✅ | ✅ |
+| Contacts | `Contact` | ✅ | ✅ |
+| Support (ticketing) | `Ticket` | ✅ (§2.2) | ✅ |
+| Supervision center & assets (equipment, RMM endpoints, alerts) | `Hardware` | ✅ (no data from Pro integrations) | ✅ |
+| Inventory | `EquipmentInventory` | ✅ | ✅ |
+| Cybersecurity (antivirus, antispam, backups) | `Cybersecurite` | ✅ (no Pro integration sync) | ✅ |
+| Cloud & services (domains, SSL, licences) | `Service` | ✅ except the Microsoft 365 tab | ✅ |
+| Knowledge base | `KnowledgeBase` | ✅ | ✅ |
 | Professional services & deployments | `TicketSales` | ❌ | ✅ |
 | Scheduling | `Planning` | ❌ | ✅ |
-| Infrastructure | `Hardware` | ❌ | ✅ |
-| Cybersecurity | `Cybersecurite` | ❌ | ✅ |
-| Cloud & IT services | `Service` | ❌ | ✅ |
-| Monitoring / reports | `Mon`, `Rapport`, `DocumentsHub` | ❌ | ✅ |
-| Dashboards / SLA KPIs | `SlaKpi`, `Billing` | ❌ | ✅ |
-| Home | `Home` | ✅ (minimal, see §2.6) | ✅ (full) |
+| Projects | `Projects` | ❌ | ✅ |
+| Microsoft 365 MFA campaigns | `Campaigns` | ❌ | ✅ |
+| Reports | `Rapport`, `Report` | ❌ | ✅ |
+| Dashboard (KPIs) | `Dashboard` | ❌ | ✅ |
+| Documents hub | `DocumentsHub` | ❌ | ✅ |
+| Microsoft 365 tenant page, legacy monitoring page | `TenantDetail`, `MonitoringDetail` | ❌ | ✅ |
+
+Source: `COMMUNITY_SIDEBAR_KEYS` and `PRO_ONLY_DOC_TYPES` in `veritas/frontend/src/config/edition.js`. A Pro-only page opens a "Veritas Pro" presentation page in Community.
 
 ### 2.2 Community ticketing
 
-- **Included:** **Support** tickets only (`incident`, `demande`).
-- **Excluded:** **Professional services & deployments** module (`TicketSales`), project / deployment tickets.
-- **Included in Community (baseline):** creation, assignment, comments, statuses, priorities, attachments, basic custom views.
-- **Excluded (Pro):** SLA (calculation, deadlines, business hours config), automatic IMAP mail collectors, GLPI sync, support credits, scheduling alerts linked to tickets, advanced automation.
+- **Included:** **Support** tickets (`incident`, `demande`) without a count limit: views, intake forms, categories, assignment, comments, attachments, statuses, priorities, client portal tickets, knowledge-base suggestions, AI with your own key.
+- **Included:** mail collection (IMAP, Microsoft 365, Gmail) with ingestion rules, quarantine and sender block / allow lists.
+- **Limited:** 3 comment templates and 3 macros (§2.5).
+- **Excluded (Pro):** professional services & deployment tickets (`TicketSales`), SLA (no calculation, no deadline, no SLA column), support credits, scheduling events linked to tickets, and the mail rule action "create a professional services ticket" (the collector ignores the message in Community).
 
 ### 2.3 Community company record
 
-- **Included:** identity, contact details, linked contacts, basic contract, notes, support ticket history.
-- **Excluded:** infrastructure tabs and data (`v_b_clients_m_*`), cybersecurity, campaigns, cloud services, mapping, monitoring documents, advanced contract modules.
+- **Included:** identity, contact details, up to 3 sites, linked contacts, contract, notes, support ticket history, equipment and infrastructure map, antivirus / antispam / domains / SSL certificates / licences, RMM endpoints, PDF company report.
+- **Excluded (Pro):** client files, monitoring documents, credential vault, projects, MFA campaigns, contract module options, SLA and credits, professional services, and the panels of Pro integrations (Microsoft 365, Checkmk mapping and metrics, HYCU, UniFi, Proxmox, Hyper-V / AWS / Azure).
 
 ### 2.4 Community administration
 
 | Admin section | Community | Pro |
 |---------------|:---------:|:---:|
 | General settings (language, timezone, appearance) | ✅ | ✅ |
-| Company management (list / delete) | ✅ | ✅ |
-| Agents & profiles | ✅ (limited) | ✅ |
-| Ticket configuration (basic workflow) | ✅ (no GLPI) | ✅ |
-| Home news feeds | ❌ | ✅ |
-| Contract options | ❌ | ✅ |
-| Hardware families | ❌ | ✅ |
-| Teams | ❌ | ✅ |
-| Client portal | ✅ (3 accounts max) | ✅ |
-| Support SLA (hours / calculation) | ❌ | ✅ |
-| Windows RMM agents | ✅ (25 endpoints max) | ✅ |
-| Integrations (M365, CheckMK, Bitdefender, OVH, WhatsApp…) | ❌ | ✅ |
-| Maintenance (maintenance mode) | ✅ | ✅ |
+| Users | ✅ (5 max) | ✅ (subscribed count) |
+| Profiles & permissions | ⚠️ fixed profiles: no new profile, no access-right or matrix change | ✅ |
+| Teams & scheduling settings | ❌ | ✅ |
+| Companies, client portal | ✅ (portal: 3 accounts max) | ✅ |
+| Company record configuration (contract modules) | ❌ | ✅ |
+| Tickets (workflow, forms, macros, templates) | ✅ (3 macros, 3 templates) | ✅ |
+| Professional services settings, SLA, support credits | ❌ | ✅ |
+| SMTP, email templates, mail collection, notifications | ✅ | ✅ |
+| RMM | ✅ (25 endpoints max, no custom collectors, no per-token settings) | ✅ (unlimited) |
+| Supervision alert rules, notification sounds | ❌ | ✅ |
+| Integrations | ✅ catalog; only the free integrations of §2.7 can be set up | ✅ |
+| Login page branding, report templates & branding, home news feeds | ❌ | ✅ |
+| Data import, equipment purge, server, maintenance mode, Pro license | ✅ | ✅ |
+| Updates (Administration menu entry) | ❌ menu entry locked; `/api/updater` itself is not edition-gated | ✅ |
 
-### 2.5 Community quantitative limits
+Source: `COMMUNITY_ADMIN_KEYS` in `veritas/frontend/src/config/edition.js`.
 
-| Resource | Community | Pro |
-|----------|-----------|-----|
-| **MSP agent accounts** (`v_b_users`, `role <> 'client'`, active) | **5 max** | Unlimited (fair use) |
-| **Client portal accounts** (`role = 'client'`, active) | **3 max** | Unlimited |
-| **Companies** (`v_b_clients`) | **100 max** | Unlimited |
-| **Contacts** (`v_b_contacts`) | **300 max** | Unlimited |
-| **Support tickets** | **Unlimited** | Unlimited |
-| **Windows RMM agents** (`v_b_rmm_agents`, active) | **25 max** | Per plan |
+### 2.5 Quantitative limits
 
-**"MSP agent" definition:** any internal user of the provider (admin, supervisor, technician), excluding contacts with client portal access. Aligned with the existing backend count in `routes/reporting/stats.js`.
+| Resource | Community | Pro | Error code (HTTP `403`) |
+|----------|-----------|-----|-------------------------|
+| **Users** (`v_b_users`, active, `role <> 'client'`) | **5** | Subscribed count (5 minimum) | `COMMUNITY_AGENT_LIMIT` / `PRO_AGENT_LIMIT` |
+| **Client portal accounts** (`role = 'client'`, active) | **3** | Unlimited | `COMMUNITY_CLIENT_PORTAL_LIMIT` |
+| **Companies** (`v_b_clients`) | **100** | Unlimited | `COMMUNITY_CLIENT_LIMIT` |
+| **Contacts** (`v_b_contacts`) | **300** | Unlimited | `COMMUNITY_CONTACT_LIMIT` |
+| **RMM agents** (`v_b_rmm_agents`, active, every OS) | **25** | Unlimited | `COMMUNITY_RMM_AGENT_LIMIT` |
+| **Sites per company** | **3** | Unlimited | `COMMUNITY_SITES_LIMIT` |
+| **Ticket comment templates** | **3** | Unlimited | `COMMUNITY_TICKET_TEMPLATES_LIMIT` |
+| **Ticket macros** | **3** | Unlimited | `COMMUNITY_TICKET_MACROS_LIMIT` |
+| **Profiles & permissions** | Not customizable | Customizable | `COMMUNITY_PROFILE_LIMIT`, `COMMUNITY_PROFILE_ACCESS`, `COMMUNITY_LOCK` |
+| **Custom RMM collectors** | Blocked (dropped from saved settings) | Allowed | n/a |
+| **Support tickets** | Unlimited | Unlimited | n/a |
 
-**Behavior at limit:** HTTP `403` on create or reactivation beyond the cap, with a dedicated error code:
+**"User" definition:** any active internal account of the provider (administrator, supervisor, technician, sales…), excluding contacts with client portal access. The code calls them "MSP agents" (`mspAgents`, `assertMspAgentLimit` in `veritas/backend/utils/platform/communityLimits.js`); the interface says "users".
 
-| Limit reached | HTTP code | Error code |
-|---------------|-----------|------------|
-| 6th MSP agent | `403` | `COMMUNITY_AGENT_LIMIT` |
-| 4th client portal account | `403` | `COMMUNITY_CLIENT_PORTAL_LIMIT` |
-| 101st company | `403` | `COMMUNITY_CLIENT_LIMIT` |
-| 301st contact | `403` | `COMMUNITY_CONTACT_LIMIT` |
-| 26th RMM agent | `403` | `COMMUNITY_RMM_AGENT_LIMIT` |
+**Behavior at limit:** HTTP `403` on create or reactivation beyond the cap (companies, contacts, portal accounts, users, RMM enrollment) or on saving beyond the cap (sites, templates, macros), with the error code above. In Pro, the user cap is the `agentCount` of the subscription returned by the license server.
 
-### 2.6 Community home (validated)
+Limits: `COMMUNITY_LIMITS` in `veritas/backend/utils/platform/edition.js`.
 
-**Minimal** home page without the Pro dashboard:
+### 2.6 Community home
 
 | Block | Community | Pro |
 |-------|:---------:|:---:|
-| **My tickets** (assigned queue / open tickets for logged-in agent) | ✅ | ✅ |
-| **News** (news column / RSS, default feeds) | ✅ | ✅ |
-| **Light KPIs** (essential counters, e.g. companies, open tickets, urgent) | ✅ | ✅ |
-| Infra / RMM / contract / monitoring KPIs | ❌ | ✅ |
-| Quick actions to Pro modules (scheduling, infra, reports…) | ❌ | ✅ |
+| **My tickets** | ✅ | ✅ |
+| **News** (default feeds, read-only) | ✅ | ✅ |
+| **Light KPIs** (`/api/stats/home-dashboard`, reduced payload) | ✅ | ✅ |
+| Professional services, scheduling and supervision blocks | ❌ | ✅ |
+| Full home KPIs (`/api/stats/home-kpis`), dashboard, KPI hub, scheduled reports | ❌ | ✅ |
 
-**RSS feed administration** (sources, languages) is **Pro only**. In Community, built-in default feeds are read-only.
+**News feed administration** (sources, languages) is **Pro only**. In Community, built-in default feeds are read-only.
 
-**SLA** is **excluded** from Community: no deadline calculation, no SLA display on tickets, no access to `/api/sla-settings`.
+**SLA** is **excluded** from Community: no deadline calculation and no SLA display on tickets (`enrichTicketRowsWithSla` in `routes/tickets/tickets.js`), and Administration › SLA is locked. `/api/sla-settings` itself is not edition-gated.
+
+### 2.7 Integrations
+
+| Integration | Community | Pro |
+|-------------|:---------:|:---:|
+| AI (OpenAI, Anthropic, Mammouth, your own key) | ✅ | ✅ |
+| Bitdefender GravityZone | ✅ | ✅ |
+| Mailinblack | ✅ | ✅ |
+| OVHcloud (domains) | ✅ | ✅ |
+| Checkmk | ❌ | ✅ |
+| UniFi | ❌ | ✅ |
+| Proxmox VE | ❌ | ✅ |
+| Hyper-V, AWS, Azure (virtualization, cloud backups) | ❌ | ✅ |
+| HYCU | ❌ | ✅ |
+| Microsoft 365 tenants (Graph, Partner Center) | ❌ | ✅ |
+| WhatsApp Business | ❌ | ✅ |
+
+Mail collection and notification webhooks (Microsoft Teams, HTTP) are core features, not integrations: they stay in Community.
+
+In Community, a Pro integration is locked in the UI (Veritas Pro badge, no API calls), its routes answer `403 PRO_FEATURE_REQUIRED`, its background syncs skip without logging, and its inbound webhooks (Checkmk notifications, WhatsApp) are refused with the same `403`. All integration routes and their gate are declared in one table: `veritas/backend/routes/integrations/integrationMounts.js`.
+
+---
 
 ## 3. Repositories
 
 | Path / repo | OSS visibility | Role | Edition |
 |-------------|----------------|------|---------|
-| `veritas` (this monorepo) | Public | Docs, Docker Compose, `veritas/backend`, `veritas/frontend`, RMM agent sources | Community (AGPL) + Pro hooks |
-| `veritas/backend` | Public (in monorepo) | API, PostgreSQL database, migrations | Community (AGPL) + Pro hooks |
-| `veritas/frontend` | Public (in monorepo) | React UI | Community (AGPL) + Pro hooks |
-| `veritas-agent` | Public (separate) | Optional standalone Windows agent packaging | Community (25 endpoints max) / Pro |
+| `veritas` (this monorepo) | Public | Docs, Docker Compose, `veritas/backend`, `veritas/frontend`, RMM agent sources | Community (AGPL) + Pro gates |
+| `veritas/backend` | Public (in monorepo) | API, PostgreSQL database, migrations | Community (AGPL) + Pro gates |
+| `veritas/frontend` | Public (in monorepo) | React UI | Community (AGPL) + Pro gates |
+| `veritas-agent` | Public (separate) | Optional standalone Windows agent packaging | Community (25 endpoints max) / Pro (unlimited) |
 | `veritas-pro` (future) | Private | Pro modules and routes | Pro |
 | `veritas-website` | Public or private | Marketing / pricing site | n/a |
 | `veritas-billing` | Private | License / subscription API | n/a |
+
+**RMM agent:** only the **Windows** agent is delivered. The Linux and macOS agents are in preparation: their sources are in `veritas/RMM/Agents`, but they are neither released nor tested on real machines.
 
 **GitHub organization:** [`veritas-msp`](https://github.com/veritas-msp)
 
@@ -127,12 +176,12 @@ Clone this monorepo once. Sibling product repos (`veritas-website`, `veritas-bil
 
 - **Choice: AGPL-3.0** on this monorepo (`veritas/backend`, `veritas/frontend`, docs, and Compose files).
 - **Rationale:** prevent a third party from repackaging Veritas as a competing SaaS without publishing modifications.
-- **Status:** README + `EDITIONS.md` on each repo. Site legal pages: `legal.html`, `privacy.html`, `terms.html`.
+- **Status:** README + `EDITIONS.md`. Site legal pages: `legal.html`, `privacy.html`, `terms.html`.
 
 ### 4.2 Pro license
 
 - Proprietary commercial license, distinct from AGPL.
-- License key (`VERITAS_LICENSE_KEY` or validation server), planned for Phases 2 and 3.
+- License key `VRT-PRO-XXXX-XXXX-XXXX-XXXX`, entered in **Administration → Pro License** (or `VERITAS_LICENSE_KEY`), validated against the license server through signed leases. One key = 2 instances (production + test) by default.
 
 ### 4.3 Trademark
 
@@ -144,107 +193,140 @@ Clone this monorepo once. Sibling product repos (`veritas-website`, `veritas-bil
 
 ## 5. API matrix (backend)
 
-Legend: ✅ accessible · ⚠️ partial · ❌ blocked (`403` + `requirePro`)
+Legend: ✅ accessible · ⚠️ partial · ❌ blocked (`403 PRO_FEATURE_REQUIRED`). Line numbers refer to `veritas/backend`.
 
 ### 5.1 Allowed routes (Community)
 
 | Prefix | Usage |
 |--------|--------|
 | `/api/auth` | Login, MFA, password reset |
-| `/api/users` | ⚠️ MSP agent management (5 max) |
-| `/api/profiles` | Community profiles |
+| `/api/users` | ⚠️ Users (5 max) |
+| `/api/profiles`, `/api/permissions` | ⚠️ Read; profile labels only (no new profile, no rights change) |
 | `/api/user-settings` | User preferences |
-| `/api/clients` | ⚠️ Company CRUD without infra modules (100 max) |
-| `/api/contacts` | ⚠️ Contact CRUD (300 max) |
-| `/api/tickets` | ⚠️ Support only (unlimited) |
-| `/api/client-portal`, `/api/client-portal-users` | ⚠️ Client portal (3 accounts max) |
-| `/api/rmm` | ⚠️ Windows RMM agents (25 endpoints max) |
+| `/api/clients`, `/api/clients-general` | ⚠️ Companies (100 max, 3 sites each); campaigns and legacy infra sub-routes are Pro (§5.2) |
+| `/api/clients/modules`, `/api/material-types`, `/api/equipment-families`, `/api/equipment`, `/api/equipment-files` | Equipment and hardware families |
+| `/api/contacts` | ⚠️ Contacts (300 max) |
+| `/api/tickets` | ⚠️ Support tickets only (unlimited), 3 templates, 3 macros, no SLA |
+| `/api/client-portal`, `/api/client-portal-users` | ⚠️ Client portal (3 accounts max, no projects) |
+| `/api/rmm` (and legacy `/rmm`) | ⚠️ RMM (25 endpoints max, custom collectors dropped) |
+| `/api/supervision/*`, `/api/equipment-monitoring-alerts` | ⚠️ Supervision center (no Checkmk refresh, §5.2) |
+| `/api/knowledge*`, `/api/public/knowledge` | Knowledge base |
+| `/api/inbound`, `/api/mail-filter` | Mail collection, inbound webhooks, quarantine and sender lists |
+| `/api/ai`, `/api/bitdefender`, `/api/client-bitdefender`, `/api/mailinblack`, `/api/client-mailinblack`, `/api/ovh` | Free integrations (§2.7) |
 | `/api/settings`, `/api/general-settings` | Basic settings |
-| `/api/stats` | ⚠️ Minimal home KPIs (§2.6) |
+| `/api/stats` | ⚠️ Light home KPIs (§2.6) |
 | `/api/tech-news` | ⚠️ Read-only (default feeds, no admin config) |
-| `/api/setup` | Initial installation |
-| `/api/maintenance` | Maintenance mode |
+| `/api/sla-settings` | Not gated, but SLA is not computed in Community |
+| `/api/setup`, `/api/edition`, `/api/license`, `/api/maintenance`, `/api/updater` | Platform |
 | `/api` (support report) | Bug report |
 
-### 5.2 Blocked routes (Pro only, unavailable in Community)
+### 5.2 Blocked routes (Pro only)
 
-| Prefix | Module |
-|--------|--------|
-| `/api/clients/modules` | Equipment / infra |
-| `/api/material-types`, `/api/equipment-families` | Hardware |
-| `/api/events` | Scheduling |
-| `/api/monitoring-documents`, `/api/client-files` | Documents |
-| `/api/sla-settings` | SLA |
-| `/api/contract-module-options` | Contract options |
-| `/api/glpi-ticket` | GLPI |
-| `/api/email` | Email reports |
-| `/api/teams` | Teams |
-| `/api/bitdefender`, `/api/checkmk`, `/api/unifi` | Integrations |
-| `/api/ovh`, `/api/partner-center`, `/api/office365` | Integrations |
-| `/api/whatsapp`, `/api/client-office365` | Integrations |
-| `/api/equipment-monitoring-alerts` | Monitoring alerts |
+**Whole prefixes** (`server.js`, `requireProAuth`):
 
-### 5.3 Crons to disable in Community
+| Prefix | Module | Where |
+|--------|--------|-------|
+| `/api/teams` (and legacy `/teams`) | Teams | `server.js:325`, `server.js:425` |
+| `/api/monitoring-documents`, `/api/client-files` | Documents | `server.js:335-336` |
+| `/api/vault-secrets` | Credential vault | `server.js:337` |
+| `/api/report-templates` | Report templates | `server.js:353` |
+| `/api/sales-work-time` | Professional services work time | `server.js:355` |
+| `/api/contract-module-options` | Contract options | `server.js:356` |
+| `/api/planning-event-types`, `/api/events`, `/api/planning-tours` | Scheduling | `server.js:357`, `server.js:364-365` |
+| `/api/email` | Email reports | `server.js:363` |
 
-In `server.js`, do not run these if `VERITAS_EDITION=community`:
+**Integrations** (`routes/integrations/integrationMounts.js`, mounted at `server.js:384`):
 
-- CheckMK backup sync jobs
-- Ticket mail collectors
-- Offline RMM agent sync *(kept in Community with a 25 endpoint cap)*
-- Monitoring alert scan → tickets
-- Advanced scheduling notifications (if Pro-linked)
+| Prefix | Gate | Where |
+|--------|------|-------|
+| `/api/checkmk` (including `POST /api/checkmk/webhook`) | `requirePro`: refused with or without a session | `integrationMounts.js:24` |
+| `/api/whatsapp` (including the Meta webhook) | `requirePro` | `integrationMounts.js:25` |
+| `/api/hycu` | `requireProAuth` | `integrationMounts.js:26` |
+| `/api/proxmox`, `/api/virt` (Hyper-V, AWS, Azure) | `requireProAuth` | `integrationMounts.js:27-28` |
+| `/api/unifi`, `/api/client-unifi` | `requireProAuth` | `integrationMounts.js:29-30` |
+| `/api/office365`, `/api/client-office365`, `/api/partner-center` | `requireProAuth` | `integrationMounts.js:31-33` |
+
+**Inside allowed routers:**
+
+| Route | Module | Where |
+|-------|--------|-------|
+| `/api/clients/all-campaigns`, `/api/clients/:id/campaigns`, `/api/clients/campaigns/*` | MFA campaigns | `routes/clients/campaign.js:81` |
+| `/api/clients/:id/modules`, `logs`, `antivirus`, `antispam/*`, `custom-equipment`, `/api/clients/equipment-counts` | Legacy infra endpoints | `middleware/clientInfraRoutes.js` |
+| `/api/projects` | Projects | `routes/projects/projects.js:50` |
+| `/api/tickets/sales-forms`, `/api/tickets/sales-categories` | Professional services | `routes/tickets/tickets.js:4187-4189` |
+| Professional services tickets (read, write, trash) | Professional services | `utils/tickets/ticketEditionGuard.js` |
+| `/api/stats/analytics-dashboard*`, `/api/stats/kpi-hub`, `/api/stats/home-kpis` | Dashboard, scheduled reports | `routes/reporting/stats.js:1261-1513` |
+| `/api/tech-news` feed administration | News feeds | `routes/techNews/techNews.js` |
+| `/api/login-branding`, `/api/report-branding` (admin read and write) | Branding | `routes/config/loginBranding.js`, `routes/config/reportBranding.js` |
+| `/api/rmm/settings/tokens*` | Per-token RMM settings | `routes/rmm/rmm.js:923-1017` |
+| `POST /api/supervision/alerts/:id/refresh` | Re-reads an alert from Checkmk | `routes/supervision/alerts.js:327` |
+| Profile creation, access rights, permission matrix | Customization | `routes/auth/profiles.js`, `routes/config/permissions.js` |
+
+### 5.3 Background jobs in Community
+
+Started in `server.js` in both editions; each Pro job checks the edition on every run and skips silently in Community, so a license that becomes valid starts them without a restart:
+
+| Job | Community | Where |
+|-----|-----------|-------|
+| Checkmk fleet sync (monitoring alert poller) | Skipped | `services/supervision/monitoringAlertPoller.js:30` |
+| Checkmk refresh when a company is unmuted | Skipped (the alert scan still runs) | `services/supervision/clientMonitoringRefresh.js:25` |
+| Proxmox sync | Skipped | `services/integrations/proxmoxSyncPoller.js:32` |
+| Hyper-V / AWS / Azure sync | Skipped | `services/integrations/virtSyncPoller.js:32` |
+| Microsoft 365 MFA campaigns | Skipped | `services/integrations/mfaCampaignPoller.js:61` |
+| Scheduled KPI reports by email | Skipped | `services/reporting/kpiReportPoller.js:26` |
+| Integration alerts: UniFi, HYCU | Skipped (`proOnly` sources) | `services/supervision/integrationAlertsPoller.js:84` |
+| Integration alerts: Bitdefender, Mailinblack, OVHcloud | Runs | `services/supervision/integrationAlertsPoller.js` |
+| Mail collectors | Runs (professional services action ignored) | `services/mail/mailCollectorPoller.js` |
+| Due-soon notifications, database backups | Runs | `services/notifications/notificationSoonPoller.js`, `services/platform/backupScheduler.ts` |
+| Pro license refresh | Runs (every `max(60 s, LICENSE_CACHE_MS)`) | `server.js` |
 
 ---
 
 ## 6. Community user profiles
 
-Seed profiles for Community (replace current "everything enabled" profiles):
+Community ships fixed profiles: an administrator can rename a profile, but cannot create one or change access rights and the permission matrix (`403` with `COMMUNITY_PROFILE_LIMIT`, `COMMUNITY_PROFILE_ACCESS` or `COMMUNITY_LOCK`).
 
-| Profile | contrat | contact | tickets | Other modules |
-|---------|:-------:|:-------:|:-------:|:--------------:|
-| Community Administrator | ✅ | ✅ | ✅ | ❌ |
-| Community Agent | ✅ | ✅ | ✅ | ❌ |
-
-Pro flags (`monitoring_enabled`, `infrastructure_enabled`, etc.) remain `FALSE` in the Community database. See migration `20260720_community_profiles_defaults.sql`.
+Pro module flags (`planning_enabled`, `dashboard_enabled`, etc.) are ignored in Community: the UI only keeps the Community modules of §2.1 (`filterAccessForEdition` in `veritas/frontend/src/config/edition.js`). Historical migration: `20260720_community_profiles_defaults.sql`.
 
 ---
 
-## 7. Environment variable (Phase 2)
+## 7. Environment variables
 
 ```env
 # backend/.env
-VERITAS_EDITION=community   # or "pro"
+VERITAS_EDITION=community   # "pro" without a key = local Pro bypass, only when NODE_ENV is not production
+# VERITAS_LICENSE_KEY=VRT-PRO-XXXX-XXXX-XXXX-XXXX
 
 # frontend/.env
 REACT_APP_VERITAS_EDITION=community
 ```
 
+The edition is **Pro only when a license is valid** (`isPro()` = valid license cache in `utils/platform/proLicense.js`). `REACT_APP_VERITAS_EDITION` only sets the initial UI value: `useVeritasEdition` then follows `GET /api/edition`.
+
 ### Phase 2 checklist
 
-- [x] `utils/platform/edition.js`: read `VERITAS_EDITION`, default `community`, `/api/edition` payload
+- [x] `utils/platform/edition.js`: `isCommunity()` / `isPro()`, `COMMUNITY_LIMITS`, `/api/edition` payload
 - [x] `middleware/edition.js`: `requirePro` (403 + `PRO_FEATURE_REQUIRED`) and `requireProAuth` (JWT + Pro)
 - [x] `GET /api/edition`: public endpoint
-- [x] Pro mounts in `server.js`: §5.2 prefixes protected by `requirePro*`
-- [x] Pro crons §5.3: `isPro()` on CheckMK sync, mail collectors, monitoring alerts
+- [x] Pro mounts in `server.js` and `routes/integrations/integrationMounts.js`: §5.2 prefixes protected by `requirePro*`
+- [x] Pro jobs §5.3: edition checked on every run
 - [x] `.env.example` backend + frontend
 - [x] `/setup` wizard: writes `VERITAS_EDITION` + `REACT_APP_VERITAS_EDITION` (default `community`)
 - [x] Frontend `useVeritasEdition`: source of truth = backend API
 - [x] Startup log: edition displayed in console
-- [x] Script `npm run verify:phase2` in `veritas/backend`
 - [x] Commercial license key: Phase 5b (billing validation + admin UI)
 
 ### Switch to Pro in development
 
-1. **Backend:** in `veritas/backend/.env`, set `VERITAS_EDITION=pro`, then restart `npm start`.
-2. **Frontend:** in `veritas/frontend/.env`, set `REACT_APP_VERITAS_EDITION=pro`, then restart `npm start` (variable read by Vite at startup and build time).
+1. **Backend:** in `veritas/backend/.env`, set `VERITAS_EDITION=pro` with no `VERITAS_LICENSE_KEY`, then restart (bypass refused when `NODE_ENV=production`).
+2. **Frontend:** in `veritas/frontend/.env`, set `REACT_APP_VERITAS_EDITION=pro`, then restart (variable read by Vite at startup and build time).
 3. Verify: `GET http://localhost:3001/api/edition` should return `{ "edition": "pro", "limits": null, "license": { "devBypass": true, ... } }`.
-4. **Profiles:** in Pro, re-enable desired modules via Administration → Agents & profiles (Community migration resets Pro flags to `FALSE`).
 
 > In **production**, Pro edition requires a `VRT-PRO-…` key validated against `veritas-billing` (see §7quinquies).
 
 Expected behavior:
 
-- `community` → active gating (routes, crons, UI, agent limits).
+- `community` → active gating (routes, jobs, UI, limits).
 - `pro` → valid license (or dev bypass `VERITAS_EDITION=pro` + `NODE_ENV≠production` without key).
 - Missing variable → **`community`** by default for public OSS builds.
 
@@ -254,26 +336,25 @@ Expected behavior:
 
 ### Phase 3 checklist
 
-- [x] `utils/platform/communityLimits.js`: MSP, portal, company, contact, RMM quotas + `COMMUNITY_*` codes
+- [x] `utils/platform/communityLimits.js`: user, portal, company, contact, RMM, site, template and macro quotas + `COMMUNITY_*` codes
 - [x] `utils/tickets/ticketEditionGuard.js`: exclude professional services / deployment tickets
-- [x] Limit routes: `users`, `clients`, `contacts`, `rmm` (create / reactivate)
-- [x] SLA disabled: no `buildSlaInfoForTicket` in Community (`routes/tickets/tickets.js`)
+- [x] Limit routes: `users`, `clients`, `contacts`, `rmm`, ticket automation (create / reactivate / save)
+- [x] SLA disabled: no SLA enrichment in Community (`routes/tickets/tickets.js`)
 - [x] `GET /api/stats/home-kpis` → `403` in Community; lightweight `home-dashboard` (§2.6)
 - [x] Frontend sidebar / admin: `config/edition.js`, `useVeritasEdition`, `AdminPanel`, `AdminTickets`
 - [x] Community home: essential KPIs + quick links to Companies / Contacts / Support
-- [x] Company record: mapping, equipment, SLA, credits, professional services hidden
-- [x] Contact record: SLA, professional services, events hidden; company form without modules/SLA
+- [x] Company record: SLA, credits, professional services and Pro integration panels hidden or locked
+- [x] Contact record: SLA, professional services, events hidden; company form without SLA
 - [x] Tickets UI: SLA column hidden (`TicketPage`, `TicketDetailPage`)
-- [x] Profile migration: `20260720_community_profiles_defaults.sql`
-- [x] API errors: limit messages surfaced (`utils/apiErrors.js`, `users`, `rmm`)
-- [x] Script `npm run verify:phase3` in `veritas/backend`
+- [x] Pro integrations locked on the server (`integrationMounts.js`) and their jobs skipped (§5.3)
+- [x] API errors: limit messages surfaced in the user's language (`utils/apiErrors.js`, `users`, `rmm`)
 
 ### Testing in Community
 
-1. **Backend:** set `VERITAS_EDITION=community` in `veritas/backend/.env`, then restart.
+1. **Backend:** leave `VERITAS_LICENSE_KEY` empty and `VERITAS_EDITION=community` in `veritas/backend/.env`, then restart.
 2. **Frontend:** set `REACT_APP_VERITAS_EDITION=community` in `veritas/frontend/.env`, then restart.
-3. Verify: `npm run verify:phase3` (from `veritas/backend/`).
-4. Manual walkthrough: sidebar (3 modules), admin (limited sections), company record without infra, ticket without SLA.
+3. Automated checks: `npm run check` from `veritas/` (the backend tests run as Community; `tests/integrationEdition.test.ts` covers the integration gates).
+4. Manual walkthrough: sidebar (§2.1), admin (locked sections), Pro integrations locked, ticket without SLA.
 
 ---
 
@@ -289,16 +370,12 @@ Expected behavior:
 - [x] Persistent volumes: `veritas-db`, `veritas-uploads`
 - [x] `/setup` wizard: migrations + admin (pre-configured env in Docker)
 - [x] `README.md`: Docker quick start + local dev
-- [x] Script `node scripts/verify-phase4.mjs` (repository root)
-- [ ] `docker compose up` build tested on machine with Docker Desktop
 
 ### Docker quick start
 
 ```powershell
 Copy-Item .env.docker.example .env
-# JWT_SECRET + ENCRYPTION_KEY in .env
 docker compose up -d --build
-node scripts/verify-phase4.mjs
 # then: http://localhost:3000/setup then /login
 ```
 
@@ -308,11 +385,10 @@ node scripts/verify-phase4.mjs
 
 ### Phase 5 checklist
 
-- [x] README on meta + application repos
+- [x] README on the monorepo
 - [x] Marketing site: `#pricing` section (Community / Pro / Advanced)
 - [x] `veritas-website/legal.html` + `privacy.html` + `terms.html`: legal & GDPR pages
 - [x] Site footer: legal links + GitHub
-- [x] Script `node scripts/verify-phase5.mjs`
 - [ ] Trademark registration (optional before OSS)
 - [ ] Pro EULA legal review by attorney (before sale)
 
@@ -324,18 +400,18 @@ Flow: **Stripe checkout** → key `VRT-PRO-XXXX-XXXX-XXXX-XXXX` (billing) → **
 
 ### Phase 5b checklist
 
-- [x] `veritas-billing`: `POST /api/license/validate` (secret `BILLING_LICENSE_API_SECRET`)
-- [x] `veritas/backend/constants/billing.js`: billing URL + secret via env (`VERITAS_BILLING_*`)
+- [x] `veritas-billing`: license validation with signed leases
+- [x] `veritas/backend/constants/billing.js`: billing URL via env (`VERITAS_BILLING_*`)
 - [x] `veritas/backend/utils/platform/proLicense.js`: cache, refresh, dev bypass
 - [x] `veritas/backend/routes/config/license.js`: `GET/POST /api/license`, `POST /api/license/refresh` (admin JWT)
 - [x] `GET /api/edition`: `license` field (public status, no full key)
-- [x] Cron: license re-check every 15 min
+- [x] Background license refresh every `max(60 s, LICENSE_CACHE_MS)`; Pro-gated requests re-check once the cache has expired
 - [x] `veritas/frontend`: admin **Pro License** tab (visible in Community)
 - [x] `.env.example` backend: `VERITAS_LICENSE_KEY`; billing URL and public key embedded in `constants/billing.js` and `constants/licenseTrust.js`
 - [x] Marketing site: success page hint (Administration → Pro License)
-- [x] Script `node scripts/verify-phase5b.mjs`
 - [x] Billing super-admin `/admin`: key & customer management
-- [x] Pro MSP agent limit per subscription `agentCount`
+- [x] Pro user limit per subscription (`agentCount`)
+- [x] 2 instances per key by default (production + test)
 - [x] Near-instant revocation (`LICENSE_CACHE_MS`, default 5 s)
 
 ### Production configuration
@@ -351,21 +427,21 @@ Billing statuses considered **active**: `active`, `trialing`, `past_due`. Admin 
 
 - UI: `https://billing.veritas-msp.com/admin` (local: `http://localhost:3002/admin`)
 - Secret: `BILLING_ADMIN_SECRET` in `veritas-billing/.env`
-- Actions: list, change status/agents, suspend, revoke, ban, key rotation, delete
+- Actions: list, change status / users, suspend, revoke, ban, key rotation, delete
 - **Revocation**: effect on client instances in ~5 s (`LICENSE_CACHE_MS`, default 5000)
-- **Pro agent limit**: subscription `agentCount` applied on MSP user create/reactivate
+- **Pro user limit**: subscription `agentCount` applied when a user is created or reactivated
 
 ---
 
 ## 8. Phase 0 checklist
 
-- [x] Community scope defined (Companies, Contacts, Support)
-- [x] Community quantitative limits documented (agents, portal, companies, contacts, RMM)
+- [x] Community scope defined (§2)
+- [x] Community quantitative limits documented (§2.5)
 - [x] UI / admin / API module matrix
 - [x] AGPL-3.0 license choice
 - [x] Repo structure and GitHub org (`veritas-msp`)
 - [x] Trademark policy documented in product decisions
-- [x] Product decisions finalized (SLA, home, Pro pricing deferred)
+- [x] Product decisions finalized (SLA, home, Pro pricing)
 - [x] GitHub organization [`veritas-msp`](https://github.com/veritas-msp) created
 - [ ] Trademark registration (optional before OSS)
 - [ ] Pro commercial license legal validation (before sale)
@@ -377,29 +453,29 @@ Billing statuses considered **active**: `active`, `trialing`, `past_due`. Admin 
 | Phase | Goal | Status |
 |-------|------|--------|
 | **1. Audit** | Secrets, git history, sensitive surface | ✅ |
-| **2. Edition flag** | `VERITAS_EDITION`, `requirePro` middleware | ✅ |
-| **3. Gating** | Profiles, Community quotas, routes, lightweight UI | ✅ |
-| **4. Install** | Docker Compose, README, quick start | ✅ (static verify; compose test if Docker installed) |
+| **2. Edition flag** | `isPro()` from the license, `requirePro` middleware | ✅ |
+| **3. Gating** | Profiles, Community quotas, routes, jobs, lightweight UI | ✅ |
+| **4. Install** | Docker Compose, README, quick start | ✅ |
 | **5. Legal** | README, site pricing, legal pages | ✅ |
-| **6. Publication** | GitHub push, tag `v1.0.0-community` | 🔄 in progress |
+| **6. Publication** | Public `veritas-msp/veritas` monorepo | 🔄 in progress |
 
 ### Phase 6 checklist
 
 - [x] Quick wins: `veritas-msp.com`, gitignore secrets, `install.conf` out of git
-- [x] Remotes → `veritas-msp/*` (backend, frontend, website, agent)
-- [x] Script `node scripts/verify-phase6.mjs`
-- [x] Consolidated commits per repo (phases 2 through 5b)
-- [x] Script `node scripts/verify-phase6.mjs` (OK)
-- [x] Local tag `v1.0.0-community` on each OSS repo
+- [x] Remotes → `veritas-msp/*` (monorepo, website, agent)
 - [x] GitHub push + `veritas-msp/veritas` monorepo created
 - [ ] `veritas-billing`: separate **private** repo (outside AGPL publication)
+- [ ] Linux and macOS RMM agents: release and test on real machines
 
 ---
 
 ## 10. Finalized decisions
 
-| Topic | Community decision |
-|-------|-------------------|
-| **SLA** | **Excluded.** No basic or advanced SLA (config, calculation, deadline display). |
-| **Home** | **Minimum:** my tickets + news (default feeds) + a few essential KPIs (§2.6). |
-| **Pro pricing** | **Marketing site:** Community / Pro / Advanced pricing section ([veritas-msp.com](https://veritas-msp.com/#pricing)); commercial EULA before sale. |
+| Topic | Decision |
+|-------|----------|
+| **SLA** | **Excluded from Community.** No basic or advanced SLA (config, calculation, deadline display). |
+| **Home** | **Community minimum:** my tickets + news (default feeds) + a few essential KPIs (§2.6). |
+| **Billing unit** | **Users** (active internal accounts), 5 minimum in Pro. RMM endpoints are unlimited in Pro. |
+| **Integrations** | AI, Bitdefender, Mailinblack and OVHcloud free; the others Pro (§2.7), enforced on the server. |
+| **Instances** | 2 per Pro key (production + test) by default. |
+| **Pro pricing** | §1.1, public on [veritas-msp.com](https://veritas-msp.com/#pricing); Advanced on quote. |

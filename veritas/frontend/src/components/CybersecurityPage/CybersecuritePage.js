@@ -665,6 +665,7 @@ export default function CybersecuritePage({ onNavigate, cybersecuriteParams }) {
                         onOpenInstance={handleViewBackupInstance}
                         onSync={syncAllFleet}
                         syncing={syncingFleet}
+                        syncAvailable={!isCommunity}
                         onRefresh={() =>
                           loadClients({
                             withModules: true,

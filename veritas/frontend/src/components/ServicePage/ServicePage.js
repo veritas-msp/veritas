@@ -8,6 +8,9 @@ import { toast } from "react-toastify";
 import { fetchClientsList } from "../../api/clients/clients";
 import API_BASE_URL from "../../config";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
+import { useVeritasEdition } from "../../hooks/useVeritasEdition";
+import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
+import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
 import cyberStyles from "../CybersecurityPage/CybersecuritePage.module.css";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import DomainMspDashboard from "./DomainMspDashboard";
@@ -21,6 +24,8 @@ import { buildMicrosoftTenantDetailNavigationPayload } from "../EnterprisesPage/
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import { uiKitLayoutsStyles as finderKit, useFinderNavIndicator } from "../UiKit";
 const MODULE_TABS = ["microsoft", "domain", "ssl"];
+/** Microsoft 365 (Graph) is a Pro integration: in Community its tab only shows the Pro offer. */
+const MICROSOFT_PRO_PROMO = "Tenant Microsoft";
 const SERVICE_CLIENTS_CACHE_KEY = "service_clients_list_cache_v2";
 const SERVICE_CLIENTS_CACHE_TTL_MS = 5 * 60 * 1000;
 const SERVICE_DOMAINS_CACHE_KEY = "service_domains_all_cache_v1";
@@ -109,12 +114,16 @@ export default function ServicePage({ onNavigate, serviceParams }) {
   const [activeTab, setActiveTab] = useState(
     MODULE_TABS.includes(serviceParams?.activeTab) ? serviceParams.activeTab : "microsoft",
   );
+  const { isCommunity } = useVeritasEdition();
+  const [proPromoFeature, setProPromoFeature] = useState(null);
+  // In Community the Microsoft 365 tab is locked: the page opens on domains instead.
+  const currentTab = isCommunity && activeTab === "microsoft" ? "domain" : activeTab;
   const [tabContentEnter, setTabContentEnter] = useState(true);
   const { trackRef: finderPrimaryTrackRef, indicator: finderPrimaryIndicator } =
-    useFinderNavIndicator([activeTab]);
+    useFinderNavIndicator([currentTab]);
   useLayoutEffect(() => {
     setTabContentEnter(false);
-  }, [activeTab]);
+  }, [currentTab]);
   useEffect(() => {
     let cancelled = false;
     let innerId = 0;
@@ -129,7 +138,7 @@ export default function ServicePage({ onNavigate, serviceParams }) {
       cancelAnimationFrame(outerId);
       cancelAnimationFrame(innerId);
     };
-  }, [activeTab]);
+  }, [currentTab]);
   const [clients, setClients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadingMicrosoft, setLoadingMicrosoft] = useState(true);
@@ -158,17 +167,17 @@ export default function ServicePage({ onNavigate, serviceParams }) {
     );
   }, [serviceParams?.activeTab]);
   useEffect(() => {
-    if (activeTab === "domain") {
+    if (currentTab === "domain") {
       loadAllDomains();
     }
-    if (activeTab === "ssl") {
+    if (currentTab === "ssl") {
       loadAllSslCerts();
     }
-    if (activeTab === "microsoft") {
+    if (currentTab === "microsoft") {
       loadO365DataForClients();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- loaders are recreated every render; run only when activeTab or clients change
-  }, [activeTab, clients]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loaders are recreated every render; run only when the tab or clients change
+  }, [currentTab, clients]);
   useEffect(() => {
     return () => {
       clientsControllerRef.current?.abort();
@@ -667,7 +676,11 @@ export default function ServicePage({ onNavigate, serviceParams }) {
     onNavigate("TenantDetail", payload, options);
   };
   const selectTab = (tabKey) => {
-    if (!MODULE_TABS.includes(tabKey) || tabKey === activeTab) return;
+    if (isCommunity && tabKey === "microsoft") {
+      setProPromoFeature(MICROSOFT_PRO_PROMO);
+      return;
+    }
+    if (!MODULE_TABS.includes(tabKey) || tabKey === currentTab) return;
     setActiveTab(tabKey);
   };
   const requestSyncMicrosoft = () => {
@@ -720,7 +733,8 @@ export default function ServicePage({ onNavigate, serviceParams }) {
                     ) : null}
                     <div className={finderKit.finderNavGroup}>
                       {moduleTabs.map((tab) => {
-                        const active = activeTab === tab.key;
+                        const active = currentTab === tab.key;
+                        const locked = isCommunity && tab.key === "microsoft";
                         return (
                           <button
                             key={tab.key}
@@ -728,14 +742,20 @@ export default function ServicePage({ onNavigate, serviceParams }) {
                             role="tab"
                             aria-selected={active}
                             aria-current={active ? "page" : undefined}
-                            className={`${finderKit.finderItem} ${active ? finderKit.finderItemActive : ""}`}
+                            className={`${finderKit.finderItem} ${active ? finderKit.finderItemActive : ""} ${locked ? cyberStyles.moduleRailBtnLocked : ""}`}
                             onClick={() => selectTab(tab.key)}
-                            title={tab.label}
+                            title={locked ? `${tab.label} · Veritas Pro` : tab.label}
                           >
                             <span className={finderKit.finderItemIcon} aria-hidden>
                               <Icon icon={tab.icon} width={18} height={18} />
                             </span>
                             <span className={finderKit.finderItemLabel}>{tab.label}</span>
+                            {locked ? (
+                              <ProFeatureBadge
+                                variant="inline"
+                                className={cyberStyles.moduleRailProBadge}
+                              />
+                            ) : null}
                           </button>
                         );
                       })}
@@ -744,8 +764,8 @@ export default function ServicePage({ onNavigate, serviceParams }) {
                 </aside>
 
                 <div className={cyberStyles.mspFinderContent} data-guide="service-dashboard">
-                  <div key={activeTab} className={tabPanelClass}>
-                    {activeTab === "microsoft" ? (
+                  <div key={currentTab} className={tabPanelClass}>
+                    {currentTab === "microsoft" ? (
                       <MicrosoftTenantMspDashboard
                         tenants={microsoftData}
                         loading={loading || loadingMicrosoft}
@@ -755,7 +775,7 @@ export default function ServicePage({ onNavigate, serviceParams }) {
                         syncing={syncing}
                       />
                     ) : null}
-                    {activeTab === "domain" ? (
+                    {currentTab === "domain" ? (
                       <DomainMspDashboard
                         domains={allDomains}
                         loading={loadingDomains}
@@ -764,7 +784,7 @@ export default function ServicePage({ onNavigate, serviceParams }) {
                         syncing={syncingDomains}
                       />
                     ) : null}
-                    {activeTab === "ssl" ? (
+                    {currentTab === "ssl" ? (
                       <SslMspDashboard
                         certificates={allSslCerts}
                         loading={loadingSsl}
@@ -786,6 +806,11 @@ export default function ServicePage({ onNavigate, serviceParams }) {
           </main>
         </div>
       </div>
+      <ProFeaturePromoModal
+        open={Boolean(proPromoFeature)}
+        featureKey={proPromoFeature}
+        onClose={() => setProPromoFeature(null)}
+      />
       <ConfirmModal
         open={microsoftSyncConfirmOpen}
         title={pageCopy.microsoft.syncConfirmTitle}

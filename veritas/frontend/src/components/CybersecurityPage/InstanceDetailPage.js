@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import { fetchClientModules, fetchCyberPageData } from "../../api/clients/clients";
 import API_BASE_URL from "../../config";
 import { useAppFormatters, useAppLocale } from "../../hooks/useAppGeneralSettings";
+import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import SolutionDetailPageLayout from "../EnterprisesPage/solutions/SolutionDetailPageLayout";
 import SolutionOverviewDataTable from "../EnterprisesPage/solutions/SolutionOverviewDataTable";
 import {
@@ -118,6 +119,8 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
   const [loading, setLoading] = useState(() => !seed?.instanceName && !seed?.logiciel);
   const [syncing, setSyncing] = useState(false);
   const [lastSyncAt, setLastSyncAt] = useState(null);
+  // Job sync reads Checkmk / HYCU, Pro integrations: not offered in Community.
+  const { isCommunity } = useVeritasEdition();
   const [activeSection, setActiveSection] = useState(
     instanceData?.focusJobId ? "jobs" : "overview",
   );
@@ -127,6 +130,7 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
   onUpdateRef.current = onUpdate;
 
   useEffect(() => {
+    if (isCommunity) return undefined;
     let cancelled = false;
     fetchBackupJobsLastSync().then((lastSync) => {
       if (!cancelled && lastSync) setLastSyncAt(lastSync);
@@ -134,7 +138,7 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
     return () => {
       cancelled = true;
     };
-  }, [identityKey]);
+  }, [identityKey, isCommunity]);
 
   const refreshFromApi = useCallback(
     async (seedPayload) => {
@@ -617,7 +621,7 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
   };
 
   const syncAtLabel = formatSyncDate(lastSyncAt);
-  const headerMeta = syncAtLabel ? (
+  const headerMeta = isCommunity ? null : syncAtLabel ? (
     <>
       <Icon icon="mdi:cloud-sync-outline" width={14} height={14} aria-hidden />
       <span>
@@ -640,7 +644,7 @@ export default function InstanceDetailPage({ instanceData, onNavigate, onUpdate 
       loading={loading && !instance}
       refreshing={syncing}
       loadingMessage={copy.loading}
-      onRefresh={handleSync}
+      onRefresh={isCommunity ? undefined : handleSync}
       refreshLabel={copy.sync || "Synchroniser"}
       footerHint={footerHint}
       navEntries={navEntries}

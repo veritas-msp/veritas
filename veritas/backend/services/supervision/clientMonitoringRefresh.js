@@ -1,4 +1,5 @@
 import { listMappedCheckmkTargets } from "../integrations/checkmkFleetSync.js";
+import { isCommunity } from "../../utils/platform/edition.js";
 import { runEquipmentMonitoringAlertScan } from "./equipmentMonitoringAlertScan.js";
 import {
   buildSystemCheckmkReq,
@@ -12,6 +13,7 @@ const equipmentInFlight = new Map();
 /**
  * Re-check every Checkmk host of a client right away. Used when its alerts come out of
  * mute: a problem that is still there must alert now, not at the next fleet sync.
+ * Checkmk is a Pro integration: in Community only the alert scan runs.
  * @param {number} clientId
  * @returns {Promise<{ hosts: number }>}
  */
@@ -20,9 +22,9 @@ export async function refreshClientMonitoring(clientId) {
   if (!id || inFlight.has(id)) return { hosts: 0 };
   inFlight.add(id);
   try {
-    const targets = (await listMappedCheckmkTargets()).filter(
-      (target) => Number(target.clientId) === id,
-    );
+    const targets = isCommunity()
+      ? []
+      : (await listMappedCheckmkTargets()).filter((target) => Number(target.clientId) === id);
     const req = buildSystemCheckmkReq();
     for (const target of targets) {
       await runEquipmentMonitoringSync(req, {

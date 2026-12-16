@@ -91,6 +91,7 @@ import {
 } from "./form/wifiApSsidUtils";
 import { getEquipmentClientId, getEquipmentDbId } from "../../utils/equipment/equipmentIdentity";
 import { useCheckMKIntegrationEnabled } from "../../hooks/useCheckMKIntegrationEnabled";
+import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { useSupervisionAlertRules } from "../../hooks/useSupervisionAlertRules";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { updateRmmAgentStatus } from "../../api/rmm";
@@ -1462,6 +1463,9 @@ const EquipmentPage = forwardRef(function EquipmentPage(
 ) {
   const { userRole } = useAuthContext();
   const { enabled: checkmkIntegrationEnabled } = useCheckMKIntegrationEnabled();
+  // Checkmk is a Pro integration: no mapping, sync or summary in Community.
+  const { isCommunity, loaded: editionLoaded } = useVeritasEdition();
+  const checkmkOff = editionLoaded && isCommunity;
   useSupervisionAlertRules();
   const locale = useAppLocale();
   const { fieldsFor } = useSystemFamilyExtensions();
@@ -1714,6 +1718,10 @@ const EquipmentPage = forwardRef(function EquipmentPage(
   const refreshMonitoringSummaries = useCallback(
     async (signal) => {
       const clientId = embeddedClient?.id || fixedClientId || null;
+      if (checkmkOff) {
+        if (!signal?.aborted && isMountedRef.current) setMonitoringSummaries({});
+        return;
+      }
       const mappedIds = allEquipment
         .filter((eq) => eq.checkmkMapping?.checkmk_host_name && isCheckMKMappableType(eq.type))
         .map((eq) => getEquipmentDbId(eq))
@@ -1745,7 +1753,7 @@ const EquipmentPage = forwardRef(function EquipmentPage(
         }
       }
     },
-    [allEquipment, embeddedClient?.id, fixedClientId],
+    [allEquipment, checkmkOff, embeddedClient?.id, fixedClientId],
   );
   const isEquipmentAlertsSuspended = useCallback(
     (equipment) => {
@@ -4658,7 +4666,7 @@ const EquipmentPage = forwardRef(function EquipmentPage(
               ) : (
                 <div
                   ref={embedded ? undefined : scrollContainerRef}
-                  className={`${styles.tablesContainer} ${!embedded && mkAlertStats.mapped > 0 ? styles.tablesContainerWithMkBar : ""} ${embedded ? styles.tablesContainerEmbedded : ""} ${useEmbeddedTypeSidebar ? styles.tablesContainerEmbeddedSidebar : ""}`}
+                  className={`${styles.tablesContainer} ${!embedded && mkAlertStats.mapped > 0 && !isCommunity ? styles.tablesContainerWithMkBar : ""} ${embedded ? styles.tablesContainerEmbedded : ""} ${useEmbeddedTypeSidebar ? styles.tablesContainerEmbeddedSidebar : ""}`}
                 >
                   {useEmbeddedTypeSidebar ? renderEmbeddedTypeSidebarNav() : null}
                   <div
@@ -4705,7 +4713,7 @@ const EquipmentPage = forwardRef(function EquipmentPage(
                       )
                     ) : (
                       <>
-                        {mkAlertStats.mapped > 0 && (
+                        {mkAlertStats.mapped > 0 && !isCommunity && (
                           <div
                             className={`${styles.mkAlertBar} ${mkAlertStats.issues > 0 ? styles.mkAlertBarHasIssues : ""}`}
                           >
@@ -5493,7 +5501,8 @@ const EquipmentPage = forwardRef(function EquipmentPage(
                                                 >
                                                   <div className={styles.mappingActions}>
                                                     <div className={styles.mappingActionsGroup}>
-                                                      {canMapCheckmkEquipment(equipment) ? (
+                                                      {!isCommunity &&
+                                                      canMapCheckmkEquipment(equipment) ? (
                                                         <button
                                                           type="button"
                                                           className={`${styles.mappingActionButton} ${isMapped ? styles.mappingActionButtonActive : ""}`}
@@ -6261,7 +6270,7 @@ const EquipmentPage = forwardRef(function EquipmentPage(
                                         <div className={styles.cardFooterActions}>
                                           <div className={styles.mappingActions}>
                                             <div className={styles.mappingActionsGroup}>
-                                              {canMapCheckmkEquipment(equipment) ? (
+                                              {!isCommunity && canMapCheckmkEquipment(equipment) ? (
                                                 <button
                                                   type="button"
                                                   className={`${styles.mappingActionButton} ${equipment.checkmkMapping && equipment.checkmkMapping.checkmk_host_name && equipment.checkmkMapping.is_active !== false ? styles.mappingActionButtonActive : ""}`}

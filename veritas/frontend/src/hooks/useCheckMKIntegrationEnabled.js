@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { fetchCheckMKIntegrationStatus } from "../api/supervision/checkmkIntegrationStatus";
+import { useVeritasEdition } from "./useVeritasEdition";
 
 const CACHE_MS = 60 * 1000;
 const DEFAULT_SYNC_INTERVAL_MS = 30 * 60 * 1000;
@@ -37,11 +38,19 @@ function invalidateCheckMKIntegrationCache() {
 }
 
 export function useCheckMKIntegrationEnabled() {
+  // Checkmk is a Pro integration: in Community the API refuses it, so it is never asked.
+  const { isCommunity, loaded: editionLoaded } = useVeritasEdition();
   const hasFreshCache = cachedStatus !== null && cacheExpiresAt > Date.now();
   const [status, setStatus] = useState(() => (hasFreshCache ? cachedStatus : DEFAULT_STATUS));
   const [loaded, setLoaded] = useState(() => hasFreshCache);
 
   useEffect(() => {
+    if (!editionLoaded) return undefined;
+    if (isCommunity) {
+      setStatus(DEFAULT_STATUS);
+      setLoaded(true);
+      return undefined;
+    }
     let cancelled = false;
     const apply = (next) => {
       const normalized = normalizeStatus(next);
@@ -76,7 +85,7 @@ export function useCheckMKIntegrationEnabled() {
       cancelled = true;
       window.removeEventListener("integrationsSettingsUpdated", onUpdated);
     };
-  }, []);
+  }, [editionLoaded, isCommunity]);
 
   return {
     enabled: status.enabled,

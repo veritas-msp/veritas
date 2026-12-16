@@ -4,6 +4,7 @@
  * Respecte syncSuspended + intégration activée.
  */
 import { canRunAutoSchemaMigrations } from "../../utils/platform/setupState.js";
+import { isCommunity } from "../../utils/platform/edition.js";
 import { isCheckmkIntegrationEnabled } from "../../utils/integrations/checkmkIntegrationStatus.js";
 import { getCheckmkMonitoringSettings } from "../../utils/integrations/checkmkMonitoringSettings.js";
 import { getLatestFinishedCheckmkSyncRun } from "../../utils/integrations/checkmkSyncRuns.js";
@@ -25,6 +26,8 @@ let suspendedLogged = false;
 let disabledLogged = false;
 
 async function shouldRunPollerNow() {
+  // Checkmk is a Pro integration: no fleet sync in Community (no log, it is the normal case).
+  if (isCommunity()) return { run: false, reason: "community" };
   if (!(await isCheckmkIntegrationEnabled())) {
     if (!disabledLogged) {
       console.log("[monitoring-alert-poller] CheckMK integration disabled — poller idle.");

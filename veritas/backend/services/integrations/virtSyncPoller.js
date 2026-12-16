@@ -1,5 +1,6 @@
 /** Reads every enabled Hyper-V, AWS and Azure connection every VIRT_SYNC_INTERVAL_MINUTES (default 30). A Hyper-V read is an RMM job: each round collects the previous job and queues the next. */
 import { canRunAutoSchemaMigrations } from "../../utils/platform/setupState.js";
+import { isCommunity } from "../../utils/platform/edition.js";
 import { getSettingsMap } from "../../utils/platform/settingsHelper.js";
 import { listEnabledConnectionIds } from "../../routes/integrations/virt/store.js";
 import { runVirtConnectionSync } from "../../routes/integrations/virt/sync.js";
@@ -27,6 +28,8 @@ async function runTick() {
   if (tickInFlight) return;
   tickInFlight = true;
   try {
+    // Hyper-V, AWS and Azure: Pro integration, nothing to read in Community.
+    if (isCommunity()) return;
     if (!(await canRunAutoSchemaMigrations())) return;
     if (Date.now() - lastRunAt < (await intervalMs())) return;
     lastRunAt = Date.now();

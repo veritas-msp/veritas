@@ -5,6 +5,7 @@
  */
 import { pool } from "../../database/db.js";
 import { canRunAutoSchemaMigrations } from "../../utils/platform/setupState.js";
+import { isCommunity } from "../../utils/platform/edition.js";
 import { loadCampaign, logCampaignEvent, recordCampaignCapture } from "./mfaCampaignService.js";
 
 const TICK_MS = 60 * 60 * 1000;
@@ -56,6 +57,8 @@ async function runTick() {
   if (tickInFlight) return;
   tickInFlight = true;
   try {
+    // MFA campaigns read Microsoft 365 (Graph), a Pro integration.
+    if (isCommunity()) return;
     if (!(await canRunAutoSchemaMigrations())) return;
     const summary = await runMfaCampaignCaptures();
     if (summary.failed) {

@@ -33,6 +33,11 @@ async function countQuery(sql) {
   const result = await pool.query(sql);
   return Number(result.rows[0]?.count) || 0;
 }
+/**
+ * Users are the billing unit: active internal accounts (role other than client), the ones the
+ * code calls "MSP agents" (`mspAgents`, `COMMUNITY_AGENT_LIMIT`). Community caps them, Pro caps
+ * them at the subscribed count (5 minimum, enforced by the license server).
+ */
 export async function assertMspAgentLimit(extra = 0) {
   await ensureFreshLicense();
   const count = await countQuery(ACTIVE_MSP_AGENTS_SQL);
@@ -40,7 +45,7 @@ export async function assertMspAgentLimit(extra = 0) {
     if (count + extra > COMMUNITY_LIMITS.mspAgents) {
       throw editionLimitError(
         "COMMUNITY_AGENT_LIMIT",
-        `Community limit: maximum ${COMMUNITY_LIMITS.mspAgents} MSP agents. Upgrade to Veritas Pro.`,
+        `Community limit: maximum ${COMMUNITY_LIMITS.mspAgents} users. Upgrade to Veritas Pro.`,
       );
     }
     return;
@@ -51,7 +56,7 @@ export async function assertMspAgentLimit(extra = 0) {
   if (count + extra > limit) {
     throw editionLimitError(
       "PRO_AGENT_LIMIT",
-      `Pro limit: maximum ${limit} MSP agent(s) under your subscription. Update your subscription or deactivate accounts.`,
+      `Pro limit: maximum ${limit} user(s) under your subscription. Update your subscription or deactivate accounts.`,
     );
   }
 }
@@ -94,7 +99,7 @@ export async function assertCommunityRmmAgentLimit(extra = 0) {
   if (count + extra > COMMUNITY_LIMITS.rmmAgents) {
     throw communityLimitError(
       "COMMUNITY_RMM_AGENT_LIMIT",
-      `Community limit: maximum ${COMMUNITY_LIMITS.rmmAgents} RMM agents.`,
+      `Community limit: maximum ${COMMUNITY_LIMITS.rmmAgents} RMM agents. Veritas Pro has no RMM endpoint limit.`,
     );
   }
 }

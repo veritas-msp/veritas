@@ -685,7 +685,9 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   const { modules: contractModules, enabledModules } = useContractModuleOptions();
   const { user: currentUser, userRole } = useAuthContext();
   const { can } = usePermissions();
-  const { isCommunity } = useVeritasEdition();
+  const { isCommunity, loaded: editionLoaded } = useVeritasEdition();
+  // Microsoft 365, Checkmk and HYCU are Pro integrations: their APIs are not asked in Community.
+  const proIntegrationsOff = editionLoaded && isCommunity;
   const canEditClient = can("clients_detail.edit");
   const canDeleteClient = can("clients_detail.delete");
   const canViewProjects = can("projects.view");
@@ -1085,7 +1087,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
         },
       ];
       const isHycu = isHycuBackupLogiciel(job.instanceLogiciel);
-      if (isHycu) {
+      if (isHycu && !isCommunity) {
         const mappedHycu = Boolean(
           String(job?.hycu_job_uuid || job?.hycuMapping?.hycu_job_uuid || "").trim(),
         );
@@ -1126,6 +1128,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
       canManageSolutions,
       checkmkIntegrationEnabled,
       equipmentActionsCopy,
+      isCommunity,
       isHycuBackupLogiciel,
       openBackupConfigModal,
     ],
@@ -2250,7 +2253,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
     [client?.id, refreshLicencesData],
   );
   const enrichAzureCredentials = async (clientInfo, signal, isCurrentRequest) => {
-    if (!clientInfo?.id) return clientInfo;
+    if (!clientInfo?.id || proIntegrationsOff) return clientInfo;
     try {
       const credRes = await fetch(`${API_BASE_URL}/client-office365/${clientInfo.id}`, {
         credentials: "include",
@@ -4657,12 +4660,14 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
         getClientModulesOnce(targetClientId, signal).catch((e) =>
           e?.name === "AbortError" ? Promise.reject(e) : null,
         ),
-        fetch(`${API_BASE_URL}/checkmk/mapping/${targetClientId}`, {
-          credentials: "include",
-          signal,
-        })
-          .then((res) => (res.ok ? res.json() : []))
-          .catch((e) => (e?.name === "AbortError" ? Promise.reject(e) : [])),
+        proIntegrationsOff
+          ? []
+          : fetch(`${API_BASE_URL}/checkmk/mapping/${targetClientId}`, {
+              credentials: "include",
+              signal,
+            })
+              .then((res) => (res.ok ? res.json() : []))
+              .catch((e) => (e?.name === "AbortError" ? Promise.reject(e) : [])),
       ]);
       if (signal?.aborted) return;
       const mappingsMap = {};

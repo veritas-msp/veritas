@@ -39,7 +39,7 @@ const EXTRA = {
         },
         pricing: {
           q: "Quels sont les tarifs Veritas Pro ?",
-          a: "Consultez les offres Community, Pro et Advanced, ainsi que la facturation par agent MSP.",
+          a: "Consultez les offres Community, Pro et Advanced : Pro est facturé par utilisateur (5 minimum), postes RMM illimités.",
         },
         support: {
           q: "Besoin d'une assistance commerciale ?",
@@ -48,8 +48,8 @@ const EXTRA = {
       },
       legal: "Mentions légales",
       privacy: "Confidentialité",
-      agentCount: "{count} agent MSP",
-      agentCountPlural: "{count} agents MSP",
+      agentCount: "{count} utilisateur",
+      agentCountPlural: "{count} utilisateurs",
       billingAnnual: "Facturation annuelle",
       billingMonthly: "Facturation mensuelle",
       checkedAt: "Vérif. {date}",
@@ -63,7 +63,7 @@ const EXTRA = {
       billingTarget: "Serveur de licences : {url}",
       fieldClient: "Client",
       fieldStatus: "Statut",
-      fieldAgents: "Agents",
+      fieldAgents: "Utilisateurs",
       fieldExpiration: "Expiration",
       fieldKey: "Clé",
       changeKey: "Changer de clé",
@@ -236,7 +236,7 @@ const EXTRA = {
       loading: "Chargement…",
       title: "Page de connexion",
       description:
-        "Personnalisez l'apparence et les textes de la page de connexion pour les agents MSP et les contacts portail client.",
+        "Personnalisez l'apparence et les textes de la page de connexion pour vos utilisateurs et les contacts du portail client.",
       communityLocked: "Fonctionnalité Veritas Pro",
       communityHint:
         "La personnalisation de la page de connexion est réservée à Veritas Pro. Passez à Pro pour adapter logo, couleurs, fond d'écran et textes.",
@@ -478,7 +478,7 @@ const EXTRA = {
         },
         pricing: {
           q: "What are Veritas Pro prices?",
-          a: "Compare Community, Pro and Advanced plans and per-agent MSP billing.",
+          a: "Compare Community, Pro and Advanced plans: Pro is billed per user (5 minimum), with unlimited RMM endpoints.",
         },
         support: {
           q: "Need commercial assistance?",
@@ -487,8 +487,8 @@ const EXTRA = {
       },
       legal: "Legal notice",
       privacy: "Privacy",
-      agentCount: "{count} MSP agent",
-      agentCountPlural: "{count} MSP agents",
+      agentCount: "{count} user",
+      agentCountPlural: "{count} users",
       billingAnnual: "Annual billing",
       billingMonthly: "Monthly billing",
       checkedAt: "Checked {date}",
@@ -502,7 +502,7 @@ const EXTRA = {
       billingTarget: "License server: {url}",
       fieldClient: "Customer",
       fieldStatus: "Status",
-      fieldAgents: "Agents",
+      fieldAgents: "Users",
       fieldExpiration: "Expiration",
       fieldKey: "Key",
       changeKey: "Change key",
@@ -669,7 +669,7 @@ const EXTRA = {
       loading: "Loading…",
       title: "Login page",
       description:
-        "Customize the login page appearance and copy for MSP agents and client portal contacts.",
+        "Customize the login page appearance and copy for your users and client portal contacts.",
       communityLocked: "Veritas Pro feature",
       communityHint:
         "Login page customization is available in Veritas Pro. Upgrade to customize logo, colors, background, and copy.",
@@ -908,7 +908,7 @@ const EXTRA = {
         },
         pricing: {
           q: "Was kostet Veritas Pro?",
-          a: "Vergleichen Sie Community-, Pro- und Advanced-Tarife sowie die Abrechnung pro MSP-Agent.",
+          a: "Vergleichen Sie Community-, Pro- und Advanced-Tarife: Pro wird pro Benutzer abgerechnet (mindestens 5), RMM-Endgeräte unbegrenzt.",
         },
         support: {
           q: "Brauchen Sie kommerzielle Unterstützung?",
@@ -917,8 +917,8 @@ const EXTRA = {
       },
       legal: "Impressum",
       privacy: "Datenschutz",
-      agentCount: "{count} MSP-Agent",
-      agentCountPlural: "{count} MSP-Agenten",
+      agentCount: "{count} Benutzer",
+      agentCountPlural: "{count} Benutzer",
       billingAnnual: "Jährliche Abrechnung",
       billingMonthly: "Monatliche Abrechnung",
       checkedAt: "Geprüft {date}",
@@ -993,7 +993,7 @@ const EXTRA = {
       billingTarget: "Lizenzserver: {url}",
       fieldClient: "Kunde",
       fieldStatus: "Status",
-      fieldAgents: "Agenten",
+      fieldAgents: "Benutzer",
       fieldExpiration: "Ablauf",
       fieldKey: "Schlüssel",
       changeKey: "Schlüssel ändern",
@@ -1104,7 +1104,7 @@ const EXTRA = {
       loading: "Laden…",
       title: "Anmeldeseite",
       description:
-        "Passen Sie Darstellung und Texte der Anmeldeseite für MSP-Agenten und Kundenportal-Kontakte an.",
+        "Passen Sie Darstellung und Texte der Anmeldeseite für Ihre Benutzer und Kundenportal-Kontakte an.",
       communityLocked: "Veritas-Pro-Funktion",
       communityHint: "Die Anpassung der Anmeldeseite ist in Veritas Pro verfügbar.",
       tabs: {
@@ -1371,7 +1371,7 @@ const EXTRA = {
         },
         pricing: {
           q: "Quali sono i prezzi di Veritas Pro?",
-          a: "Confronta le offerte Community, Pro e Advanced e la fatturazione per agente MSP.",
+          a: "Confronta le offerte Community, Pro e Advanced: Pro è fatturato per utente (minimo 5), endpoint RMM illimitati.",
         },
         support: {
           q: "Serve assistenza commerciale?",
@@ -1380,8 +1380,8 @@ const EXTRA = {
       },
       legal: "Note legali",
       privacy: "Privacy",
-      agentCount: "{count} agente MSP",
-      agentCountPlural: "{count} agenti MSP",
+      agentCount: "{count} utente",
+      agentCountPlural: "{count} utenti",
       billingAnnual: "Fatturazione annuale",
       billingMonthly: "Fatturazione mensile",
       checkedAt: "Verif. {date}",
@@ -1456,7 +1456,7 @@ const EXTRA = {
       billingTarget: "Server delle licenze: {url}",
       fieldClient: "Cliente",
       fieldStatus: "Stato",
-      fieldAgents: "Agenti",
+      fieldAgents: "Utenti",
       fieldExpiration: "Scadenza",
       fieldKey: "Chiave",
       changeKey: "Cambia chiave",
@@ -1567,7 +1567,7 @@ const EXTRA = {
       loading: "Caricamento…",
       title: "Pagina di accesso",
       description:
-        "Personalizza aspetto e testi della pagina di accesso per agenti MSP e contatti del portale clienti.",
+        "Personalizza aspetto e testi della pagina di accesso per i tuoi utenti e i contatti del portale clienti.",
       communityLocked: "Funzione Veritas Pro",
       communityHint: "La personalizzazione della pagina di accesso è disponibile in Veritas Pro.",
       tabs: {
@@ -1836,7 +1836,7 @@ const EXTRA = {
         },
         pricing: {
           q: "¿Cuáles son los precios de Veritas Pro?",
-          a: "Compare las ofertas Community, Pro y Advanced y la facturación por agente MSP.",
+          a: "Compare las ofertas Community, Pro y Advanced: Pro se factura por usuario (mínimo 5), con equipos RMM ilimitados.",
         },
         support: {
           q: "¿Necesita asistencia comercial?",
@@ -1845,8 +1845,8 @@ const EXTRA = {
       },
       legal: "Aviso legal",
       privacy: "Privacidad",
-      agentCount: "{count} agente MSP",
-      agentCountPlural: "{count} agentes MSP",
+      agentCount: "{count} usuario",
+      agentCountPlural: "{count} usuarios",
       billingAnnual: "Facturación anual",
       billingMonthly: "Facturación mensual",
       checkedAt: "Verif. {date}",
@@ -1923,7 +1923,7 @@ const EXTRA = {
       billingTarget: "Servidor de licencias: {url}",
       fieldClient: "Cliente",
       fieldStatus: "Estado",
-      fieldAgents: "Agentes",
+      fieldAgents: "Usuarios",
       fieldExpiration: "Vencimiento",
       fieldKey: "Clave",
       changeKey: "Cambiar clave",
@@ -2034,7 +2034,7 @@ const EXTRA = {
       loading: "Cargando…",
       title: "Página de inicio de sesión",
       description:
-        "Personalice la apariencia y los textos de la página de inicio de sesión para agentes MSP y contactos del portal cliente.",
+        "Personalice la apariencia y los textos de la página de inicio de sesión para sus usuarios y los contactos del portal cliente.",
       communityLocked: "Función Veritas Pro",
       communityHint:
         "La personalización de la página de inicio de sesión está disponible en Veritas Pro.",

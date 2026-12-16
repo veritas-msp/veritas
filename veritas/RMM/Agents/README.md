@@ -2,6 +2,9 @@
 
 One agent per OS, one shared core:
 
+> **Status:** only the **Windows** agent is delivered. The Linux and macOS agents below are
+> **in preparation**: written, but neither released nor tested on real machines.
+
 ```
 RMM/Agents/
 ├── VERSION                    # agent version for every platform
@@ -14,8 +17,8 @@ RMM/Agents/
 | Platform | Package | Service | Install |
 |----------|---------|---------|---------|
 | Windows 10/11, Server 2016+ (x64) | `VeritasAgent-Windows-Setup.msi` | `VeritasAgent` (LocalSystem) | `msiexec /i … APIURL=… TOKEN=… /qn` |
-| Linux x64 / ARM64 (Debian, Ubuntu, RHEL family, SUSE, Arch, Raspberry Pi OS 64-bit) | `VeritasAgent-linux-<arch>.tar.gz` | systemd `veritas-agent` | `curl -fsSL <api>/rmm/agent/install.sh \| sudo sh -s -- --url <api> --token <token>` |
-| macOS 13+ (Apple silicon, Intel) | `VeritasAgent-macos-<arch>.tar.gz` | launchd `com.veritas.agent` | same command |
+| Linux x64 / ARM64 (Debian, Ubuntu, RHEL family, SUSE, Arch, Raspberry Pi OS 64-bit), in preparation | `VeritasAgent-linux-<arch>.tar.gz` | systemd `veritas-agent` | `curl -fsSL <api>/rmm/agent/install.sh \| sudo sh -s -- --url <api> --token <token>` |
+| macOS 13+ (Apple silicon, Intel), in preparation | `VeritasAgent-macos-<arch>.tar.gz` | launchd `com.veritas.agent` | same command |
 
 iOS, iPadOS, Android and ChromeOS do not allow a background agent: they are managed through an MDM.
 

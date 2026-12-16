@@ -16,7 +16,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/License-AGPL%20v3-blue.svg" alt="License: AGPL v3">
   <img src="https://img.shields.io/badge/Deployment-self--hosted-2ea44f" alt="Self-hosted">
-  <img src="https://img.shields.io/badge/RMM-Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-14b8a6" alt="RMM agent: Windows, Linux, macOS">
+  <img src="https://img.shields.io/badge/RMM-Windows-14b8a6" alt="RMM agent: Windows">
   <img src="https://img.shields.io/badge/Open%20Core-Community%20%2B%20Pro-6366f1" alt="Open Core">
 </p>
 
@@ -44,7 +44,7 @@ The Community edition is free (AGPL-3.0) and usable on its own. Features marked 
 - Mentions, watchers, reminders, ticket split and side conversations with vendors
 - Client sign-off on the fix and a 1-to-5-star satisfaction rating
 - SLAs and support credits tracked in real time **(Pro)**
-- Email-to-ticket from IMAP, Microsoft 365 or Gmail, with quarantine and sender blocking **(Pro)**
+- Email-to-ticket from IMAP, Microsoft 365 or Gmail, with quarantine and sender blocking (creating a billable service ticket from an email is **Pro**)
 - Knowledge-base articles suggested while you work on a ticket
 - Optional AI with your own key (OpenAI, Anthropic, Mammouth): priority, suggested reply, runbook
 
@@ -54,18 +54,19 @@ The Community edition is free (AGPL-3.0) and usable on its own. Features marked 
 - Alert rules by device family and by source, maintenance windows, follow-ups and history
 - Create a pre-filled ticket or project from an alert; related incidents grouped together
 - TV mode for the team screen, "alert resolved" notices, priority clients banner
-- Sources: the Veritas RMM agent, plus Checkmk, Proxmox VE, UniFi, Hyper-V, AWS, Azure, Microsoft 365 and backup jobs (HYCU, AWS Backup, Azure Backup) **(Pro integrations)**
+- Sources: the Veritas RMM agent, Bitdefender, Mailinblack and OVHcloud, plus Checkmk, Proxmox VE, UniFi, Hyper-V, AWS, Azure, Microsoft 365 and backup jobs (HYCU, AWS Backup, Azure Backup) **(Pro integrations)**
 
 ### RMM agent
 
-One .NET core with native packages for **Windows** 10/11 and Server 2016+, **Linux** x64/ARM64 (Debian, Ubuntu, RHEL family, SUSE, Arch, Raspberry Pi OS) and **macOS** 13+.
+Delivered for **Windows** 10/11 and Server 2016+ (MSI). The **Linux** (x64/ARM64) and **macOS** (13+) agents share the same .NET core but are **in preparation**: written, not yet released or tested on real machines.
 
 - Inventory: hardware, software, services, pending OS updates, Defender, firewall, BitLocker
 - CPU, RAM, disk and temperature metrics with a health score, configurable retention
-- Remote actions: scripts (PowerShell, cmd, bash, sh, zsh) and a shared script library, reboot, services, processes
-- OS updates (security only or all) and software installs with winget, apt, dnf, zypper, pacman, snap or Homebrew
+- Remote actions: scripts (PowerShell, cmd) and a shared script library, reboot, services, processes
+- Windows updates (security only or all) and software installs with winget
 - Every action is logged with its author on the equipment record
-- Deployed with an MSI (GPO, Intune) or one `curl | sh` command; remote updates are SHA-256 verified, with automatic rollback on Linux and macOS
+- Deployed with an MSI (GPO, Intune); remote updates are SHA-256 verified
+- Community: 25 endpoints; Pro: unlimited endpoints
 
 Details: [veritas/RMM/Agents/README.md](./veritas/RMM/Agents/README.md).
 
@@ -111,7 +112,7 @@ Details: [veritas/RMM/Agents/README.md](./veritas/RMM/Agents/README.md).
 - Updates from the web UI, scheduled database backups with restore
 - UI in English, French, German, Italian and Spanish; 9 themes in light and dark
 - TOTP MFA, account lockout, CSRF protection, rate limiting
-- Profiles with a permission matrix per page and action, teams
+- Profiles with a permission matrix per page and action, teams **(Pro)**; Community ships fixed profiles
 - Notifications to Microsoft Teams or any HTTP webhook; WhatsApp Business messages turned into tickets **(Pro)**
 
 ### Not available yet
@@ -124,7 +125,7 @@ SSO (SAML / OIDC), remote desktop in the RMM agent, and a global audit log (hist
 |-----------|------|
 | API & database | `veritas/backend` |
 | Web UI | `veritas/frontend` |
-| RMM agents (Windows, Linux, macOS) | `veritas/RMM/Agents` |
+| RMM agents (Windows; Linux and macOS in preparation) | `veritas/RMM/Agents` |
 
 This repository is a monorepo: clone once, then run with Docker or from source.
 
@@ -239,14 +240,21 @@ Put a reverse proxy (nginx, Traefik, Caddy, …) in front of port 3000 for TLS. 
 
 | Resource | Community | Pro |
 |----------|-----------|-----|
-| MSP agent accounts (technicians, admins) | 5 | Per subscription |
+| Users (technicians, admins, sales: active internal accounts) | 5 | As subscribed (5 minimum) |
 | Companies | 100 | Unlimited |
+| Sites per company | 3 | Unlimited |
 | Contacts | 300 | Unlimited |
 | Client portal accounts | 3 | Unlimited |
-| RMM agents | 25 | Per plan |
+| RMM endpoints (every OS) | 25 | Unlimited |
+| Ticket templates / macros | 3 / 3 | Unlimited |
+| Profiles and permissions | Fixed | Customizable |
 | Support tickets | Unlimited | Unlimited |
 
-**Pro** adds billable services and projects, scheduling and technician routes, SLAs and support credits, email-to-ticket, the Microsoft 365, Checkmk, Proxmox, UniFi and backup integrations, reports and KPI dashboards, MFA campaigns, the document vault and priority support. Pricing is public on [veritas-msp.com](https://veritas-msp.com/#pricing).
+The AI, Bitdefender, Mailinblack and OVHcloud integrations are free in Community.
+
+**Pro** adds billable services and projects, scheduling and technician routes, SLAs and support credits, the Microsoft 365, Checkmk, Proxmox, UniFi, Hyper-V, AWS, Azure, HYCU and WhatsApp integrations, reports and KPI dashboards, MFA campaigns, the document vault, custom profiles and permissions, and priority support.
+
+**Pro pricing:** 69 € per month + 5.99 € per user per month (5 users minimum), or 759 € per year + 65.89 € per user per year. One key runs on 2 instances (production + test). **Advanced** is available on quote. Details on [veritas-msp.com](https://veritas-msp.com/#pricing).
 
 Full scope and enforcement rules: [EDITIONS.md](./EDITIONS.md).
 

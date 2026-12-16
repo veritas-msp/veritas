@@ -3,6 +3,7 @@ import { Icon } from "@iconify/react";
 import { fetchCyberPageData } from "../../../api/clients/clients";
 import API_BASE_URL, { withApiQuery } from "../../../config";
 import { useAppFormatters, useAppLocale } from "../../../hooks/useAppGeneralSettings";
+import { useVeritasEdition } from "../../../hooks/useVeritasEdition";
 import {
   getBackupJobStatus,
   getBackupJobStatusLabel,
@@ -487,6 +488,8 @@ function JobTopologyVisual({
   mapped = false,
   status = null,
   lastBackupLabel = "-",
+  /** Checkmk is a Pro integration: in Community the volume is not read from it. */
+  liveData = true,
 }) {
   const stageRef = useRef(null);
   const jobRef = useRef(null);
@@ -628,7 +631,7 @@ function JobTopologyVisual({
     } else {
       setVolumeLabel("-");
     }
-    if (!mapped) return undefined;
+    if (!mapped || !liveData) return undefined;
     const host = job?.checkmkMapping?.checkmk_host_name || job?.checkmk_host_name || null;
     const service = job?.checkmkMapping?.checkmk_service_name || job?.checkmk_service_name || null;
     const site = job?.checkmkMapping?.checkmk_site || job?.checkmk_site || null;
@@ -653,7 +656,7 @@ function JobTopologyVisual({
     return () => {
       cancelled = true;
     };
-  }, [mapped, job]);
+  }, [mapped, job, liveData]);
 
   return (
     <section className={styles.visualPanel} aria-label={copy.visual.title}>
@@ -832,6 +835,8 @@ export default function JobDetailPage({ jobData, onNavigate, onUpdate }) {
   const [loading, setLoading] = useState(!normalizeIncomingJob(jobData)?.nom);
   const [mappingOpen, setMappingOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  // Checkmk and HYCU mappings are Pro integrations.
+  const { isCommunity } = useVeritasEdition();
   const refreshFromApi = useCallback(async () => {
     const seed = normalizeIncomingJob(jobData);
     if (!seed?.id && !seed?.clientId) {
@@ -886,7 +891,7 @@ export default function JobDetailPage({ jobData, onNavigate, onUpdate }) {
   const jobActive = job ? isBackupJobActive(job) : true;
   const mapped = job ? isBackupJobMapped(job) : false;
   const isHycuInstance = /hycu/i.test(String(job?.instanceLogiciel || ""));
-  const canMap = Boolean(job?.id);
+  const canMap = Boolean(job?.id) && !isCommunity;
   const handleOpenClient = () => {
     if (!job?.clientId || !onNavigate) return;
     onNavigate("ContratDetail", {
@@ -1110,6 +1115,7 @@ export default function JobDetailPage({ jobData, onNavigate, onUpdate }) {
             mapped={mapped}
             status={status}
             lastBackupLabel={lastBackupLabel}
+            liveData={!isCommunity}
           />
         ) : null}
       </div>

@@ -92,6 +92,9 @@ const PRO_ONLY_DOC_TYPES = new Set([
   "Rapport",
   "Report",
   "DocumentsHub",
+  // Microsoft 365 tenant and the old monitoring screens read Pro integrations (Graph, Checkmk).
+  "TenantDetail",
+  "MonitoringDetail",
 ]);
 export function isProOnlyDocType(docType) {
   return PRO_ONLY_DOC_TYPES.has(String(docType || ""));

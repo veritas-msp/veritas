@@ -12,6 +12,13 @@ vi.mock("../services/integrations/checkmkFleetSync.js", () => ({
     { equipmentId: "eq-3", clientId: 7, family: "switch", hostName: "sw-a", site: "s" },
   ],
 }));
+// Checkmk is a Pro integration: these tests run as Pro unless they say otherwise.
+const edition = vi.hoisted(() => ({ community: false }));
+vi.mock("../utils/platform/edition.js", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  isCommunity: () => edition.community,
+  isPro: () => !edition.community,
+}));
 vi.mock("../services/supervision/equipmentMonitoringAlertScan.js", () => ({
   runEquipmentMonitoringAlertScan: (...args: unknown[]) => scan(...args),
 }));
@@ -64,6 +71,18 @@ describe("Company mute", () => {
       "sw-a",
     ]);
     expect(scan).toHaveBeenCalledWith({ clientId: 7 });
+  });
+
+  it("in Community, skips Checkmk and only scans the company's alerts", async () => {
+    edition.community = true;
+    try {
+      const result = await refreshClientMonitoring(7);
+      expect(result).toEqual({ hosts: 0 });
+      expect(sync).not.toHaveBeenCalled();
+      expect(scan).toHaveBeenCalledWith({ clientId: 7 });
+    } finally {
+      edition.community = false;
+    }
   });
 });
 

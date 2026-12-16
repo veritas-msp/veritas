@@ -61,7 +61,7 @@ import updaterRoutes from "./routes/config/updater.js";
 import setupRoutes from "./routes/config/setup.js";
 import editionRoutes from "./routes/config/edition.js";
 import licenseRoutes from "./routes/config/license.js";
-import { requirePro, requireProAuth } from "./middleware/edition.js";
+import { requireProAuth } from "./middleware/edition.js";
 import { getEditionPayload } from "./utils/platform/edition.js";
 import { refreshProLicenseState, getLicenseCacheMaxAgeMs } from "./utils/platform/proLicense.js";
 import verifyJWT from "./middleware/auth.js";
@@ -124,6 +124,7 @@ import office365ClientRouter from "./routes/clients/office365-client.js";
 import bitdefenderClientRouter from "./routes/clients/bitdefender-client.js";
 import mailinblackClientRouter from "./routes/clients/mailinblack-client.js";
 import aiRouter from "./routes/ai/index.js";
+import { mountIntegrationRoutes } from "./routes/integrations/integrationMounts.js";
 import { checkMaintenanceMode } from "./middleware/maintenance.js";
 import { securityHeaders } from "./middleware/securityHeaders.js";
 import { createCrossSiteWriteGuard } from "./middleware/csrf.js";
@@ -379,8 +380,25 @@ app.use("/rmm", (req, res, next) => {
 app.use("/rmm", rmmRouter);
 app.use("/api", testsRoutes);
 app.use("/api", supportReportRoutes);
-app.use("/api/bitdefender", bitdefenderRouter);
-app.use("/api/mailinblack", mailinblackRouter);
+// Integrations, each behind its edition gate (routes/integrations/integrationMounts.js).
+mountIntegrationRoutes(app, {
+  ai: aiRouter,
+  bitdefender: bitdefenderRouter,
+  bitdefenderClient: bitdefenderClientRouter,
+  mailinblack: mailinblackRouter,
+  mailinblackClient: mailinblackClientRouter,
+  ovh: ovhRouter,
+  checkmk: checkmkRouter,
+  whatsapp: whatsappRouter,
+  hycu: hycuRouter,
+  proxmox: proxmoxRouter,
+  virt: virtRouter,
+  unifi: unifiRouter,
+  unifiClient: unifiClientRouter,
+  office365: office365Router,
+  office365Client: office365ClientRouter,
+  partnerCenter: partnerCenterRouter,
+});
 app.use("/api/equipment-monitoring-alerts", equipmentMonitoringAlertsRouter);
 app.use("/api/equipment", equipmentMetaRouter);
 app.use("/api/supervision/alert-rules", supervisionAlertRulesRouter);
@@ -389,24 +407,10 @@ app.use("/api/supervision/alerts", supervisionAlertsRouter);
 app.use("/api/supervision/interventions", supervisionInterventionsRouter);
 app.use("/api/supervision/followups", supervisionFollowupsRouter);
 app.use("/api/supervision/park-snapshots", supervisionParkSnapshotsRouter);
-app.use("/api/checkmk", checkmkRouter);
-app.use("/api/hycu", hycuRouter);
-app.use("/api/proxmox", requireProAuth, proxmoxRouter);
-app.use("/api/virt", requireProAuth, virtRouter);
-app.use("/api/unifi", requireProAuth, unifiRouter);
-app.use("/api/client-unifi", requireProAuth, unifiClientRouter);
-app.use("/api/ovh", ovhRouter);
-app.use("/api/partner-center", requireProAuth, partnerCenterRouter);
-app.use("/api/office365", verifyJWT, office365Router);
-app.use("/api/whatsapp", requirePro, whatsappRouter);
 // Webhook and pushed-email collectors (secret token in the URL, no session).
 app.use("/api/inbound", inboundRouter);
 // Sender block / allow lists and quarantine of inbound emails.
 app.use("/api/mail-filter", mailFilterRouter);
-app.use("/api/ai", aiRouter);
-app.use("/api/client-office365", verifyJWT, office365ClientRouter);
-app.use("/api/client-bitdefender", bitdefenderClientRouter);
-app.use("/api/client-mailinblack", mailinblackClientRouter);
 // Legacy mounts without /api: apply the same portal-account filter as /api, with the full
 // path (e.g. a client calling GET /users/active must be refused like GET /api/users/active).
 app.use(["/maintenance", "/users", "/profiles", "/teams"], (req, res, next) => {

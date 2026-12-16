@@ -431,6 +431,14 @@ export default function AdminUsers({
       setAccessProfileName(profiles[0].name);
     }
   }, [profiles, accessProfileName]);
+  // User limits (the billing unit): localized message instead of the API's English one.
+  const userLimitMessage = (err) => {
+    if (err?.code === "COMMUNITY_AGENT_LIMIT") {
+      return interpolate(copy.agents.limitWarn, { max: getCommunityMspAgentsLimit(limits) });
+    }
+    if (err?.code === "PRO_AGENT_LIMIT") return copy.agents.proLimitWarn;
+    return null;
+  };
   const openCreateAgentModal = () => {
     if (agentAtLimit) {
       toast.warn(
@@ -484,7 +492,7 @@ export default function AdminUsers({
       setAgentDraft(buildDefaultAgentDraft(resolveAgentProfileName(profiles)));
       loadUsers();
     } catch (err) {
-      toast.error(err.message || copy.toast.createFailed);
+      toast.error(userLimitMessage(err) || err.message || copy.toast.createFailed);
     } finally {
       setCreatingAgent(false);
     }
@@ -908,7 +916,7 @@ export default function AdminUsers({
       setEditAgentDraft(null);
       loadUsers();
     } catch (err) {
-      toast.error(err.message || copy.toast.saveError);
+      toast.error(userLimitMessage(err) || err.message || copy.toast.saveError);
     } finally {
       setSavingAgent(false);
     }

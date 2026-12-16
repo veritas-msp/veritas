@@ -131,6 +131,8 @@ export default function BackupMspDashboard({
   onRefresh,
   onSync,
   syncing = false,
+  /** Job sync reads Checkmk / HYCU (Pro integrations): false in Community. */
+  syncAvailable = true,
 }) {
   const { formatDateTime } = useAppFormatters();
   const msp = copy?.msp;
@@ -186,6 +188,7 @@ export default function BackupMspDashboard({
   };
 
   useEffect(() => {
+    if (!syncAvailable) return undefined;
     let cancelled = false;
     fetchCheckmkLastSync()
       .then((lastSync) => {
@@ -195,10 +198,10 @@ export default function BackupMspDashboard({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [syncAvailable]);
 
   useEffect(() => {
-    if (prevSyncingRef.current && !fleetSyncing) {
+    if (syncAvailable && prevSyncingRef.current && !fleetSyncing) {
       fetchCheckmkLastSync()
         .then((lastSync) => {
           if (lastSync) setJobsLastSyncDate(lastSync);
@@ -206,7 +209,7 @@ export default function BackupMspDashboard({
         .catch(() => {});
     }
     prevSyncingRef.current = fleetSyncing;
-  }, [fleetSyncing]);
+  }, [fleetSyncing, syncAvailable]);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -341,27 +344,29 @@ export default function BackupMspDashboard({
                 searchAriaLabel={searchPlaceholder}
                 clearSearchLabel={msp.clearSearch || "Effacer"}
                 extraActions={
-                  <>
-                    <span className={styles.toolbarMeta} title={lastSyncLabel}>
-                      {lastSyncLabel}
-                    </span>
-                    <SmartTooltip content={backup.syncJobs}>
-                      <button
-                        type="button"
-                        className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
-                        data-guide="cyber-sync"
-                        aria-label={backup.syncJobsAria || backup.syncJobs}
-                        onClick={handleSyncAll}
-                        disabled={syncAllDisabled}
-                      >
-                        <Icon
-                          icon={fleetSyncing ? "mdi:loading" : "mdi:sync"}
-                          className={fleetSyncing ? styles.spin : undefined}
-                          aria-hidden
-                        />
-                      </button>
-                    </SmartTooltip>
-                  </>
+                  syncAvailable ? (
+                    <>
+                      <span className={styles.toolbarMeta} title={lastSyncLabel}>
+                        {lastSyncLabel}
+                      </span>
+                      <SmartTooltip content={backup.syncJobs}>
+                        <button
+                          type="button"
+                          className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
+                          data-guide="cyber-sync"
+                          aria-label={backup.syncJobsAria || backup.syncJobs}
+                          onClick={handleSyncAll}
+                          disabled={syncAllDisabled}
+                        >
+                          <Icon
+                            icon={fleetSyncing ? "mdi:loading" : "mdi:sync"}
+                            className={fleetSyncing ? styles.spin : undefined}
+                            aria-hidden
+                          />
+                        </button>
+                      </SmartTooltip>
+                    </>
+                  ) : null
                 }
               />
 
@@ -575,7 +580,7 @@ export default function BackupMspDashboard({
               filteredCount={sortedRows.length}
               busy={busy || fleetSyncing}
               onSelectAll={selectAll}
-              onRefresh={handleBulkRefresh}
+              onRefresh={syncAvailable ? handleBulkRefresh : undefined}
               onDelete={() => setDeleteOpen(true)}
               onClear={clearSelection}
             />

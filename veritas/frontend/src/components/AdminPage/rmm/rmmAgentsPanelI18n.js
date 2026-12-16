@@ -2,7 +2,7 @@
 export const AGENTS_PANEL_COPY = {
   fr: {
     description:
-      "Postes et serveurs Windows, Linux et macOS enrôlés via l'agent Veritas. Chaque agent est mis à jour vers la version publiée pour sa plateforme.",
+      "Postes et serveurs enrôlés via l'agent Veritas (Windows ; Linux et macOS en préparation). Chaque agent est mis à jour vers la version publiée pour sa plateforme.",
     fleet: {
       title: "Mises à jour à distance",
       targets: "Versions publiées : {versions}",
@@ -130,7 +130,7 @@ export const AGENTS_PANEL_COPY = {
   },
   en: {
     description:
-      "Windows, Linux and macOS computers and servers enrolled with the Veritas agent. Each agent updates to the version published for its platform.",
+      "Computers and servers enrolled with the Veritas agent (Windows; Linux and macOS in preparation). Each agent updates to the version published for its platform.",
     fleet: {
       title: "Remote updates",
       targets: "Published versions: {versions}",
@@ -258,7 +258,7 @@ export const AGENTS_PANEL_COPY = {
   },
   de: {
     description:
-      "Mit dem Veritas-Agent registrierte Windows-, Linux- und macOS-Rechner und -Server. Jeder Agent wird auf die für seine Plattform veröffentlichte Version aktualisiert.",
+      "Mit dem Veritas-Agent registrierte Rechner und Server (Windows; Linux und macOS in Vorbereitung). Jeder Agent wird auf die für seine Plattform veröffentlichte Version aktualisiert.",
     fleet: {
       title: "Remote-Updates",
       targets: "Veröffentlichte Versionen: {versions}",
@@ -386,7 +386,7 @@ export const AGENTS_PANEL_COPY = {
   },
   it: {
     description:
-      "Computer e server Windows, Linux e macOS registrati con l'agente Veritas. Ogni agente viene aggiornato alla versione pubblicata per la sua piattaforma.",
+      "Computer e server registrati con l'agente Veritas (Windows; Linux e macOS in preparazione). Ogni agente viene aggiornato alla versione pubblicata per la sua piattaforma.",
     fleet: {
       title: "Aggiornamenti remoti",
       targets: "Versioni pubblicate: {versions}",
@@ -514,7 +514,7 @@ export const AGENTS_PANEL_COPY = {
   },
   es: {
     description:
-      "Equipos y servidores Windows, Linux y macOS registrados con el agente Veritas. Cada agente se actualiza a la versión publicada para su plataforma.",
+      "Equipos y servidores registrados con el agente Veritas (Windows; Linux y macOS en preparación). Cada agente se actualiza a la versión publicada para su plataforma.",
     fleet: {
       title: "Actualizaciones remotas",
       targets: "Versiones publicadas: {versions}",

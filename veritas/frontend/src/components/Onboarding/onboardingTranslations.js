@@ -194,20 +194,22 @@ const fr = {
     hoursSaveSuccess: "Horaires enregistrés",
     agentsHint: (max) =>
       max != null
-        ? `Déployez vos techniciens et commerciaux sur la plateforme : ils serviront vos clients et identifieront des opportunités de prestations. En édition Community, vous pouvez créer jusqu'à ${max} agents MSP.`
+        ? `Déployez vos techniciens et commerciaux sur la plateforme : ils serviront vos clients et identifieront des opportunités de prestations. En édition Community, vous pouvez créer jusqu'à ${max} utilisateurs.`
         : "Déployez vos techniciens et commerciaux sur la plateforme : ils serviront vos clients et identifieront des opportunités de prestations.",
     agentsCountLabel: (count, max) => {
       if (max != null) {
         return count <= 1
-          ? `${count} / ${max} agent MSP sur la plateforme`
-          : `${count} / ${max} agents MSP sur la plateforme`;
+          ? `${count} / ${max} utilisateur sur la plateforme`
+          : `${count} / ${max} utilisateurs sur la plateforme`;
       }
-      return count <= 1 ? "1 agent MSP sur la plateforme" : `${count} agents MSP sur la plateforme`;
+      return count <= 1
+        ? "1 utilisateur sur la plateforme"
+        : `${count} utilisateurs sur la plateforme`;
     },
-    agentsLimitReachedBefore: (max) => `Limite Community : ${max} agents MSP maximum. Passez à `,
+    agentsLimitReachedBefore: (max) => `Limite Community : ${max} utilisateurs maximum. Passez à `,
     agentsLimitReachedAfter: " pour en ajouter davantage.",
     agentsRosterAria: "Agents sur Veritas",
-    agentsProgressAria: (max) => `Progression des agents MSP, maximum ${max}`,
+    agentsProgressAria: (max) => `Progression des utilisateurs, maximum ${max}`,
     agentsSlotEmpty: "Place libre",
     agentsInviteTitle: "Invitez un agent",
     agentsInviteLead: "Ajoutez un agent en quelques secondes, sans quitter le guide.",
@@ -383,20 +385,20 @@ const en = {
     hoursSaveSuccess: "Hours saved",
     agentsHint: (max) =>
       max != null
-        ? `Deploy your technicians and sales staff on the platform: they will serve clients and spot service opportunities. On Community edition, you can create up to ${max} MSP agents.`
+        ? `Deploy your technicians and sales staff on the platform: they will serve clients and spot service opportunities. On Community edition, you can create up to ${max} users.`
         : "Deploy your technicians and sales staff on the platform: they will serve clients and spot service opportunities.",
     agentsCountLabel: (count, max) => {
       if (max != null) {
         return count === 1
-          ? `${count} / ${max} MSP agent on the platform`
-          : `${count} / ${max} MSP agents on the platform`;
+          ? `${count} / ${max} user on the platform`
+          : `${count} / ${max} users on the platform`;
       }
-      return count === 1 ? "1 MSP agent on the platform" : `${count} MSP agents on the platform`;
+      return count === 1 ? "1 user on the platform" : `${count} users on the platform`;
     },
-    agentsLimitReachedBefore: (max) => `Community limit: ${max} MSP agents maximum. Upgrade to `,
+    agentsLimitReachedBefore: (max) => `Community limit: ${max} users maximum. Upgrade to `,
     agentsLimitReachedAfter: " to add more.",
     agentsRosterAria: "Agents on Veritas",
-    agentsProgressAria: (max) => `MSP agent progress, maximum ${max}`,
+    agentsProgressAria: (max) => `User progress, maximum ${max}`,
     agentsSlotEmpty: "Open slot",
     agentsInviteTitle: "Invite an agent",
     agentsInviteLead: "Add an agent in seconds without leaving the guide.",
@@ -571,23 +573,20 @@ const de = {
     hoursSaveSuccess: "Öffnungszeiten gespeichert",
     agentsHint: (max) =>
       max != null
-        ? `Setzen Sie Techniker und Vertrieb auf der Plattform ein: sie bedienen Kunden und erkennen Verkaufschancen. In der Community-Edition können Sie bis zu ${max} MSP-Agenten anlegen.`
+        ? `Setzen Sie Techniker und Vertrieb auf der Plattform ein: sie bedienen Kunden und erkennen Verkaufschancen. In der Community-Edition können Sie bis zu ${max} Benutzer anlegen.`
         : "Setzen Sie Techniker und Vertrieb auf der Plattform ein: sie bedienen Kunden und erkennen Verkaufschancen.",
     agentsCountLabel: (count, max) => {
       if (max != null) {
         return count === 1
-          ? `${count} / ${max} MSP-Agent auf der Plattform`
-          : `${count} / ${max} MSP-Agenten auf der Plattform`;
+          ? `${count} / ${max} Benutzer auf der Plattform`
+          : `${count} / ${max} Benutzer auf der Plattform`;
       }
-      return count === 1
-        ? "1 MSP-Agent auf der Plattform"
-        : `${count} MSP-Agenten auf der Plattform`;
+      return count === 1 ? "1 Benutzer auf der Plattform" : `${count} Benutzer auf der Plattform`;
     },
-    agentsLimitReachedBefore: (max) =>
-      `Community-Limit: maximal ${max} MSP-Agenten. Wechseln Sie zu `,
+    agentsLimitReachedBefore: (max) => `Community-Limit: maximal ${max} Benutzer. Wechseln Sie zu `,
     agentsLimitReachedAfter: ", um weitere hinzuzufügen.",
     agentsRosterAria: "Agenten auf Veritas",
-    agentsProgressAria: (max) => `Fortschritt MSP-Agenten, maximal ${max}`,
+    agentsProgressAria: (max) => `Fortschritt Benutzer, maximal ${max}`,
     agentsSlotEmpty: "Freier Platz",
     agentsInviteTitle: "Agent einladen",
     agentsInviteLead:
@@ -762,22 +761,20 @@ const it = {
     hoursSaveSuccess: "Orari salvati",
     agentsHint: (max) =>
       max != null
-        ? `Distribuisci tecnici e commerciali sulla piattaforma: serviranno i clienti e individueranno opportunità di prestazioni. In edizione Community, puoi creare fino a ${max} agenti MSP.`
+        ? `Distribuisci tecnici e commerciali sulla piattaforma: serviranno i clienti e individueranno opportunità di prestazioni. In edizione Community, puoi creare fino a ${max} utenti.`
         : "Distribuisci tecnici e commerciali sulla piattaforma: serviranno i clienti e individueranno opportunità di prestazioni.",
     agentsCountLabel: (count, max) => {
       if (max != null) {
         return count === 1
-          ? `${count} / ${max} agente MSP sulla piattaforma`
-          : `${count} / ${max} agenti MSP sulla piattaforma`;
+          ? `${count} / ${max} utente sulla piattaforma`
+          : `${count} / ${max} utenti sulla piattaforma`;
       }
-      return count === 1
-        ? "1 agente MSP sulla piattaforma"
-        : `${count} agenti MSP sulla piattaforma`;
+      return count === 1 ? "1 utente sulla piattaforma" : `${count} utenti sulla piattaforma`;
     },
-    agentsLimitReachedBefore: (max) => `Limite Community: massimo ${max} agenti MSP. Passa a `,
+    agentsLimitReachedBefore: (max) => `Limite Community: massimo ${max} utenti. Passa a `,
     agentsLimitReachedAfter: " per aggiungerne altri.",
     agentsRosterAria: "Agenti su Veritas",
-    agentsProgressAria: (max) => `Progresso agenti MSP, massimo ${max}`,
+    agentsProgressAria: (max) => `Progresso utenti, massimo ${max}`,
     agentsSlotEmpty: "Posto libero",
     agentsInviteTitle: "Invita un agente",
     agentsInviteLead: "Aggiungi un agente in pochi secondi, senza uscire dalla guida.",
@@ -952,22 +949,20 @@ const es = {
     hoursSaveSuccess: "Horarios guardados",
     agentsHint: (max) =>
       max != null
-        ? `Despliegue técnicos y comerciales en la plataforma: atenderán a clientes y detectarán oportunidades de prestaciones. En edición Community, puede crear hasta ${max} agentes MSP.`
+        ? `Despliegue técnicos y comerciales en la plataforma: atenderán a clientes y detectarán oportunidades de prestaciones. En edición Community, puede crear hasta ${max} usuarios.`
         : "Despliegue técnicos y comerciales en la plataforma: atenderán a clientes y detectarán oportunidades de prestaciones.",
     agentsCountLabel: (count, max) => {
       if (max != null) {
         return count === 1
-          ? `${count} / ${max} agente MSP en la plataforma`
-          : `${count} / ${max} agentes MSP en la plataforma`;
+          ? `${count} / ${max} usuario en la plataforma`
+          : `${count} / ${max} usuarios en la plataforma`;
       }
-      return count === 1
-        ? "1 agente MSP en la plataforma"
-        : `${count} agentes MSP en la plataforma`;
+      return count === 1 ? "1 usuario en la plataforma" : `${count} usuarios en la plataforma`;
     },
-    agentsLimitReachedBefore: (max) => `Límite Community: ${max} agentes MSP como máximo. Pase a `,
+    agentsLimitReachedBefore: (max) => `Límite Community: ${max} usuarios como máximo. Pase a `,
     agentsLimitReachedAfter: " para añadir más.",
     agentsRosterAria: "Agentes en Veritas",
-    agentsProgressAria: (max) => `Progreso de agentes MSP, máximo ${max}`,
+    agentsProgressAria: (max) => `Progreso de usuarios, máximo ${max}`,
     agentsSlotEmpty: "Plaza libre",
     agentsInviteTitle: "Invite a un agente",
     agentsInviteLead: "Añada un agente en segundos sin salir de la guía.",

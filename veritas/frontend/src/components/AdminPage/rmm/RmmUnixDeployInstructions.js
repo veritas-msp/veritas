@@ -27,7 +27,10 @@ function CommandBlock({ label, command, copyLabel }) {
   );
 }
 
-/** Linux / macOS: one-line install (curl | sudo sh), package downloads, service commands. */
+/**
+ * Linux / macOS (agents in preparation, not delivered yet): one-line install (curl | sudo sh),
+ * package downloads, service commands.
+ */
 export default function RmmUnixDeployInstructions({ platformKey, copy, installerInfo }) {
   const unix = copy.deploy.unix;
   const [family, setFamily] = useState(platformKey === "linux" ? "serveurs" : "ordinateurs");
@@ -65,6 +68,8 @@ export default function RmmUnixDeployInstructions({ platformKey, copy, installer
   return (
     <>
       <strong>{interpolate(unix.title, { platform: title })}</strong>
+      {/* Only the Windows agent is delivered: Linux and macOS are still in preparation. */}
+      <p className={styles.instructionsSoon}>{interpolate(unix.previewNotice, { platform: title })}</p>
       {packages.length === 0 ? (
         <p className={styles.msiUnavailable}>{unix.unavailable}</p>
       ) : (

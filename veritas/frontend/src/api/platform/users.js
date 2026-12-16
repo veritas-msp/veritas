@@ -138,7 +138,18 @@ export const updateUser = async (id, data) => {
     credentials: "include",
   });
   if (!res.ok) {
-    throw new Error(await readApiError(res, "Error updating user"));
+    const payload = await readApiErrorPayload(res);
+    const validationMsg = Array.isArray(payload?.errors)
+      ? payload.errors
+          .map((e) => e.msg)
+          .filter(Boolean)
+          .join(" · ")
+      : "";
+    // The code lets the page show the user limits (COMMUNITY_AGENT_LIMIT…) in its own language.
+    throw createApiError(validationMsg || payload.error || "Error updating user", {
+      code: payload.code,
+      status: res.status,
+    });
   }
   return await res.json();
 };

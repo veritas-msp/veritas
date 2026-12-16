@@ -148,6 +148,7 @@ async function reconcileHycuTarget(target) {
 
 export const hycuAlertSource = {
   id: "hycu",
+  proOnly: true,
   defaultMinutes: 30,
   listTargets: listHycuTargets,
   reconcileTarget: reconcileHycuTarget,

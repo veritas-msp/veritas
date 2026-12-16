@@ -17,6 +17,7 @@ import SupervisionAlertHistorySection from "./SupervisionAlertHistorySection";
 import SupervisionAlertSource from "./SupervisionAlertSource";
 import { getAlertSourceCopy } from "./supervisionAlertProvenance";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
+import { useVeritasEdition } from "../../../hooks/useVeritasEdition";
 import { alertLifecycle } from "./SupervisionInterventionSection";
 import styles from "./SupervisionAlertDetailPanel.module.css";
 
@@ -75,6 +76,8 @@ export default function SupervisionAlertDetailPanel({
 }) {
   const d = n2.detail || {};
   const sourceCopy = getAlertSourceCopy(useAppLocale());
+  // Measurements come from Checkmk, a Pro integration.
+  const { isCommunity } = useVeritasEdition();
   // « Historique de cette alerte » s'ouvre ici, dans le volet, sans quitter la file.
   const [historyOpen, setHistoryOpen] = useState(false);
   // Alertes déjà fermées sur ce même équipement, demandées au serveur pour cet équipement
@@ -316,7 +319,7 @@ export default function SupervisionAlertDetailPanel({
         </section>
       ) : null}
 
-      {item.hostName && item.serviceName ? (
+      {item.hostName && item.serviceName && !isCommunity ? (
         <SupervisionAlertMetrics
           key={`${item.hostName}|${item.serviceName}`}
           hostName={item.hostName}

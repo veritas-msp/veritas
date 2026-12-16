@@ -90,13 +90,16 @@ const DEPLOY_PLATFORM_META = {
     icon: "mdi:microsoft-windows",
     available: true,
   },
+  // Written but neither released nor tested on real machines: only Windows is delivered.
   macos: {
     icon: "mdi:apple",
-    available: true,
+    available: false,
+    preview: true,
   },
   linux: {
     icon: "mdi:linux",
-    available: true,
+    available: false,
+    preview: true,
   },
   ios: {
     icon: "mdi:apple-ios",
@@ -572,9 +575,11 @@ export default function AdminRmm({ isCommunity = false }) {
                         <Badge variant={platform.available ? "success" : "muted"}>
                           {platform.available
                             ? copy.common.available
-                            : platform.mdm
-                              ? "MDM"
-                              : copy.common.comingSoon}
+                            : platform.preview
+                              ? copy.common.inPreparation
+                              : platform.mdm
+                                ? "MDM"
+                                : copy.common.comingSoon}
                         </Badge>
                       </div>
                     </div>

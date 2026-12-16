@@ -11,6 +11,7 @@
  * L'ouverture du centre de supervision ne déclenche aucun appel : il lit la base.
  */
 import { canRunAutoSchemaMigrations } from "../../utils/platform/setupState.js";
+import { isCommunity } from "../../utils/platform/edition.js";
 import { getSettingsMap } from "../../utils/platform/settingsHelper.js";
 import { INTEGRATION_ALERT_SOURCES } from "../../utils/supervision/integrationAlerts/index.js";
 
@@ -77,7 +78,10 @@ async function runTick() {
   try {
     if (!(await canRunAutoSchemaMigrations())) return;
     const intervals = await intervalsMs();
+    const community = isCommunity();
     for (const source of INTEGRATION_ALERT_SOURCES) {
+      // UniFi and HYCU are Pro integrations: skipped in Community.
+      if (source.proOnly && community) continue;
       const interval = intervals.get(source.id);
       if (!interval) continue;
       if (Date.now() - (lastRunAt.get(source.id) || 0) < interval) continue;

@@ -1,4 +1,5 @@
 import { canRunAutoSchemaMigrations } from "../../utils/platform/setupState.js";
+import { isCommunity } from "../../utils/platform/edition.js";
 import { runDueKpiReportSchedules } from "./kpiReportSchedules.js";
 
 const TICK_MS = 60 * 1000;
@@ -21,6 +22,8 @@ async function runTick() {
       return;
     }
     setupSkipLogged = false;
+    // Scheduled dashboard reports are Pro (their routes answer 403 in Community): skip silently.
+    if (isCommunity()) return;
     const results = await runDueKpiReportSchedules();
     const sent = results.filter((item) => item.ok).length;
     if (sent > 0) console.log(`[kpi-report-poller] Sent ${sent} scheduled KPI report(s).`);

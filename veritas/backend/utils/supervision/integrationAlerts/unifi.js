@@ -263,6 +263,7 @@ export async function refreshUnifiAlertsForClient(clientId) {
 
 export const unifiAlertSource = {
   id: "unifi",
+  proOnly: true,
   defaultMinutes: 30,
   listTargets: listUnifiTargets,
   reconcileTarget: (target) => reconcileUnifiTarget(target),

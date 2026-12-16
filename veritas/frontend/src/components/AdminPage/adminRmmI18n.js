@@ -20,6 +20,7 @@ const ADMIN_RMM_COPY = {
       disabled: "Désactivé",
       available: "Disponible",
       comingSoon: "Bientôt disponible",
+      inPreparation: "En préparation",
       build: "Build",
       workstationsSuffix: "postes",
       clientLabel: "Client #{id}",
@@ -58,11 +59,11 @@ const ADMIN_RMM_COPY = {
         },
         macos: {
           title: "macOS",
-          hint: "Agent natif macOS · inventaire système et rattachement entreprise.",
+          hint: "Agent natif macOS en préparation : écrit, pas encore publié ni testé sur de vraies machines.",
         },
         linux: {
           title: "Linux",
-          hint: "Agent natif Linux · compatible distributions serveur et postes.",
+          hint: "Agent natif Linux en préparation : écrit, pas encore publié ni testé sur de vraies machines.",
         },
         ios: {
           title: "iOS / iPadOS",
@@ -102,6 +103,8 @@ const ADMIN_RMM_COPY = {
       },
       unix: {
         title: "Installation {platform}",
+        previewNotice:
+          "Agent {platform} en préparation : il est écrit mais n'est ni publié ni testé sur de vraies machines. Seul l'agent Windows est livré aujourd'hui ; les commandes ci-dessous servent aux essais.",
         unavailable:
           "Aucun paquet pour cette plateforme sur ce serveur. Générez-le avec RMM/Agents/unix/build.ps1 puis copiez le dossier dist sur le serveur.",
         download: "Télécharger ({arch})",
@@ -176,7 +179,7 @@ const ADMIN_RMM_COPY = {
     agents: {
       title: "Agents déployés",
       description:
-        "Postes et serveurs Windows, Linux et macOS enrôlés via l'agent Veritas. Les synchronisations groupées sont étalées dans le temps ; chaque agent est mis à jour vers la version publiée pour sa plateforme.",
+        "Postes et serveurs enrôlés via l'agent Veritas (Windows ; Linux et macOS en préparation). Les synchronisations groupées sont étalées dans le temps ; chaque agent est mis à jour vers la version publiée pour sa plateforme.",
       searchPlaceholder: "Rechercher un poste, une entreprise, une version…",
       searchAria: "Rechercher des agents",
       searchClear: "Effacer la recherche",
@@ -619,6 +622,7 @@ const ADMIN_RMM_COPY = {
       disabled: "Disabled",
       available: "Available",
       comingSoon: "Coming soon",
+      inPreparation: "In preparation",
       build: "Build",
       workstationsSuffix: "workstations",
       clientLabel: "Client #{id}",
@@ -657,11 +661,11 @@ const ADMIN_RMM_COPY = {
         },
         macos: {
           title: "macOS",
-          hint: "Native macOS agent · system inventory and company binding.",
+          hint: "Native macOS agent in preparation: written, not yet released or tested on real machines.",
         },
         linux: {
           title: "Linux",
-          hint: "Native Linux agent · server and workstation distributions.",
+          hint: "Native Linux agent in preparation: written, not yet released or tested on real machines.",
         },
         ios: {
           title: "iOS / iPadOS",
@@ -700,6 +704,8 @@ const ADMIN_RMM_COPY = {
       },
       unix: {
         title: "{platform} installation",
+        previewNotice:
+          "{platform} agent in preparation: it is written but neither released nor tested on real machines. Only the Windows agent is delivered today; the commands below are for trials.",
         unavailable:
           "No package for this platform on this server. Build it with RMM/Agents/unix/build.ps1 and copy the dist folder to the server.",
         download: "Download ({arch})",
@@ -774,7 +780,7 @@ const ADMIN_RMM_COPY = {
     agents: {
       title: "Deployed agents",
       description:
-        "Windows, Linux and macOS endpoints and servers enrolled via the Veritas agent. Bulk syncs are staggered; each agent updates to the version published for its platform.",
+        "Endpoints and servers enrolled via the Veritas agent (Windows; Linux and macOS in preparation). Bulk syncs are staggered; each agent updates to the version published for its platform.",
       searchPlaceholder: "Search endpoint, company, version…",
       searchAria: "Search agents",
       searchClear: "Clear search",
@@ -1214,6 +1220,7 @@ const ADMIN_RMM_COPY = {
       disabled: "Deaktiviert",
       available: "Verfügbar",
       comingSoon: "Demnächst",
+      inPreparation: "In Vorbereitung",
       build: "Build",
       workstationsSuffix: "Arbeitsplätze",
       clientLabel: "Kunde #{id}",
@@ -1252,11 +1259,11 @@ const ADMIN_RMM_COPY = {
         },
         macos: {
           title: "macOS",
-          hint: "Nativer macOS-Agent · Systeminventar und Unternehmenszuordnung.",
+          hint: "Nativer macOS-Agent in Vorbereitung: geschrieben, noch nicht veröffentlicht oder auf echten Geräten getestet.",
         },
         linux: {
           title: "Linux",
-          hint: "Nativer Linux-Agent · Server- und Arbeitsplatz-Distributionen.",
+          hint: "Nativer Linux-Agent in Vorbereitung: geschrieben, noch nicht veröffentlicht oder auf echten Geräten getestet.",
         },
         ios: {
           title: "iOS / iPadOS",
@@ -1295,6 +1302,8 @@ const ADMIN_RMM_COPY = {
       },
       unix: {
         title: "Installation {platform}",
+        previewNotice:
+          "{platform}-Agent in Vorbereitung: Er ist geschrieben, aber weder veröffentlicht noch auf echten Geräten getestet. Derzeit wird nur der Windows-Agent ausgeliefert; die folgenden Befehle dienen Tests.",
         unavailable:
           "Kein Paket für diese Plattform auf diesem Server. Mit RMM/Agents/unix/build.ps1 erstellen und den dist-Ordner auf den Server kopieren.",
         download: "Herunterladen ({arch})",
@@ -1815,6 +1824,7 @@ const ADMIN_RMM_COPY = {
       disabled: "Disattivato",
       available: "Disponibile",
       comingSoon: "Prossimamente",
+      inPreparation: "In preparazione",
       build: "Build",
       workstationsSuffix: "postazioni",
       clientLabel: "Cliente #{id}",
@@ -1853,11 +1863,11 @@ const ADMIN_RMM_COPY = {
         },
         macos: {
           title: "macOS",
-          hint: "Agente nativo macOS · inventario di sistema e associazione azienda.",
+          hint: "Agente nativo macOS in preparazione: scritto, non ancora pubblicato né testato su macchine reali.",
         },
         linux: {
           title: "Linux",
-          hint: "Agente nativo Linux · distribuzioni server e postazioni.",
+          hint: "Agente nativo Linux in preparazione: scritto, non ancora pubblicato né testato su macchine reali.",
         },
         ios: {
           title: "iOS / iPadOS",
@@ -1896,6 +1906,8 @@ const ADMIN_RMM_COPY = {
       },
       unix: {
         title: "Installazione {platform}",
+        previewNotice:
+          "Agente {platform} in preparazione: è scritto ma non ancora pubblicato né testato su macchine reali. Oggi viene fornito solo l'agente Windows; i comandi qui sotto servono per le prove.",
         unavailable:
           "Nessun pacchetto per questa piattaforma sul server. Generarlo con RMM/Agents/unix/build.ps1 e copiare la cartella dist sul server.",
         download: "Scarica ({arch})",
@@ -2411,6 +2423,7 @@ const ADMIN_RMM_COPY = {
       disabled: "Desactivado",
       available: "Disponible",
       comingSoon: "Próximamente",
+      inPreparation: "En preparación",
       build: "Build",
       workstationsSuffix: "equipos",
       clientLabel: "Cliente #{id}",
@@ -2449,11 +2462,11 @@ const ADMIN_RMM_COPY = {
         },
         macos: {
           title: "macOS",
-          hint: "Agente nativo macOS · inventario de sistema y vinculación empresa.",
+          hint: "Agente nativo macOS en preparación: escrito, aún no publicado ni probado en equipos reales.",
         },
         linux: {
           title: "Linux",
-          hint: "Agente nativo Linux · distribuciones servidor y equipos.",
+          hint: "Agente nativo Linux en preparación: escrito, aún no publicado ni probado en equipos reales.",
         },
         ios: {
           title: "iOS / iPadOS",
@@ -2492,6 +2505,8 @@ const ADMIN_RMM_COPY = {
       },
       unix: {
         title: "Instalación {platform}",
+        previewNotice:
+          "Agente {platform} en preparación: está escrito, pero aún no se ha publicado ni probado en equipos reales. Hoy solo se entrega el agente Windows; los comandos siguientes sirven para pruebas.",
         unavailable:
           "No hay paquete para esta plataforma en el servidor. Genérelo con RMM/Agents/unix/build.ps1 y copie la carpeta dist al servidor.",
         download: "Descargar ({arch})",

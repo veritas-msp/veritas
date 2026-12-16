@@ -18,6 +18,7 @@ import {
 import "@xyflow/react/dist/style.css";
 import { Icon } from "@iconify/react";
 import { useAppLocale } from "../../../hooks/useAppLocale";
+import { useVeritasEdition } from "../../../hooks/useVeritasEdition";
 import { interpolate } from "../../../i18n/translate";
 import { getClientImpactMap, saveClientImpactMap } from "../../../api/clients/impactMap";
 import {
@@ -372,6 +373,9 @@ function ImpactMapCanvas({
   const [inventory, setInventory] = useState([]);
   const [alerts, setAlerts] = useState([]);
   const [summaries, setSummaries] = useState({});
+  // Checkmk summaries: Pro integration, not asked in Community.
+  const { isCommunity, loaded: editionLoaded } = useVeritasEdition();
+  const checkmkOff = editionLoaded && isCommunity;
   const [dismissedSuggestions, setDismissedSuggestions] = useState(() => new Set());
   const [inventoryReady, setInventoryReady] = useState(false);
   const [inventoryError, setInventoryError] = useState(false);
@@ -490,15 +494,17 @@ function ImpactMapCanvas({
       .catch(() => {
         if (!controller.signal.aborted) setAlerts([]);
       });
-    getEquipmentMonitoringSummaries({ clientId }, { signal: controller.signal })
-      .then((data) => {
-        if (!controller.signal.aborted) setSummaries(data?.summaries || {});
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setSummaries({});
-      });
+    if (checkmkOff) setSummaries({});
+    else
+      getEquipmentMonitoringSummaries({ clientId }, { signal: controller.signal })
+        .then((data) => {
+          if (!controller.signal.aborted) setSummaries(data?.summaries || {});
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setSummaries({});
+        });
     return () => controller.abort();
-  }, [active, clientId]);
+  }, [active, clientId, checkmkOff]);
 
   const openSupervision = useCallback(
     (supervision) => {

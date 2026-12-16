@@ -5,6 +5,7 @@ import {
   fetchProxmoxAlertSparkline,
 } from "../../../api/supervision/checkmkAssistant";
 import { formatMetricValue } from "./SupervisionAlertMetrics";
+import { useVeritasEdition } from "../../../hooks/useVeritasEdition";
 import styles from "./SupervisionAlertSparkline.module.css";
 
 const WIDTH = 80;
@@ -63,8 +64,16 @@ export default function SupervisionAlertSparkline({
 }) {
   const [data, setData] = useState(null);
   const [loaded, setLoaded] = useState(false);
+  // Checkmk and Proxmox are Pro integrations: no curve to ask for in Community.
+  const { isCommunity, loaded: editionLoaded } = useVeritasEdition();
 
   useEffect(() => {
+    if (!editionLoaded) return undefined;
+    if (isCommunity) {
+      setData(null);
+      setLoaded(true);
+      return undefined;
+    }
     let cancelled = false;
     loadSparkline(hostName, serviceName, queueItemId).then((result) => {
       if (cancelled) return;
@@ -74,7 +83,7 @@ export default function SupervisionAlertSparkline({
     return () => {
       cancelled = true;
     };
-  }, [hostName, serviceName, queueItemId]);
+  }, [hostName, serviceName, queueItemId, editionLoaded, isCommunity]);
 
   if (!data?.metric || !Array.isArray(data.points) || data.points.length < 2) {
     return loaded ? fallback : null;

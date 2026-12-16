@@ -300,7 +300,7 @@ const DASHBOARD_COPY = {
       rmmOnline: "RMM en ligne",
       computers: "Ordinateurs",
       computersActive: "Ordinateurs actifs",
-      mspAgents: "Agents MSP",
+      mspAgents: "Utilisateurs",
       families: "Répartition du parc",
       familyTable: "Détail par famille",
       familyColumns: {
@@ -1269,7 +1269,7 @@ const DASHBOARD_COPY = {
       rmmOnline: "RMM online",
       computers: "Computers",
       computersActive: "Active computers",
-      mspAgents: "MSP agents",
+      mspAgents: "Users",
       families: "Fleet breakdown",
       familyTable: "Detail by family",
       familyColumns: {

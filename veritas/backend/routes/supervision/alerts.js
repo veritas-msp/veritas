@@ -1,5 +1,6 @@
 import express from "express";
 import verifyJWT from "../../middleware/auth.js";
+import { requirePro } from "../../middleware/edition.js";
 import { requireAnyPermission } from "../../middleware/permissions.js";
 import { sendRouteError } from "../../utils/routeErrors.js";
 import {
@@ -321,8 +322,9 @@ const REFRESH_ERROR_CODES = new Set([
  * « Rafraîchir le statut » : relit tout de suite dans Checkmk l'équipement de l'alerte, sans
  * attendre la synchro de tout le parc. L'alerte n'est pas touchée à la main : c'est Checkmk qui
  * dit si le problème est toujours là. Renvoie l'alerte telle qu'elle est après la relecture.
+ * Checkmk est une intégration Pro : en Community, 403 PRO_FEATURE_REQUIRED.
  */
-router.post("/:queueItemId/refresh", verifyJWT, canAct, async (req, res) => {
+router.post("/:queueItemId/refresh", verifyJWT, canAct, requirePro, async (req, res) => {
   try {
     const queueItemId = String(req.params.queueItemId || "");
     if (!queueItemId.startsWith("mk:")) {
