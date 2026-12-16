@@ -63,7 +63,7 @@ import editionRoutes from "./routes/config/edition.js";
 import licenseRoutes from "./routes/config/license.js";
 import { requireProAuth } from "./middleware/edition.js";
 import { getEditionPayload } from "./utils/platform/edition.js";
-import { refreshProLicenseState, getLicenseCacheMaxAgeMs } from "./utils/platform/proLicense.js";
+import { ensureFreshLicense, refreshProLicenseState } from "./utils/platform/proLicense.js";
 import verifyJWT from "./middleware/auth.js";
 import {
   restrictPortalAccountsOnUploads,
@@ -305,13 +305,13 @@ if (await canRunAutoSchemaMigrations()) {
   );
 }
 await refreshProLicenseState();
-// Refresh Pro license in background — never block every /api request.
-const licenseRefreshMs = Math.max(60_000, getLicenseCacheMaxAgeMs());
+// License check in the background: this tick only asks the license server once the cached
+// answer is due (every 15 minutes, a minute after a failed check), even on an idle instance.
 setInterval(() => {
-  refreshProLicenseState().catch((err) => {
+  ensureFreshLicense().catch((err) => {
     console.error("[license] background refresh:", err?.message || err);
   });
-}, licenseRefreshMs).unref?.();
+}, 60_000).unref?.();
 app.use("/api", restrictPortalAccountsToPortalApi);
 app.use(moduleGuard);
 app.use("/api/client-errors", clientErrorsRouter);

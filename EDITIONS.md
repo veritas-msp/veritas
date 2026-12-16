@@ -278,7 +278,7 @@ Started in `server.js` in both editions; each Pro job checks the edition on ever
 | Integration alerts: Bitdefender, Mailinblack, OVHcloud | Runs | `services/supervision/integrationAlertsPoller.js` |
 | Mail collectors | Runs (professional services action ignored) | `services/mail/mailCollectorPoller.js` |
 | Due-soon notifications, database backups | Runs | `services/notifications/notificationSoonPoller.js`, `services/platform/backupScheduler.ts` |
-| Pro license refresh | Runs (every `max(60 s, LICENSE_CACHE_MS)`) | `server.js` |
+| Pro license check | Runs (every 15 min, `LICENSE_REFRESH_MS`; a minute after a check the license server did not answer) | `server.js`, `utils/platform/proLicense.js` |
 
 ---
 
@@ -405,14 +405,14 @@ Flow: **Stripe checkout** → key `VRT-PRO-XXXX-XXXX-XXXX-XXXX` (billing) → **
 - [x] `veritas/backend/utils/platform/proLicense.js`: cache, refresh, dev bypass
 - [x] `veritas/backend/routes/config/license.js`: `GET/POST /api/license`, `POST /api/license/refresh` (admin JWT)
 - [x] `GET /api/edition`: `license` field (public status, no full key)
-- [x] Background license refresh every `max(60 s, LICENSE_CACHE_MS)`; Pro-gated requests re-check once the cache has expired
+- [x] License checked every 15 minutes in the background (`LICENSE_REFRESH_MS`, retried after a minute when the license server does not answer); requests read the cached answer and never wait for it once the instance has one. Re-checked at once by **Recheck** and when Administration → Pro License opens (answer over a minute old), and before a user is refused over the subscribed count (answer over 30 s old)
 - [x] `veritas/frontend`: admin **Pro License** tab (visible in Community)
 - [x] `.env.example` backend: `VERITAS_LICENSE_KEY`; billing URL and public key embedded in `constants/billing.js` and `constants/licenseTrust.js`
 - [x] Marketing site: success page hint (Administration → Pro License)
 - [x] Billing super-admin `/admin`: key & customer management
 - [x] Pro user limit per subscription (`agentCount`)
 - [x] 2 instances per key by default (production + test)
-- [x] Near-instant revocation (`LICENSE_CACHE_MS`, default 5 s)
+- [x] Revocation applied within 15 minutes (`LICENSE_REFRESH_MS`; `0` re-checks on every Pro request)
 
 ### Production configuration
 
@@ -428,7 +428,7 @@ Billing statuses considered **active**: `active`, `trialing`, `past_due`. Admin 
 - UI: `https://billing.veritas-msp.com/admin` (local: `http://localhost:3002/admin`)
 - Secret: `BILLING_ADMIN_SECRET` in `veritas-billing/.env`
 - Actions: list, change status / users, suspend, revoke, ban, key rotation, delete
-- **Revocation**: effect on client instances in ~5 s (`LICENSE_CACHE_MS`, default 5000)
+- **Revocation**: effect on client instances within 15 minutes (`LICENSE_REFRESH_MS`, default 900000), at once if the customer clicks **Recheck** in Administration → Pro License
 - **Pro user limit**: subscription `agentCount` applied when a user is created or reactivated
 
 ---

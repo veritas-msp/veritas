@@ -53,6 +53,7 @@ const EXTRA = {
       billingAnnual: "Facturation annuelle",
       billingMonthly: "Facturation mensuelle",
       checkedAt: "Vérif. {date}",
+      checkedAtEvery: "Vérif. {date} · automatique toutes les {minutes} min",
       leaseExpiresAt: "Hors ligne jusqu'au {date}",
       offlineLeaseMessage:
         "Pro reste actif via le dernier bail signé, mais le serveur billing n'a pas confirmé la licence. Le bail expire et doit être renouvelé en ligne.",
@@ -492,6 +493,7 @@ const EXTRA = {
       billingAnnual: "Annual billing",
       billingMonthly: "Monthly billing",
       checkedAt: "Checked {date}",
+      checkedAtEvery: "Checked {date} · automatically every {minutes} min",
       leaseExpiresAt: "Offline until {date}",
       offlineLeaseMessage:
         "Pro stays active from the last signed lease, but the billing server did not confirm the license. Renew it online before the lease expires.",
@@ -922,6 +924,7 @@ const EXTRA = {
       billingAnnual: "Jährliche Abrechnung",
       billingMonthly: "Monatliche Abrechnung",
       checkedAt: "Geprüft {date}",
+      checkedAtEvery: "Geprüft {date} · automatisch alle {minutes} Min.",
       status: {
         active: "Aktiv",
         trialing: "Test",
@@ -1385,6 +1388,7 @@ const EXTRA = {
       billingAnnual: "Fatturazione annuale",
       billingMonthly: "Fatturazione mensile",
       checkedAt: "Verif. {date}",
+      checkedAtEvery: "Verif. {date} · automatica ogni {minutes} min",
       status: {
         active: "Attiva",
         trialing: "Prova",
@@ -1850,6 +1854,7 @@ const EXTRA = {
       billingAnnual: "Facturación anual",
       billingMonthly: "Facturación mensual",
       checkedAt: "Verif. {date}",
+      checkedAtEvery: "Verif. {date} · automática cada {minutes} min",
       status: {
         active: "Activa",
         trialing: "Prueba",

@@ -1,6 +1,13 @@
 import { pool } from "../../database/db.js";
 import { COMMUNITY_LIMITS, isCommunity, isPro } from "./edition.js";
-import { ensureFreshLicense, getLicensedMspAgentLimit } from "./proLicense.js";
+import {
+  ensureFreshLicense,
+  getLicensedMspAgentLimit,
+  refreshLicenseIfOlderThan,
+} from "./proLicense.js";
+// Before refusing a user over the subscribed count, the license is re-read if older than this:
+// users just added to the subscription count without waiting for the next 15-minute check.
+const AGENT_LIMIT_RECHECK_MS = 30_000;
 const ACTIVE_MSP_AGENTS_SQL = `
   SELECT COUNT(*)::int AS count
   FROM v_b_users
@@ -38,7 +45,7 @@ async function countQuery(sql) {
  * code calls "MSP agents" (`mspAgents`, `COMMUNITY_AGENT_LIMIT`). Community caps them, Pro caps
  * them at the subscribed count (5 minimum, enforced by the license server).
  */
-export async function assertMspAgentLimit(extra = 0) {
+export async function assertMspAgentLimit(extra = 0, options = {}) {
   await ensureFreshLicense();
   const count = await countQuery(ACTIVE_MSP_AGENTS_SQL);
   if (isCommunity()) {
@@ -52,13 +59,15 @@ export async function assertMspAgentLimit(extra = 0) {
   }
   if (!isPro()) return;
   const limit = getLicensedMspAgentLimit();
-  if (limit == null) return;
-  if (count + extra > limit) {
-    throw editionLimitError(
-      "PRO_AGENT_LIMIT",
-      `Pro limit: maximum ${limit} user(s) under your subscription. Update your subscription or deactivate accounts.`,
-    );
+  if (limit == null || count + extra <= limit) return;
+  if (!options.rechecked) {
+    await refreshLicenseIfOlderThan(AGENT_LIMIT_RECHECK_MS);
+    return assertMspAgentLimit(extra, { rechecked: true });
   }
+  throw editionLimitError(
+    "PRO_AGENT_LIMIT",
+    `Pro limit: maximum ${limit} user(s) under your subscription. Update your subscription or deactivate accounts.`,
+  );
 }
 export async function getActiveClientPortalCount() {
   return countQuery(ACTIVE_CLIENT_PORTAL_SQL);

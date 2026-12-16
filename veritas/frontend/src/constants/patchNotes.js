@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.58",
+    date: "2026-12-16",
+    highlights: [
+      "Licence Veritas Pro : chaque instance interroge le serveur de licences toutes les 15 minutes au lieu de toutes les 5 secondes pendant l'utilisation. Les requêtes lisent la réponse déjà reçue et n'attendent plus le serveur ; un contrôle resté sans réponse (réseau, délai dépassé) est retenté au bout d'une minute.",
+      "Administration › Licence Pro : la page relit la licence à l'ouverture (si la dernière réponse a plus d'une minute) et « Revérifier » l'applique aussitôt ; le pied de page indique le rythme, par exemple « Vérif. 16/12/2026 22:10 · automatique toutes les 15 min ». Avant de refuser un utilisateur au-delà de l'abonnement, la licence est relue, pour qu'une augmentation récente soit prise en compte sans attendre.",
+      "Une suspension ou une révocation faite sur le serveur de licences s'applique désormais dans les 15 minutes. Le rythme se règle avec LICENSE_REFRESH_MS (l'ancien LICENSE_CACHE_MS reste lu, 0 vérifie à chaque requête Pro).",
+    ],
+  },
+  {
     version: "2.1.57",
     date: "2026-12-16",
     highlights: [

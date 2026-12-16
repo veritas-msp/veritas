@@ -5,18 +5,22 @@ import { writeEnvFile, writeFrontendEnvFile } from "../../utils/platform/envFile
 import { getEditionPayload } from "../../utils/platform/edition.js";
 import {
   applyOfflineActivation,
-  ensureFreshLicense,
   getLicenseAdminSummary,
   invalidateLicenseCache,
   isValidLicenseKeyFormat,
   normalizeLicenseKey,
+  refreshLicenseIfOlderThan,
   refreshProLicenseState,
 } from "../../utils/platform/proLicense.js";
 
 const router = express.Router();
 
+// Administration › Licence reads the license server again when its answer is over a minute old,
+// so a change of subscription shows without waiting for the 15-minute check.
+const LICENSE_PAGE_RECHECK_MS = 60_000;
+
 router.get("/", verifyJWT, requirePermission("admin_panel.license"), async (_req, res) => {
-  await ensureFreshLicense();
+  await refreshLicenseIfOlderThan(LICENSE_PAGE_RECHECK_MS);
   res.json(getLicenseAdminSummary());
 });
 

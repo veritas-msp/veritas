@@ -89,6 +89,9 @@ export default function AdminLicense() {
   const clientLabel = license?.companyName || license?.customerEmail || "";
   const expirationLabel = formatCheckedAt(license?.subscriptionExpiresAt, appLocale);
   const checkedLabel = formatCheckedAt(license?.checkedAt, appLocale);
+  // Automatic check pace from the server (15 min by default), shown next to the last check.
+  const refreshMinutes =
+    Number(license?.refreshMs) >= 60_000 ? Math.round(Number(license.refreshMs) / 60_000) : null;
   const onActivate = async (e) => {
     e.preventDefault();
     const key = licenseKey.trim();
@@ -273,7 +276,14 @@ export default function AdminLicense() {
 
               <div className={s.footer}>
                 <span className={s.checked}>
-                  {checkedLabel ? interpolate(copy.checkedAt, { date: checkedLabel }) : null}
+                  {checkedLabel
+                    ? interpolate(
+                        refreshMinutes && copy.checkedAtEvery
+                          ? copy.checkedAtEvery
+                          : copy.checkedAt,
+                        { date: checkedLabel, minutes: refreshMinutes },
+                      )
+                    : null}
                 </span>
                 <span className={s.footerActions}>
                   {isValid && !changingKey ? (

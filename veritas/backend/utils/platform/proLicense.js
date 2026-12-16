@@ -29,7 +29,10 @@ dotenv.config({ path: path.resolve(__dirname, "../../.env"), quiet: true });
 dotenv.config({ path: path.resolve(__dirname, "../../../../.env"), quiet: true });
 
 const LICENSE_KEY_RE = /^VRT-PRO-(?:[A-F0-9]{4}-){3}[A-F0-9]{4}$/;
-const DEFAULT_CACHE_MS = 5000;
+// One license check every 15 minutes per instance: requests read the cached answer.
+const DEFAULT_REFRESH_MS = 15 * 60_000;
+// A check that got no answer from the license server (network, timeout, 5xx) is retried sooner.
+const RETRY_AFTER_FAILURE_MS = 60_000;
 let cache = {
   valid: false,
   status: null,
@@ -47,6 +50,8 @@ let cache = {
   offlineLease: false,
   billingUrl: null,
   billingErrorCode: null,
+  // True when the last check got no verdict from the license server: retried after a minute.
+  retrySoon: false,
 };
 let refreshInFlight = null;
 
@@ -59,9 +64,23 @@ export function isValidLicenseKeyFormat(key) {
   return LICENSE_KEY_RE.test(normalizeLicenseKey(key));
 }
 
-export function getLicenseCacheMaxAgeMs() {
-  const raw = Number.parseInt(process.env.LICENSE_CACHE_MS || "", 10);
-  return Number.isFinite(raw) && raw >= 0 ? raw : DEFAULT_CACHE_MS;
+/**
+ * How long a license answer is trusted before the license server is asked again.
+ * LICENSE_REFRESH_MS (or the older LICENSE_CACHE_MS) overrides the 15 minutes; 0 checks on every
+ * Pro request.
+ */
+export function getLicenseRefreshMs() {
+  for (const name of ["LICENSE_REFRESH_MS", "LICENSE_CACHE_MS"]) {
+    const raw = Number.parseInt(process.env[name] || "", 10);
+    if (Number.isFinite(raw) && raw >= 0) return raw;
+  }
+  return DEFAULT_REFRESH_MS;
+}
+
+/** Age past which the cached answer is due: the refresh pace, or a minute after a failed check. */
+function getCacheMaxAgeMs() {
+  const pace = getLicenseRefreshMs();
+  return cache.retrySoon ? Math.min(pace, RETRY_AFTER_FAILURE_MS) : pace;
 }
 
 function isDevProBypass() {
@@ -180,6 +199,7 @@ function emptyCacheFields() {
     subscriptionExpiresAt: null,
     offlineLease: false,
     billingErrorCode: null,
+    retrySoon: false,
   };
 }
 
@@ -239,6 +259,7 @@ function applyOfflineLeaseToCache(networkErrorMessage, billingErrorCode = null) 
       null,
     offlineLease: true,
     billingUrl: getBillingConfig().billingUrl,
+    retrySoon: false,
   };
   return cache;
 }
@@ -319,12 +340,15 @@ export async function refreshProLicenseState() {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       const code = billingFailureCode(res, data);
+      // 5xx, 429 or an answer without a code: no verdict on the key, ask again in a minute.
+      const noVerdict = res.status >= 500 || res.status === 429 || code.startsWith("HTTP_");
       const offline = applyOfflineLeaseToCache(
         data.message || `Billing HTTP error ${res.status}`,
         code,
       );
       if (offline) {
         cache.billingErrorCode = code;
+        cache.retrySoon = noVerdict;
         return cache;
       }
       cache = {
@@ -338,6 +362,7 @@ export async function refreshProLicenseState() {
         checkedAt: new Date().toISOString(),
         checkedAtMs: Date.now(),
         lastError: data.message || `Billing HTTP error ${res.status}`,
+        retrySoon: noVerdict,
       };
       return cache;
     }
@@ -410,6 +435,7 @@ export async function refreshProLicenseState() {
         presented?.subscriptionExpiresAt || presented?.licenseExpiresAt || normalized.expiresAt,
       offlineLease: false,
       billingUrl,
+      retrySoon: false,
     };
     return cache;
   } catch (error) {
@@ -417,6 +443,7 @@ export async function refreshProLicenseState() {
     const offline = applyOfflineLeaseToCache(message, "NETWORK");
     if (offline) {
       cache.billingErrorCode = "NETWORK";
+      cache.retrySoon = true;
       return cache;
     }
     cache = {
@@ -429,6 +456,7 @@ export async function refreshProLicenseState() {
       checkedAt: new Date().toISOString(),
       checkedAtMs: Date.now(),
       lastError: message,
+      retrySoon: true,
     };
     return cache;
   } finally {
@@ -436,17 +464,42 @@ export async function refreshProLicenseState() {
   }
 }
 
+function startRefresh() {
+  if (!refreshInFlight) {
+    refreshInFlight = refreshProLicenseState().finally(() => {
+      refreshInFlight = null;
+    });
+  }
+  return refreshInFlight;
+}
+
+/**
+ * The license as requests see it: the cached answer, re-checked with the license server once it
+ * is due. A due answer is still served while the check runs in the background; only an instance
+ * with no answer yet (boot, key just changed) or LICENSE_REFRESH_MS=0 waits for the server.
+ */
 export async function ensureFreshLicense() {
   if (isDevProBypass()) return cache;
-  const maxAge = getLicenseCacheMaxAgeMs();
-  if (maxAge === 0 || Date.now() - (cache.checkedAtMs || 0) >= maxAge) {
-    if (!refreshInFlight) {
-      refreshInFlight = refreshProLicenseState().finally(() => {
-        refreshInFlight = null;
-      });
-    }
-    await refreshInFlight;
+  const maxAge = getCacheMaxAgeMs();
+  const hasAnswer = (cache.checkedAtMs || 0) > 0;
+  if (hasAnswer && maxAge > 0 && Date.now() - cache.checkedAtMs < maxAge) return cache;
+  if (hasAnswer && maxAge > 0) {
+    startRefresh().catch((err) => {
+      console.error("[license] refresh:", err?.message || err);
+    });
+    return cache;
   }
+  await startRefresh();
+  return cache;
+}
+
+/**
+ * Ask the license server now unless it answered less than `maxAgeMs` ago: for a decision that a
+ * change on the license server can lift (users above the subscribed count).
+ */
+export async function refreshLicenseIfOlderThan(maxAgeMs) {
+  if (isDevProBypass()) return cache;
+  if (Date.now() - (cache.checkedAtMs || 0) >= maxAgeMs) await startRefresh();
   return cache;
 }
 
@@ -479,6 +532,7 @@ function buildLicenseDetail({ includePrivate = false } = {}) {
     devBypass: isDevProBypass(),
   };
   if (includePrivate) {
+    detail.refreshMs = getLicenseRefreshMs();
     detail.customerEmail = cache.customerEmail;
     detail.companyName = cache.companyName;
   }
