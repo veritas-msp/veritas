@@ -93,6 +93,8 @@ export default function SupervisionInterventionSection({
   /** Ligne dépliée de l'historique : mêmes deux colonnes, à la hauteur du contenu. */
   inline = false,
   onChanged,
+  /** « Créer un ticket » : reçoit les alertes actives du suivi encore sans ticket. */
+  onCreateTicket,
 }) {
   const w = copy.intervention || {};
   const [detail, setDetail] = useState(null);
@@ -169,6 +171,11 @@ export default function SupervisionInterventionSection({
     intervention.assigneeUserId != null &&
     String(intervention.assigneeUserId) === String(currentUserId || "");
   const activeAlerts = alerts.filter((a) => a.status !== "closed").length;
+  // Alertes encore actives et sans ticket : celles qu'un nouveau ticket reprendrait (les alertes
+  // fusionnées suivent leur parente : le serveur leur reporte le lien).
+  const unlinkedAlerts = alerts.filter(
+    (a) => a.status !== "closed" && !a.linkedTicketId && !a.parentAlertId,
+  );
 
   const addEntry = async (e) => {
     e.preventDefault();
@@ -255,6 +262,11 @@ export default function SupervisionInterventionSection({
                 : null}
               {status === "waiting"
                 ? actionButton("mdi:play-circle-outline", w.resume, () => patch({ status: "open" }))
+                : null}
+              {onCreateTicket && status !== "closed" && unlinkedAlerts.length
+                ? actionButton("mdi:ticket-outline", w.createTicket || "Créer un ticket", () =>
+                    onCreateTicket({ intervention, alerts: unlinkedAlerts }),
+                  )
                 : null}
               {status === "closed"
                 ? actionButton("mdi:restore", w.reopen, () => patch({ status: "open" }))

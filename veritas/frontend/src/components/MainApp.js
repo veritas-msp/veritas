@@ -586,7 +586,17 @@ export default function MainApp() {
           contactId: fromRoute.contactId || prev.contactId,
         };
       });
-      setTicketSalesCreateData(routeState.ticketSalesCreateData);
+      setTicketSalesCreateData((prev) => {
+        // La query ne sérialise que kind/category : garder le préremplissage du centre de
+        // supervision (entreprise, périphérique, alertes à relier) lors d'une re-sync URL.
+        if (routeState.docType !== "TicketSalesCreate") return routeState.ticketSalesCreateData;
+        const fromRoute = routeState.ticketSalesCreateData;
+        if (!prev?.supervisionLink) return fromRoute;
+        const routeValues = Object.fromEntries(
+          Object.entries(fromRoute || {}).filter(([, value]) => value != null && value !== ""),
+        );
+        return { ...prev, ...routeValues };
+      });
       setContactDetailData(routeState.contactDetailData);
       setPrestataireDetailData(routeState.prestataireDetailData);
       setEquipmentFilterParams(routeState.equipmentFilterParams);

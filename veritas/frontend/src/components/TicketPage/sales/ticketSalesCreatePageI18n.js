@@ -150,6 +150,8 @@ const TICKET_SALES_CREATE_COPY = {
     toasts: {
       createdInstallation: "Demande d'installation créée",
       createdPrestation: "Demande de prestation créée",
+      supervisionLinkWarning:
+        "Ticket créé, mais il n’a pas pu être relié à l’alerte de supervision.",
       createdMultiple: "{count} tickets créés ({form})",
       createError: "Erreur lors de la création",
     },
@@ -293,6 +295,7 @@ const TICKET_SALES_CREATE_COPY = {
     toasts: {
       createdInstallation: "Installation request created",
       createdPrestation: "Service request created",
+      supervisionLinkWarning: "Ticket created, but it could not be linked to the monitoring alert.",
       createdMultiple: "{count} tickets created ({form})",
       createError: "Error creating request",
     },
@@ -436,6 +439,7 @@ const TICKET_SALES_CREATE_COPY = {
     toasts: {
       createdInstallation: "Installationsanfrage erstellt",
       createdPrestation: "Leistungsanfrage erstellt",
+      supervisionLinkWarning: "Ticket erstellt, aber nicht mit dem Überwachungsalarm verknüpft.",
       createdMultiple: "{count} Tickets erstellt ({form})",
       createError: "Fehler beim Erstellen",
     },
@@ -579,6 +583,7 @@ const TICKET_SALES_CREATE_COPY = {
     toasts: {
       createdInstallation: "Richiesta di installazione creata",
       createdPrestation: "Richiesta di prestazione creata",
+      supervisionLinkWarning: "Ticket creato, ma non collegato all’avviso di monitoraggio.",
       createdMultiple: "{count} ticket creati ({form})",
       createError: "Errore durante la creazione",
     },
@@ -722,6 +727,7 @@ const TICKET_SALES_CREATE_COPY = {
     toasts: {
       createdInstallation: "Solicitud de instalación creada",
       createdPrestation: "Solicitud de prestación creada",
+      supervisionLinkWarning: "Ticket creado, pero no se pudo vincular a la alerta de supervisión.",
       createdMultiple: "{count} tickets creados ({form})",
       createError: "Error al crear la solicitud",
     },

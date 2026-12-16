@@ -36,10 +36,16 @@ import {
   fetchSupervisionAlertsActive,
   fetchSupervisionExclusions,
   fetchMutedClients,
+  linkSupervisionAlertsToTicket,
   refreshSupervisionAlert,
   subscribeSupervisionAlertStream,
   takeSupervisionAlert,
 } from "../../../api/supervision/supervisionAlerts";
+import { useVeritasEdition } from "../../../hooks/useVeritasEdition";
+import ProjectFormModal from "../../ProjectsPage/ProjectFormModal";
+import { invalidateProjectsPageCache } from "../../ProjectsPage/projectsPageCache";
+import SupervisionCreateTicketModal from "./SupervisionCreateTicketModal";
+import { TICKET_TARGETS, buildAlertTicketPrefill } from "./supervisionTicketPrefill";
 import { toast } from "react-toastify";
 import { createTrackedAbortController } from "../../../utils/pageLoadAbort";
 import { useCheckMKIntegrationEnabled } from "../../../hooks/useCheckMKIntegrationEnabled";
@@ -191,6 +197,11 @@ export default function MonitoringCenterPage({
   const [arrivals, setArrivals] = useState([]);
   // Alertes de démonstration (« Lancer une alerte test ») : locales, jamais envoyées au serveur.
   const [testAlerts, setTestAlerts] = useState([]);
+  // « Créer un ticket » : préremplissage en attente du choix (support, prestation, projet),
+  // puis, pour un projet, celui de la fenêtre de création du projet.
+  const [ticketDraft, setTicketDraft] = useState(null);
+  const [projectDraft, setProjectDraft] = useState(null);
+  const { isCommunity } = useVeritasEdition();
   const {
     enabled: soundEnabled,
     blocked: soundBlocked,
@@ -872,8 +883,18 @@ export default function MonitoringCenterPage({
       const kind = String(
         payload.kind || item?.linkedTicketKind || item?.alertState?.linkedTicketKind || "support",
       ).toLowerCase();
-      const isSales = kind === "prestation" || kind === "presta" || kind === "sales";
       const navOptions = payload.background ? { background: true } : undefined;
+      // « Créer un ticket » › Projet : l'alerte est reliée au projet.
+      if (kind === "project") {
+        onNavigate?.(
+          "ProjectDetail",
+          { projectId: String(ticketId), id: ticketId, name: item?.title || "" },
+          navOptions,
+        );
+        return;
+      }
+      const isSales =
+        kind === "prestation" || kind === "presta" || kind === "sales" || kind === "installation";
       onNavigate?.(
         isSales ? "TicketSalesDetail" : "TicketDetail",
         {
@@ -956,8 +977,85 @@ export default function MonitoringCenterPage({
   useEffect(() => {
     if (tvSelectedId != null && !tvSelectedItem) setTvSelectedId(null);
   }, [tvSelectedId, tvSelectedItem]);
+  /**
+   * « Créer un ticket » : fenêtre à trois blocs (support, prestation, projet) pour une alerte
+   * ou pour les alertes d'un suivi. Le ticket est prérempli, puis relié aux alertes.
+   */
+  const ticketTargets = useMemo(
+    () =>
+      TICKET_TARGETS.filter((target) => {
+        if (target === "support") return can("tickets.create");
+        // Prestations et projets : édition Pro seulement.
+        if (isCommunity) return false;
+        return target === "prestation" ? can("sales.create") : can("projects.edit");
+      }),
+    [can, isCommunity],
+  );
+  const openCreateTicket = useCallback(
+    (items, options = {}) =>
+      setTicketDraft(buildAlertTicketPrefill(items, { locale, localeTag, ...options })),
+    [locale, localeTag],
+  );
+  const chooseTicketTarget = useCallback(
+    (target) => {
+      const draft = ticketDraft;
+      setTicketDraft(null);
+      if (!draft) return;
+      // Formulaire de création (page ou fenêtre du projet) : hors du plein écran du mode TV.
+      if (tvMode) exitTvMode();
+      if (target === "project") {
+        setProjectDraft(draft);
+        return;
+      }
+      const supervisionLink = { queueItemIds: draft.queueItemIds };
+      if (target === "prestation") {
+        onNavigate?.("TicketSalesCreate", {
+          kind: "prestation",
+          clientId: draft.clientId,
+          equipmentId: draft.equipmentId,
+          title: draft.title,
+          description: draft.description,
+          supervisionLink,
+        });
+        return;
+      }
+      onNavigate?.("TicketCreate", {
+        type: "incident",
+        clientId: draft.clientId,
+        equipmentId: draft.equipmentId,
+        equipmentName: draft.equipmentName,
+        title: draft.title,
+        description: draft.description,
+        supervisionLink,
+      });
+    },
+    [ticketDraft, tvMode, exitTvMode, onNavigate],
+  );
+  const handleProjectCreated = useCallback(
+    async (project) => {
+      const draft = projectDraft;
+      if (!project?.id || !draft) return;
+      invalidateProjectsPageCache();
+      const toasts = pageCopy.ops?.toasts || {};
+      // Le nom du projet tient lieu de numéro : le volet de l'alerte l'affiche.
+      const { failed } = await linkSupervisionAlertsToTicket(draft.queueItemIds, {
+        ticketId: project.id,
+        kind: "project",
+        number: project.name || null,
+      });
+      if (failed) {
+        toast.warning(toasts.ticketLinkFailed || "Projet créé, mais non relié à l’alerte");
+      } else {
+        toast.success(toasts.projectLinked || "Projet créé et relié à l’alerte");
+      }
+      loadActiveAlerts();
+    },
+    [projectDraft, pageCopy.ops?.toasts, loadActiveAlerts],
+  );
   const detailHandlers = {
     onAck: canActOnAlerts ? handleAckAlert : undefined,
+    onCreateTicket:
+      canActOnAlerts && ticketTargets.length ? (item) => openCreateTicket([item]) : undefined,
     onOpenTicket: (item) => handleOpenLinkedTicket(item),
     onOpenDevice: (item, options = {}) => handleOpenQueueItem(item, options),
     onOpenClient: handleOpenClient,
@@ -1469,7 +1567,46 @@ export default function MonitoringCenterPage({
         container={tvMode ? tvRoot : null}
         touch={tvMode}
         onChanged={() => loadActiveAlerts()}
+        onCreateTicket={
+          canActOnAlerts && ticketTargets.length
+            ? ({ intervention, alerts }) => {
+                setFollow(null);
+                openCreateTicket(
+                  alerts.map((alert) => ({
+                    ...alert,
+                    clientName: alert.clientName || intervention?.clientName,
+                  })),
+                  { title: intervention?.title },
+                );
+              }
+            : undefined
+        }
         onClose={() => setFollow(null)}
+      />
+      <SupervisionCreateTicketModal
+        open={Boolean(ticketDraft)}
+        subtitle={ticketDraft?.title || ""}
+        alertCount={ticketDraft?.queueItemIds?.length || 1}
+        targets={ticketTargets}
+        container={tvMode ? tvRoot : null}
+        onChoose={chooseTicketTarget}
+        onClose={() => setTicketDraft(null)}
+      />
+      <ProjectFormModal
+        open={Boolean(projectDraft)}
+        initialValues={
+          projectDraft
+            ? {
+                client_id: projectDraft.clientId,
+                client_name: projectDraft.clientName || "",
+                name: projectDraft.title,
+                description: projectDraft.description,
+              }
+            : null
+        }
+        lockClient={Boolean(projectDraft?.clientId)}
+        onSaved={handleProjectCreated}
+        onClose={() => setProjectDraft(null)}
       />
       <SupervisionPauseModal
         open={Boolean(maintenanceItem)}

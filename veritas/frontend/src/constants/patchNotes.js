@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.54",
+    date: "2026-12-16",
+    highlights: [
+      "Centre de supervision : « Créer un ticket » revient dans les actions d'une alerte sans ticket et dans la fenêtre « Suivi ». Il ouvre une fenêtre à trois blocs — Ticket de support, Ticket de prestation ou Projet — limitée à ceux que vous avez le droit de créer (prestations et projets : édition Pro).",
+      "Le formulaire choisi arrive prérempli avec l'entreprise, le périphérique, un titre « périphérique — service » et le détail de l'alerte (message de la supervision, heure de levée). En prestation, ce détail est ajouté en note interne au ticket créé ; un projet se crée dans sa fenêtre habituelle, entreprise verrouillée.",
+      "Une fois créé, le ticket ou le projet est relié à l'alerte (depuis un suivi : à toutes ses alertes actives sans ticket), qui passe en « Ticket lié ». Une alerte reliée à un projet affiche « Projet lié » avec son nom et « Ouvrir le projet » ; le rapport entreprise l'indique en « Projet : nom ».",
+    ],
+  },
+  {
     version: "2.1.53",
     date: "2026-12-16",
     highlights: [

@@ -26,6 +26,8 @@ export default function SupervisionFollowModal({
   /** Écran tactile (mode TV) : pas de clavier virtuel qui surgit à l’ouverture. */
   touch = false,
   onChanged,
+  /** « Créer un ticket » depuis le suivi (support, prestation ou projet). */
+  onCreateTicket,
   onClose,
 }) {
   useEffect(() => {
@@ -90,6 +92,7 @@ export default function SupervisionFollowModal({
               readOnly={readOnly}
               columns
               onChanged={onChanged}
+              onCreateTicket={readOnly ? undefined : onCreateTicket}
             />
           </div>
         </div>

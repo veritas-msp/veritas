@@ -6,10 +6,12 @@ import {
   createTicket,
   fetchSalesForms,
   fetchTickets,
+  addTicketComment,
   addTicketCommentWithAttachments,
   addLinkedTicket,
   updateTicket,
 } from "../../../api/tickets/tickets";
+import { linkSupervisionAlertsToTicket } from "../../../api/supervision/supervisionAlerts";
 import {
   resolveMatchingRules,
   describeMatchingRulesSummary,
@@ -319,6 +321,34 @@ export default function TicketSalesCreatePage({ onNavigate, initialData }) {
   useEffect(() => {
     setDynamicValues({});
   }, [selectedFormId]);
+  // « Créer un ticket » depuis le centre de supervision : le périphérique de l'alerte est
+  // choisi d'office, une fois par formulaire (on peut ensuite en changer).
+  const supervisionEquipmentAppliedRef = useRef("");
+  useEffect(() => {
+    if (!initialData?.equipmentId || clientEquipments.length === 0) return;
+    const wanted = String(initialData.equipmentId);
+    const stamp = `${selectedFormId}|${wanted}`;
+    if (supervisionEquipmentAppliedRef.current === stamp) return;
+    const match = clientEquipments.find(
+      (eq) => String(eq.id) === wanted || String(eq.dbId || "") === wanted,
+    );
+    if (!match) return;
+    supervisionEquipmentAppliedRef.current = stamp;
+    if (hasFormEquipmentField) {
+      const key = formEquipmentFieldKeys[0];
+      setDynamicValues((prev) => (prev?.[key] ? prev : { ...prev, [key]: String(match.id) }));
+      return;
+    }
+    setSelectedEquipmentId(String(match.id));
+    setEquipmentSearch(getEquipmentPickerLabel(match, { locale }));
+  }, [
+    initialData?.equipmentId,
+    clientEquipments,
+    selectedFormId,
+    hasFormEquipmentField,
+    formEquipmentFieldKeys,
+    locale,
+  ]);
   useEffect(() => {
     if (!hasFormEquipmentField) return;
     const equipmentKey = formEquipmentFieldKeys[0];
@@ -814,6 +844,23 @@ export default function TicketSalesCreatePage({ onNavigate, initialData }) {
             await addLinkedTicket(ticket.id, selectedLinkedTicket.id);
           } catch {}
         }
+      }
+      // « Créer un ticket » depuis le centre de supervision : le détail des alertes en note
+      // interne, et les alertes reliées au (premier) ticket créé.
+      const supervisionIds = initialData?.supervisionLink?.queueItemIds;
+      const supervisionTicket = createdTickets[0];
+      if (supervisionTicket?.id && Array.isArray(supervisionIds) && supervisionIds.length) {
+        if (initialData?.description) {
+          try {
+            await addTicketComment(supervisionTicket.id, String(initialData.description), true);
+          } catch {}
+        }
+        const { failed } = await linkSupervisionAlertsToTicket(supervisionIds, {
+          ticketId: supervisionTicket.id,
+          kind: "prestation",
+          number: supervisionTicket.ticket_number,
+        });
+        if (failed) toast.warning(copy.toasts.supervisionLinkWarning);
       }
       const { files, mapping } = collectFilesForUpload();
       if (files.length > 0 && createdTickets.length > 0) {

@@ -12,6 +12,7 @@ import {
   addTicketWatcher,
   addTicketCommentWithAttachments,
 } from "../../../api/tickets/tickets";
+import { linkSupervisionAlertsToTicket } from "../../../api/supervision/supervisionAlerts";
 import {
   fetchClientsList,
   fetchContactsList,
@@ -1993,6 +1994,16 @@ export default function TicketCreatePage({ onNavigate, initialData }) {
         try {
           await addTicketComment(created.id, buildLinkedTicketComment(selectedLinkedTicket), true);
         } catch {}
+      }
+      // « Créer un ticket » depuis le centre de supervision : les alertes sont reliées au ticket.
+      const supervisionIds = initialData?.supervisionLink?.queueItemIds;
+      if (created?.id && Array.isArray(supervisionIds) && supervisionIds.length) {
+        const { failed } = await linkSupervisionAlertsToTicket(supervisionIds, {
+          ticketId: created.id,
+          kind: "support",
+          number: created.ticket_number,
+        });
+        if (failed) toast.warning(copy.supervisionLinkWarning);
       }
       const filesToUpload = formFiles;
       if (filesToUpload.length > 0) {

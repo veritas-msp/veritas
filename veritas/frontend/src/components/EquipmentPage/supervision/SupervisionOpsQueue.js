@@ -21,6 +21,7 @@ import { SkeletonBone } from "../../Misc/Skeleton/PageSkeleton";
 import {
   initials,
   isMonitoringAlert,
+  isProjectLink,
   primaryAction,
   runPrimaryAction,
 } from "./supervisionAlertActions";
@@ -1349,18 +1350,33 @@ export default function SupervisionOpsQueue({
                               {!tvMode && !item.__leaving && linkedTicketId ? (
                                 <SmartTooltip
                                   content={
-                                    linkedTicketNumber
-                                      ? `${n2.menu?.openTicket || "Ticket"} #${linkedTicketNumber}`
-                                      : n2.menu?.openTicket
+                                    isProjectLink(item)
+                                      ? [n2.menu?.openProject, linkedTicketNumber]
+                                          .filter(Boolean)
+                                          .join(" · ")
+                                      : linkedTicketNumber
+                                        ? `${n2.menu?.openTicket || "Ticket"} #${linkedTicketNumber}`
+                                        : n2.menu?.openTicket
                                   }
                                 >
                                   <button
                                     type="button"
                                     className={styles.iconAction}
-                                    aria-label={n2.menu?.openTicket}
+                                    aria-label={
+                                      isProjectLink(item)
+                                        ? n2.menu?.openProject
+                                        : n2.menu?.openTicket
+                                    }
                                     onClick={() => menuHandlers.onOpenTicket(item)}
                                   >
-                                    <Icon icon="mdi:ticket-outline" aria-hidden />
+                                    <Icon
+                                      icon={
+                                        isProjectLink(item)
+                                          ? "lucide:square-pen"
+                                          : "mdi:ticket-outline"
+                                      }
+                                      aria-hidden
+                                    />
                                   </button>
                                 </SmartTooltip>
                               ) : null}

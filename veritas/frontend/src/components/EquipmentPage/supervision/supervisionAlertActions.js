@@ -13,6 +13,12 @@ function linkedTicketIdOf(item) {
   return item?.linkedTicketId || item?.alertState?.linkedTicketId || null;
 }
 
+/** L'alerte est reliée à un projet (« Créer un ticket » › Projet), pas à un ticket. */
+export function isProjectLink(item) {
+  const kind = item?.linkedTicketKind || item?.alertState?.linkedTicketKind || "";
+  return String(kind).toLowerCase() === "project";
+}
+
 /** Entrées du menu d'une alerte selon son état (partagé avec le panneau de détail). */
 export function buildAlertMenuEntries(item, n2, handlers, { busy = false } = {}) {
   // Alerte de démonstration : rien à faire dessus, aucun appel au serveur.
@@ -43,11 +49,20 @@ export function buildAlertMenuEntries(item, n2, handlers, { busy = false } = {})
     });
   }
   if (linkedTicketId) {
+    const project = isProjectLink(item);
     entries.push({
       key: "openTicket",
-      icon: "mdi:open-in-new",
-      label: m.openTicket,
+      icon: project ? "lucide:square-pen" : "mdi:open-in-new",
+      label: project ? m.openProject || "Ouvrir le projet" : m.openTicket,
       onClick: () => handlers.onOpenTicket?.(item),
+    });
+  } else if (!isChild && handlers.onCreateTicket) {
+    // Une suite concrète à l'alerte : ticket de support, de prestation ou projet.
+    entries.push({
+      key: "createTicket",
+      icon: "mdi:ticket-outline",
+      label: m.ticket || "Créer un ticket",
+      onClick: () => handlers.onCreateTicket(item),
     });
   }
   if (!isChild && monitoring && handlers.onMaintenance) {

@@ -1,0 +1,96 @@
+/* « Créer un ticket » : trois blocs côte à côte, support, prestation, projet. */
+.shell {
+  width: min(680px, 100%);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.1rem 1.4rem 1.5rem;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.targets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem;
+}
+
+.target {
+  --tone: var(--msp-accent, #2b5fab);
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  min-height: 150px;
+  padding: 1rem;
+  border: 1px solid var(--msp-border, #d7e0ec);
+  border-radius: 14px;
+  background: var(--msp-surface, #fff);
+  color: var(--msp-text, #0f1c2e);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.target:hover,
+.target:focus-visible {
+  border-color: var(--tone);
+  box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--tone) 70%, transparent);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.prestation {
+  --tone: #b45309;
+}
+
+.project {
+  --tone: #7c3aed;
+}
+
+.targetIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--tone) 11%, var(--msp-surface, #fff));
+  color: var(--tone);
+  font-size: 1.25rem;
+}
+
+.targetLabel {
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.targetHint {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--msp-muted, #5c6b82);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .target {
+    transition: none;
+  }
+
+  .target:hover,
+  .target:focus-visible {
+    transform: none;
+  }
+}

@@ -367,6 +367,7 @@ const CREATE_COPY = {
     createSuccess: "Ticket créé avec succès",
     createError: "Erreur lors de la création du ticket",
     attachmentsUploadWarning: "Ticket créé, mais les documents n'ont pas pu être joints.",
+    supervisionLinkWarning: "Ticket créé, mais il n'a pas pu être relié à l'alerte de supervision.",
   },
   en: {
     eyebrow: "Helpdesk",
@@ -681,6 +682,7 @@ const CREATE_COPY = {
     createSuccess: "Ticket created successfully",
     createError: "Error creating ticket",
     attachmentsUploadWarning: "Ticket created, but attachments could not be uploaded.",
+    supervisionLinkWarning: "Ticket created, but it could not be linked to the monitoring alert.",
   },
   de: {
     eyebrow: "Helpdesk",
@@ -992,6 +994,7 @@ const CREATE_COPY = {
     createSuccess: "Ticket erfolgreich erstellt",
     createError: "Fehler bei der Ticket-Erstellung",
     attachmentsUploadWarning: "Ticket erstellt, aber Anhänge konnten nicht hochgeladen werden.",
+    supervisionLinkWarning: "Ticket erstellt, aber nicht mit dem Überwachungsalarm verknüpft.",
   },
   it: {
     eyebrow: "Helpdesk",
@@ -1303,6 +1306,7 @@ const CREATE_COPY = {
     createSuccess: "Ticket creato con successo",
     createError: "Errore durante la creazione del ticket",
     attachmentsUploadWarning: "Ticket creato, ma i documenti non sono stati allegati.",
+    supervisionLinkWarning: "Ticket creato, ma non collegato all'avviso di monitoraggio.",
   },
   es: {
     eyebrow: "Helpdesk",
@@ -1615,6 +1619,7 @@ const CREATE_COPY = {
     createSuccess: "Ticket creado con éxito",
     createError: "Error al crear el ticket",
     attachmentsUploadWarning: "Ticket creado, pero no se pudieron adjuntar los documentos.",
+    supervisionLinkWarning: "Ticket creado, pero no se pudo vincular a la alerta de supervisión.",
   },
 };
 export function getTicketCreateCopy(locale) {

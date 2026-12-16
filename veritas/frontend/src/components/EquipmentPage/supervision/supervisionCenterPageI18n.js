@@ -452,6 +452,8 @@ const SUPERVISION_COPY = {
           "Checkmk ne connaît pas l'hôte « {host} » : renommé, supprimé ou sur un autre site",
         refreshUnreachable: "Checkmk n'a pas répondu : {detail}",
         refreshFailed: "Rafraîchissement impossible : {detail}",
+        projectLinked: "Projet créé et relié à l’alerte",
+        ticketLinkFailed: "Créé, mais impossible de le relier à l’alerte",
         supportFormRequired:
           "Configurez un formulaire support dans la règle d'alerte avant de créer un ticket.",
         ticketCreated: "Ticket #{number} créé",
@@ -1175,6 +1177,8 @@ const SUPERVISION_COPY = {
           "Checkmk does not know host “{host}”: renamed, deleted or on another site",
         refreshUnreachable: "Checkmk did not answer: {detail}",
         refreshFailed: "Could not refresh: {detail}",
+        projectLinked: "Project created and linked to the alert",
+        ticketLinkFailed: "Created, but could not link it to the alert",
         supportFormRequired: "Configure a support form in the alert rule before creating a ticket.",
         ticketCreated: "Ticket #{number} created",
         openTicket: "Open",
@@ -1669,6 +1673,8 @@ const SUPERVISION_COPY = {
           "Checkmk kennt den Host „{host}“ nicht: umbenannt, gelöscht oder auf einer anderen Site",
         refreshUnreachable: "Checkmk hat nicht geantwortet: {detail}",
         refreshFailed: "Aktualisierung nicht möglich: {detail}",
+        projectLinked: "Projekt erstellt und mit dem Alarm verknüpft",
+        ticketLinkFailed: "Erstellt, aber nicht mit dem Alarm verknüpft",
         supportFormRequired:
           "Konfigurieren Sie ein Support-Formular in der Alarmregel, bevor Sie ein Ticket erstellen.",
         ticketCreated: "Ticket #{number} erstellt",
@@ -2125,6 +2131,8 @@ const SUPERVISION_COPY = {
           "Checkmk non conosce l'host «{host}»: rinominato, eliminato o su un altro sito",
         refreshUnreachable: "Checkmk non ha risposto: {detail}",
         refreshFailed: "Aggiornamento impossibile: {detail}",
+        projectLinked: "Progetto creato e collegato all’avviso",
+        ticketLinkFailed: "Creato, ma impossibile collegarlo all’avviso",
         supportFormRequired:
           "Configura un modulo support nella regola di allarme prima di creare un ticket.",
         ticketCreated: "Ticket #{number} creato",
@@ -2584,6 +2592,8 @@ const SUPERVISION_COPY = {
           "Checkmk no conoce el host «{host}»: renombrado, eliminado o en otro sitio",
         refreshUnreachable: "Checkmk no respondió: {detail}",
         refreshFailed: "No se pudo actualizar: {detail}",
+        projectLinked: "Proyecto creado y vinculado a la alerta",
+        ticketLinkFailed: "Creado, pero no se pudo vincular a la alerta",
         supportFormRequired:
           "Configure un formulario de soporte en la regla de alerta antes de crear un ticket.",
         ticketCreated: "Ticket #{number} creado",

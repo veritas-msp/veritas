@@ -84,6 +84,34 @@ async function postAction(queueItemId, action, payload) {
   return handleResponse(response);
 }
 
+/**
+ * « Créer un ticket » depuis le centre de supervision : relie les alertes au ticket (support,
+ * prestation) ou au projet tout juste créé. kind : "support" | "prestation" | "project".
+ * Ne lève pas d'erreur : renvoie combien d'alertes sont reliées et combien ont échoué.
+ */
+export async function linkSupervisionAlertsToTicket(
+  queueItemIds,
+  { ticketId, kind, number = null },
+) {
+  const ids = [...new Set((Array.isArray(queueItemIds) ? queueItemIds : []).map(String))].filter(
+    Boolean,
+  );
+  if (!ticketId || !ids.length) return { linked: 0, failed: 0 };
+  const results = await Promise.allSettled(
+    ids.map((id) =>
+      postAction(id, "link", {
+        linkedTicketId: String(ticketId),
+        linkedTicketKind: kind,
+        ...(number != null && String(number).trim()
+          ? { linkedTicketNumber: String(number).trim() }
+          : {}),
+      }),
+    ),
+  );
+  const linked = results.filter((r) => r.status === "fulfilled").length;
+  return { linked, failed: results.length - linked };
+}
+
 export async function fetchSupervisionExclusions(params = {}) {
   const { signal, ...query } = params || {};
   const response = await authFetch(

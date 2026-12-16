@@ -180,7 +180,13 @@ export function buildSupervisionDomain({
         { label: "Statut", get: (a) => STATUS_LABELS[a.status] || a.status },
         {
           label: "Ticket",
-          get: (a) => (a.linkedTicketNumber ? `#${a.linkedTicketNumber}` : ""),
+          // Alerte reliée à un projet : son nom tient lieu de numéro.
+          get: (a) =>
+            !a.linkedTicketNumber
+              ? ""
+              : a.linkedTicketKind === "project"
+                ? `Projet : ${a.linkedTicketNumber}`
+                : `#${a.linkedTicketNumber}`,
         },
       ],
       active.slice(0, ACTIVE_TABLE_LIMIT),

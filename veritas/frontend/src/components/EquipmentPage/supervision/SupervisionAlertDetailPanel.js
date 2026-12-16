@@ -6,6 +6,7 @@ import { interpolate } from "../../../i18n/translate";
 import {
   buildAlertMenuEntries,
   initials,
+  isProjectLink,
   primaryAction,
   runPrimaryAction,
 } from "./supervisionAlertActions";
@@ -251,14 +252,19 @@ export default function SupervisionAlertDetailPanel({
         <Fact label={d.service}>{item.serviceName}</Fact>
         <Fact label={d.host}>{item.hostName !== deviceName ? item.hostName : null}</Fact>
         <Fact label={d.ip}>{item.ip}</Fact>
-        <Fact label={d.ticket}>
-          {linkedTicketId && !interventionId ? (
+        <Fact label={isProjectLink(item) ? d.project || d.ticket : d.ticket}>
+          {/* Aussi quand l'alerte est dans un suivi : le ticket en est souvent la suite. */}
+          {linkedTicketId ? (
             <button
               type="button"
               className={styles.link}
               onClick={() => handlers.onOpenTicket?.(item)}
             >
-              {ticketNumber ? `#${ticketNumber}` : n2.menu?.openTicket}
+              {isProjectLink(item)
+                ? ticketNumber || n2.menu?.openProject
+                : ticketNumber
+                  ? `#${ticketNumber}`
+                  : n2.menu?.openTicket}
             </button>
           ) : null}
         </Fact>
