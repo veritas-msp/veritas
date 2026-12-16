@@ -201,6 +201,14 @@ html[data-skinned]
   :is(
     [class*="_stackBlockBody__"],
     [class*="_stackBlockBody__"] :is(table, thead, tbody),
+    /* Zone sous les lignes (tableau vide ou court) : #ffffff en dur dans uiKitHome. */
+    [class*="_stackBlockBody__"]
+      :is(
+        [class*="tableShell"],
+        [class*="tableBlock"],
+        [class*="scrollShell"],
+        [class*="scrollViewport"]
+      ),
     [class*="_stackBlockBody__"] tr:not([class*="tableRowAlert"]) > :is(th, td)
   ) {
   background: var(--msp-surface-2) !important;
@@ -218,9 +226,16 @@ html[data-skinned]
   background-color: var(--msp-surface-3) !important;
 }
 
+/* Compteurs de l'accueil : surface secondaire, comme le bleu clair du thème Classique. */
+html[data-skinned] :is(#root, #modal-root) [class*="_kpiPill__"] {
+  background: var(--msp-surface-2) !important;
+  background-color: var(--msp-surface-2) !important;
+  color: var(--msp-text) !important;
+}
+
 html[data-skinned]
   :is(#root, #modal-root)
-  :is([class*="_kpiPill__"], [class*="_eventsWeekToggle__"], [class*="_familyToggle__"]) {
+  :is([class*="_eventsWeekToggle__"], [class*="_familyToggle__"]) {
   background: color-mix(in srgb, var(--msp-accent) 16%, var(--msp-surface)) !important;
   background-color: color-mix(in srgb, var(--msp-accent) 16%, var(--msp-surface)) !important;
   color: var(--msp-text) !important;

@@ -152,6 +152,7 @@ export default function CheckMKMonitoringPanel({
   onOpenService,
   onOpenEvent,
   onOpenMapping,
+  onRetry = null,
 }) {
   const locale = useAppLocale();
   const [serviceStateFilter, setServiceStateFilter] = useState(null);
@@ -401,9 +402,30 @@ export default function CheckMKMonitoringPanel({
   }
 
   if (!checkmkData) {
+    // Mappé mais rien reçu : hôte renommé ou supprimé dans Checkmk, ou Checkmk injoignable.
+    // On laisse toujours de quoi corriger le mapping, sinon la fiche est sans issue.
     return (
       <section className={`${panelClass} ${styles.panelTabEmpty}`.trim()}>
-        <EquipmentEmptyState icon="mdi:radar" message="Aucune donnée CheckMK disponible" />
+        <EquipmentEmptyState
+          icon="mdi:radar"
+          title="Aucune donnée Checkmk pour cet équipement"
+          subtitle={`Mappé sur l'hôte « ${checkmkMapping.checkmk_host_name} », qui n'a rien renvoyé : il a peut-être été renommé ou supprimé dans Checkmk. Vérifiez le mapping ou réessayez.`}
+        >
+          {onOpenMapping ? (
+            <button type="button" className={styles.mapCta} onClick={onOpenMapping}>
+              Modifier le mapping
+            </button>
+          ) : null}
+          {onRetry ? (
+            <button
+              type="button"
+              className={`${styles.mapCta} ${styles.mapCtaGhost}`}
+              onClick={onRetry}
+            >
+              Réessayer
+            </button>
+          ) : null}
+        </EquipmentEmptyState>
       </section>
     );
   }

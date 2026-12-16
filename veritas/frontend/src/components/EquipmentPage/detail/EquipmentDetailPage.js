@@ -3134,6 +3134,7 @@ export default function EquipmentDetailPage({
                                   onOpenService={openCheckMKService}
                                   onOpenEvent={openCheckMKEvent}
                                   onOpenMapping={() => setCheckmkMappingModal(true)}
+                                  onRetry={() => loadCheckMKData({ force: true })}
                                 />
                               </div>
                             </section>

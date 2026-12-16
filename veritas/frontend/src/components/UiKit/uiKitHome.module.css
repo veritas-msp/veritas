@@ -1456,7 +1456,8 @@
   overflow: hidden;
   background: #fdfdff !important;
   background-color: #fdfdff !important;
-  border: none;
+  /* Même contour que « Mes événements » et « Fil tech » : les thèmes le recolorent. */
+  border: 2px solid #ffffff;
   border-radius: var(--msp-radius);
   box-shadow:
     0 1px 2px rgba(15, 28, 46, 0.04),

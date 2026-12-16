@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.56",
+    date: "2026-12-16",
+    highlights: [
+      "Centre de supervision : les icônes d'action de chaque alerte sont alignées d'une ligne à l'autre — suivi (ou « Créer un suivi ») tout à droite, ticket ou projet lié juste à gauche, « Rafraîchir le statut » plus à gauche ; une place vide reste quand un bouton manque. La colonne est un peu plus large et ne recouvre plus le nom de l'intervenant.",
+      "Fiche périphérique › Supervision : quand l'équipement est relié à un hôte Checkmk qui ne renvoie rien, le panneau nomme l'hôte, signale qu'il a peut-être été renommé ou supprimé dans Checkmk, et propose « Modifier le mapping » et « Réessayer » au lieu d'un simple « Aucune donnée ».",
+      "Accueil : avec un thème autre que Classique (Solarized, Arrakis, Nord…), la zone sous les tickets n'est plus blanche, les compteurs prennent la couleur secondaire du thème et le bloc « Mes tickets » a le même contour que « Mes événements » et « Fil tech ».",
+    ],
+  },
+  {
     version: "2.1.55",
     date: "2026-12-16",
     highlights: [

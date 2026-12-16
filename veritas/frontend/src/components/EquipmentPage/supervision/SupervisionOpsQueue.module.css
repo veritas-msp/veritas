@@ -505,8 +505,9 @@
   width: 6.5rem;
 }
 
+/* Trois emplacements fixes de boutons (voir .rowActions) + marges de la cellule. */
 .colActions {
-  width: 5rem;
+  width: 8rem;
 }
 
 .tableCompact {
@@ -1316,21 +1317,35 @@
   background: color-mix(in srgb, var(--msp-accent) 8%, transparent);
 }
 
+/* Chaque bouton a sa place, la même sur toutes les lignes : suivi / créer / déplier tout à
+   droite, ticket ou projet lié à sa gauche, « Rafraîchir le statut » encore à gauche. Une place
+   vide reste vide, pour que la même icône tombe toujours au même endroit. */
 .rowActions {
-  display: inline-flex;
+  --action-slot: 32px;
+  display: grid;
+  grid-template-columns: repeat(3, var(--action-slot));
+  grid-template-areas: "refresh ticket main";
+  justify-content: end;
+  justify-items: center;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.2rem;
-  width: auto;
-  max-width: 100%;
+  column-gap: 0.25rem;
+  width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  margin-left: auto;
 }
 
 .rowActions > * {
+  grid-area: main;
   display: inline-flex;
   flex-shrink: 0;
+}
+
+.rowActions > .slotTicket {
+  grid-area: ticket;
+}
+
+.rowActions > .slotRefresh {
+  grid-area: refresh;
 }
 
 .chipBadge {
@@ -2408,6 +2423,13 @@
 
 .tvMode .colActions {
   width: 6rem;
+}
+
+/* Mode TV : seul le suivi (ou « Créer un suivi », déplier) s'affiche, une seule place. */
+.tvMode .rowActions {
+  --action-slot: 52px;
+  grid-template-columns: var(--action-slot);
+  grid-template-areas: "main";
 }
 
 /* Suivi (pastille du nombre de notes), « Créer un suivi », déplier : à la taille d'un doigt. */

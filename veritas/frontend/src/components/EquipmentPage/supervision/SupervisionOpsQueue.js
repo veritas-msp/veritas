@@ -1306,6 +1306,61 @@ export default function SupervisionOpsQueue({
                               role="group"
                               aria-label={copy.actionsAria || "Actions"}
                             >
+                              {/* Même ordre qu'à l'écran (voir .rowActions) : rafraîchir, ticket lié, suivi. */}
+                              {!tvMode &&
+                              !item.__leaving &&
+                              onRefresh &&
+                              item.stale &&
+                              isMonitoringAlert(item) ? (
+                                <SmartTooltip
+                                  className={styles.slotRefresh}
+                                  content={n2.menu?.refreshHint || n2.menu?.refresh}
+                                >
+                                  <button
+                                    type="button"
+                                    className={styles.iconAction}
+                                    disabled={busy}
+                                    aria-label={n2.menu?.refresh}
+                                    onClick={() => onRefresh(item)}
+                                  >
+                                    <Icon icon={busy ? "mdi:loading" : "mdi:refresh"} aria-hidden />
+                                  </button>
+                                </SmartTooltip>
+                              ) : null}
+                              {!tvMode && !item.__leaving && linkedTicketId ? (
+                                <SmartTooltip
+                                  className={styles.slotTicket}
+                                  content={
+                                    isProjectLink(item)
+                                      ? [n2.menu?.openProject, linkedTicketNumber]
+                                          .filter(Boolean)
+                                          .join(" · ")
+                                      : linkedTicketNumber
+                                        ? `${n2.menu?.openTicket || "Ticket"} #${linkedTicketNumber}`
+                                        : n2.menu?.openTicket
+                                  }
+                                >
+                                  <button
+                                    type="button"
+                                    className={styles.iconAction}
+                                    aria-label={
+                                      isProjectLink(item)
+                                        ? n2.menu?.openProject
+                                        : n2.menu?.openTicket
+                                    }
+                                    onClick={() => menuHandlers.onOpenTicket(item)}
+                                  >
+                                    <Icon
+                                      icon={
+                                        isProjectLink(item)
+                                          ? "lucide:square-pen"
+                                          : "mdi:ticket-outline"
+                                      }
+                                      aria-hidden
+                                    />
+                                  </button>
+                                </SmartTooltip>
+                              ) : null}
                               {item.__leaving || isChild ? null : item.intervention ? (
                                 // Suivi en cours : il remplace le bouton « Créer un suivi ».
                                 <SmartTooltip
@@ -1344,56 +1399,6 @@ export default function SupervisionOpsQueue({
                                     onClick={runPrimary}
                                   >
                                     <Icon icon={busy ? "mdi:loading" : primary.icon} aria-hidden />
-                                  </button>
-                                </SmartTooltip>
-                              ) : null}
-                              {!tvMode && !item.__leaving && linkedTicketId ? (
-                                <SmartTooltip
-                                  content={
-                                    isProjectLink(item)
-                                      ? [n2.menu?.openProject, linkedTicketNumber]
-                                          .filter(Boolean)
-                                          .join(" · ")
-                                      : linkedTicketNumber
-                                        ? `${n2.menu?.openTicket || "Ticket"} #${linkedTicketNumber}`
-                                        : n2.menu?.openTicket
-                                  }
-                                >
-                                  <button
-                                    type="button"
-                                    className={styles.iconAction}
-                                    aria-label={
-                                      isProjectLink(item)
-                                        ? n2.menu?.openProject
-                                        : n2.menu?.openTicket
-                                    }
-                                    onClick={() => menuHandlers.onOpenTicket(item)}
-                                  >
-                                    <Icon
-                                      icon={
-                                        isProjectLink(item)
-                                          ? "lucide:square-pen"
-                                          : "mdi:ticket-outline"
-                                      }
-                                      aria-hidden
-                                    />
-                                  </button>
-                                </SmartTooltip>
-                              ) : null}
-                              {!tvMode &&
-                              !item.__leaving &&
-                              onRefresh &&
-                              item.stale &&
-                              isMonitoringAlert(item) ? (
-                                <SmartTooltip content={n2.menu?.refreshHint || n2.menu?.refresh}>
-                                  <button
-                                    type="button"
-                                    className={styles.iconAction}
-                                    disabled={busy}
-                                    aria-label={n2.menu?.refresh}
-                                    onClick={() => onRefresh(item)}
-                                  >
-                                    <Icon icon={busy ? "mdi:loading" : "mdi:refresh"} aria-hidden />
                                   </button>
                                 </SmartTooltip>
                               ) : null}

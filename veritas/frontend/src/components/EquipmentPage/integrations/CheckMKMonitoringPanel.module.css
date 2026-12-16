@@ -891,6 +891,17 @@
   background: var(--msp-accent-dark, #1a3d75);
 }
 
+.mapCtaGhost {
+  background: transparent;
+  color: var(--msp-accent, #2b5fab);
+  border: 1px solid var(--msp-border, #e2e8f0);
+}
+
+.mapCtaGhost:hover {
+  background: var(--msp-surface-2, #f1f5f9);
+  color: var(--msp-accent, #2b5fab);
+}
+
 .pagination {
   display: flex;
   align-items: center;
