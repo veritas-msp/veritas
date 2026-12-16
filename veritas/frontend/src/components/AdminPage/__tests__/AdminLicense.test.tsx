@@ -47,6 +47,30 @@ describe("AdminLicense", () => {
     await waitFor(() => expect(screen.queryByRole("textbox")).toBeNull());
   });
 
+  it("shows users in use, the next automatic check and the instance", async () => {
+    api.status = {
+      hasLicenseKey: true,
+      keyHint: "••••-7B0B-BEBB",
+      instanceId: "b3f1c2d4-8a7e-4c1b-9d2f-5e6a7b8c9d0e",
+      usage: { users: 7 },
+      license: {
+        valid: true,
+        status: "active",
+        agentCount: 99,
+        billingInterval: "manual",
+        checkedAt: "2026-12-11T20:16:00Z",
+        refreshMs: 900000,
+      },
+    };
+    render(<AdminLicense />);
+    expect(await screen.findByText("Veritas Pro")).toBeTruthy();
+    expect(screen.getByTitle("7 sur 99 utilisateurs actifs")).toBeTruthy();
+    expect(screen.getByText("Manuelle")).toBeTruthy();
+    expect(screen.getByText("Automatique toutes les 15 min")).toBeTruthy();
+    expect(screen.getByText("Instance b3f1c2d4-8a7e-4c1b-9d2f-5e6a7b8c9d0e")).toBeTruthy();
+    expect(screen.getByText("Revérifier")).toBeTruthy();
+  });
+
   it("asks for a key when there is no licence", async () => {
     api.status = { hasLicenseKey: false, license: { valid: false, status: "missing" } };
     render(<AdminLicense />);

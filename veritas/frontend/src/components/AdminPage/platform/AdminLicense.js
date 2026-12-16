@@ -160,16 +160,71 @@ export default function AdminLicense() {
   };
 
   const offline = status === "offline_lease";
+  const devBypass = Boolean(license?.devBypass);
   const showKeyForm = !isValid || changingKey;
+  const showCheck = isValid || Boolean(info?.hasLicenseKey);
   const leaseLabel = formatCheckedAt(license?.leaseExpiresAt, appLocale);
-  const links = [
-    { href: COMMERCIAL_LINKS.account, label: copy.manageSubscription },
-    { href: COMMERCIAL_LINKS.accountRecover, label: copy.recoverKey },
-    { href: COMMERCIAL_LINKS.pricing, label: copy.pricing },
-    { href: `mailto:${COMMERCIAL_LINKS.supportEmail}`, label: copy.commercialSupport },
+  const nextCheckLabel =
+    !devBypass && refreshMinutes && license?.checkedAt
+      ? formatCheckedAt(
+          new Date(new Date(license.checkedAt).getTime() + Number(license.refreshMs)).toISOString(),
+          appLocale,
+        )
+      : null;
+  const billingLabel =
+    license?.billingInterval === "annual" || license?.billingInterval === "year"
+      ? copy.billingAnnual
+      : license?.billingInterval === "monthly" || license?.billingInterval === "month"
+        ? copy.billingMonthly
+        : license?.billingInterval === "manual"
+          ? copy.billingManual
+          : null;
+  const modeLabel = devBypass
+    ? copy.status?.dev_bypass
+    : offline
+      ? copy.status?.offline_lease
+      : license?.billingErrorCode
+        ? copy.status?.[license.status] || license.status
+        : copy.onlineCheck;
+  const faq = copy.subscriptionFaq || {};
+  const helpLinks = [
+    {
+      href: COMMERCIAL_LINKS.account,
+      label: copy.manageSubscription,
+      hint: faq.manage?.a,
+      icon: "mdi:credit-card-outline",
+    },
+    {
+      href: COMMERCIAL_LINKS.accountRecover,
+      label: copy.recoverKey,
+      hint: faq.recover?.a,
+      icon: "mdi:email-fast-outline",
+    },
+    {
+      href: COMMERCIAL_LINKS.pricing,
+      label: copy.pricing,
+      hint: faq.pricing?.a,
+      icon: "mdi:tag-outline",
+    },
+    {
+      href: COMMERCIAL_LINKS.supportEmail ? `mailto:${COMMERCIAL_LINKS.supportEmail}` : "",
+      label: copy.commercialSupport,
+      hint: faq.support?.a,
+      icon: "mdi:headset",
+    },
+  ].filter((link) => link.href && link.label);
+  const legalLinks = [
     { href: COMMERCIAL_LINKS.legal, label: copy.legal },
     { href: COMMERCIAL_LINKS.privacy, label: copy.privacy },
   ].filter((link) => link.href && link.label);
+  const usedUsers = Number.isFinite(info?.usage?.users) ? info.usage.users : null;
+  const licensedUsers = Number.isFinite(license?.agentCount) ? license.agentCount : null;
+  const usagePercent =
+    usedUsers != null && licensedUsers
+      ? Math.min(100, Math.round((usedUsers / licensedUsers) * 100))
+      : null;
+  const linkProps = (href) =>
+    href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {};
 
   return (
     <AdminPlatformShell>
@@ -177,162 +232,252 @@ export default function AdminLicense() {
         {loading ? (
           <AdminGeneralSettingsLoading message={adminCopy.loading} />
         ) : (
-          <div className={s.layout}>
-            <div className={s.card}>
-              <div className={s.head}>
-                <span className={`${s.planIcon} ${isValid ? s.planIconPro : ""}`} aria-hidden>
-                  <Icon icon={isValid ? "mdi:shield-check" : "mdi:shield-outline"} />
-                </span>
-                <div className={s.headText}>
-                  <div className={s.planName}>
-                    {isValid ? "Veritas Pro" : "Veritas Community"}
-                    <Badge variant={statusBadgeVariant(status, isValid)}>
-                      {isValid && !offline ? copy.status?.active || statusLabel : statusLabel}
-                    </Badge>
+          <div className={s.wrap}>
+            <div className={s.layout}>
+              <div className={s.main}>
+                <section className={s.card}>
+                  <div className={s.head}>
+                    <span className={`${s.planIcon} ${isValid ? s.planIconPro : ""}`} aria-hidden>
+                      <Icon icon={isValid ? "mdi:shield-check" : "mdi:shield-outline"} />
+                    </span>
+                    <div className={s.headText}>
+                      <div className={s.planName}>
+                        {isValid ? "Veritas Pro" : "Veritas Community"}
+                        <Badge variant={statusBadgeVariant(status, isValid)}>
+                          {isValid && !offline ? copy.status?.active || statusLabel : statusLabel}
+                        </Badge>
+                      </div>
+                      <p className={s.planMessage}>
+                        {offline && leaseLabel
+                          ? interpolate(copy.leaseExpiresAt, { date: leaseLabel })
+                          : statusMessage}
+                      </p>
+                    </div>
                   </div>
-                  <p className={s.planMessage}>
-                    {offline && leaseLabel
-                      ? interpolate(copy.leaseExpiresAt, { date: leaseLabel })
-                      : statusMessage}
-                  </p>
-                </div>
-                {isValid ? (
-                  <Btn
-                    variant="secondary"
-                    icon="mdi:refresh"
-                    onClick={onRefresh}
-                    disabled={refreshing || loading}
-                  >
-                    {refreshing ? copy.refreshing : copy.refresh}
-                  </Btn>
+
+                  {isValid ? (
+                    <dl className={s.facts}>
+                      <div className={s.fact}>
+                        <dt>{copy.fieldClient}</dt>
+                        <dd title={clientLabel || undefined}>{clientLabel || copy.noClient}</dd>
+                      </div>
+                      <div className={s.fact}>
+                        <dt>{copy.fieldAgents}</dt>
+                        {usagePercent != null ? (
+                          <>
+                            <dd
+                              title={interpolate(copy.usersUsed, {
+                                used: usedUsers,
+                                limit: licensedUsers,
+                              })}
+                            >
+                              {usedUsers}
+                              <span className={s.factOf}> / {licensedUsers}</span>
+                            </dd>
+                            <span
+                              className={`${s.meter} ${usedUsers >= licensedUsers ? s.meterFull : ""}`}
+                              aria-hidden
+                            >
+                              <span style={{ width: `${usagePercent}%` }} />
+                            </span>
+                          </>
+                        ) : (
+                          <dd>{licensedUsers ?? copy.noClient}</dd>
+                        )}
+                      </div>
+                      <div className={s.fact}>
+                        <dt>{copy.fieldExpiration}</dt>
+                        <dd>{expirationLabel || copy.noExpiration}</dd>
+                      </div>
+                      <div className={s.fact}>
+                        <dt>{copy.fieldBilling}</dt>
+                        <dd>{billingLabel || copy.noClient}</dd>
+                      </div>
+                    </dl>
+                  ) : null}
+
+                  {billingProblem || devBypass ? (
+                    <div className={s.notes}>
+                      {billingProblem ? (
+                        <p className={`${s.statusMessage} ${s.statusMessageError}`}>
+                          {billingProblem}
+                        </p>
+                      ) : null}
+                      {devBypass ? (
+                        <p className={s.devHint}>
+                          {interpolate(copy.devHint, {
+                            code: copy.devCode,
+                          })}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </section>
+
+                <section className={s.card}>
+                  <header className={s.cardHeader}>
+                    <h4 className={s.cardTitle}>{copy.keyTitle}</h4>
+                  </header>
+                  <div className={s.cardBody}>
+                    {showKeyForm ? (
+                      <form onSubmit={onActivate} className={s.activateForm}>
+                        <Input
+                          value={licenseKey}
+                          onChange={(e) => setLicenseKey(e.target.value.toUpperCase())}
+                          placeholder={copy.keyPlaceholder}
+                          autoComplete="off"
+                          spellCheck={false}
+                          aria-label={copy.keyAria}
+                          autoFocus={changingKey}
+                        />
+                        <Btn
+                          type="submit"
+                          icon="mdi:key-variant"
+                          disabled={activating || offlineActivating}
+                        >
+                          {activating ? copy.activating : copy.activatePro}
+                        </Btn>
+                        {changingKey ? (
+                          <Btn
+                            variant="secondary"
+                            onClick={() => {
+                              setChangingKey(false);
+                              setLicenseKey("");
+                            }}
+                          >
+                            {copy.cancelChange}
+                          </Btn>
+                        ) : null}
+                      </form>
+                    ) : (
+                      <div className={s.row}>
+                        <div className={s.rowText}>
+                          <span className={s.rowLabel}>{copy.fieldKey}</span>
+                          <span className={`${s.keyValue} ${s.mono}`}>
+                            {info?.keyHint || copy.noClient}
+                          </span>
+                        </div>
+                        <Btn
+                          variant="secondary"
+                          size="sm"
+                          icon="mdi:swap-horizontal"
+                          onClick={() => setChangingKey(true)}
+                        >
+                          {copy.changeKey}
+                        </Btn>
+                      </div>
+                    )}
+                    <div className={`${s.row} ${s.rowDivided}`}>
+                      <p className={s.rowHint}>{copy.offlineImportHint}</p>
+                      <Btn
+                        variant="secondary"
+                        size="sm"
+                        icon="mdi:file-upload-outline"
+                        disabled={offlineActivating || activating}
+                        onClick={() => offlineFileRef.current?.click()}
+                      >
+                        {offlineActivating ? copy.offlineImporting : copy.offlineImport}
+                      </Btn>
+                      <input
+                        ref={offlineFileRef}
+                        type="file"
+                        accept="application/json,.json"
+                        onChange={onOfflineFile}
+                        disabled={offlineActivating || activating}
+                        hidden
+                      />
+                    </div>
+                  </div>
+                </section>
+
+                {showCheck ? (
+                  <section className={s.card}>
+                    <header className={s.cardHeader}>
+                      <h4 className={s.cardTitle}>{copy.checkTitle}</h4>
+                      <Btn
+                        variant="secondary"
+                        size="sm"
+                        icon="mdi:refresh"
+                        onClick={onRefresh}
+                        disabled={refreshing || loading}
+                      >
+                        {refreshing ? copy.refreshing : copy.refresh}
+                      </Btn>
+                    </header>
+                    <dl className={`${s.facts} ${s.factsThree}`}>
+                      <div className={s.fact}>
+                        <dt>{copy.fieldCheck}</dt>
+                        <dd>{checkedLabel || copy.noClient}</dd>
+                      </div>
+                      <div className={s.fact}>
+                        <dt>{copy.nextCheck}</dt>
+                        <dd>{nextCheckLabel || copy.noClient}</dd>
+                        {nextCheckLabel ? (
+                          <span className={s.factSub}>
+                            {interpolate(copy.checkEvery, { minutes: refreshMinutes })}
+                          </span>
+                        ) : null}
+                      </div>
+                      <div className={s.fact}>
+                        <dt>{copy.checkMode}</dt>
+                        <dd>{modeLabel || copy.noClient}</dd>
+                        {offline && leaseLabel ? (
+                          <span className={s.factSub}>
+                            {interpolate(copy.leaseExpiresAt, { date: leaseLabel })}
+                          </span>
+                        ) : null}
+                      </div>
+                    </dl>
+                    {info?.instanceId ? (
+                      <p className={s.cardFoot}>
+                        <span className={s.mono} title={info.instanceId}>
+                          {interpolate(copy.instanceLabel, { id: info.instanceId })}
+                        </span>
+                      </p>
+                    ) : null}
+                  </section>
                 ) : null}
               </div>
 
-              {isValid ? (
-                <dl className={s.facts}>
-                  <div className={s.fact}>
-                    <dt>{copy.fieldClient}</dt>
-                    <dd>{clientLabel || copy.noClient}</dd>
-                  </div>
-                  <div className={s.fact}>
-                    <dt>{copy.fieldAgents}</dt>
-                    <dd>{license?.agentCount ?? copy.noClient}</dd>
-                  </div>
-                  <div className={s.fact}>
-                    <dt>{copy.fieldExpiration}</dt>
-                    <dd>{expirationLabel || copy.noExpiration}</dd>
-                  </div>
-                  <div className={s.fact}>
-                    <dt>{copy.fieldKey}</dt>
-                    <dd className={s.mono}>{info?.keyHint || copy.noClient}</dd>
-                  </div>
-                </dl>
-              ) : null}
-
-              {billingProblem ? (
-                <p className={`${s.statusMessage} ${s.statusMessageError}`}>{billingProblem}</p>
-              ) : null}
-
-              {license?.devBypass ? (
-                <p className={s.devHint}>
-                  {interpolate(copy.devHint, {
-                    code: copy.devCode,
-                  })}
-                </p>
-              ) : null}
-
-              {showKeyForm ? (
-                <form onSubmit={onActivate} className={s.activateForm}>
-                  <Input
-                    value={licenseKey}
-                    onChange={(e) => setLicenseKey(e.target.value.toUpperCase())}
-                    placeholder={copy.keyPlaceholder}
-                    autoComplete="off"
-                    spellCheck={false}
-                    aria-label={copy.keyAria}
-                    autoFocus={changingKey}
-                  />
-                  <Btn
-                    type="submit"
-                    icon="mdi:key-variant"
-                    disabled={activating || offlineActivating}
-                  >
-                    {activating ? copy.activating : copy.activatePro}
-                  </Btn>
-                  {changingKey ? (
-                    <Btn
-                      type="button"
-                      variant="secondary"
-                      onClick={() => {
-                        setChangingKey(false);
-                        setLicenseKey("");
-                      }}
-                    >
-                      {copy.cancelChange}
-                    </Btn>
+              {helpLinks.length || legalLinks.length ? (
+                <section className={`${s.card} ${s.side}`}>
+                  <header className={s.cardHeader}>
+                    <h4 className={s.cardTitle}>{copy.subscriptionTitle}</h4>
+                  </header>
+                  <ul className={s.helpList}>
+                    {helpLinks.map((link) => (
+                      <li key={link.label}>
+                        <a className={s.helpLink} href={link.href} {...linkProps(link.href)}>
+                          <span className={s.helpIcon} aria-hidden>
+                            <Icon icon={link.icon} />
+                          </span>
+                          <span className={s.helpText}>
+                            <span className={s.helpLabel}>{link.label}</span>
+                            {link.hint ? <span className={s.helpHint}>{link.hint}</span> : null}
+                          </span>
+                          <Icon
+                            icon={
+                              link.href.startsWith("http") ? "mdi:open-in-new" : "mdi:chevron-right"
+                            }
+                            className={s.helpArrow}
+                            aria-hidden
+                          />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  {legalLinks.length ? (
+                    <p className={s.legal}>
+                      {legalLinks.map((link) => (
+                        <a key={link.label} href={link.href} {...linkProps(link.href)}>
+                          {link.label}
+                        </a>
+                      ))}
+                    </p>
                   ) : null}
-                </form>
+                </section>
               ) : null}
-
-              <div className={s.footer}>
-                <span className={s.checked}>
-                  {checkedLabel
-                    ? interpolate(
-                        refreshMinutes && copy.checkedAtEvery
-                          ? copy.checkedAtEvery
-                          : copy.checkedAt,
-                        { date: checkedLabel, minutes: refreshMinutes },
-                      )
-                    : null}
-                </span>
-                <span className={s.footerActions}>
-                  {isValid && !changingKey ? (
-                    <button
-                      type="button"
-                      className={s.linkBtn}
-                      onClick={() => setChangingKey(true)}
-                    >
-                      {copy.changeKey}
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    className={s.linkBtn}
-                    disabled={offlineActivating || activating}
-                    onClick={() => offlineFileRef.current?.click()}
-                    title={copy.offlineImportHint}
-                  >
-                    {offlineActivating ? copy.offlineImporting : copy.offlineImport}
-                  </button>
-                  <input
-                    ref={offlineFileRef}
-                    type="file"
-                    accept="application/json,.json"
-                    onChange={onOfflineFile}
-                    disabled={offlineActivating || activating}
-                    hidden
-                  />
-                </span>
-              </div>
             </div>
-
-            {links.length ? (
-              <nav className={s.links} aria-label={copy.subscriptionTitle}>
-                {links.map((link) => {
-                  const external = link.href.startsWith("http");
-                  return (
-                    <a
-                      key={link.label}
-                      href={link.href}
-                      target={external ? "_blank" : undefined}
-                      rel={external ? "noopener noreferrer" : undefined}
-                    >
-                      {link.label}
-                    </a>
-                  );
-                })}
-              </nav>
-            ) : null}
           </div>
         )}
       </SettingsSection>

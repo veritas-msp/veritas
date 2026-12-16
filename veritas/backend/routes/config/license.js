@@ -3,6 +3,7 @@ import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
 import { writeEnvFile, writeFrontendEnvFile } from "../../utils/platform/envFile.js";
 import { getEditionPayload } from "../../utils/platform/edition.js";
+import { getActiveMspAgentCount } from "../../utils/platform/communityLimits.js";
 import {
   applyOfflineActivation,
   getLicenseAdminSummary,
@@ -15,18 +16,24 @@ import {
 
 const router = express.Router();
 
+/** The admin summary plus the users this instance counts against the license. */
+async function licensePagePayload() {
+  const users = await getActiveMspAgentCount().catch(() => null);
+  return { ...getLicenseAdminSummary(), usage: { users } };
+}
+
 // Administration › Licence reads the license server again when its answer is over a minute old,
 // so a change of subscription shows without waiting for the 15-minute check.
 const LICENSE_PAGE_RECHECK_MS = 60_000;
 
 router.get("/", verifyJWT, requirePermission("admin_panel.license"), async (_req, res) => {
   await refreshLicenseIfOlderThan(LICENSE_PAGE_RECHECK_MS);
-  res.json(getLicenseAdminSummary());
+  res.json(await licensePagePayload());
 });
 
 router.post("/refresh", verifyJWT, requirePermission("admin_panel.license"), async (_req, res) => {
   await refreshProLicenseState();
-  res.json(getLicenseAdminSummary());
+  res.json(await licensePagePayload());
 });
 
 router.post(

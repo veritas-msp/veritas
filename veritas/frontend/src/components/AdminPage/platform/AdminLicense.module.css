@@ -1,29 +1,82 @@
+/* Two columns: license, key and check on the left, subscription help on the right.
+   Sized on the panel's own width (container queries), not the window's. */
+.wrap {
+  container: license-page / inline-size;
+}
+
 .layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+  gap: 16px;
+  align-items: stretch;
+  max-width: 1320px;
+}
+
+.main {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  max-width: 760px;
+  gap: 16px;
+  min-width: 0;
+}
+
+@container license-page (max-width: 640px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .card {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   border-radius: 12px;
   border: 1px solid var(--msp-border);
   background: var(--msp-surface-2);
   overflow: hidden;
 }
 
-.card > * {
-  margin-left: 18px;
-  margin-right: 18px;
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 18px;
+  border-bottom: 1px solid var(--msp-border);
 }
 
+.cardTitle {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 650;
+  color: var(--msp-text);
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+}
+
+.cardFoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 10px 18px;
+  border-top: 1px solid var(--msp-border);
+  font-size: 0.76rem;
+  color: var(--msp-muted-light);
+  overflow-wrap: anywhere;
+}
+
+/* License status */
 .head {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 18px 0 16px;
+  padding: 18px;
 }
 
 .planIcon {
@@ -31,10 +84,10 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  font-size: 1.35rem;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  font-size: 1.45rem;
   color: var(--msp-muted-light);
   background: var(--msp-surface-3);
 }
@@ -54,14 +107,14 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  font-size: 1.02rem;
+  font-size: 1.08rem;
   font-weight: 650;
   color: var(--msp-text);
 }
 
 .planMessage {
   margin: 3px 0 0;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   line-height: 1.45;
   color: var(--msp-muted);
 }
@@ -69,13 +122,23 @@
 .facts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-top: 0;
-  margin-bottom: 0;
-  padding: 14px 0;
+  margin: 0;
+  padding: 14px 18px;
   border-top: 1px solid var(--msp-border);
 }
 
+.cardHeader + .facts {
+  border-top: 0;
+}
+
+.factsThree {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .fact {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
   margin: 0;
   padding: 0 16px;
   border-left: 1px solid var(--msp-border);
@@ -89,13 +152,13 @@
 
 .fact dt {
   margin: 0;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   color: var(--msp-muted-light);
 }
 
 .fact dd {
-  margin: 3px 0 0;
-  font-size: 0.9rem;
+  margin: 0;
+  font-size: 0.92rem;
   font-weight: 600;
   color: var(--msp-text);
   overflow: hidden;
@@ -103,16 +166,66 @@
   white-space: nowrap;
 }
 
-@media (max-width: 640px) {
+.factOf {
+  font-weight: 500;
+  color: var(--msp-muted);
+}
+
+/* Users in use against the licensed count. */
+.meter {
+  display: block;
+  height: 4px;
+  max-width: 120px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: var(--msp-surface-3);
+  overflow: hidden;
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--msp-accent);
+}
+
+.meterFull > span {
+  background: #e8590c;
+}
+
+.factSub {
+  font-size: 0.74rem;
+  color: var(--msp-muted);
+}
+
+@container (max-width: 560px) {
   .facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: 12px;
   }
 
-  .fact:nth-child(3) {
+  .fact:nth-child(odd) {
     padding-left: 0;
     border-left: 0;
   }
+}
+
+@container (max-width: 560px) and (min-width: 480px) {
+  .factsThree {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .factsThree .fact:nth-child(3) {
+    padding-left: 16px;
+    border-left: 1px solid var(--msp-border);
+  }
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 18px 16px;
 }
 
 .statusMessage {
@@ -130,6 +243,11 @@
   background: rgba(220, 38, 38, 0.08);
 }
 
+:global(html.dark) .statusMessageError {
+  background: rgba(248, 113, 113, 0.1);
+  border-color: rgba(248, 113, 113, 0.28);
+}
+
 .devHint {
   margin: 0;
   font-size: 0.78rem;
@@ -144,13 +262,58 @@
   font-size: 0.76rem;
 }
 
+/* Key and activation */
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+}
+
+.rowDivided {
+  border-top: 1px solid var(--msp-border);
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.rowLabel {
+  font-size: 0.72rem;
+  color: var(--msp-muted-light);
+}
+
+.keyValue {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--msp-text);
+  letter-spacing: 0.03em;
+}
+
+.rowHint {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--msp-muted);
+}
+
+.row > button {
+  flex-shrink: 0;
+}
+
 .activateForm {
-  padding-bottom: 16px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  margin-top: 0;
+  margin: 0;
+  padding: 14px 18px;
 }
 
 .activateForm input {
@@ -164,73 +327,102 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-.footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 0;
-  padding: 10px 18px;
-  border-top: 1px solid var(--msp-border);
-  background: var(--msp-surface);
+@container (max-width: 560px) {
+  .rowDivided {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
 }
 
-.checked {
+/* Subscription and help */
+.helpList {
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+}
+
+.helpLink {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 9px;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.helpLink:hover,
+.helpLink:focus-visible {
+  background: var(--msp-surface-3);
+}
+
+.helpIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 1.05rem;
+  color: var(--msp-accent);
+  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
+}
+
+.helpText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.helpLabel {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--msp-text);
+}
+
+.helpLink:hover .helpLabel {
+  color: var(--msp-accent);
+}
+
+.helpHint {
   font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--msp-muted);
+}
+
+.helpArrow {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 0.95rem;
   color: var(--msp-muted-light);
 }
 
-.footerActions {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-
-.linkBtn {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--msp-accent);
-  cursor: pointer;
-}
-
-.linkBtn:hover:not(:disabled) {
-  text-decoration: underline;
-}
-
-.linkBtn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.links {
+.legal {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 16px;
-  padding: 0 2px;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 10px 18px;
+  border-top: 1px solid var(--msp-border);
   font-size: 0.76rem;
 }
 
-.links a {
+.legal a {
   color: var(--msp-muted);
   text-decoration: none;
 }
 
-.links a:hover {
+.legal a:hover {
   color: var(--msp-accent);
   text-decoration: underline;
 }
 
-:global(html.dark) .statusMessageError {
-  background: rgba(248, 113, 113, 0.1);
-  border-color: rgba(248, 113, 113, 0.28);
-}
-
-.card > .statusMessageError,
-.card > .devHint {
-  margin-bottom: 14px;
+/* Same height as the left column, legal links at the bottom. */
+.side .legal {
+  margin-top: auto;
 }

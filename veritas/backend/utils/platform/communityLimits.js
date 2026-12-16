@@ -69,6 +69,10 @@ export async function assertMspAgentLimit(extra = 0, options = {}) {
     `Pro limit: maximum ${limit} user(s) under your subscription. Update your subscription or deactivate accounts.`,
   );
 }
+/** Active internal accounts: the users a Pro license counts. */
+export async function getActiveMspAgentCount() {
+  return countQuery(ACTIVE_MSP_AGENTS_SQL);
+}
 export async function getActiveClientPortalCount() {
   return countQuery(ACTIVE_CLIENT_PORTAL_SQL);
 }

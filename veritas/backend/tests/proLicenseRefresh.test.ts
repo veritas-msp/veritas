@@ -171,7 +171,9 @@ describe("license check pace", () => {
 
   it("shows the pace on Administration › Licence only", async () => {
     await license.ensureFreshLicense();
-    expect(license.getLicenseAdminSummary().license.refreshMs).toBe(15 * MINUTE);
+    // Added to the detail only for the admin summary, so not in the inferred type.
+    const admin = license.getLicenseAdminSummary().license as { refreshMs?: number };
+    expect(admin.refreshMs).toBe(15 * MINUTE);
     expect(license.getLicensePublicSummary().license).not.toHaveProperty("refreshMs");
   });
 });

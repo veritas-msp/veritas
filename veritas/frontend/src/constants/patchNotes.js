@@ -5,6 +5,13 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.59",
+    date: "2026-12-16",
+    highlights: [
+      "Administration › Licence Pro refaite sur toute la largeur : la licence (client, utilisateurs actifs sur le nombre prévu avec une jauge, expiration, facturation), la clé avec « Changer de clé » et l'import d'une activation hors ligne en vrais boutons, la vérification (dernière, prochaine, mode en ligne ou hors ligne, identifiant de l'instance) et, à droite, l'abonnement et l'assistance avec une courte explication pour chaque lien.",
+    ],
+  },
+  {
     version: "2.1.58",
     date: "2026-12-16",
     highlights: [

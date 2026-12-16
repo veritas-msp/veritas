@@ -558,6 +558,8 @@ export function getLicenseAdminSummary() {
     keyHint: getLicenseKeyHint(),
     leaseSecretConfigured: lease.configured,
     leaseSecretDiagnostics: lease,
+    // The identifier the license server lists this instance under (customer area, support).
+    instanceId: getOrCreateInstanceId(),
     license: buildLicenseDetail({
       includePrivate: true,
     }),
