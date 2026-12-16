@@ -17,6 +17,7 @@ const EVENT_ICONS = {
   linked: "mdi:ticket-outline",
   recovering: "mdi:eye-outline",
   resolved: "mdi:check-circle-outline",
+  equipment_deleted: "mdi:archive-remove-outline",
 };
 
 function formatDate(value, localeTag) {

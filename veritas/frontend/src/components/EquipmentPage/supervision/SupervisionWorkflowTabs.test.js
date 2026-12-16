@@ -3,11 +3,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 afterEach(cleanup);
 
+let extraAlerts = [];
 vi.mock("../../../api/supervision/supervisionAlerts", () => ({
   fetchSupervisionAlertsHistoryPage: () =>
     Promise.resolve({
-      total: 1,
+      total: 1 + extraAlerts.length,
       alerts: [
+        ...extraAlerts,
         {
           id: "a1",
           title: "Critical - Proxmox backup",
@@ -50,6 +52,7 @@ const copy = {
       details: "Détail",
     },
     noIntervention: "Sans suivi",
+    equipmentDeleted: "Équipement supprimé",
   },
 };
 
@@ -118,6 +121,32 @@ describe("SupervisionHistoryTab", () => {
     expect(plainClick.defaultPrevented).toBe(true);
     expect(onOpenDevice).toHaveBeenCalledTimes(1);
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("dit qu'un équipement supprimé n'a plus de fiche à ouvrir", async () => {
+    extraAlerts = [
+      {
+        id: "a2",
+        title: "Check_MK — données périmées",
+        equipmentId: "11111111-1111-4111-8111-111111111111",
+        clientId: 7,
+        clientName: "Veritas MSP",
+        closedReason: "equipment_deleted",
+        createdAt: "2026-12-10T08:00:00Z",
+        closedAt: "2026-12-16T10:00:00Z",
+        meta: { equipmentName: "26508-SVP-SRV-IMP" },
+      },
+    ];
+    try {
+      render(<SupervisionHistoryTab copy={copy} onOpenDevice={vi.fn()} />);
+      expect(await screen.findByText("Équipement supprimé")).toBeTruthy();
+      expect(screen.getByText("26508-SVP-SRV-IMP")).toBeTruthy();
+      expect(screen.queryByRole("link", { name: "26508-SVP-SRV-IMP" })).toBeNull();
+      // L'autre alerte garde son lien.
+      expect(screen.getByRole("link", { name: "nextcloud" })).toBeTruthy();
+    } finally {
+      extraAlerts = [];
+    }
   });
 
   it("expands a row from its chevron and says so", async () => {

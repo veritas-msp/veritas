@@ -289,6 +289,8 @@ export function SupervisionHistoryTab({
                 const isOpen = openId === alert.id;
                 const it = alert.intervention;
                 const deviceName = alert.meta?.equipmentName || alert.meta?.hostName || null;
+                // Fermée parce que le matériel a quitté le parc : plus de fiche à ouvrir.
+                const equipmentDeleted = alert.closedReason === "equipment_deleted";
                 const description = alertDescription(alert);
                 const detailId = `supervision-history-detail-${alert.id}`;
                 const toggle = () => setOpenId(isOpen ? null : alert.id);
@@ -328,7 +330,12 @@ export function SupervisionHistoryTab({
                         <SupervisionAlertSource alert={alert} />
                       </td>
                       <td className={styles.cellLinkCol}>
-                        {deviceName ? (
+                        {equipmentDeleted ? (
+                          <span className={styles.cellStack}>
+                            <span className={styles.cellPlain}>{deviceName || "—"}</span>
+                            <span className={styles.cellSub}>{h.equipmentDeleted}</span>
+                          </span>
+                        ) : deviceName ? (
                           alert.equipmentId && onOpenDevice ? (
                             <CellLink
                               href={buildAgentPath("EquipmentDetail", {

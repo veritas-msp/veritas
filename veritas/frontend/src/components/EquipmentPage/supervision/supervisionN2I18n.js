@@ -150,6 +150,7 @@ const COPY = {
         linked: "Ticket lié",
         recovering: "En observation",
         resolved: "Résolue",
+        equipment_deleted: "Fermée : équipement supprimé du parc",
       },
       duplicatesHint:
         "Même sujet sur ce périphérique, d'après la fiche ou l'agent : rattaché ici pour ne pas créer de doublon.",
@@ -382,6 +383,7 @@ const COPY = {
         linked: "Ticket linked",
         recovering: "Under observation",
         resolved: "Resolved",
+        equipment_deleted: "Closed: device removed from the inventory",
       },
       duplicatesHint:
         "Same topic on this device, from its record or the agent: attached here to avoid a duplicate.",

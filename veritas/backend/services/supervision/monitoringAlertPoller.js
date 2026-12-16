@@ -11,7 +11,10 @@ import {
   isCheckmkFleetSyncRunning,
   runCheckmkFleetSync,
 } from "../integrations/checkmkFleetSync.js";
-import { closeObservedSupervisionAlerts } from "../../utils/supervision/supervisionAlerts.js";
+import {
+  closeAlertsOfMissingEquipment,
+  closeObservedSupervisionAlerts,
+} from "../../utils/supervision/supervisionAlerts.js";
 import { dedupeAllSupervisionAlerts } from "../../utils/supervision/supervisionAlertDedup.js";
 
 const TICK_MS = 60 * 1000;
@@ -76,6 +79,20 @@ async function runTick() {
     await closeObservedSupervisionAlerts().catch((err) =>
       console.warn("[monitoring-alert-poller] observation sweep:", err?.message || err),
     );
+    // Alertes Checkmk d'un matériel qui n'existe plus (supprimé ou recréé) : plus aucune
+    // synchro ne les relirait. Fermées sans avis « résolue », dès le premier passage après le
+    // démarrage puis au plus toutes les 10 min, que la synchro Checkmk tourne ou non.
+    await closeAlertsOfMissingEquipment()
+      .then(
+        (closed) =>
+          closed &&
+          console.log(
+            `[monitoring-alert-poller] ${closed} alerte(s) d'équipement supprimé fermée(s)`,
+          ),
+      )
+      .catch((err) =>
+        console.warn("[monitoring-alert-poller] missing equipment sweep:", err?.message || err),
+      );
     // Doublons outil / Veritas sur un même périphérique (y compris ceux d'avant la fusion auto).
     await dedupeAllSupervisionAlerts().catch((err) =>
       console.warn("[monitoring-alert-poller] dedupe:", err?.message || err),

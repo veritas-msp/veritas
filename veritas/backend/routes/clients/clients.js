@@ -65,6 +65,7 @@ import {
   SUPERVISION_SCAN_FAMILIES,
 } from "../../utils/equipment/equipmentInventoryScan.js";
 import { resolveEquipmentFamilyKey } from "../../utils/supervision/equipmentMonitoringAlerts.js";
+import { closeSupervisionAlertsOfDeletedEquipment } from "../../utils/supervision/supervisionAlerts.js";
 import {
   resolveCheckmkMappingFamily,
   resolveCheckmkMappingTable,
@@ -4954,6 +4955,10 @@ modulesRouter.delete(
        WHERE id = $1 AND client_id = $2
        RETURNING *`,
         [id, clientId],
+      );
+      // Ses alertes du centre de supervision n'ont plus d'objet : fermées tout de suite.
+      await closeSupervisionAlertsOfDeletedEquipment([id]).catch((alertErr) =>
+        console.warn("[DELETE modules] supervision alerts:", alertErr?.message || alertErr),
       );
       const familyToEquipmentType = {
         internet: "Internet",

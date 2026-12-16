@@ -716,7 +716,9 @@ export async function getSupervisionAlertDiagnostic(alertId) {
       ? [
           lastAction?.action || alert.closedReason || "closed",
           lastAction?.note || null,
-          alert.meta?.autoResolved ? "auto-resolve (retour OK)" : null,
+          alert.meta?.autoResolved && alert.closedReason !== "equipment_deleted"
+            ? "auto-resolve (retour OK)"
+            : null,
         ]
           .filter(Boolean)
           .join(" · ")
@@ -776,7 +778,24 @@ export async function listOpenSupervisionAlertsForEquipment(equipmentId) {
  */
 export async function autoResolveSupervisionAlertsByQueueItemIds(
   queueItemIds = [],
-  { reason = "monitoring_ok", meta = {}, immediate = false } = {},
+  {
+    reason = "monitoring_ok",
+    meta = {},
+    immediate = false,
+    /** Motif de fermeture enregistré (« resolved » = retour à la normale). */
+    closedReason = "resolved",
+    /**
+     * Action diffusée au centre : « resolved » déclenche l'avis « Alerte résolue » et son son ;
+     * une fermeture qui n'est pas un retour à la normale passe « dismissed ».
+     */
+    broadcastAction = "resolved",
+    /** Note « alerte résolue » sur les tickets liés encore ouverts. */
+    noteTickets = true,
+    /** Événement du journal de l'alerte (« resolved » = « Résolue »). */
+    eventAction = "resolved",
+    /** Texte de l'événement ; par défaut « Auto-resolved (motif) ». */
+    eventNote = null,
+  } = {},
 ) {
   await ensureSupervisionAlertsSchema();
   const ids = [
@@ -838,7 +857,7 @@ export async function autoResolveSupervisionAlertsByQueueItemIds(
                 recovering_since = NULL,
                 closed_at = NOW(),
                 closed_by = NULL,
-                closed_reason = 'resolved',
+                closed_reason = $4,
                 note = COALESCE(note, $2),
                 meta = COALESCE(meta, '{}'::jsonb) || $3::jsonb,
                 updated_at = NOW()
@@ -852,24 +871,25 @@ export async function autoResolveSupervisionAlertsByQueueItemIds(
             autoResolved: true,
             autoResolveReason: reason,
           }),
+          String(closedReason || "resolved").slice(0, 32),
         ],
       );
       const next = updated.rows[0];
       if (!next) continue;
       await insertEvent(client, {
         alertId: next.id,
-        action: "resolved",
+        action: eventAction,
         actorUserId: null,
         oldStatus: row.status,
         newStatus: "closed",
-        note: `Auto-resolved (${reason})`,
+        note: eventNote || `Auto-resolved (${reason})`,
         meta: { source: "auto_resolve", reason },
       });
       resolved += 1;
       resolvedRows.push(next);
       broadcastSupervisionAlertUpdate({
         type: "alert",
-        action: "resolved",
+        action: broadcastAction,
         alert: mapAlert(next),
         event: null,
         actorUserId: null,
@@ -894,7 +914,7 @@ export async function autoResolveSupervisionAlertsByQueueItemIds(
   // Après le COMMIT : les tickets liés encore ouverts reçoivent une note, et les interventions
   // dont plus aucune alerte n'est active se ferment.
   if (resolvedRows.length) {
-    noteTicketsOfResolvedAlerts(resolvedRows).catch(() => {});
+    if (noteTickets) noteTicketsOfResolvedAlerts(resolvedRows).catch(() => {});
     await onSupervisionAlertsClosed(resolvedRows).catch(() => {});
     // Une alerte mesurée fermée libère les doublons de Veritas qui lui étaient rattachés.
     await dedupeSupervisionAlertsForEquipment(resolvedRows.map((row) => row.equipment_id)).catch(
@@ -902,6 +922,115 @@ export async function autoResolveSupervisionAlertsByQueueItemIds(
     );
   }
   return resolved;
+}
+
+const ACTIVE_ALERT_STATUSES = ["open", "acked", "linked"];
+const DB_EQUIPMENT_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Ferme tout de suite les alertes encore actives d'un matériel supprimé du parc : plus
+ * aucune synchro ne les relira, elles resteraient ouvertes (« Données périmées ») et
+ * ouvriraient une fiche introuvable. Pas d'avis « Alerte résolue » : ce n'est pas un
+ * retour à la normale. `prefixes` limite aux alertes de ces sources (ex. ["mk:"]).
+ */
+export async function closeSupervisionAlertsOfDeletedEquipment(
+  equipmentIds = [],
+  { prefixes = null } = {},
+) {
+  await ensureSupervisionAlertsSchema();
+  const ids = [
+    ...new Set(
+      (Array.isArray(equipmentIds) ? equipmentIds : [equipmentIds])
+        .map((id) => String(id ?? "").trim())
+        .filter(Boolean),
+    ),
+  ];
+  if (!ids.length) return 0;
+  const result = await pool.query(
+    `SELECT queue_item_id FROM v_b_supervision_alerts
+      WHERE equipment_id = ANY($1::text[])
+        AND status = ANY($2::text[])
+        AND deleted_at IS NULL`,
+    [ids, ACTIVE_ALERT_STATUSES],
+  );
+  const queueItemIds = result.rows
+    .map((row) => String(row.queue_item_id || ""))
+    .filter((qid) => !prefixes || prefixes.some((prefix) => qid.startsWith(prefix)));
+  if (!queueItemIds.length) return 0;
+  return autoResolveSupervisionAlertsByQueueItemIds(queueItemIds, {
+    reason: "equipment_deleted",
+    immediate: true,
+    closedReason: "equipment_deleted",
+    broadcastAction: "dismissed",
+    noteTickets: false,
+    eventAction: "equipment_deleted",
+    eventNote: "Fermée automatiquement : équipement supprimé du parc",
+    meta: { source: "equipment_deleted" },
+  });
+}
+
+/**
+ * Ids (texte, en minuscules) de `ids` qui existent encore dans le parc : toutes les tables
+ * `v_b_clients_m_*` ayant une colonne id (familles standard, personnalisées, caméras…), pour
+ * ne jamais fermer l'alerte d'un matériel rangé ailleurs que dans les familles Checkmk.
+ */
+async function findExistingEquipmentIds(ids) {
+  const wanted = ids.map((id) => String(id).toLowerCase());
+  const present = await pool.query(
+    `SELECT table_name AS t FROM information_schema.columns
+      WHERE table_schema = 'public'
+        AND column_name = 'id'
+        AND table_name LIKE 'v\\_b\\_clients\\_m\\_%'`,
+  );
+  const tables = present.rows.map((row) => String(row.t || ""));
+  // Sans la table des serveurs, la liste est incomplète : tout passerait pour supprimé.
+  if (!tables.includes("v_b_clients_m_servers")) {
+    throw new Error("equipment tables unavailable");
+  }
+  const existing = new Set();
+  for (const table of tables) {
+    if (!/^v_b_clients_m_[a-z_]+$/.test(table)) continue;
+    const rows = await pool.query(
+      `SELECT id::text AS id FROM ${table} WHERE id::text = ANY($1::text[])`,
+      [wanted],
+    );
+    for (const row of rows.rows) existing.add(String(row.id).toLowerCase());
+  }
+  return existing;
+}
+
+const MISSING_EQUIPMENT_SWEEP_MS = 10 * 60 * 1000;
+/** Alertes Checkmk : « mk: » et l'ancienne forme « device- » (même matériel du parc). */
+const CHECKMK_ALERT_PREFIXES = ["mk:", "device-"];
+let lastMissingEquipmentSweepAt = 0;
+
+/**
+ * Balayage : alertes Checkmk (« mk: », ancien « device- ») encore actives dont le matériel n'existe plus
+ * (supprimé, ou remplacé par une nouvelle fiche). Rattrape aussi les suppressions faites
+ * sans passer par la route de suppression (import, synchro de liste…). Au plus toutes les
+ * 10 min ; en cas d'erreur de lecture du parc, rien n'est fermé.
+ */
+export async function closeAlertsOfMissingEquipment({ force = false } = {}) {
+  if (!force && Date.now() - lastMissingEquipmentSweepAt < MISSING_EQUIPMENT_SWEEP_MS) return 0;
+  lastMissingEquipmentSweepAt = Date.now();
+  await ensureSupervisionAlertsSchema();
+  const open = await pool.query(
+    `SELECT DISTINCT equipment_id FROM v_b_supervision_alerts
+      WHERE equipment_id IS NOT NULL
+        AND (queue_item_id LIKE 'mk:%' OR queue_item_id LIKE 'device-%')
+        AND status = ANY($1::text[])
+        AND deleted_at IS NULL
+      LIMIT 2000`,
+    [ACTIVE_ALERT_STATUSES],
+  );
+  const ids = open.rows
+    .map((row) => String(row.equipment_id || "").trim())
+    .filter((id) => DB_EQUIPMENT_ID_RE.test(id));
+  if (!ids.length) return 0;
+  const existing = await findExistingEquipmentIds(ids);
+  const missing = ids.filter((id) => !existing.has(id.toLowerCase()));
+  if (!missing.length) return 0;
+  return closeSupervisionAlertsOfDeletedEquipment(missing, { prefixes: CHECKMK_ALERT_PREFIXES });
 }
 
 /**

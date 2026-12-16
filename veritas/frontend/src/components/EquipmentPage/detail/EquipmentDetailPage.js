@@ -194,6 +194,8 @@ export default function EquipmentDetailPage({
   // Colonne d'informations : masquable sur grand écran, tiroir à droite sur tablette.
   const infoAside = useInfoAside("veritas.equipmentDetail.infoPanelHidden");
   const [checkmkMappingModal, setCheckmkMappingModal] = useState(false);
+  /** Le parc du client ne contient plus ce matériel (ouvert depuis une ancienne alerte…). */
+  const [equipmentMissing, setEquipmentMissing] = useState(false);
   const [checkmkDebugModal, setCheckmkDebugModal] = useState(false);
   const [checkmkData, setCheckmkData] = useState(() => initialEquipmentCache?.checkmkData ?? null);
   const [checkmkHostDetails, setCheckmkHostDetails] = useState(null);
@@ -1209,6 +1211,7 @@ export default function EquipmentDetailPage({
       .toLowerCase();
     if (!clientId || !dbId) return undefined;
     let cancelled = false;
+    setEquipmentMissing(false);
     (async () => {
       try {
         const response = await fetch(`${API_BASE_URL}/checkmk/mapping/${clientId}`, {
@@ -1305,7 +1308,12 @@ export default function EquipmentDetailPage({
           const list = await getClientHardwareEquipment(clientId);
           refreshed = findEquipmentInList(list, equipment);
         }
-        if (cancelled || !refreshed) return;
+        if (cancelled) return;
+        if (!refreshed) {
+          // Liste du client bien lue, mais sans ce matériel : supprimé ou remplacé.
+          setEquipmentMissing(true);
+          return;
+        }
         lastHydratedKeyRef.current = equipmentIdentityKey;
         setFormData(toDetailFormData(refreshed));
         if (onUpdate) onUpdate(refreshed);
@@ -2427,6 +2435,41 @@ export default function EquipmentDetailPage({
     return (
       <div className={styles.detailPage}>
         <div className={styles.error}>{copy.notFound}</div>
+      </div>
+    );
+  }
+  if (equipmentMissing) {
+    return (
+      <div className={styles.detailPage}>
+        <EquipmentEmptyState
+          icon="mdi:archive-remove-outline"
+          title={copy.missingTitle}
+          subtitle={interpolate(copy.missingText || "", {
+            name: equipment.name || equipment.rawData?.nom || "",
+          })}
+          className={styles.supervisionEmptyFill}
+        >
+          {onNavigate && getEquipmentClientId(equipment) ? (
+            <button
+              type="button"
+              className={equipmentEmptyStateStyles.emptyStateAction}
+              onClick={() => openEnterprise()}
+            >
+              <Icon icon="mdi:domain" aria-hidden />
+              {copy.missingOpenClient}
+            </button>
+          ) : null}
+          {onUpdate ? (
+            <button
+              type="button"
+              className={equipmentEmptyStateStyles.emptyStateAction}
+              onClick={() => onUpdate(null)}
+            >
+              <Icon icon="mdi:close" aria-hidden />
+              {copy.missingClose}
+            </button>
+          ) : null}
+        </EquipmentEmptyState>
       </div>
     );
   }

@@ -4,6 +4,11 @@ const FR = {
   loading: "Chargement…",
   loadingTags: "Chargement des étiquettes…",
   notFound: "Équipement non trouvé",
+  missingTitle: "Cet équipement n'existe plus",
+  missingText:
+    "« {name} » ne figure plus dans le parc de ce client : il a été supprimé ou remplacé par une nouvelle fiche. Ses alertes de supervision sont fermées automatiquement.",
+  missingClose: "Fermer l'onglet",
+  missingOpenClient: "Ouvrir la fiche entreprise",
   tabs: {
     aria: "Sections de la fiche",
     groupGeneral: "Général",
@@ -1025,6 +1030,11 @@ const EN = {
   loading: "Loading…",
   loadingTags: "Loading tags…",
   notFound: "Equipment not found",
+  missingTitle: "This device no longer exists",
+  missingText:
+    "“{name}” is no longer in this client's inventory: it was deleted or replaced by a new record. Its monitoring alerts are closed automatically.",
+  missingClose: "Close tab",
+  missingOpenClient: "Open the company page",
   tabs: {
     aria: "Record sections",
     groupGeneral: "General",
@@ -2043,6 +2053,11 @@ const DE = {
   loading: "Laden…",
   loadingTags: "Etiketten werden geladen…",
   notFound: "Gerät nicht gefunden",
+  missingTitle: "Dieses Gerät existiert nicht mehr",
+  missingText:
+    "„{name}“ ist nicht mehr im Bestand dieses Kunden: Es wurde gelöscht oder durch einen neuen Eintrag ersetzt. Seine Überwachungsalarme werden automatisch geschlossen.",
+  missingClose: "Tab schließen",
+  missingOpenClient: "Kundenseite öffnen",
   hero: {
     ...EN.hero,
     alertsTooltip: "Alarme: {status}",
@@ -2452,6 +2467,11 @@ const IT = {
   loading: "Caricamento…",
   loadingTags: "Caricamento etichette…",
   notFound: "Dispositivo non trovato",
+  missingTitle: "Questo dispositivo non esiste più",
+  missingText:
+    "«{name}» non è più nell'inventario di questo cliente: è stato eliminato o sostituito da una nuova scheda. I suoi avvisi di monitoraggio vengono chiusi automaticamente.",
+  missingClose: "Chiudi la scheda",
+  missingOpenClient: "Apri la scheda cliente",
   hero: {
     ...EN.hero,
     alertsTooltip: "Avvisi: {status}",
@@ -2859,6 +2879,11 @@ const ES = {
   loading: "Cargando…",
   loadingTags: "Cargando etiquetas…",
   notFound: "Equipo no encontrado",
+  missingTitle: "Este equipo ya no existe",
+  missingText:
+    "«{name}» ya no está en el inventario de este cliente: se eliminó o se sustituyó por una nueva ficha. Sus alertas de supervisión se cierran automáticamente.",
+  missingClose: "Cerrar la pestaña",
+  missingOpenClient: "Abrir la ficha de la empresa",
   hero: {
     ...EN.hero,
     alertsTooltip: "Alertas: {status}",
