@@ -573,6 +573,15 @@ function getColumns(brickType) {
   }
 }
 
+/** Colonnes texte (libellé + valeur affichée) d'un tableau Cyber & Cloud, pour les exports. */
+export function getCyberBrickColumns(brickType) {
+  return getColumns(brickType).map(({ key, label, headerTitle, get }) => ({
+    key,
+    label: headerTitle || label,
+    get,
+  }));
+}
+
 function rowMatches(item, columns, query) {
   const haystack = columns
     .map((col) => String(col.get(item) ?? ""))

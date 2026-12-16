@@ -2,19 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import ActivityStatusSegmented from "../../shared/ActivityStatusSegmented/ActivityStatusSegmented";
-import API_BASE_URL from "../../../config";
-import { getClientMfaDetails } from "../../../api/integrations/clientOffice365";
 import { formatMicrosoftTenantSummary } from "./microsoftTenantSolutionUtils";
-import { buildTenantReport } from "../../ServicePage/tenantReportUtils";
 import {
-  describeAdminRoles,
-  describeMfaMethods,
-  getMfaUserForUser,
-  normalizeMfaList,
-  pickMfaDetailsFromSnapshot,
-  userHasMfa,
-  userIsAdmin,
-} from "../../ServicePage/mfaDetailsUtils";
+  buildMicrosoftTenantLicenseRows,
+  buildMicrosoftTenantReport,
+  buildMicrosoftTenantSecurityStats,
+  buildMicrosoftTenantUserRows,
+  fetchMicrosoftTenantSnapshot,
+  fetchStoredMicrosoftTenantMfaDetails,
+  getSnapshotMfaDetails,
+} from "./microsoftTenantOverviewData";
 import {
   KpiCard,
   StatsDashboardBody,
@@ -37,24 +34,6 @@ function formatDate(value) {
   }
 }
 
-function pickTenantRecord(records, tenantItem) {
-  const list = Array.isArray(records) ? records : [];
-  if (!list.length) return null;
-  const targetTenantId = tenantItem?.tenantId || null;
-  if (targetTenantId) {
-    const match = list.find(
-      (item) => item?.data?.tenantId === targetTenantId || item?.item_key === targetTenantId,
-    );
-    if (match) return match;
-  }
-  return list[0];
-}
-
-function ratePct(withMfa, total) {
-  if (!total) return null;
-  return Math.round((withMfa / total) * 100);
-}
-
 export function MicrosoftTenantOverviewPanel({
   active = true,
   client,
@@ -63,6 +42,7 @@ export function MicrosoftTenantOverviewPanel({
   headerSlot = null,
   onSynced,
   toolbar = null,
+  onExportDataChange = null,
 }) {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
@@ -86,20 +66,14 @@ export function MicrosoftTenantOverviewPanel({
     setLoading(true);
     setLoadError(null);
     try {
-      const response = await fetch(`${API_BASE_URL}/clients/${clientId}/o365`, {
-        credentials: "include",
+      const result = await fetchMicrosoftTenantSnapshot(clientId, {
+        tenantId,
+        credentialId,
         signal: controller.signal,
       });
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || "Impossible de charger les données Microsoft 365");
-      }
-      const result = await response.json();
       if (controller.signal.aborted || requestId !== requestIdRef.current) return;
-      const record = pickTenantRecord(result?.data, { tenantId, id: credentialId });
-      const data = record?.data || null;
-      setSnapshot(data);
-      setLastUpdate(data?.lastUpdate || record?.updated_at || null);
+      setSnapshot(result.snapshot);
+      setLastUpdate(result.lastUpdate);
     } catch (err) {
       if (
         err?.name === "AbortError" ||
@@ -132,10 +106,7 @@ export function MicrosoftTenantOverviewPanel({
     [tenantItem, client],
   );
 
-  const snapshotMfa = useMemo(
-    () => (snapshot ? pickMfaDetailsFromSnapshot(snapshot) : []),
-    [snapshot],
-  );
+  const snapshotMfa = useMemo(() => getSnapshotMfaDetails(snapshot), [snapshot]);
   // Détail MFA par utilisateur : dans le snapshot s'il y est, sinon la table MFA du client
   // (même source que la page du tenant).
   const [storedMfa, setStoredMfa] = useState([]);
@@ -145,9 +116,9 @@ export function MicrosoftTenantOverviewPanel({
       return undefined;
     }
     let cancelled = false;
-    getClientMfaDetails(clientId, { azureCredentialId: credentialId, tenantId })
-      .then((result) => {
-        if (!cancelled) setStoredMfa(normalizeMfaList(result?.userMfaDetails));
+    fetchStoredMicrosoftTenantMfaDetails(clientId, { tenantId, credentialId })
+      .then((list) => {
+        if (!cancelled) setStoredMfa(list);
       })
       .catch(() => {
         if (!cancelled) setStoredMfa([]);
@@ -158,89 +129,28 @@ export function MicrosoftTenantOverviewPanel({
   }, [active, clientId, credentialId, tenantId, snapshot, snapshotMfa]);
   const mfaDetails = snapshotMfa.length ? snapshotMfa : storedMfa;
 
-  const report = useMemo(() => {
-    if (!snapshot) return null;
-    const users = snapshot.users || [];
-    const licences = snapshot.licences || snapshot.licenses || [];
-    const securityData = snapshot.securityData || snapshot.security || null;
-    return buildTenantReport({
-      users,
-      licences,
-      securityData,
-      mfaDetails,
-      exchangeData: snapshot.exchangeData || snapshot.exchange || null,
-      sharepointData: snapshot.sharepointData || snapshot.sharepoint || null,
-      onedriveData: snapshot.onedriveData || snapshot.onedrive || null,
-      teamsData: snapshot.teamsData || snapshot.teams || null,
-      adoptionScore: snapshot.adoptionScore || null,
-    });
-  }, [snapshot, mfaDetails]);
+  // Remonte les données affichées pour l'export PDF / CSV de la vue.
+  const onExportDataChangeRef = useRef(onExportDataChange);
+  onExportDataChangeRef.current = onExportDataChange;
+  useEffect(() => {
+    onExportDataChangeRef.current?.(snapshot ? { snapshot, mfaDetails, lastUpdate } : null);
+  }, [snapshot, mfaDetails, lastUpdate]);
+  useEffect(() => () => onExportDataChangeRef.current?.(null), []);
 
-  const securityStats = useMemo(() => {
-    const securityData = snapshot?.securityData || snapshot?.security || null;
-    const scoreCurrent = securityData?.secureScore?.currentScore ?? null;
-    const scoreMax = securityData?.secureScore?.maxScore ?? null;
-    const users = Array.isArray(snapshot?.users) ? snapshot.users : [];
-    let adminsTotal = 0;
-    let adminsWithMfa = 0;
-    let nonAdminTotal = 0;
-    let nonAdminWithMfa = 0;
+  const report = useMemo(
+    () => buildMicrosoftTenantReport(snapshot, mfaDetails),
+    [snapshot, mfaDetails],
+  );
 
-    if (Array.isArray(mfaDetails) && mfaDetails.length) {
-      users.forEach((user) => {
-        const mfaUser = getMfaUserForUser(user, mfaDetails);
-        if (!mfaUser) return;
-        const hasMfa = userHasMfa(mfaUser);
-        if (userIsAdmin(mfaUser)) {
-          adminsTotal += 1;
-          if (hasMfa) adminsWithMfa += 1;
-        } else {
-          nonAdminTotal += 1;
-          if (hasMfa) nonAdminWithMfa += 1;
-        }
-      });
-    }
+  const securityStats = useMemo(
+    () => buildMicrosoftTenantSecurityStats(snapshot, mfaDetails),
+    [snapshot, mfaDetails],
+  );
 
-    return {
-      scoreCurrent: scoreCurrent != null ? Math.round(Number(scoreCurrent)) : null,
-      scoreMax: scoreMax != null ? Math.round(Number(scoreMax)) : null,
-      mfaAdminPct: ratePct(adminsWithMfa, adminsTotal),
-      mfaNonAdminPct: ratePct(nonAdminWithMfa, nonAdminTotal),
-      adminsWithMfa,
-      adminsTotal,
-      nonAdminWithMfa,
-      nonAdminTotal,
-    };
-  }, [snapshot, mfaDetails]);
-
-  const allUserRows = useMemo(() => {
-    const users = Array.isArray(snapshot?.users) ? snapshot.users : [];
-    const hasDetails = Array.isArray(mfaDetails) && mfaDetails.length > 0;
-    const withMfa = users.map((user) => {
-      const mfaUser = hasDetails ? getMfaUserForUser(user, mfaDetails) : null;
-      return {
-        ...user,
-        _mfa: mfaUser
-          ? {
-              known: true,
-              hasMfa: userHasMfa(mfaUser),
-              isAdmin: userIsAdmin(mfaUser),
-              methods: describeMfaMethods(mfaUser),
-              roles: describeAdminRoles(mfaUser.admin_role ?? mfaUser.adminRole),
-            }
-          : { known: false, hasMfa: false, isAdmin: false, methods: [], roles: [] },
-      };
-    });
-    return withMfa.sort((a, b) =>
-      String(a?.name || a?.displayName || "").localeCompare(
-        String(b?.name || b?.displayName || ""),
-        "fr",
-        {
-          sensitivity: "base",
-        },
-      ),
-    );
-  }, [snapshot, mfaDetails]);
+  const allUserRows = useMemo(
+    () => buildMicrosoftTenantUserRows(snapshot, mfaDetails),
+    [snapshot, mfaDetails],
+  );
 
   const userRows = useMemo(() => {
     if (!mfaFilter) return allUserRows;
@@ -253,21 +163,7 @@ export function MicrosoftTenantOverviewPanel({
     setDirectoryView("users");
   };
 
-  const licenseRows = useMemo(() => {
-    const licences = snapshot?.licences || snapshot?.licenses || [];
-    if (!Array.isArray(licences)) return [];
-    return licences
-      .filter((lic) => {
-        const total = Number(lic?.total) || 0;
-        return total > 0 && total < 10000;
-      })
-      .slice()
-      .sort((a, b) => {
-        const usedA = Number(a?.utilisees ?? a?.used) || 0;
-        const usedB = Number(b?.utilisees ?? b?.used) || 0;
-        return usedB - usedA;
-      });
-  }, [snapshot]);
+  const licenseRows = useMemo(() => buildMicrosoftTenantLicenseRows(snapshot), [snapshot]);
 
   if (!active || !clientId) return null;
 

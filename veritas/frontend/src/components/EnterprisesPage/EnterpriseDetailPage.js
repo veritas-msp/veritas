@@ -143,6 +143,9 @@ import {
 } from "../../utils/clients/contactCommunications";
 import EquipmentPage from "../EquipmentPage/EquipmentPage";
 import InfrastructureMap from "./impactMap/InfrastructureMap";
+import CyberExportMenu from "./solutions/cyberExport/CyberExportMenu";
+import cyberExportStyles from "./solutions/cyberExport/CyberExportMenu.module.css";
+import { useCyberCloudExport } from "./solutions/cyberExport/useCyberCloudExport";
 import ImpactMapPanel from "./impactMap/ImpactMapPanel";
 import { INFRA_BRICK_GROUPS, buildInfraBrickGroups } from "./impactMap/infraHoneycombLayout";
 import { getInfraTypeIcon, INFRA_TYPE_ICONS } from "./impactMap/infraMapUtils";
@@ -1299,6 +1302,13 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
     });
     return map;
   }, [cyberBrickGroups]);
+  const cyberCloudExport = useCyberCloudExport({
+    client,
+    bricksByType: cyberBrickByType,
+    siteFilter: activeSiteFilter,
+    isCommunity,
+    copy: infraMapCopy.export,
+  });
   const effectiveCyberBrickType = useMemo(() => {
     const allTypes = INFRA_BRICK_GROUPS.flatMap((group) => group.types);
     if (!allTypes.length) return null;
@@ -5697,6 +5707,17 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                             </div>
                           ))}
                         </nav>
+                        <CyberExportMenu
+                          copy={infraMapCopy.export}
+                          label={infraMapCopy.export?.globalButton}
+                          busy={Boolean(cyberCloudExport.exporting)}
+                          disabled={!client?.id}
+                          triggerClassName={cyberExportStyles.globalTrigger}
+                          showLabel
+                          align="start"
+                          tabIndex={overviewTab === "cyber" ? undefined : -1}
+                          onExport={cyberCloudExport.exportAll}
+                        />
                       </div>
 
                       <div

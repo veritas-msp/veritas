@@ -57,3 +57,51 @@ const INFRA_STATUS_META = {
 export function getInfraStatusMeta(status) {
   return INFRA_STATUS_META[toInfraDisplayStatus(status)] || INFRA_STATUS_META.disabled;
 }
+
+/** Nom affiché d'une solution Cyber & Cloud (antivirus, antispam, tenant…). */
+export function getBrickItemTitle(brickType, item, index) {
+  if (!item || typeof item !== "object") return `#${index + 1}`;
+  const candidates = [
+    item.name,
+    item.nom,
+    item.label,
+    item.solution,
+    item.editeur,
+    item.vendor,
+    item.logiciel,
+    item.domain,
+    item.domaine,
+    item.fqdn,
+    item.host,
+    item.commonName,
+    item.cn,
+    item.tenantName,
+    item.displayName,
+    item.email,
+    item.title,
+    item.product,
+    item.sku,
+  ];
+  const found = candidates.find((value) => typeof value === "string" && value.trim());
+  return found ? found.trim() : `#${index + 1}`;
+}
+
+/** Détail court d'une solution (statut, version, expiration…). */
+export function getBrickItemSubtitle(brickType, item) {
+  if (!item || typeof item !== "object") return "";
+  const candidates = [
+    item.subtitle,
+    item.status,
+    item.etat,
+    item.version,
+    item.expiration,
+    item.validTo,
+    item.site,
+    item.siteName,
+    item.tenantId,
+    item.customerId,
+    item.companyId,
+  ];
+  const found = candidates.find((value) => value != null && String(value).trim());
+  return found != null ? String(found).trim() : "";
+}

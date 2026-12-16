@@ -1,0 +1,62 @@
+.spin {
+  animation: cyberExportSpin 0.9s linear infinite;
+}
+
+@keyframes cyberExportSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.triggerLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Bouton de l'export global, sous la liste des rubriques Cyber & Cloud. */
+.globalTrigger {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: calc(100% - 2 * var(--finder-nav-pad-x, 0.5rem));
+  margin: 0.85rem var(--finder-nav-pad-x, 0.5rem) 0;
+  padding: 0.45rem 0.6rem;
+  box-sizing: border-box;
+  border: 1px solid var(--msp-border, #e2e8f0);
+  border-radius: 8px;
+  background: var(--msp-surface, #fff);
+  color: var(--msp-text, #0f1c2e);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
+}
+
+.globalTrigger:hover:not(:disabled) {
+  border-color: var(--msp-accent, #2b5fab);
+  color: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.08));
+}
+
+.globalTrigger:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.globalTrigger svg {
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation-duration: 2s;
+  }
+}

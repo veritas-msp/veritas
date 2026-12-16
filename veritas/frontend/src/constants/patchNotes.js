@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.46",
+    date: "2026-12-16",
+    highlights: [
+      "Fiche entreprise → Cyber & Cloud : Antivirus, Antispam, Tenant Microsoft, Nom de domaine, Certificats SSL et Licences & abonnements s'exportent en PDF ou en CSV avec le bouton de téléchargement de chaque vue. L'export reprend les données affichées : indicateurs, postes, politiques, quarantaine, domaines, utilisateurs, licences, historique…",
+      "Nouveau bouton « Exporter Cyber & Cloud » sous la liste des rubriques : un seul PDF (page de garde, sommaire, une partie par rubrique) ou une archive ZIP avec un CSV par rubrique. Il suit le filtre de site actif, lit les intégrations en direct et reprend la dernière synchronisation quand une lecture échoue.",
+      "Les CSV s'ouvrent directement dans Excel (point-virgule, accents conservés) ; les valeurs qui ressemblent à une formule sont neutralisées.",
+    ],
+  },
+  {
     version: "2.1.45",
     date: "2026-12-15",
     highlights: [

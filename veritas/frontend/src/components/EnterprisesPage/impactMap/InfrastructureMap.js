@@ -5,7 +5,7 @@ import { getInfraMapCopy } from "./infraMapI18n";
 import { getCybersecuritePageCopy } from "../../CybersecurityPage/cybersecuritePageI18n";
 import { filterBySite, matchesSiteFilter } from "../../../utils/clients/siteFilterUtils";
 import { buildInfraBrickGroups } from "./infraHoneycombLayout";
-import { getInfraTypeIcon } from "./infraMapUtils";
+import { getBrickItemSubtitle, getBrickItemTitle, getInfraTypeIcon } from "./infraMapUtils";
 import { AntivirusOverviewPanel } from "../solutions/AntivirusOverviewModal";
 import { AntispamOverviewPanel } from "../solutions/AntispamOverviewModal";
 import { MicrosoftTenantOverviewPanel } from "../solutions/MicrosoftTenantOverviewPanel";
@@ -20,6 +20,15 @@ import CyberBulkBar from "../../CybersecurityPage/CyberBulkBar";
 import { useCyberBulkSelection } from "../../CybersecurityPage/useCyberBulkSelection";
 import ConfirmModal from "../../Misc/ConfirmModal/ConfirmModal";
 import SslBulkIntervalModal from "../solutions/SslBulkIntervalModal";
+import CyberExportMenu from "../solutions/cyberExport/CyberExportMenu";
+import {
+  buildAntispamSection,
+  buildAntivirusSection,
+  buildCyberTableSection,
+  buildMicrosoftTenantSection,
+  cyberSectionTitle,
+} from "../solutions/cyberExport/cyberExportSections";
+import { downloadCyberExport } from "../solutions/cyberExport/downloadCyberExport";
 import { updateClientSslCertificate } from "../../../api/clients/clients";
 import { useCommonCopy } from "../../../hooks/useCommonCopy";
 import { showError, showSuccess } from "../../../utils/toast";
@@ -27,52 +36,6 @@ import equipStyles from "../../EquipmentPage/EquipmentPage.module.css";
 import styles from "./InfrastructureMap.module.css";
 
 const SELECTABLE_SERVICE_TABLE_TYPES = new Set(["NDD", "CertificatsSSL", "LicensesAbonnements"]);
-
-function getBrickItemTitle(brickType, item, index) {
-  if (!item || typeof item !== "object") return `#${index + 1}`;
-  const candidates = [
-    item.name,
-    item.nom,
-    item.label,
-    item.solution,
-    item.editeur,
-    item.vendor,
-    item.logiciel,
-    item.domain,
-    item.domaine,
-    item.fqdn,
-    item.host,
-    item.commonName,
-    item.cn,
-    item.tenantName,
-    item.displayName,
-    item.email,
-    item.title,
-    item.product,
-    item.sku,
-  ];
-  const found = candidates.find((value) => typeof value === "string" && value.trim());
-  return found ? found.trim() : `#${index + 1}`;
-}
-
-function getBrickItemSubtitle(brickType, item) {
-  if (!item || typeof item !== "object") return "";
-  const candidates = [
-    item.subtitle,
-    item.status,
-    item.etat,
-    item.version,
-    item.expiration,
-    item.validTo,
-    item.site,
-    item.siteName,
-    item.tenantId,
-    item.customerId,
-    item.companyId,
-  ];
-  const found = candidates.find((value) => value != null && String(value).trim());
-  return found != null ? String(found).trim() : "";
-}
 
 function solutionKey(item, index) {
   return String(item?.id || item?.companyId || item?.customerId || item?.tenantId || index);
@@ -90,8 +53,16 @@ function CyberIntegrationDashboard({
   onNavigate,
 }) {
   const preview = copy.preview || {};
+  const exportCopy = copy.export || {};
   const items = useMemo(() => (Array.isArray(brick?.items) ? brick.items : []), [brick?.items]);
   const [selectedKey, setSelectedKey] = useState(() => (items[0] ? solutionKey(items[0], 0) : ""));
+  /** Données affichées par le tableau de bord, remontées pour l'export PDF / CSV. */
+  const [exportData, setExportData] = useState(null);
+  const [exporting, setExporting] = useState(null);
+
+  useEffect(() => {
+    setExportData(null);
+  }, [selectedKey]);
 
   useEffect(() => {
     if (!items.length) {
@@ -154,6 +125,47 @@ function CyberIntegrationDashboard({
           ))}
         </select>
       </label>
+    ) : null;
+
+  const handleExport = async (format) => {
+    if (!exportData || !selectedItem || exporting) return;
+    setExporting(format);
+    try {
+      const title = cyberSectionTitle(brick.label, brick.type, selectedItem, {
+        withItemName: items.length > 1,
+        index: selectedIndex,
+      });
+      const section = isAntivirus
+        ? buildAntivirusSection({ item: selectedItem, data: exportData, title })
+        : isAntispam
+          ? buildAntispamSection({ item: selectedItem, data: exportData, title })
+          : buildMicrosoftTenantSection({ item: selectedItem, data: exportData, client, title });
+      await downloadCyberExport({
+        format,
+        sections: [section],
+        title: brick.label,
+        clientName: client?.name || "",
+        fileBase: brick.label,
+      });
+      showSuccess(exportCopy.done || "Export téléchargé");
+    } catch (err) {
+      console.error("Cyber view export failed:", err);
+      showError(exportCopy.error || "Export impossible");
+    } finally {
+      setExporting(null);
+    }
+  };
+
+  const exportButton =
+    hasItems && hasLiveIntegration && !isComingSoon && !isProLocked ? (
+      <CyberExportMenu
+        copy={exportCopy}
+        label={exportData ? exportCopy.button : exportCopy.noData}
+        busy={Boolean(exporting)}
+        disabled={!exportData}
+        triggerClassName={styles.detailSecondaryBtn}
+        onExport={handleExport}
+      />
     ) : null;
 
   const actionButtons =
@@ -295,7 +307,10 @@ function CyberIntegrationDashboard({
             <h3 className={styles.detailTitle}>{brick.label}</h3>
           </div>
         ) : null}
-        <div className={styles.detailHeaderActions}>{actionButtons}</div>
+        <div className={styles.detailHeaderActions}>
+          {exportButton}
+          {actionButtons}
+        </div>
       </header>
 
       {hasItems && !isComingSoon && !isProLocked && solutionPicker ? (
@@ -315,6 +330,7 @@ function CyberIntegrationDashboard({
               antivirusItem={selectedItem}
               onSynced={onSynced}
               onNavigate={onNavigate}
+              onExportDataChange={setExportData}
             />
           ) : isAntispam ? (
             <AntispamOverviewPanel
@@ -325,6 +341,7 @@ function CyberIntegrationDashboard({
               antispamItem={selectedItem}
               onSynced={onSynced}
               onNavigate={onNavigate}
+              onExportDataChange={setExportData}
             />
           ) : (
             <MicrosoftTenantOverviewPanel
@@ -335,6 +352,7 @@ function CyberIntegrationDashboard({
               tenantItem={selectedItem}
               onSynced={onSynced}
               toolbar={null}
+              onExportDataChange={setExportData}
             />
           )}
         </div>
@@ -369,6 +387,7 @@ function CyberServiceDetailPanel({
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [bulkIntervalOpen, setBulkIntervalOpen] = useState(false);
   const [bulkBusy, setBulkBusy] = useState(false);
+  const [tableExporting, setTableExporting] = useState(null);
 
   const tableItems = useMemo(
     () => (Array.isArray(brick?.items) ? brick.items : []),
@@ -492,6 +511,26 @@ function CyberServiceDetailPanel({
       }
       return "";
     })();
+    const exportCopy = copy.export || {};
+    const handleTableExport = async (format) => {
+      if (!items.length || tableExporting) return;
+      setTableExporting(format);
+      try {
+        await downloadCyberExport({
+          format,
+          sections: [buildCyberTableSection(brick.type, items, { title: brick.label })],
+          title: brick.label,
+          clientName: client?.name || "",
+          fileBase: brick.label,
+        });
+        showSuccess(exportCopy.done || "Export téléchargé");
+      } catch (err) {
+        console.error("Cyber table export failed:", err);
+        showError(exportCopy.error || "Export impossible");
+      } finally {
+        setTableExporting(null);
+      }
+    };
     const handleTableSync = async () => {
       if (!canSync || syncDisabled) return;
       setTableSyncing(true);
@@ -621,6 +660,14 @@ function CyberServiceDetailPanel({
             ) : null}
           </div>
           <div className={styles.serviceTableToolbarActions}>
+            <CyberExportMenu
+              copy={exportCopy}
+              label={items.length ? exportCopy.button : exportCopy.empty}
+              busy={Boolean(tableExporting)}
+              disabled={!items.length}
+              triggerClassName={styles.detailSecondaryBtn}
+              onExport={handleTableExport}
+            />
             {canSync ? (
               <button
                 type="button"

@@ -17,6 +17,14 @@ import {
   normalizeAntivirusEventLog,
 } from "./antivirusEventLogUtils";
 import AntivirusOverviewCharts from "./AntivirusOverviewCharts";
+import {
+  buildAntivirusListSections,
+  buildAntivirusOverviewStats,
+  getAntivirusCompanyName,
+  getEndpointOsLabel,
+  getEndpointRole,
+  isEndpointInfected,
+} from "./antivirusOverviewData";
 import { showError, showSuccess } from "../../../utils/toast";
 import formStyles from "../EnterpriseFormModal.module.css";
 import styles from "./AntivirusOverviewModal.module.css";
@@ -44,100 +52,6 @@ function formatDate(value) {
   }
 }
 
-function getEndpointOsLabel(row) {
-  return row?.os || row?.operatingSystem || "";
-}
-
-/** Serveur vs poste de travail (OS + nom). */
-function getEndpointRole(row) {
-  const os = String(getEndpointOsLabel(row) || "").toLowerCase();
-  const name = String(row?.name || row?.fqdn || "").toLowerCase();
-  const looksServer =
-    /\bserver\b/.test(os) ||
-    os.includes("esxi") ||
-    os.includes("hyper-v") ||
-    os.includes("vcenter") ||
-    os.includes("proxmox") ||
-    /(^|[-_\s])(srv|server|dc|sql|exch|ad|fs)([-_\s]|$)/i.test(name);
-  if (looksServer) {
-    return { key: "server", label: "Serveur", icon: "mdi:server" };
-  }
-  return { key: "workstation", label: "Poste", icon: "mdi:laptop" };
-}
-
-function isEndpointInfected(row) {
-  return row?.isInfected === true || row?.malwareDetected === true;
-}
-
-function buildEnrichedEndpointMap(list) {
-  const map = new Map();
-  for (const ep of Array.isArray(list) ? list : []) {
-    if (ep?.id != null) {
-      map.set(String(ep.id), ep);
-      map.set(ep.id, ep);
-    }
-    const fallback = `${ep?.name ?? ""}|${ep?.ip ?? ""}|${ep?.fqdn ?? ""}`.trim();
-    if (fallback && fallback !== "||") map.set(fallback, ep);
-  }
-  return map;
-}
-
-function mergeEndpointWithEnriched(row, enrichedMap) {
-  if (!row) return row;
-  const fallback = `${row.name ?? ""}|${row.ip ?? ""}|${row.fqdn ?? ""}`.trim();
-  const enriched =
-    (row.id != null ? enrichedMap.get(String(row.id)) || enrichedMap.get(row.id) : null) ||
-    (fallback && fallback !== "||" ? enrichedMap.get(fallback) : null) ||
-    null;
-  const merged = enriched
-    ? {
-        ...row,
-        ...enriched,
-        id: row.id ?? enriched.id,
-        name: row.name || enriched.name,
-        ip: row.ip || enriched.ip,
-        fqdn: row.fqdn || enriched.fqdn,
-        type: row.type || enriched.type,
-        machineType: row.machineType ?? enriched.machineType,
-        isManaged: row.isManaged ?? enriched.isManaged,
-        os: getEndpointOsLabel(row) || enriched.operatingSystem || enriched.os || null,
-        operatingSystem: enriched.operatingSystem || getEndpointOsLabel(row) || null,
-        isInfected: isEndpointInfected(enriched) || isEndpointInfected(row),
-        malwareDetected: enriched.malwareDetected === true || row.malwareDetected === true,
-      }
-    : {
-        ...row,
-        os: getEndpointOsLabel(row) || null,
-        isInfected: isEndpointInfected(row),
-      };
-  const role = getEndpointRole(merged);
-  return {
-    ...merged,
-    roleKey: role.key,
-    roleLabel: role.label,
-  };
-}
-function collectPolicyUsage(endpoints = []) {
-  const list = Array.isArray(endpoints)
-    ? endpoints
-    : Array.isArray(endpoints?.endpoints)
-      ? endpoints.endpoints
-      : [];
-  const byId = new Map();
-  for (const ep of list) {
-    const policyId = ep?.policy?.id;
-    if (policyId == null) continue;
-    const key = String(policyId);
-    const current = byId.get(key) || {
-      count: 0,
-      applied: 0,
-    };
-    current.count += 1;
-    if (ep.policy?.applied) current.applied += 1;
-    byId.set(key, current);
-  }
-  return byId;
-}
 function formatDateShort(value) {
   if (!value) return "-";
   try {
@@ -231,6 +145,7 @@ export function AntivirusOverviewPanel({
   headerSlot = null,
   activeSection: controlledSection,
   onSectionChange,
+  onExportDataChange = null,
 }) {
   const [internalSection, setInternalSection] = useState("overview");
   const activeSection = controlledSection ?? internalSection;
@@ -409,18 +324,30 @@ export function AntivirusOverviewPanel({
     };
   }, [companyId]);
   const sections = useMemo(() => dashboard?.sections || {}, [dashboard?.sections]);
-  const companyName =
-    sections.company?.data?.name ||
-    antivirusItem?.companyName ||
-    antivirusItem?.nom ||
-    antivirusItem?.name ||
-    "GravityZone";
+  // Remonte les données affichées pour l'export PDF / CSV de la vue.
+  const onExportDataChangeRef = useRef(onExportDataChange);
+  onExportDataChangeRef.current = onExportDataChange;
+  useEffect(() => {
+    onExportDataChangeRef.current?.(
+      dashboard
+        ? {
+            dashboard,
+            statistics,
+            enrichedSummary,
+            enrichedEndpoints,
+            eventLog,
+            lastSync: lastPersistedAt || dashboard?.fetchedAt || null,
+          }
+        : null,
+    );
+  }, [dashboard, statistics, enrichedSummary, enrichedEndpoints, eventLog, lastPersistedAt]);
+  useEffect(() => () => onExportDataChangeRef.current?.(null), []);
+  const companyName = getAntivirusCompanyName(sections, antivirusItem);
   const sectionViews = useMemo(() => {
-    const endpoints = sections.endpoints;
-    const policies = sections.policies;
-    const quarantine = sections.quarantine;
-    const policyUsage = collectPolicyUsage(enrichedEndpoints);
-    const enrichedMap = buildEnrichedEndpointMap(enrichedEndpoints);
+    const { endpoints, policies, quarantine } = buildAntivirusListSections(
+      sections,
+      enrichedEndpoints,
+    );
     const endpointColumns = [
       {
         key: "type",
@@ -582,38 +509,11 @@ export function AntivirusOverviewPanel({
     });
     return {
       endpoints: endpoints
-        ? {
-            ...endpoints,
-            items: (endpoints.items || []).map((row) =>
-              mergeEndpointWithEnriched(row, enrichedMap),
-            ),
-            total: endpoints.total ?? (endpoints.items || []).length,
-            columns: endpointColumns,
-          }
+        ? { ...endpoints, columns: endpointColumns }
         : emptySection(endpointColumns),
-      policies: policies
-        ? {
-            ...policies,
-            items: (policies.items || []).map((policy) => {
-              const usage = policyUsage.get(String(policy.id));
-              const workstations = usage?.count ?? policy.endpointsCount ?? 0;
-              return {
-                ...policy,
-                workstations,
-                appliedCount: usage?.applied ?? 0,
-              };
-            }),
-            total: policies.total ?? (policies.items || []).length,
-            columns: policyColumns,
-          }
-        : emptySection(policyColumns),
+      policies: policies ? { ...policies, columns: policyColumns } : emptySection(policyColumns),
       quarantine: quarantine
-        ? {
-            ...quarantine,
-            items: quarantine.items || [],
-            total: quarantine.total ?? (quarantine.items || []).length,
-            columns: quarantineColumns,
-          }
+        ? { ...quarantine, columns: quarantineColumns }
         : emptySection(quarantineColumns),
     };
   }, [sections, enrichedEndpoints]);
@@ -667,31 +567,22 @@ export function AntivirusOverviewPanel({
   }, [activeSection, eventLog]);
 
   const renderOverview = () => {
-    const license = sections.license?.data;
-    const endpoints = sections.endpoints;
-    const licenseTotal = license?.total ?? 0;
-    const licenseUsed = license?.used ?? 0;
-    const licenseAvailable =
-      license?.total != null && license?.used != null
-        ? Math.max(0, license.total - license.used)
-        : 0;
-    const expirationDate =
-      license?.expirationDate ||
-      antivirusItem?.expiration ||
-      antivirusItem?.syncData?.license?.expirationDate;
-    const byType = statistics?.endpoints?.byType;
-    const physical = byType?.physical || 0;
-    const virtual = byType?.virtual || 0;
-    const other = byType?.other || 0;
-    const typeTotal = physical + virtual + other;
-    const typePct = (count) => (typeTotal > 0 ? Math.round((count / typeTotal) * 100) : 0);
-    const incidentCount = sections.incidents?.total ?? 0;
-    const quarantineCount = sections.quarantine?.total ?? 0;
-    const healthyCount = enrichedSummary?.total
-      ? Math.max(0, enrichedSummary.total - (enrichedSummary.infected || 0))
-      : 0;
-    const healthTotal = enrichedSummary?.total || 0;
-    const healthPct = healthTotal > 0 ? Math.round((healthyCount / healthTotal) * 100) : null;
+    const {
+      endpointsTotal,
+      licenseTotal,
+      licenseUsed,
+      licenseAvailable,
+      expirationDate,
+      physical,
+      virtual,
+      other,
+      typePct,
+      incidentCount,
+      quarantineCount,
+      healthyCount,
+      healthTotal,
+      healthPct,
+    } = buildAntivirusOverviewStats({ sections, statistics, enrichedSummary, antivirusItem });
     const healthTone =
       healthPct == null ? "neutral" : healthPct >= 95 ? "good" : healthPct >= 80 ? "warn" : "bad";
     const syncAt = lastPersistedAt || dashboard?.fetchedAt;
@@ -706,7 +597,7 @@ export function AntivirusOverviewPanel({
               <KpiCard
                 icon="mdi:desktop-classic"
                 label="Postes"
-                value={endpoints?.total ?? 0}
+                value={endpointsTotal}
                 sub="Inventaire réseau"
               />
               <KpiCard
