@@ -4,7 +4,10 @@ import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 async function handleResponse(response) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(data.error || `Error ${response.status}`);
+    const err = new Error(data.error || `Error ${response.status}`);
+    // Code stable renvoyé par certaines routes : la page en tire un message traduit.
+    if (data.code) err.code = data.code;
+    throw err;
   }
   return data;
 }
@@ -239,6 +242,15 @@ async function sendJson(path, method, body) {
 export async function takeSupervisionAlert(item, note) {
   const qid = item.queueItemId || item.id;
   return postAction(qid, "take", { note: note ?? null });
+}
+
+/**
+ * Relit tout de suite dans Checkmk l'équipement d'une alerte (sans synchro de tout le parc).
+ * @returns {Promise<{ alert: object | null, hostName: string }>} l'alerte après la relecture.
+ */
+export async function refreshSupervisionAlert(item) {
+  const qid = item.queueItemId || item.id;
+  return postAction(qid, "refresh", {});
 }
 
 export async function fetchSupervisionIntervention(id, { signal } = {}) {

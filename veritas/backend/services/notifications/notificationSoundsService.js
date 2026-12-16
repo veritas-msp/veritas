@@ -56,6 +56,42 @@ export const SOUND_USAGES = {
 export const ALERT_ANIMATIONS = ["fade", "slide", "zoom", "none", "shake"];
 const DEFAULT_ALERT_ANIMATION = "fade";
 
+/**
+ * Avis « Alerte résolue » du centre de supervision : petite carte discrète dans un coin de
+ * l'écran quand une alerte retombe. Mêmes listes que frontend resolvedNoticeSettings.js.
+ */
+export const RESOLVED_NOTICE_POSITIONS = ["bottom-right", "bottom-left", "top-right", "top-left"];
+export const RESOLVED_NOTICE_ANIMATIONS = ["slide", "fade", "none"];
+export const RESOLVED_NOTICE_SEVERITIES = ["all", "critical"];
+const RESOLVED_NOTICE_SECONDS = { min: 3, max: 30 };
+export const DEFAULT_RESOLVED_NOTICE = {
+  enabled: true,
+  severity: "all",
+  position: "bottom-right",
+  durationSeconds: 8,
+  animation: "slide",
+};
+
+/** Avis « Alerte résolue » lu en base ou envoyé par l'admin, remis dans une forme sûre. */
+export function normalizeResolvedNotice(raw) {
+  const source = raw && typeof raw === "object" ? raw : {};
+  const pick = (list, value, fallback) => (list.includes(value) ? value : fallback);
+  const seconds = Math.round(Number(source.durationSeconds));
+  return {
+    enabled: typeof source.enabled === "boolean" ? source.enabled : DEFAULT_RESOLVED_NOTICE.enabled,
+    severity: pick(RESOLVED_NOTICE_SEVERITIES, source.severity, DEFAULT_RESOLVED_NOTICE.severity),
+    position: pick(RESOLVED_NOTICE_POSITIONS, source.position, DEFAULT_RESOLVED_NOTICE.position),
+    durationSeconds: Number.isFinite(seconds)
+      ? Math.min(RESOLVED_NOTICE_SECONDS.max, Math.max(RESOLVED_NOTICE_SECONDS.min, seconds))
+      : DEFAULT_RESOLVED_NOTICE.durationSeconds,
+    animation: pick(
+      RESOLVED_NOTICE_ANIMATIONS,
+      source.animation,
+      DEFAULT_RESOLVED_NOTICE.animation,
+    ),
+  };
+}
+
 const MAX_SOUNDS = 50;
 export const MAX_SOUND_BYTES = 2 * 1024 * 1024;
 export const ALLOWED_SOUND_TYPES = {
@@ -138,7 +174,13 @@ export function normalizeSoundsConfig(raw) {
   const animation = ALERT_ANIMATIONS.includes(source.animation)
     ? source.animation
     : DEFAULT_ALERT_ANIMATION;
-  return { sounds, usages, volume: clampVolume(source.volume), animation };
+  return {
+    sounds,
+    usages,
+    volume: clampVolume(source.volume),
+    animation,
+    resolvedNotice: normalizeResolvedNotice(source.resolvedNotice),
+  };
 }
 
 export async function readSoundsConfig() {
@@ -180,6 +222,7 @@ export function publicSoundsConfig(config) {
     usages: config.usages,
     volume: config.volume,
     animation: config.animation,
+    resolvedNotice: config.resolvedNotice,
   };
 }
 
@@ -225,13 +268,18 @@ export async function deleteSound(id) {
   return saved;
 }
 
-export async function saveSoundUsages({ usages, volume, animation }) {
+export async function saveSoundUsages({ usages, volume, animation, resolvedNotice }) {
   const config = await readSoundsConfig();
   return writeSoundsConfig({
     ...config,
     usages: { ...config.usages, ...(usages && typeof usages === "object" ? usages : {}) },
     volume: volume == null ? config.volume : volume,
     animation: animation == null ? config.animation : animation,
+    // Champ omis : l'avis garde ses réglages ; champ partiel : complété par l'existant.
+    resolvedNotice:
+      resolvedNotice && typeof resolvedNotice === "object"
+        ? { ...config.resolvedNotice, ...resolvedNotice }
+        : config.resolvedNotice,
   });
 }
 

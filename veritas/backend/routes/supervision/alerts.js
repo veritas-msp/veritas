@@ -309,4 +309,55 @@ router.post("/:queueItemId/link", verifyJWT, canAct, async (req, res) => {
   }
 });
 
+/** Why a Checkmk re-check failed, as the browser shows it (codes of CheckmkSyncError). */
+const REFRESH_ERROR_CODES = new Set([
+  "host_not_found",
+  "checkmk_timeout",
+  "checkmk_unreachable",
+  "checkmk_error",
+]);
+
+/**
+ * « Rafraîchir le statut » : relit tout de suite dans Checkmk l'équipement de l'alerte, sans
+ * attendre la synchro de tout le parc. L'alerte n'est pas touchée à la main : c'est Checkmk qui
+ * dit si le problème est toujours là. Renvoie l'alerte telle qu'elle est après la relecture.
+ */
+router.post("/:queueItemId/refresh", verifyJWT, canAct, async (req, res) => {
+  try {
+    const queueItemId = String(req.params.queueItemId || "");
+    if (!queueItemId.startsWith("mk:")) {
+      return res
+        .status(400)
+        .json({ error: "Only Checkmk alerts can be refreshed.", code: "not_checkmk" });
+    }
+    const [alert] = await listSupervisionAlertsByQueueItemIds([queueItemId]);
+    if (!alert) return res.status(404).json({ error: "Alert not found", code: "not_found" });
+    // Chargé à la demande : la synchro Checkmk tire tout le client Checkmk avec elle.
+    const { refreshEquipmentMonitoring } =
+      await import("../../services/supervision/clientMonitoringRefresh.js");
+    let target = null;
+    try {
+      target = await refreshEquipmentMonitoring({
+        equipmentId: alert.equipmentId,
+        clientId: alert.clientId,
+      });
+    } catch (err) {
+      if (err?.code === "not_mapped") target = null;
+      else if (REFRESH_ERROR_CODES.has(err?.code)) {
+        return res.status(502).json({ error: err.message, code: err.code });
+      } else throw err;
+    }
+    if (!target) {
+      return res.status(409).json({
+        error: "This device is no longer linked to a Checkmk host.",
+        code: "not_linked",
+      });
+    }
+    const [after] = await listSupervisionAlertsByQueueItemIds([queueItemId]);
+    res.json({ alert: after || null, hostName: target.hostName });
+  } catch (err) {
+    sendRouteError(res, "[supervision-alerts] POST refresh", err);
+  }
+});
+
 export default router;

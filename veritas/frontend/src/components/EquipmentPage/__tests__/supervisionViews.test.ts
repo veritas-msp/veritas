@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   countViews,
   detectNewArrivals,
@@ -173,6 +173,20 @@ describe("alert actions", () => {
   it("silences supervision alerts only through a pause", () => {
     const handlers = { onMaintenance: () => {} };
     expect(keys(mkOpen, handlers)).toContain("pause");
+  });
+
+  it("re-reads a Checkmk alert's device on demand, and only Checkmk alerts", () => {
+    const onRefresh = vi.fn();
+    const entries = buildAlertMenuEntries(mkOpen, n2, { onRefresh });
+    const refresh = entries.find((entry: { key: string }) => entry.key === "refresh");
+    expect(refresh).toBeTruthy();
+    refresh?.onClick?.();
+    expect(onRefresh).toHaveBeenCalledWith(mkOpen);
+    expect(keys(open, { onRefresh })).not.toContain("refresh");
+    // Lecture seule (« voir ») : pas de handler, pas d'entrée.
+    expect(keys(mkOpen)).not.toContain("refresh");
+    const busy = buildAlertMenuEntries(mkOpen, n2, { onRefresh }, { busy: true });
+    expect(busy.find((entry: { key: string }) => entry.key === "refresh")?.disabled).toBe(true);
   });
 
   it("never starts or ends the menu with a separator", () => {

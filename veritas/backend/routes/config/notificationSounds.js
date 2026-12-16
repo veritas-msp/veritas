@@ -158,6 +158,8 @@ router.put(
   [
     body("volume").optional().isInt({ min: 0, max: 100 }),
     body("animation").optional().isIn(ALERT_ANIMATIONS),
+    // Avis « Alerte résolue » : chaque valeur est remise dans une forme sûre à l'écriture.
+    body("resolvedNotice").optional().isObject(),
     body("usages").optional().isObject(),
     body("usages.*")
       .optional()
@@ -173,6 +175,7 @@ router.put(
         usages,
         volume: req.body?.volume,
         animation: req.body?.animation,
+        resolvedNotice: req.body?.resolvedNotice,
       });
       res.json(publicSoundsConfig(config));
     } catch (err) {

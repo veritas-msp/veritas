@@ -38,6 +38,7 @@ describe("supervision: « voir » only reads, every action needs « gérer »", 
       "POST /:queueItemId/take",
       "POST /:queueItemId/ack",
       "POST /:queueItemId/link",
+      "POST /:queueItemId/refresh",
       "POST /exclusions",
       "DELETE /exclusions/:id",
     ]) {

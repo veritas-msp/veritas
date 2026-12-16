@@ -24,9 +24,18 @@ import {
   alertAnimationClass,
   normalizeAlertAnimation,
 } from "../../EquipmentPage/supervision/alertPopupAnimations";
+import { ResolvedNoticeCard } from "../../EquipmentPage/supervision/SupervisionResolvedNotice";
+import {
+  DEFAULT_RESOLVED_NOTICE,
+  RESOLVED_NOTICE_ANIMATIONS,
+  RESOLVED_NOTICE_POSITIONS,
+  RESOLVED_NOTICE_SECONDS,
+  RESOLVED_NOTICE_SEVERITIES,
+  normalizeResolvedNotice,
+} from "../../EquipmentPage/supervision/resolvedNoticeSettings";
 import AdminPlatformShell from "../AdminPlatformShell";
 import SettingsSection from "../platform/AdminGeneralSettingsSection";
-import { Btn, BtnIcon, ConfirmModal, Select } from "../AdminUi";
+import { Btn, BtnIcon, ConfirmModal, Select, Switch } from "../AdminUi";
 import s from "./AdminNotificationSounds.module.css";
 
 const COPY = {
@@ -49,6 +58,36 @@ const COPY = {
     previewDevice: "SRV-DEMO",
     previewService: "Filesystem C:/",
     previewOutput: "CRIT - 97.4% used (195 of 200 GiB)",
+    noticeTitle: "Avis « Alerte résolue »",
+    noticeHint:
+      "Petit avis discret, avec une flèche verte sortante, quand une alerte quitte la file en revenant à la normale. Son son se règle plus bas, à la ligne « Alerte résolue ».",
+    noticeEnabled: "Afficher un avis quand une alerte se résout",
+    noticeEnabledHint:
+      "Seulement pour un retour à la normale constaté par la supervision, pas quand un technicien clôt l’alerte.",
+    noticeSeverity: "Alertes annoncées",
+    noticeSeverityHint: "Toutes, ou seulement les critiques qui retombent",
+    noticeSeverities: { all: "Toutes les alertes", critical: "Critiques seulement" },
+    noticePosition: "Coin de l’écran",
+    noticePositionHint: "Où l’avis apparaît sur le centre de supervision",
+    noticePositions: {
+      "bottom-right": "En bas à droite (par défaut)",
+      "bottom-left": "En bas à gauche",
+      "top-right": "En haut à droite",
+      "top-left": "En haut à gauche",
+    },
+    noticeDuration: "Durée d’affichage",
+    noticeDurationHint: "L’avis repart seul ensuite ; un clic sur la croix le ferme avant",
+    noticeAnimation: "Animation",
+    noticeAnimationHint:
+      "Façon dont l’avis apparaît puis repart (le glissement part du bord de l’écran)",
+    noticeAnimations: {
+      slide: "Glissement (par défaut)",
+      fade: "Fondu",
+      none: "Aucune",
+    },
+    noticeOff: "Avis désactivé : seul le son signale les alertes résolues.",
+    noticeCardTitle: "Alerte résolue",
+    seconds: "{count} s",
     usagesTitle: "Son joué pour chaque événement",
     usagesHint:
       "Choisissez le son de chaque événement du centre de supervision. « Aucun son » le rend silencieux.",
@@ -111,6 +150,35 @@ const COPY = {
     previewDevice: "SRV-DEMO",
     previewService: "Filesystem C:/",
     previewOutput: "CRIT - 97.4% used (195 of 200 GiB)",
+    noticeTitle: "“Alert resolved” notice",
+    noticeHint:
+      "A small, discreet notice with a green outgoing arrow when an alert leaves the queue because it is back to normal. Its sound is set below, on the “Alert resolved” line.",
+    noticeEnabled: "Show a notice when an alert resolves",
+    noticeEnabledHint:
+      "Only when monitoring sees it back to normal, not when a technician closes the alert.",
+    noticeSeverity: "Alerts announced",
+    noticeSeverityHint: "All of them, or only critical ones that clear",
+    noticeSeverities: { all: "All alerts", critical: "Critical only" },
+    noticePosition: "Screen corner",
+    noticePositionHint: "Where the notice appears on the supervision centre",
+    noticePositions: {
+      "bottom-right": "Bottom right (default)",
+      "bottom-left": "Bottom left",
+      "top-right": "Top right",
+      "top-left": "Top left",
+    },
+    noticeDuration: "Display time",
+    noticeDurationHint: "The notice then leaves on its own; the cross closes it sooner",
+    noticeAnimation: "Animation",
+    noticeAnimationHint: "How the notice appears and leaves (sliding starts from the screen edge)",
+    noticeAnimations: {
+      slide: "Slide (default)",
+      fade: "Fade",
+      none: "None",
+    },
+    noticeOff: "Notice turned off: only the sound signals resolved alerts.",
+    noticeCardTitle: "Alert resolved",
+    seconds: "{count} s",
     usagesTitle: "Sound played for each event",
     usagesHint: "Pick the sound for each supervision centre event. “No sound” keeps it silent.",
     usages: {
@@ -162,9 +230,9 @@ function formatSize(bytes) {
 }
 
 /**
- * Administration › Paramètres des alertes : animation de la popup « Nouvelle alerte »,
- * choix du son pour chaque événement du centre de supervision (nouvelle alerte critique,
- * warning…) et bibliothèque de sons envoyés.
+ * Administration › Paramètres des alertes : animation de la popup « Nouvelle alerte », avis
+ * discret « Alerte résolue » (coin, durée, animation), choix du son pour chaque événement du
+ * centre de supervision (nouvelle alerte critique, warning…) et bibliothèque de sons envoyés.
  */
 export default function AdminNotificationSounds() {
   const locale = useAppLocale();
@@ -175,6 +243,8 @@ export default function AdminNotificationSounds() {
   const [volume, setVolume] = useState(80);
   const [animation, setAnimation] = useState(DEFAULT_ALERT_ANIMATION);
   const [previewRun, setPreviewRun] = useState(0);
+  const [resolvedNotice, setResolvedNotice] = useState(DEFAULT_RESOLVED_NOTICE);
+  const [noticeRun, setNoticeRun] = useState(0);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -188,6 +258,7 @@ export default function AdminNotificationSounds() {
       setUsages(data?.usages || {});
       setVolume(Number.isFinite(Number(data?.volume)) ? Number(data.volume) : 80);
       setAnimation(normalizeAlertAnimation(data?.animation));
+      setResolvedNotice(normalizeResolvedNotice(data?.resolvedNotice));
       setDirty(false);
     }
   }, []);
@@ -209,7 +280,7 @@ export default function AdminNotificationSounds() {
   const save = async () => {
     setSaving(true);
     try {
-      apply(await saveNotificationSoundUsages({ usages, volume, animation }));
+      apply(await saveNotificationSoundUsages({ usages, volume, animation, resolvedNotice }));
       toast.success(t.saved);
     } catch (err) {
       toast.error(err.message);
@@ -277,6 +348,21 @@ export default function AdminNotificationSounds() {
       setDirty(true);
     }
     setPreviewRun((n) => n + 1);
+  };
+
+  // Tout changement de l'avis le rejoue dans l'aperçu.
+  const setNotice = (patch) => {
+    setResolvedNotice((prev) => normalizeResolvedNotice({ ...prev, ...patch }));
+    setDirty(true);
+    setNoticeRun((n) => n + 1);
+  };
+
+  const noticePreviewItem = {
+    id: "preview",
+    severity: "critical",
+    clientName: t.previewCompany,
+    serviceName: t.previewService,
+    alertState: { meta: { equipmentName: t.previewDevice } },
   };
 
   const saveButton = (
@@ -358,6 +444,128 @@ export default function AdminNotificationSounds() {
                   <span className={s.miniOutput}>{t.previewOutput}</span>
                 </span>
               </div>
+            </div>
+          </div>
+        </div>
+      </SettingsSection>
+
+      <SettingsSection
+        icon="mdi:arrow-top-right-thick"
+        title={t.noticeTitle}
+        description={t.noticeHint}
+        action={saveButton}
+      >
+        <div className={s.animationLayout}>
+          <div className={s.usages}>
+            <div className={s.noticeRow}>
+              <div className={s.usageText}>
+                <span className={s.usageLabel}>{t.noticeEnabled}</span>
+                <span className={s.usageHint}>{t.noticeEnabledHint}</span>
+              </div>
+              <Switch
+                checked={resolvedNotice.enabled}
+                onChange={(checked) => setNotice({ enabled: checked })}
+              />
+            </div>
+            <div className={s.noticeRow}>
+              <div className={s.usageText}>
+                <span className={s.usageLabel}>{t.noticeSeverity}</span>
+                <span className={s.usageHint}>{t.noticeSeverityHint}</span>
+              </div>
+              <Select
+                value={resolvedNotice.severity}
+                disabled={!resolvedNotice.enabled}
+                onChange={(e) => setNotice({ severity: e.target.value })}
+              >
+                {RESOLVED_NOTICE_SEVERITIES.map((value) => (
+                  <option key={value} value={value}>
+                    {t.noticeSeverities[value]}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div className={s.noticeRow}>
+              <div className={s.usageText}>
+                <span className={s.usageLabel}>{t.noticePosition}</span>
+                <span className={s.usageHint}>{t.noticePositionHint}</span>
+              </div>
+              <Select
+                value={resolvedNotice.position}
+                disabled={!resolvedNotice.enabled}
+                onChange={(e) => setNotice({ position: e.target.value })}
+              >
+                {RESOLVED_NOTICE_POSITIONS.map((value) => (
+                  <option key={value} value={value}>
+                    {t.noticePositions[value]}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div className={s.noticeRow}>
+              <div className={s.usageText}>
+                <span className={s.usageLabel}>{t.noticeAnimation}</span>
+                <span className={s.usageHint}>{t.noticeAnimationHint}</span>
+              </div>
+              <Select
+                value={resolvedNotice.animation}
+                disabled={!resolvedNotice.enabled}
+                onChange={(e) => setNotice({ animation: e.target.value })}
+              >
+                {RESOLVED_NOTICE_ANIMATIONS.map((value) => (
+                  <option key={value} value={value}>
+                    {t.noticeAnimations[value]}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <label className={s.noticeRow}>
+              <span className={s.usageText}>
+                <span className={s.usageLabel}>{t.noticeDuration}</span>
+                <span className={s.usageHint}>{t.noticeDurationHint}</span>
+              </span>
+              <span className={s.noticeDuration}>
+                <input
+                  type="range"
+                  min={RESOLVED_NOTICE_SECONDS.min}
+                  max={RESOLVED_NOTICE_SECONDS.max}
+                  step={1}
+                  value={resolvedNotice.durationSeconds}
+                  disabled={!resolvedNotice.enabled}
+                  onChange={(e) => setNotice({ durationSeconds: Number(e.target.value) })}
+                />
+                <span className={s.volumeValue}>
+                  {t.seconds.replace("{count}", String(resolvedNotice.durationSeconds))}
+                </span>
+              </span>
+            </label>
+          </div>
+          <div className={s.animationPreview}>
+            <div className={s.animationPreviewHead}>
+              <span className={s.usageLabel}>{t.preview}</span>
+              <Btn
+                icon="mdi:replay"
+                variant="secondary"
+                disabled={!resolvedNotice.enabled}
+                onClick={() => setNoticeRun((n) => n + 1)}
+              >
+                {t.replay}
+              </Btn>
+            </div>
+            <div className={s.noticeStage} aria-hidden>
+              {resolvedNotice.enabled ? (
+                <div className={`${s.noticeSpot} ${s[`spot_${resolvedNotice.position}`] || ""}`}>
+                  <ResolvedNoticeCard
+                    key={noticeRun}
+                    item={noticePreviewItem}
+                    copy={{ title: t.noticeCardTitle }}
+                    durationMs={resolvedNotice.durationSeconds * 1000}
+                    animation={resolvedNotice.animation}
+                    position={resolvedNotice.position}
+                  />
+                </div>
+              ) : (
+                <p className={s.noticeOff}>{t.noticeOff}</p>
+              )}
             </div>
           </div>
         </div>

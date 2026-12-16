@@ -36,6 +36,7 @@ import {
   fetchSupervisionAlertsActive,
   fetchSupervisionExclusions,
   fetchMutedClients,
+  refreshSupervisionAlert,
   subscribeSupervisionAlertStream,
   takeSupervisionAlert,
 } from "../../../api/supervision/supervisionAlerts";
@@ -64,6 +65,8 @@ import {
   syncFreshness,
 } from "./supervisionViews";
 import SupervisionNewAlertPopup from "./SupervisionNewAlertPopup";
+import SupervisionResolvedNotice from "./SupervisionResolvedNotice";
+import { findResolvedQueueItem, shouldAnnounceResolved } from "./resolvedNoticeSettings";
 import { useSupervisionAlertSound } from "./useSupervisionAlertSound";
 import { useSupervisionAlertRules } from "../../../hooks/useSupervisionAlertRules";
 import { isAlertSourceSilent } from "./supervisionAlertRulesConfig";
@@ -195,10 +198,15 @@ export default function MonitoringCenterPage({
     toggle: toggleAlertSound,
     preview: previewAlertSound,
     animation: alertAnimation,
+    resolvedNotice: resolvedNoticeSettings,
   } = useSupervisionAlertSound();
   // Le flux temps réel ne se réabonne pas quand on coupe ou remet le son.
   const playSoundRef = useRef(playAlertSound);
   playSoundRef.current = playAlertSound;
+  // « Alerte résolue » : avis discret dans un coin de l'écran (réglé dans l'administration).
+  const [resolvedNotices, setResolvedNotices] = useState([]);
+  const resolvedNoticeSettingsRef = useRef(resolvedNoticeSettings);
+  resolvedNoticeSettingsRef.current = resolvedNoticeSettings;
   // Règles d'alerte › Par provenance : un outil peut arriver dans la file sans popup ni son.
   const { rules: alertRules, applyRules: applyAlertRules } = useSupervisionAlertRules();
   const alertRulesRef = useRef(alertRules);
@@ -397,9 +405,27 @@ export default function MonitoringCenterPage({
         : "supervision_new_warning",
     );
   }, [visibleQueue, playAlertSound]);
+
+  // Une alerte quitte la file en revenant à la normale : avis « Alerte résolue » s'il est actif.
+  const announceResolved = useCallback((item) => {
+    if (!shouldAnnounceResolved(item, resolvedNoticeSettingsRef.current)) return;
+    const at = Date.now();
+    setResolvedNotices((prev) => [
+      { key: `${item.id}:${at}`, item, at },
+      ...prev.filter((entry) => entry.item.id !== item.id),
+    ]);
+  }, []);
+  const dismissResolvedNotice = useCallback((key) => {
+    setResolvedNotices((prev) =>
+      prev.map((entry) => (entry.key === key ? { ...entry, leaving: true } : entry)),
+    );
+    setTimeout(() => setResolvedNotices((prev) => prev.filter((entry) => entry.key !== key)), 340);
+  }, []);
+
   /**
    * « Lancer une alerte test » : une fausse alerte critique arrive dans la file comme une
-   * vraie (popup, son, ligne animée), puis repart seule. Rien n'est écrit en base.
+   * vraie (popup, son, ligne animée), puis repart seule en retombant comme une vraie (avis
+   * « Alerte résolue », son de résolution). Rien n'est écrit en base.
    */
   const launchTestAlert = useCallback(() => {
     const at = Date.now();
@@ -425,8 +451,14 @@ export default function MonitoringCenterPage({
       },
       ...prev,
     ]);
-    setTimeout(() => setTestAlerts((prev) => prev.filter((a) => a.id !== id)), TEST_ALERT_MS);
-  }, [n2.testAlert]);
+    setTimeout(() => {
+      const shownItem = findResolvedQueueItem({ queueItemId: id }, visibleQueueRef.current);
+      setTestAlerts((prev) => prev.filter((a) => a.id !== id));
+      if (!shownItem) return;
+      playSoundRef.current?.("supervision_resolved");
+      announceResolved(shownItem);
+    }, TEST_ALERT_MS);
+  }, [n2.testAlert, announceResolved]);
 
   // La carte joue son animation de sortie avant d'être retirée.
   const dismissArrival = useCallback((key) => {
@@ -518,6 +550,8 @@ export default function MonitoringCenterPage({
           return;
         }
         if (payload?.type !== "alert" || !payload.alert) return;
+        // L'alerte telle qu'elle est affichée, avant que la file ne la retire.
+        const shownItem = findResolvedQueueItem(payload.alert, visibleQueueRef.current);
         applyAlertResult(payload);
         // Retour à la normale constaté par la supervision (pas un clic d'un technicien).
         if (
@@ -526,6 +560,7 @@ export default function MonitoringCenterPage({
           !isAlertSourceSilent(payload.alert, alertRulesRef.current)
         ) {
           playSoundRef.current?.("supervision_resolved");
+          if (shownItem) announceResolved(shownItem);
         }
         if (
           payload.alert.status === "closed" ||
@@ -564,7 +599,7 @@ export default function MonitoringCenterPage({
       streamLiveRef.current = false;
       unsubscribe();
     };
-  }, [applyAlertResult, refreshHistory, loadActiveAlerts, loadExclusions]);
+  }, [applyAlertResult, refreshHistory, loadActiveAlerts, loadExclusions, announceResolved]);
   /** Ouvre la fenêtre « Suivi » d'une alerte. */
   const openFollow = useCallback((item, intervention = null) => {
     const it = intervention || item?.intervention || null;
@@ -604,6 +639,47 @@ export default function MonitoringCenterPage({
     [applyAlertResult, openFollow, pageCopy.ops?.toasts, wcopy.toasts],
   );
   const handleAckAlert = useCallback((item) => takeAlert(item), [takeAlert]);
+  /**
+   * « Rafraîchir le statut » : Checkmk relit l'équipement de cette alerte seulement, sans
+   * attendre la synchro de tout le parc. Le message dit ce que Checkmk a répondu.
+   */
+  const refreshAlert = useCallback(
+    async (item) => {
+      if (!item?.id || item.isTest) return;
+      const t = pageCopy.ops?.toasts || {};
+      setAlertActionBusyId(item.id);
+      try {
+        const { alert } = await refreshSupervisionAlert(item);
+        if (alert && alert.status === "closed") {
+          applyAlertResult(alert);
+          refreshHistory();
+          toast.success(t.refreshResolved);
+        } else if (alert?.recoveringSince) {
+          toast.success(t.refreshRecovering);
+        } else {
+          toast.info(t.refreshed);
+        }
+        // Fraîcheur (« Données périmées »), dernière synchro : recalculées par le serveur.
+        loadActiveAlerts();
+      } catch (err) {
+        const detail = err?.message || "";
+        const message =
+          err?.code === "not_linked"
+            ? t.refreshNotLinked
+            : err?.code === "host_not_found"
+              ? interpolate(t.refreshHostNotFound || "{host}", {
+                  host: item.hostName || item.equipment?.name || "",
+                })
+              : err?.code === "checkmk_timeout" || err?.code === "checkmk_unreachable"
+                ? interpolate(t.refreshUnreachable || "{detail}", { detail })
+                : interpolate(t.refreshFailed || "{detail}", { detail });
+        toast.error(message || detail || t.actionFailed || "Error");
+      } finally {
+        setAlertActionBusyId(null);
+      }
+    },
+    [applyAlertResult, loadActiveAlerts, pageCopy.ops?.toasts, refreshHistory],
+  );
   const resolveMuteFamily = useCallback((item) => {
     return item?.family || item?.alertState?.meta?.family || item?.equipment?.family || null;
   }, []);
@@ -887,6 +963,7 @@ export default function MonitoringCenterPage({
     onOpenClient: handleOpenClient,
     onOpenHistory: openHistoryDrawer,
     onMaintenance: canActOnAlerts ? (item) => setMaintenanceItem(item) : undefined,
+    onRefresh: canActOnAlerts ? refreshAlert : undefined,
     onOpenFollow: (item) => openFollow(item),
     onInterventionChanged: () => loadActiveAlerts(),
   };
@@ -1257,6 +1334,7 @@ export default function MonitoringCenterPage({
                           onMaintenance={
                             canActOnAlerts ? (item) => setMaintenanceItem(item) : undefined
                           }
+                          onRefresh={canActOnAlerts ? refreshAlert : undefined}
                           onOpenHistory={openHistoryDrawer}
                           busyId={alertActionBusyId}
                           localeTag={localeTag}
@@ -1360,6 +1438,13 @@ export default function MonitoringCenterPage({
           setMaintenanceOpen(false);
           setSelectedItemId(item.id);
         }}
+      />
+      <SupervisionResolvedNotice
+        notices={resolvedNotices}
+        settings={resolvedNoticeSettings}
+        copy={n2.resolvedNotice}
+        localeTag={localeTag}
+        onDismiss={dismissResolvedNotice}
       />
       <SupervisionRulesModal
         open={rulesOpen}

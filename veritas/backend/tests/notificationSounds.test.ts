@@ -19,7 +19,37 @@ describe("notification sounds", () => {
         supervision_resolved: "none",
       },
       volume: 80,
+      resolvedNotice: {
+        enabled: true,
+        severity: "all",
+        position: "bottom-right",
+        durationSeconds: 8,
+        animation: "slide",
+      },
     });
+  });
+
+  it("keeps the « Alerte résolue » notice settings within what the centre can show", () => {
+    const config = normalizeSoundsConfig({
+      resolvedNotice: {
+        enabled: false,
+        severity: "critical",
+        position: "center",
+        durationSeconds: 999,
+        animation: "shake",
+      },
+    });
+    expect(config.resolvedNotice).toEqual({
+      enabled: false,
+      severity: "critical",
+      position: "bottom-right",
+      durationSeconds: 30,
+      animation: "slide",
+    });
+    expect(
+      normalizeSoundsConfig({ resolvedNotice: { durationSeconds: 1 } }).resolvedNotice,
+    ).toMatchObject({ enabled: true, durationSeconds: 3 });
+    expect(publicSoundsConfig(config).resolvedNotice).toEqual(config.resolvedNotice);
   });
 
   it("keeps a usage only if it points to a sound that exists", () => {

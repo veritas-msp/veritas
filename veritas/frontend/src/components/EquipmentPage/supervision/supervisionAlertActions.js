@@ -4,7 +4,7 @@
  * Alerte tenue par la supervision (Checkmk) : elle se ferme d'elle-même quand le service
  * repasse OK. Pas de « Résoudre » à la main ; pour la faire taire, on la met en pause.
  */
-function isMonitoringAlert(item) {
+export function isMonitoringAlert(item) {
   const id = String(item?.queueItemId || item?.alertState?.queueItemId || item?.id || "");
   return id.startsWith("mk:");
 }
@@ -61,6 +61,17 @@ export function buildAlertMenuEntries(item, n2, handlers, { busy = false } = {})
   }
   // Le reste : consultation.
   entries.push({ key: "sep1", separator: true });
+  // Relire l'équipement dans Checkmk maintenant : c'est l'outil qui dit si le problème tient
+  // encore, l'alerte n'est jamais fermée à la main.
+  if (monitoring && handlers.onRefresh) {
+    entries.push({
+      key: "refresh",
+      icon: busy ? "mdi:loading" : "mdi:refresh",
+      label: m.refresh || "Rafraîchir le statut",
+      disabled: busy,
+      onClick: () => handlers.onRefresh(item),
+    });
+  }
   if (canOpenDevice) {
     entries.push({
       key: "device",

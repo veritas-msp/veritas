@@ -1,0 +1,262 @@
+/*
+ * Avis « Alerte résolue » : discret, dans un coin de l'écran, sous les toasts de l'appli.
+ * La flèche verte sortante dit « l'alerte quitte la file ». Coin, durée et animation se
+ * règlent dans Administration › Paramètres des alertes.
+ */
+.stack {
+  position: fixed;
+  z-index: 1150;
+  display: flex;
+  gap: 0.55rem;
+  width: min(340px, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+/* En bas, le plus récent est contre le bord ; en haut aussi. */
+.stackBottom {
+  flex-direction: column-reverse;
+}
+
+.stackTop {
+  flex-direction: column;
+}
+
+.bottom-right {
+  right: 1.25rem;
+  bottom: 1.25rem;
+}
+
+.bottom-left {
+  left: 1.25rem;
+  bottom: 1.25rem;
+}
+
+.top-right {
+  right: 1.25rem;
+  top: 1.25rem;
+}
+
+.top-left {
+  left: 1.25rem;
+  top: 1.25rem;
+}
+
+.card {
+  --tone: #15803d;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.65rem 2.1rem 0.75rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--tone) 28%, var(--msp-border, #d7e0ec));
+  border-radius: 14px;
+  background: var(--msp-surface, #fff);
+  box-shadow: 0 14px 32px -18px rgba(15, 28, 46, 0.35);
+  color: var(--msp-text, #0f1c2e);
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone) 13%, var(--msp-surface, #fff));
+  color: var(--tone);
+  font-size: 1.05rem;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tone);
+}
+
+.time {
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.what {
+  overflow: hidden;
+  font-size: 0.86rem;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.what strong {
+  font-weight: 700;
+}
+
+.company {
+  overflow: hidden;
+  font-size: 0.76rem;
+  color: var(--msp-muted, #5c6b82);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.close {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.4rem;
+  appearance: none;
+  display: inline-flex;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--msp-muted, #5c6b82);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--msp-surface-2, #f1f5f9);
+}
+
+.timer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  background: var(--tone);
+  opacity: 0.45;
+  transform-origin: left;
+  animation-name: noticeTimer;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.more {
+  align-self: flex-end;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: var(--msp-surface, #fff);
+  box-shadow: 0 8px 20px -12px rgba(15, 28, 46, 0.4);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--msp-muted, #5c6b82);
+  pointer-events: auto;
+}
+
+.slideRight {
+  animation: noticeInRight 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.slideLeft {
+  animation: noticeInLeft 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fade {
+  animation: noticeFade 320ms ease-out both;
+}
+
+.leaveRight {
+  animation: noticeOutRight 320ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards;
+}
+
+.leaveLeft {
+  animation: noticeOutLeft 320ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards;
+}
+
+.leaveFade {
+  animation: noticeFadeOut 280ms ease-in forwards;
+}
+
+@keyframes noticeTimer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes noticeInRight {
+  from {
+    opacity: 0;
+    transform: translateX(36px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes noticeInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes noticeFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes noticeOutRight {
+  to {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+
+@keyframes noticeOutLeft {
+  to {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+}
+
+@keyframes noticeFadeOut {
+  to {
+    opacity: 0;
+  }
+}
+
+:global(html.dark) .card,
+:global(body.dark) .card {
+  --tone: #4ade80;
+  box-shadow: 0 16px 36px -16px rgba(0, 0, 0, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slideRight,
+  .slideLeft,
+  .fade,
+  .leaveRight,
+  .leaveLeft,
+  .leaveFade {
+    animation-duration: 1ms;
+  }
+}

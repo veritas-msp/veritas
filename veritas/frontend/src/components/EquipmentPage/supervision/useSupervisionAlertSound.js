@@ -6,6 +6,7 @@ import {
   resolveSoundUrl,
 } from "../../../utils/notifications/notificationSoundPlayer";
 import { DEFAULT_ALERT_ANIMATION, normalizeAlertAnimation } from "./alertPopupAnimations";
+import { DEFAULT_RESOLVED_NOTICE, normalizeResolvedNotice } from "./resolvedNoticeSettings";
 
 const STORAGE_KEY = "veritas.supervision.alertSound";
 /** Une rafale d'événements ne joue le son qu'une fois. */
@@ -48,6 +49,8 @@ export function useSupervisionAlertSound() {
   const configRef = useRef(DEFAULT_CONFIG);
   // Animation de la popup « Nouvelle alerte », réglée au même endroit que les sons.
   const [animation, setAnimation] = useState(DEFAULT_ALERT_ANIMATION);
+  // Avis « Alerte résolue » (coin, durée, animation), réglé au même endroit.
+  const [resolvedNotice, setResolvedNotice] = useState(DEFAULT_RESOLVED_NOTICE);
   const audiosRef = useRef(new Map());
   const lastPlayRef = useRef(new Map());
 
@@ -62,6 +65,7 @@ export function useSupervisionAlertSound() {
             volume: Number.isFinite(Number(data.volume)) ? Number(data.volume) : 80,
           };
           setAnimation(normalizeAlertAnimation(data.animation));
+          setResolvedNotice(normalizeResolvedNotice(data.resolvedNotice));
         })
         .catch(() => {
           /* hors ligne ou pas de droit : on garde le son Veritas */
@@ -161,5 +165,5 @@ export function useSupervisionAlertSound() {
     if (!enabled) preview();
   }, [enabled, preview]);
 
-  return { enabled, blocked, play, toggle, preview, animation };
+  return { enabled, blocked, play, toggle, preview, animation, resolvedNotice };
 }

@@ -21,7 +21,7 @@ vi.mock("../routes/integrations/checkmk/equipmentMonitoringSync.js", () => ({
 }));
 
 const { listMutedClients } = await import("../utils/supervision/clientMonitoringAlerts.js");
-const { refreshClientMonitoring } =
+const { refreshClientMonitoring, refreshEquipmentMonitoring } =
   await import("../services/supervision/clientMonitoringRefresh.js");
 
 describe("Company mute", () => {
@@ -64,5 +64,49 @@ describe("Company mute", () => {
       "sw-a",
     ]);
     expect(scan).toHaveBeenCalledWith({ clientId: 7 });
+  });
+});
+
+describe("Refresh one alert's device", () => {
+  beforeEach(() => {
+    sync.mockReset();
+    sync.mockImplementation(async () => ({}));
+    scan.mockClear();
+  });
+
+  it("re-checks only that device, forced, then scans it", async () => {
+    const result = await refreshEquipmentMonitoring({ equipmentId: "eq-3", clientId: 7 });
+    expect(result).toEqual({ equipmentId: "eq-3", clientId: 7, hostName: "sw-a" });
+    expect(sync).toHaveBeenCalledTimes(1);
+    expect(sync.mock.calls[0]?.[1]).toMatchObject({
+      equipmentId: "eq-3",
+      hostName: "sw-a",
+      force: true,
+    });
+    expect(scan).toHaveBeenCalledWith({ clientId: 7, equipmentIds: ["eq-3"] });
+  });
+
+  it("answers null for a device no longer linked to Checkmk, without syncing", async () => {
+    expect(await refreshEquipmentMonitoring({ equipmentId: "eq-9", clientId: 7 })).toBeNull();
+    expect(await refreshEquipmentMonitoring({ equipmentId: "eq-1", clientId: 8 })).toBeNull();
+    expect(sync).not.toHaveBeenCalled();
+  });
+
+  it("lets a Checkmk error through, so the user sees why", async () => {
+    const err = Object.assign(new Error("Host not found in CheckMK (host)"), {
+      code: "host_not_found",
+    });
+    sync.mockRejectedValueOnce(err);
+    await expect(refreshEquipmentMonitoring({ equipmentId: "eq-1" })).rejects.toBe(err);
+    expect(scan).not.toHaveBeenCalled();
+  });
+
+  it("runs one re-check for a double click", async () => {
+    const [a, b] = await Promise.all([
+      refreshEquipmentMonitoring({ equipmentId: "eq-2" }),
+      refreshEquipmentMonitoring({ equipmentId: "eq-2" }),
+    ]);
+    expect(a).toEqual(b);
+    expect(sync).toHaveBeenCalledTimes(1);
   });
 });

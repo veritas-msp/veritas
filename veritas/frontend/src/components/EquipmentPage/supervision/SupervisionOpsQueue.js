@@ -18,7 +18,12 @@ import { getAlertSourceCopy } from "./supervisionAlertProvenance";
 import styles from "./SupervisionOpsQueue.module.css";
 import { ChevronLeftIcon, ChevronRightIcon } from "../../Misc/Icons/AppIcons";
 import { SkeletonBone } from "../../Misc/Skeleton/PageSkeleton";
-import { initials, primaryAction, runPrimaryAction } from "./supervisionAlertActions";
+import {
+  initials,
+  isMonitoringAlert,
+  primaryAction,
+  runPrimaryAction,
+} from "./supervisionAlertActions";
 import { alertAgeMinutes, formatAge, isHandledBy } from "./supervisionViews";
 import {
   buildEquipmentEntries,
@@ -326,6 +331,8 @@ export default function SupervisionOpsQueue({
   /** Ouvre la fenêtre « Suivi » de l'alerte (notes, actions). */
   onOpenFollow,
   onMaintenance,
+  /** Relit l'équipement de l'alerte dans Checkmk (icône sur les lignes « Données périmées »). */
+  onRefresh,
   busyId = null,
   localeTag,
   copy,
@@ -1149,6 +1156,7 @@ export default function SupervisionOpsQueue({
                                   {item.stale && item.domain !== "contracts" ? (
                                     <span
                                       className={`${styles.freshBadge} ${styles.freshBadgeStale}`}
+                                      title={n2.staleHint || undefined}
                                     >
                                       {n2.stale}
                                     </span>
@@ -1353,6 +1361,23 @@ export default function SupervisionOpsQueue({
                                     onClick={() => menuHandlers.onOpenTicket(item)}
                                   >
                                     <Icon icon="mdi:ticket-outline" aria-hidden />
+                                  </button>
+                                </SmartTooltip>
+                              ) : null}
+                              {!tvMode &&
+                              !item.__leaving &&
+                              onRefresh &&
+                              item.stale &&
+                              isMonitoringAlert(item) ? (
+                                <SmartTooltip content={n2.menu?.refreshHint || n2.menu?.refresh}>
+                                  <button
+                                    type="button"
+                                    className={styles.iconAction}
+                                    disabled={busy}
+                                    aria-label={n2.menu?.refresh}
+                                    onClick={() => onRefresh(item)}
+                                  >
+                                    <Icon icon={busy ? "mdi:loading" : "mdi:refresh"} aria-hidden />
                                   </button>
                                 </SmartTooltip>
                               ) : null}

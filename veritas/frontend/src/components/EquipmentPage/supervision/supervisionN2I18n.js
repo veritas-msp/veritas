@@ -92,6 +92,8 @@ const COPY = {
       maintenance: "Mettre en maintenance…",
       device: "Ouvrir le périphérique",
       history: "Historique de cette alerte",
+      refresh: "Rafraîchir le statut",
+      refreshHint: "Relit cet équipement dans Checkmk maintenant",
       resync: "Relancer la synchronisation",
       unmerge: "Détacher de la fusion",
       undo: "Annuler",
@@ -99,6 +101,8 @@ const COPY = {
     merged: "+{count} fusionnée(s)",
     mergedChild: "Fusionnée",
     stale: "Données périmées",
+    staleHint:
+      "Aucune donnée récente de l'outil de supervision pour cette alerte : l'état affiché n'est peut-être plus à jour.",
     empty: {
       todo: ["Rien à prendre", "Aucune alerte sans intervenant. Tout est sous contrôle."],
       mine: [
@@ -222,6 +226,12 @@ const COPY = {
       more: "+{count} autre(s)",
       close: "Fermer",
     },
+    // Avis discret quand une alerte retombe (coin de l'écran, flèche verte sortante).
+    resolvedNotice: {
+      title: "Alerte résolue",
+      more: "+{count} autre(s) résolue(s)",
+      close: "Fermer",
+    },
   },
   en: {
     views: {
@@ -315,6 +325,8 @@ const COPY = {
       maintenance: "Put in maintenance…",
       device: "Open the device",
       history: "History of this alert",
+      refresh: "Refresh status",
+      refreshHint: "Reads this device from Checkmk now",
       resync: "Run the sync again",
       unmerge: "Detach from merge",
       undo: "Undo",
@@ -322,6 +334,8 @@ const COPY = {
     merged: "+{count} merged",
     mergedChild: "Merged",
     stale: "Stale data",
+    staleHint:
+      "No recent data from the monitoring tool for this alert: the state shown may be out of date.",
     empty: {
       todo: ["Nothing to take", "No alert without an assignee. Everything is under control."],
       mine: ["No intervention for you", "Take an alert from “To take”."],
@@ -437,6 +451,11 @@ const COPY = {
       device: "Device",
       service: "Service",
       more: "+{count} more",
+      close: "Close",
+    },
+    resolvedNotice: {
+      title: "Alert resolved",
+      more: "+{count} more resolved",
       close: "Close",
     },
   },

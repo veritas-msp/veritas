@@ -130,6 +130,96 @@
   }
 }
 
+/* Avis « Alerte résolue » : réglages à gauche, écran miniature à droite. */
+.noticeRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 240px);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--msp-border, #d7e0ec);
+  border-radius: 12px;
+  background: var(--msp-surface-2, #f8fafc);
+}
+
+.noticeRow > :last-child {
+  justify-self: end;
+}
+
+.noticeRow select {
+  width: 100%;
+}
+
+.noticeDuration {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.noticeDuration input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--msp-accent, #2b5fab);
+}
+
+.noticeStage {
+  position: relative;
+  min-height: 220px;
+  border: 1px dashed var(--msp-border, #d7e0ec);
+  border-radius: 14px;
+  background: var(--msp-surface-2, #f8fafc);
+  overflow: hidden;
+}
+
+.noticeSpot {
+  position: absolute;
+  width: min(300px, calc(100% - 1.5rem));
+}
+
+.spot_bottom-right {
+  right: 0.75rem;
+  bottom: 0.75rem;
+}
+
+.spot_bottom-left {
+  left: 0.75rem;
+  bottom: 0.75rem;
+}
+
+.spot_top-right {
+  right: 0.75rem;
+  top: 0.75rem;
+}
+
+.spot_top-left {
+  left: 0.75rem;
+  top: 0.75rem;
+}
+
+.noticeOff {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 1rem;
+  font-size: 0.85rem;
+  color: var(--msp-muted, #5c6b82);
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .noticeRow {
+    grid-template-columns: 1fr;
+  }
+
+  .noticeRow > :last-child {
+    justify-self: stretch;
+  }
+}
+
 /* Animation de la popup « Nouvelle alerte » : choix à gauche, aperçu rejouable à droite. */
 .animationLayout {
   display: grid;

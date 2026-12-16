@@ -5,6 +5,17 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.52",
+    date: "2026-12-16",
+    highlights: [
+      "Centre de supervision : avis « Alerte résolue » quand une alerte de la file revient à la normale — petite carte discrète en bas à droite, flèche verte sortante, avec le périphérique, le service, l'entreprise et l'heure ; elle repart seule. Seulement pour un retour à la normale constaté par la supervision (pas quand un technicien clôt l'alerte), ni pour une entreprise en sourdine ou un doublon rattaché.",
+      "Administration › Paramètres des alertes : nouvelle section « Avis « Alerte résolue » » avec aperçu — activé ou non, toutes les alertes ou seulement les critiques, coin de l'écran, animation (glissement, fondu, aucune) et durée d'affichage de 3 à 30 s. Le son reste réglé à la ligne « Alerte résolue ».",
+      "« Lancer une alerte test » : l'alerte de démonstration repart maintenant avec l'avis « Alerte résolue » et le son de résolution, pour tout voir sans attendre une vraie alerte.",
+      "Centre de supervision : « Rafraîchir le statut » sur une alerte Checkmk (menu de l'alerte, et icône sur la ligne quand les données sont périmées) — relit tout de suite cet équipement dans Checkmk au lieu de toute la flotte. L'alerte se ferme si le service est revenu à la normale ; sinon la raison est dite (équipement non relié, hôte introuvable dans Checkmk, Checkmk injoignable). Réservé au droit « gérer » la supervision.",
+      "Badge « Données périmées » : une bulle explique désormais que l'outil de supervision n'a rien envoyé de récent pour cette alerte.",
+    ],
+  },
+  {
     version: "2.1.51",
     date: "2026-12-16",
     highlights: [
