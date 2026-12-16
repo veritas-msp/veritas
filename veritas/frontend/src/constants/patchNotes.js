@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.48",
+    date: "2026-12-16",
+    highlights: [
+      "Fiche entreprise → « Lien UniFi » : quand l'entreprise était liée à un contrôleur dédié, la longue adresse de ce contrôleur poussait les boutons Dissocier, Annuler et Enregistrer hors de la fenêtre, et l'on ne pouvait pas finaliser le lien. Les boutons restent visibles : l'adresse est coupée en bas de la fenêtre (complète au survol) et passe à la ligne dans l'encadré « Lien actuel ».",
+      "Toutes les fenêtres de la fiche entreprise : un texte sans espace (adresse, identifiant) dans le bas de la fenêtre ne masque plus les boutons.",
+    ],
+  },
+  {
     version: "2.1.47",
     date: "2026-12-16",
     highlights: [

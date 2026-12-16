@@ -549,7 +549,12 @@ export default function UnifiSiteLinkModal({ open, clientId, clientName, onClose
         </div>
 
         <footer className={formStyles.footer}>
-          <span className={formStyles.footerHint}>{footerHint}</span>
+          <span
+            className={`${formStyles.footerHint} ${currentIsDedicated ? styles.footerHintUrl : ""}`.trim()}
+            title={currentIsDedicated ? footerHint : undefined}
+          >
+            {footerHint}
+          </span>
           <div className={formStyles.footerActions}>
             {link?.linked ? (
               <button

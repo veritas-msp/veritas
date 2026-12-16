@@ -1904,6 +1904,9 @@
 }
 
 .footerHint {
+  /* Une URL ou un identifiant sans espace ne doit pas pousser les boutons hors de la fenêtre. */
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 0.75rem;
   color: var(--msp-muted-light, #8b9bb5);
 }

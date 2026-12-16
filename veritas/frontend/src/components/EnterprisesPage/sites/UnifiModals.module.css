@@ -61,6 +61,12 @@
   margin-top: 0;
 }
 
+/* Le texte de l'encadré (avec parfois l'URL d'un contrôleur dédié) passe à la ligne. */
+.notice > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .noticeIcon {
   flex-shrink: 0;
   font-size: 1.05rem;
@@ -510,4 +516,11 @@ button.deviceRowSelected:hover:not(:disabled) {
 
 .dangerGhost {
   color: light-dark(#b91c1c, #f87171) !important;
+}
+
+/* Lien dédié : l'URL de l'API tient sur une ligne, coupée en fin (complète au survol). */
+.footerHintUrl {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
