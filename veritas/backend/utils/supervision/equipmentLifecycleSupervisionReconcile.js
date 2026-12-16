@@ -3,6 +3,7 @@
  * Respecte les règles par famille (activable / désactivable).
  */
 import { pool } from "../../database/db.js";
+import { ensureSupervisionAlertsSchema } from "../../services/schema/ensureSupervisionAlertsSchema.js";
 import {
   autoResolveSupervisionAlertsByQueueItemIds,
   ensureSupervisionAlertsSeen,
@@ -201,16 +202,45 @@ function isLifecycleQueueItem(row) {
   return false;
 }
 
-async function listOpenLifecycleQueueItemIds() {
+/**
+ * Alertes d'inventaire encore actives, avec le début de leur épisode en cours : la dernière
+ * ouverture ou réouverture dans le centre (à défaut, la création de l'alerte).
+ */
+async function listOpenLifecycleAlerts() {
+  await ensureSupervisionAlertsSchema();
   const result = await pool.query(
-    `SELECT queue_item_id, title, label, meta
-     FROM v_b_supervision_alerts
-     WHERE domain = 'devices'
-       AND status = ANY($1::text[])
-       AND deleted_at IS NULL`,
+    `SELECT a.queue_item_id, a.title, a.label, a.meta,
+            COALESCE(
+              (SELECT MAX(e.created_at)
+                 FROM v_b_supervision_alert_events e
+                WHERE e.alert_id = a.id
+                  AND e.action IN ('opened', 'reopened')),
+              a.created_at
+            ) AS started_at
+     FROM v_b_supervision_alerts a
+     WHERE a.domain = 'devices'
+       AND a.status = ANY($1::text[])
+       AND a.deleted_at IS NULL`,
     [["open", "acked", "linked"]],
   );
-  return result.rows.filter(isLifecycleQueueItem).map((row) => row.queue_item_id);
+  return result.rows.filter(isLifecycleQueueItem);
+}
+
+/**
+ * Ces critères n'ont pas d'heure à eux : sans cela chaque passe donnerait « maintenant » comme
+ * début et le centre afficherait toujours « Depuis 1 min ». Une alerte déjà active garde donc le
+ * début de son épisode ; une nouvelle ou une rouverte part de maintenant.
+ */
+function keepStartOfActiveAlerts(desired, openAlerts) {
+  const startedAt = new Map();
+  for (const row of openAlerts) {
+    const ms = row.started_at ? new Date(row.started_at).getTime() : NaN;
+    if (Number.isFinite(ms)) startedAt.set(row.queue_item_id, new Date(ms).toISOString());
+  }
+  for (const item of desired) {
+    const start = startedAt.get(item.queueItemId);
+    if (start) item.raisedAt = start;
+  }
 }
 
 export async function reconcileEquipmentLifecycleSupervisionAlerts({ force = false } = {}) {
@@ -233,12 +263,15 @@ export async function reconcileEquipmentLifecycleSupervisionAlerts({ force = fal
       }
       const desiredIds = new Set(desired.map((item) => item.queueItemId));
 
+      const openAlerts = await listOpenLifecycleAlerts();
+      keepStartOfActiveAlerts(desired, openAlerts);
       if (desired.length) {
         await ensureSupervisionAlertsSeen(desired);
       }
 
-      const openIds = await listOpenLifecycleQueueItemIds();
-      const toResolve = openIds.filter((id) => !desiredIds.has(id));
+      const toResolve = openAlerts
+        .map((row) => row.queue_item_id)
+        .filter((id) => !desiredIds.has(id));
       let resolved = 0;
       if (toResolve.length) {
         resolved = await autoResolveSupervisionAlertsByQueueItemIds(toResolve, {
