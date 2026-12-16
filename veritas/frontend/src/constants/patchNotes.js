@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.51",
+    date: "2026-12-16",
+    highlights: [
+      "Fiche entreprise → Cyber & Cloud : les sections Antivirus, Antispam et Tenant Microsoft ont un bouton « Ouvrir la page complète » à côté de l'édition. Il ouvre la page de la solution affichée (antivirus, antispam ou tenant) dans un onglet Veritas ; un clic molette l'ouvre en arrière-plan.",
+      "Le bouton n'apparaît que pour une solution reliée à son outil (Bitdefender, Mailinblack, tenant Microsoft configuré) et ne demande pas le droit de gérer les solutions : ouvrir la page, c'est consulter.",
+    ],
+  },
+  {
     version: "2.1.50",
     date: "2026-12-16",
     highlights: [

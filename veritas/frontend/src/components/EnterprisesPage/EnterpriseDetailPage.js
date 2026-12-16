@@ -2840,12 +2840,12 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
     });
   }, []);
   const handleServiceBrickOpenPage = useCallback(
-    (brickType, selectedItem = null) => {
+    (brickType, selectedItem = null, options = {}) => {
       if (!client?.id || !onNavigate) return;
       switch (brickType) {
         case "Antivirus": {
           if (selectedItem?.companyId) {
-            navigateToAntivirusDetail(selectedItem);
+            navigateToAntivirusDetail(selectedItem, options);
             return;
           }
           const navigable = configuredAntivirusSolutions.filter((item) => item?.companyId);
@@ -2866,7 +2866,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
         }
         case "Antispam": {
           if (selectedItem?.customerId || selectedItem?.mailinblackTenantId) {
-            navigateToAntispamDetail(selectedItem);
+            navigateToAntispamDetail(selectedItem, options);
             return;
           }
           const navigable = configuredAntispamSolutions.filter(
@@ -2892,7 +2892,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
             selectedItem &&
             (selectedItem.tenantId || selectedItem.id || selectedItem.configured)
           ) {
-            navigateToMicrosoftTenantDetail(selectedItem);
+            navigateToMicrosoftTenantDetail(selectedItem, options);
             return;
           }
           if (configuredMicrosoftTenants.length === 1) {
@@ -6287,16 +6287,26 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                           onSynced={() => loadCybersecurityData(client.id)}
                           onSyncSsl={syncAllSslCertificates}
                           onSyncDomains={syncAllDomains}
-                          onBrickOpen={(brick, selectedItem = null) => {
+                          onBrickOpen={(brick, selectedItem = null, options = {}) => {
                             if (!brick?.type) return;
-                            if (!canManageSolutions && brick.type !== "Campagne") return;
+                            // Ouvrir la page complète d'un antivirus, d'un antispam ou d'un
+                            // tenant, c'est consulter : pas besoin du droit de gérer les solutions.
+                            const viewsSolutionPage =
+                              Boolean(selectedItem) &&
+                              ["Antivirus", "Antispam", "TenantMicrosoft"].includes(brick.type);
+                            if (
+                              !viewsSolutionPage &&
+                              !canManageSolutions &&
+                              brick.type !== "Campagne"
+                            )
+                              return;
                             if (
                               brick.type === "Campagne" &&
                               !canManageCampaigns &&
                               !canManageSolutions
                             )
                               return;
-                            handleServiceBrickOpenPage(brick.type, selectedItem);
+                            handleServiceBrickOpenPage(brick.type, selectedItem, options);
                           }}
                           onBrickConfigure={(brick, selectedItem = undefined) => {
                             if (!brick?.type) return;

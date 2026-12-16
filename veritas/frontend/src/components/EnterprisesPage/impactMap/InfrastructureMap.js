@@ -47,6 +47,7 @@ function CyberIntegrationDashboard({
   active = true,
   copy,
   isCommunity = false,
+  onOpen,
   onConfigure,
   onDelete,
   onSynced,
@@ -166,6 +167,31 @@ function CyberIntegrationDashboard({
         triggerClassName={styles.detailSecondaryBtn}
         onExport={handleExport}
       />
+    ) : null;
+
+  // Page complète du service (antivirus, antispam, tenant) dans un onglet Veritas ; clic
+  // molette : l'onglet s'ouvre en arrière-plan, comme dans les listes.
+  const openPageLabel = preview.openPage || "Ouvrir la page complète dans un nouvel onglet";
+  const openPageButton =
+    onOpen && selectedItem && hasLiveIntegration && !isComingSoon && !isProLocked ? (
+      <button
+        type="button"
+        className={styles.detailSecondaryBtn}
+        onClick={() => onOpen(brick, selectedItem)}
+        onMouseDown={(event) => {
+          if (event.button === 1) event.preventDefault();
+        }}
+        onAuxClick={(event) => {
+          if (event.button !== 1) return;
+          event.preventDefault();
+          onOpen(brick, selectedItem, { background: true });
+        }}
+        title={openPageLabel}
+        aria-label={openPageLabel}
+        data-testid="cyber-open-page"
+      >
+        <Icon icon="mdi:open-in-new" aria-hidden />
+      </button>
     ) : null;
 
   const actionButtons =
@@ -309,6 +335,7 @@ function CyberIntegrationDashboard({
         ) : null}
         <div className={styles.detailHeaderActions}>
           {exportButton}
+          {openPageButton}
           {actionButtons}
         </div>
       </header>
@@ -442,6 +469,7 @@ function CyberServiceDetailPanel({
         active={active}
         copy={copy}
         isCommunity={isCommunity}
+        onOpen={onOpen}
         onConfigure={onConfigure}
         onDelete={onDelete}
         onSynced={onSynced}
