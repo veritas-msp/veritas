@@ -166,7 +166,8 @@ export function DEMO_EQUIPMENT(c, { now, rand }) {
   const [isp, techno, debit] = ISP[c.key];
   sites.forEach((s, i) => {
     add("internet", `${techno} ${isp.split(" ")[0]} - ${s}`, {
-      ip: `81.${50 + lan}.${12 + i}.${30 + i}`,
+      // Plage réservée à la documentation (RFC 5737) : jamais l'adresse d'un vrai client.
+      ip: `203.0.113.${(lan - 10) * 10 + 10 + i}`,
       type: techno,
       internetType: techno,
       fournisseur: isp,
@@ -277,7 +278,8 @@ export function DEMO_EQUIPMENT(c, { now, rand }) {
     numeroSerie: serial(rand, 10),
     capaciteVA: "1500",
     capaciteW: "1000",
-    dateBatterie: date(c.key === "mairie" ? -1300 : -300),
+    // Date de remplacement prévue : seule la mairie est en retard (une alerte, pas huit).
+    dateBatterie: date(c.key === "mairie" ? -1300 : 380 + 45 * Object.keys(SIZE).indexOf(c.key)),
     manageable: true,
     adminUrl: `https://192.168.${lan}.50`,
     ...at(site0),
