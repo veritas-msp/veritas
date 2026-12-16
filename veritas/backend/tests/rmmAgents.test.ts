@@ -1,7 +1,10 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+const sha256 = (text: string) => crypto.createHash("sha256").update(text).digest("hex");
 
 // The fleet helpers only touch the database in their async SQL helpers, not tested here.
 vi.mock("../database/db.js", () => ({ pool: { query: vi.fn() } }));
@@ -99,14 +102,65 @@ describe("paquets d'agents", () => {
     fs.rmSync(root, { recursive: true, force: true });
   });
 
-  it("lit le manifeste et calcule le SHA-256 manquant", () => {
+  it("lit le manifeste et annonce le SHA-256 du fichier servi", () => {
     const linux = packages.getAgentPackage("linux", "amd64");
     expect(linux?.version).toBe("1.2.0");
-    expect(linux?.sha256).toBe("abc");
+    // The manifest says "ABC": the agent would refuse the download. The file's own hash wins.
+    expect(linux?.sha256).toBe(sha256("linux-x64"));
     const mac = packages.getAgentPackage("darwin", "aarch64");
-    // sha256("macos-arm64"), computed by the server when the manifest omits it.
-    expect(mac?.sha256).toMatch(/^[0-9a-f]{64}$/);
+    // Computed by the server when the manifest omits it.
+    expect(mac?.sha256).toBe(sha256("macos-arm64"));
     expect(mac?.size).toBe("macos-arm64".length);
+  });
+
+  it("ignore le SHA-256 d'un autre build de même taille", () => {
+    const file = path.join(root, "unix/dist/VeritasAgent-linux-x64.tar.gz");
+    const manifest = path.join(root, "unix/dist/manifest.json");
+    const previous = fs.readFileSync(manifest);
+    // Rebuild of the same version: same size, other bytes; only the package was copied.
+    fs.writeFileSync(
+      manifest,
+      JSON.stringify({
+        packages: [
+          {
+            platform: "linux",
+            arch: "x64",
+            version: "1.2.0",
+            file: "VeritasAgent-linux-x64.tar.gz",
+            sha256: sha256("linux-x64"),
+            size: "linux-x64".length,
+          },
+        ],
+      }),
+    );
+    const before = fs.statSync(file);
+    fs.writeFileSync(file, "linux-X64");
+    // Copy that keeps the original modification time (cp -p, WinSCP): still re-hashed.
+    fs.utimesSync(file, before.atime, before.mtime);
+    try {
+      const linux = packages.getAgentPackage("linux", "x64");
+      expect(linux?.size).toBe("linux-x64".length);
+      expect(linux?.sha256).toBe(sha256("linux-X64"));
+    } finally {
+      fs.writeFileSync(file, "linux-x64");
+      fs.writeFileSync(manifest, previous);
+    }
+  });
+
+  it("dit quel côté a tort quand un agent refuse le paquet", () => {
+    const pkg = { sha256: sha256("linux-x64") };
+    const error = (expected: string, got: string) =>
+      `Package checksum mismatch (expected ${expected.slice(0, 12)}…, got ${got.slice(0, 12)}…)`;
+    const other = sha256("autre build");
+    expect(packages.diagnoseChecksumMismatch(error(other, pkg.sha256), pkg)).toBe("stale-hash");
+    expect(packages.diagnoseChecksumMismatch(error(pkg.sha256, other), pkg)).toBe(
+      "altered-download",
+    );
+    expect(packages.diagnoseChecksumMismatch(error(other, sha256("x")), pkg)).toBe(
+      "package-changed",
+    );
+    expect(packages.diagnoseChecksumMismatch("msiexec exit code 1603", pkg)).toBeNull();
+    expect(packages.diagnoseChecksumMismatch(error(other, pkg.sha256), null)).toBeNull();
   });
 
   it("ne propose rien quand le fichier annoncé est absent", () => {
