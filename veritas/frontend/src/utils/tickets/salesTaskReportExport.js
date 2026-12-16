@@ -1,12 +1,8 @@
 import { getTaskCreditBalance } from "../../components/TicketPage/sales/SalesCreditDebitFields";
 import { getEquipmentPickerLabel } from "../../components/TicketPage/ticketEquipmentUtils";
 import { computeSalesTaskStats } from "./salesTicketUtils";
-import {
-  normalizeTaskBreaks,
-  taskBreakMs,
-  taskGrossDurationMs,
-  taskWorkedMs,
-} from "./salesTaskBreaks";
+import { normalizeTaskBreaks, taskBreakMs, taskGrossDurationMs } from "./salesTaskBreaks";
+import { computeTaskWorkload, roundWorkDays } from "./salesWorkTime";
 
 function isoOrEmpty(value) {
   if (!value) return "";
@@ -51,6 +47,7 @@ const CSV_COLUMNS = [
   "breaks",
   "break_minutes",
   "worked_minutes",
+  "worked_days",
   "equipment_id",
   "equipment_label",
   "planning_event_id",
@@ -84,6 +81,7 @@ export function buildSalesTaskReportModel({
   equipments = [],
   locale = "fr",
   eventTypes = [],
+  workTime = null,
 }) {
   const typeLabels = new Map(
     (Array.isArray(eventTypes) ? eventTypes : [])
@@ -130,6 +128,7 @@ export function buildSalesTaskReportModel({
     }));
     const eventType = String(task?.eventType || "").trim();
     const ranged = hasValidRange(task);
+    const workload = ranged ? computeTaskWorkload(task, workTime) : null;
     const breaks = ranged
       ? normalizeTaskBreaks(task?.breaks).map((entry) => ({
           ...entry,
@@ -150,7 +149,8 @@ export function buildSalesTaskReportModel({
       breaks,
       grossDurationMs: ranged ? taskGrossDurationMs(task) : null,
       breakMs: ranged ? taskBreakMs(task) : null,
-      durationMs: ranged ? taskWorkedMs(task) : null,
+      durationMs: workload ? workload.workedMs : null,
+      workDays: workload ? workload.days : null,
       equipmentId: task?.equipmentId || null,
       equipmentLabel,
       planningEventId: task?.planningEventId || null,
@@ -168,7 +168,7 @@ export function buildSalesTaskReportModel({
 
   const number = ticket?.ticket_number || ticket?.id || "";
   const title = String(ticket?.title || "").trim();
-  const rawStats = computeSalesTaskStats(tasks);
+  const rawStats = computeSalesTaskStats(tasks, { workTime });
   const stats = {
     ...rawStats,
     byAssignee: (rawStats.byAssignee || []).map((row) => ({
@@ -233,6 +233,7 @@ export function buildSalesTasksCsv(model) {
         : "",
       break_minutes: toMinutes(row.breakMs),
       worked_minutes: toMinutes(row.durationMs),
+      worked_days: row.workDays == null ? "" : roundWorkDays(row.workDays),
       equipment_id: row.equipmentId || "",
       equipment_label: row.equipmentLabel || "",
       planning_event_id: row.planningEventId || "",

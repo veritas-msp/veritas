@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.55",
+    date: "2026-12-16",
+    highlights: [
+      "Administration › Prestations › Temps de travail : nouvel onglet pour régler la journée type jour par jour (ex. 8 h du lundi au jeudi, 7 h le vendredi), avec raccourcis 39 h / 35 h et exemples de calcul. Il remplace le champ « Heures travaillées / semaine » de la page SLA, dont la valeur sert de point de départ tant que rien n'est enregistré.",
+      "Tickets prestation : les durées des tâches sont données en heures, et les jours sont calculés avec la journée du jour concerné — 7 h un vendredi font 1 j, 7 h un lundi 0,88 j. Une tâche sur plusieurs jours avec un horaire (08:00 → 17:00) compte chaque jour sa plage, pauses déduites, sans dépasser sa journée ; les jours non travaillés sont ignorés. Statistiques, rapport PDF et export CSV (nouvelle colonne worked_days) suivent le même calcul.",
+      "Tickets prestation › Tâches : cartes plus lisibles — statut par une barre de couleur et une coche, « En retard » seulement quand c'est le cas, une ligne d'infos (horaire, heures et jours, pause, assigné, crédits, périphérique, documents) sans étiquettes vides, création et modification regroupées en une ligne discrète ; Modifier et Supprimer restent en haut à droite.",
+      "Tickets prestation › Tâches : filtres Toutes / À faire / Terminées / Sans crédit, et cases à cocher pour les actions de masse — marquer faites ou à faire, assigner (remplacer ou ajouter un intervenant), décompter des crédits (nombre par tâche, pack au choix ou packs dans l'ordre, option « seulement les tâches sans crédit », blocage si le solde ne suffit pas), rembourser les crédits des tâches et supprimer.",
+    ],
+  },
+  {
     version: "2.1.54",
     date: "2026-12-16",
     highlights: [

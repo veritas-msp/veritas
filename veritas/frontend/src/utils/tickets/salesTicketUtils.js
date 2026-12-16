@@ -1,4 +1,5 @@
-import { taskBreakMs, taskWorkedMs } from "./salesTaskBreaks";
+import { taskBreakMs } from "./salesTaskBreaks";
+import { computeTaskWorkload } from "./salesWorkTime";
 
 const SALES_TYPES = new Set(["prestation", "installation"]);
 
@@ -300,14 +301,25 @@ function taskDeadlineMs(task) {
   return Number.isNaN(start) ? null : start;
 }
 
-/** Aggregate PM task stats (effective hours: start→end ranges minus breaks). */
-export function computeSalesTaskStats(tasks = [], nowMs = Date.now()) {
+/**
+ * Aggregate PM task stats: effective hours (start → end minus breaks) and the matching
+ * days, counted against the work-time day of each task (see computeTaskWorkload).
+ * @param {object[]} tasks
+ * @param {number|{ nowMs?: number, workTime?: object }} [options] legacy: nowMs
+ */
+export function computeSalesTaskStats(tasks = [], options = {}) {
+  const opts = typeof options === "number" ? { nowMs: options } : options || {};
+  const nowMs = Number.isFinite(opts.nowMs) ? opts.nowMs : Date.now();
+  const workTime = opts.workTime || null;
   const list = Array.isArray(tasks) ? tasks : [];
   const byAssigneeMap = new Map();
 
   let plannedMs = 0;
   let doneMs = 0;
   let remainingMs = 0;
+  let plannedDays = 0;
+  let doneDays = 0;
+  let remainingDays = 0;
   let breakMs = 0;
   let done = 0;
   let overdue = 0;
@@ -315,7 +327,9 @@ export function computeSalesTaskStats(tasks = [], nowMs = Date.now()) {
   let unscheduled = 0;
 
   for (const task of list) {
-    const duration = taskWorkedMs(task);
+    const workload = computeTaskWorkload(task, workTime);
+    const duration = workload.workedMs;
+    const taskDays = workload.days;
     breakMs += taskBreakMs(task);
     const isDone = Boolean(task?.done);
     const assigneesRaw = Array.isArray(task?.assignees) ? task.assignees : [];
@@ -341,8 +355,14 @@ export function computeSalesTaskStats(tasks = [], nowMs = Date.now()) {
     if (!task?.startAt && !task?.endAt) unscheduled += 1;
 
     plannedMs += duration;
-    if (isDone) doneMs += duration;
-    else remainingMs += duration;
+    plannedDays += taskDays;
+    if (isDone) {
+      doneMs += duration;
+      doneDays += taskDays;
+    } else {
+      remainingMs += duration;
+      remainingDays += taskDays;
+    }
 
     const deadline = taskDeadlineMs(task);
     if (!isDone && deadline != null && deadline < nowMs) overdue += 1;
@@ -358,11 +378,17 @@ export function computeSalesTaskStats(tasks = [], nowMs = Date.now()) {
         done: 0,
         plannedMs: 0,
         doneMs: 0,
+        plannedDays: 0,
+        doneDays: 0,
       };
       bucket.total += 1;
       if (isDone) bucket.done += 1;
       bucket.plannedMs += duration;
-      if (isDone) bucket.doneMs += duration;
+      bucket.plannedDays += taskDays;
+      if (isDone) {
+        bucket.doneMs += duration;
+        bucket.doneDays += taskDays;
+      }
       if (!bucket.label && entry.label) bucket.label = entry.label;
       byAssigneeMap.set(assigneeKey, bucket);
     }
@@ -392,6 +418,9 @@ export function computeSalesTaskStats(tasks = [], nowMs = Date.now()) {
     plannedMs,
     doneMs,
     remainingMs,
+    plannedDays,
+    doneDays,
+    remainingDays,
     breakMs,
     byAssignee,
   };

@@ -11,22 +11,13 @@ import {
   SLA_TIME_MODES,
   createDefaultWeekSchedule,
 } from "../../../utils/tickets/slaSettingsUtils";
-import {
-  DEFAULT_WEEKLY_WORKED_HOURS,
-  MAX_WEEKLY_WORKED_HOURS,
-  MIN_WEEKLY_WORKED_HOURS,
-  formatWeeklyHoursDistribution,
-  normalizeWeeklyWorkedHours,
-} from "../../../utils/tickets/slaWorkweekUtils";
 import { setCachedSlaSettings } from "../../../utils/tickets/slaSettingsCache";
-import { interpolate } from "../../../i18n/translate";
 import {
   formatWeekScheduleSummaryLocalized,
   getSlaCopy,
   getSlaTimeModeHint,
   getSlaTimeModeLabel,
   getWeekdayLabel,
-  getWeekdayShortLabel,
 } from "./adminSlaI18n";
 import { Field, Select, Btn, FormGrid } from "../AdminUi";
 import styles from "./AdminSlaSettings.module.css";
@@ -36,10 +27,6 @@ import SettingsSection from "../platform/AdminGeneralSettingsSection";
 function cloneSettings(data) {
   return {
     ...data,
-    weeklyWorkedHours: normalizeWeeklyWorkedHours(
-      data?.weeklyWorkedHours,
-      DEFAULT_SLA_SETTINGS.weeklyWorkedHours ?? DEFAULT_WEEKLY_WORKED_HOURS,
-    ),
     weekSchedule: (data.weekSchedule || []).map((row) => ({
       ...row,
     })),
@@ -73,11 +60,6 @@ export default function AdminSlaSettings() {
     () => formatWeekScheduleSummaryLocalized(form, locale),
     [form, locale],
   );
-  const weeklyDistribution = useMemo(() => {
-    return formatWeeklyHoursDistribution(form.weekSchedule, form.weeklyWorkedHours, (day) =>
-      getWeekdayShortLabel(locale, day),
-    );
-  }, [form.weekSchedule, form.weeklyWorkedHours, locale]);
   const timezoneGroups = useMemo(() => getTimezoneOptions(form.timezone).groups, [form.timezone]);
 
   const setTimeMode = (timeMode) =>
@@ -90,12 +72,6 @@ export default function AdminSlaSettings() {
       ...prev,
       timezone,
     }));
-  const setWeeklyWorkedHours = (value) => {
-    setForm((prev) => ({
-      ...prev,
-      weeklyWorkedHours: value,
-    }));
-  };
   const patchDay = (day, patch) => {
     setForm((prev) => ({
       ...prev,
@@ -118,13 +94,7 @@ export default function AdminSlaSettings() {
   const save = async () => {
     setSaving(true);
     try {
-      const payload = {
-        ...form,
-        weeklyWorkedHours: normalizeWeeklyWorkedHours(
-          form.weeklyWorkedHours,
-          DEFAULT_WEEKLY_WORKED_HOURS,
-        ),
-      };
+      const payload = { ...form };
       const { settings } = await updateSlaSettings(payload);
       const next = cloneSettings(settings || payload);
       setForm(next);
@@ -179,40 +149,6 @@ export default function AdminSlaSettings() {
             <p className={styles.modeHint}>
               <Icon icon="mdi:information-outline" aria-hidden />
               {getSlaTimeModeHint(locale, form.timeMode)}
-            </p>
-          </SettingsSection>
-
-          <SettingsSection
-            title={copy.weeklyTitle}
-            description={copy.weeklyDescription}
-            icon="mdi:calendar-clock"
-          >
-            <FormGrid cols={1}>
-              <Field label={copy.weeklyLabel} hint={copy.weeklyHint}>
-                <input
-                  type="number"
-                  className={styles.timeInput}
-                  min={MIN_WEEKLY_WORKED_HOURS}
-                  max={MAX_WEEKLY_WORKED_HOURS}
-                  step={0.5}
-                  value={form.weeklyWorkedHours ?? DEFAULT_WEEKLY_WORKED_HOURS}
-                  onChange={(e) => setWeeklyWorkedHours(e.target.value)}
-                  onBlur={() =>
-                    setWeeklyWorkedHours(
-                      normalizeWeeklyWorkedHours(
-                        form.weeklyWorkedHours,
-                        DEFAULT_WEEKLY_WORKED_HOURS,
-                      ),
-                    )
-                  }
-                />
-              </Field>
-            </FormGrid>
-            <p className={styles.scheduleSummary}>
-              <Icon icon="mdi:calendar-clock" aria-hidden />
-              {weeklyDistribution
-                ? interpolate(copy.weeklyDistribution, { summary: weeklyDistribution })
-                : copy.weeklyNoOpenDays}
             </p>
           </SettingsSection>
 

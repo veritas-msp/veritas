@@ -36,10 +36,8 @@ import {
   enrichSalesFormLinkedEntries,
   computeSalesTaskStats,
 } from "../../../utils/tickets/salesTicketUtils";
-import { fetchSlaSettings } from "../../../api/tickets/slaSettings";
-import { normalizeSlaSettings } from "../../../utils/tickets/slaSettingsUtils";
-import { getStandardWorkdayHours } from "../../../utils/tickets/slaWorkweekUtils";
-import { setCachedSlaSettings } from "../../../utils/tickets/slaSettingsCache";
+import { fetchSalesWorkTime } from "../../../api/tickets/salesWorkTime";
+import { normalizeSalesWorkTime } from "../../../utils/tickets/salesWorkTime";
 import {
   reconcileSalesTaskPlanningEvent,
   deleteSalesTaskPlanningEvents,
@@ -57,6 +55,7 @@ import {
 } from "../ticketEquipmentUtils";
 import TicketChatPanel from "../detail/TicketChatPanel";
 import SalesTasksPanel from "./SalesTasksPanel";
+import { getSalesTasksListCopy } from "./salesTasksListI18n";
 import TicketTagSuggestField from "../detail/TicketTagSuggestField";
 import SalesCreditDebitModal from "./SalesCreditDebitModal";
 import { getTaskCreditBalance, getTaskCreditSourceKey } from "./SalesCreditDebitFields";
@@ -458,33 +457,24 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
   const { can } = usePermissions();
   const { user } = useAuthContext();
   const { isCommunity, isPro } = useVeritasEdition();
-  const [slaSettings, setSlaSettings] = useState(null);
-  const standardWorkdayHours = useMemo(
-    () => getStandardWorkdayHours(slaSettings || {}),
-    [slaSettings],
-  );
-  const copy = useMemo(
-    () => getTicketSalesDetailCopy(locale, { standardWorkdayHours }),
-    [locale, standardWorkdayHours],
-  );
+  const [workTime, setWorkTime] = useState(() => normalizeSalesWorkTime(null));
+  const copy = useMemo(() => getTicketSalesDetailCopy(locale, { workTime }), [locale, workTime]);
 
   useEffect(() => {
     let cancelled = false;
-    fetchSlaSettings()
+    fetchSalesWorkTime()
       .then((data) => {
-        if (cancelled) return;
-        const normalized = normalizeSlaSettings(data);
-        setSlaSettings(normalized);
-        setCachedSlaSettings(normalized);
+        if (!cancelled) setWorkTime(normalizeSalesWorkTime(data));
       })
       .catch(() => {
-        if (!cancelled) setSlaSettings(normalizeSlaSettings({}));
+        // Réglage indisponible : la journée type par défaut (8 h, 7 h le vendredi) reste.
       });
     return () => {
       cancelled = true;
     };
   }, []);
   const detailCopy = useMemo(() => getTicketDetailCopy(locale), [locale]);
+  const tasksListCopy = useMemo(() => getSalesTasksListCopy(locale), [locale]);
   const currentUserId = useMemo(() => user?.id || user?.uuid || user?.user_id || null, [user]);
   const canDeleteTicket = can("sales_detail.delete");
   const canReport = can("sales_detail.report");
@@ -1053,7 +1043,10 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
   const tasksDone = pmTasks.filter((t) => t.done).length;
   const tasksTotal = pmTasks.length;
   const progressValue = tasksTotal === 0 ? 0 : clampProgress((tasksDone / tasksTotal) * 100);
-  const taskStats = useMemo(() => computeSalesTaskStats(pmTasks), [pmTasks]);
+  const taskStats = useMemo(
+    () => computeSalesTaskStats(pmTasks, { workTime }),
+    [pmTasks, workTime],
+  );
   const tags = Array.isArray(ticket?.tags) ? ticket.tags : [];
 
   const updateTicketLive = async (patch, successMessage) => {
@@ -1866,6 +1859,232 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     return ok;
   };
 
+  const applyCreditResult = async (result) => {
+    if (result?.ticket) {
+      setTicket((prev) =>
+        prev
+          ? {
+              ...prev,
+              ...result.ticket,
+              supportCredit:
+                result.ticket.supportCredit ?? result.supportCredit ?? prev.supportCredit,
+            }
+          : result.ticket,
+      );
+    } else if (result?.supportCredit) {
+      setTicket((prev) => (prev ? { ...prev, supportCredit: result.supportCredit } : prev));
+    } else {
+      await softReloadTicket();
+    }
+  };
+
+  /**
+   * Actions de masse sur les tâches cochées : faites / à faire, assignation, décompte ou
+   * remboursement de crédits (un mouvement par tâche), suppression.
+   */
+  const handleBulkTaskAction = async ({
+    action,
+    taskIds = [],
+    assignee = null,
+    mode = "replace",
+    plan = [],
+  } = {}) => {
+    const bulk = tasksListCopy.bulk;
+    const ids = new Set((Array.isArray(taskIds) ? taskIds : []).map(String));
+    const targets = pmTasks.filter((task) => ids.has(String(task.id)));
+    if (!ticketId || targets.length === 0) return false;
+    const authorLabel = userLabel(user) || null;
+    const stampedAt = new Date().toISOString();
+    const stamp = (task) => ({
+      ...task,
+      updatedById: currentUserId || task.updatedById || null,
+      updatedByLabel: authorLabel || task.updatedByLabel || null,
+      updatedAt: stampedAt,
+    });
+    const labelOf = (taskId) =>
+      pmTasks.find((task) => String(task.id) === String(taskId))?.label || taskId;
+    const reportPartial = (okCount, failed, lastError) => {
+      toast.warning(
+        interpolate(bulk.toastPartial, {
+          ok: String(okCount),
+          failed: String(failed),
+          error: lastError || "—",
+        }),
+      );
+    };
+
+    if (action === "done" || action === "todo") {
+      const done = action === "done";
+      const changed = targets.filter((task) => Boolean(task.done) !== done);
+      if (changed.length === 0) return true;
+      const changedIds = new Set(changed.map((task) => String(task.id)));
+      const next = pmTasks.map((task) =>
+        changedIds.has(String(task.id)) ? stamp({ ...task, done }) : task,
+      );
+      setPmTasks(next);
+      const ok = await persistTasks(next);
+      if (ok) {
+        toast.success(
+          interpolate(done ? bulk.toastDone : bulk.toastTodo, { count: String(changed.length) }),
+        );
+      }
+      return ok;
+    }
+
+    if (action === "assign") {
+      if (!assignee?.id) return false;
+      const entry = { id: String(assignee.id), label: assignee.label || null };
+      const updated = new Map();
+      let failed = 0;
+      let lastError = "";
+      setSavingTasks(true);
+      for (const task of targets) {
+        const current =
+          Array.isArray(task.assignees) && task.assignees.length > 0
+            ? task.assignees
+            : task.assigneeId
+              ? [{ id: task.assigneeId, label: task.assigneeLabel }]
+              : [];
+        const assignees =
+          mode === "add"
+            ? current.some((row) => String(row?.id) === entry.id)
+              ? current
+              : [...current, entry]
+            : [entry];
+        let nextTask = stamp({
+          ...task,
+          assignees,
+          assigneeId: assignees[0]?.id || null,
+          assigneeLabel: assignees[0]?.label || null,
+        });
+        if (nextTask.startAt) {
+          try {
+            const planningEventId = await syncTaskPlanningEvent(nextTask);
+            nextTask = { ...nextTask, planningEventId: planningEventId || null };
+          } catch (error) {
+            failed += 1;
+            lastError = error.message || copy.tasks.planningSyncError;
+            continue;
+          }
+        }
+        updated.set(String(task.id), nextTask);
+      }
+      if (updated.size === 0) {
+        setSavingTasks(false);
+        reportPartial(0, failed, lastError);
+        return false;
+      }
+      const next = pmTasks.map((task) => updated.get(String(task.id)) || task);
+      setPmTasks(next);
+      const ok = await persistTasks(next);
+      if (ok && failed === 0) {
+        toast.success(
+          interpolate(bulk.toastAssign, {
+            count: String(updated.size),
+            name: entry.label || entry.id,
+          }),
+        );
+      } else if (ok) {
+        reportPartial(updated.size, failed, lastError);
+      }
+      return ok;
+    }
+
+    if (action === "remove") {
+      const next = pmTasks.filter((task) => !ids.has(String(task.id)));
+      setPmTasks(next);
+      const ok = await persistTasks(next);
+      if (!ok) {
+        setPmTasks(pmTasks);
+        return false;
+      }
+      for (const target of targets) {
+        const docs = Array.isArray(target.documents) ? target.documents : [];
+        await Promise.all(
+          docs
+            .filter((doc) => doc?.id)
+            .map((doc) => deleteTicketAttachment(ticketId, doc.id).catch(() => null)),
+        );
+        await deleteSalesTaskPlanningEvents({ task: target, ticket }).catch(() => null);
+      }
+      setTicket((prev) =>
+        prev
+          ? {
+              ...prev,
+              attachments: (prev.attachments || []).filter(
+                (att) => !ids.has(String(att.task_id || att.taskId || "")),
+              ),
+            }
+          : prev,
+      );
+      toast.success(interpolate(bulk.toastRemove, { count: String(targets.length) }));
+      return true;
+    }
+
+    if (action === "debit" || action === "refund") {
+      const rows = (Array.isArray(plan) ? plan : []).filter((row) => ids.has(String(row?.taskId)));
+      if (rows.length === 0) return false;
+      let okCount = 0;
+      let failed = 0;
+      let total = 0;
+      let lastError = "";
+      let lastResult = null;
+      setSavingCredits(true);
+      try {
+        for (let index = 0; index < rows.length; index += 1) {
+          const row = rows[index];
+          const note = `Tâche · ${labelOf(row.taskId)}`;
+          try {
+            if (action === "debit") {
+              const amount = row.debits.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
+              lastResult = await consumeTicketSupportCredits(ticketId, {
+                debits: row.debits,
+                note,
+                sourceKey: `${getTaskCreditSourceKey(row.taskId)}:${Date.now()}-${index}`,
+              });
+              if (!lastResult?.skipped) total += amount;
+            } else {
+              lastResult = await refundTicketSupportCredits(ticketId, {
+                refundAll: true,
+                note,
+                sourceKey: getTaskCreditSourceKey(row.taskId),
+              });
+              if (!lastResult?.skipped) total += Number(row.total) || 0;
+            }
+            okCount += 1;
+          } catch (error) {
+            failed += 1;
+            const insufficient = /insufficient|insuffisant|402/i.test(String(error?.message || ""));
+            lastError = insufficient
+              ? copy.credits.toast.insufficient
+              : error.message || copy.credits.toast.error;
+            // Solde épuisé : inutile d'essayer les tâches suivantes.
+            if (insufficient) {
+              failed += rows.length - index - 1;
+              break;
+            }
+          }
+        }
+        await applyCreditResult(failed > 0 ? null : lastResult);
+      } finally {
+        setSavingCredits(false);
+      }
+      if (failed === 0) {
+        toast.success(
+          interpolate(action === "debit" ? bulk.toastDebit : bulk.toastRefund, {
+            total: String(total),
+            count: String(okCount),
+          }),
+        );
+      } else {
+        reportPartial(okCount, failed, lastError);
+      }
+      return failed === 0;
+    }
+
+    return false;
+  };
+
   const handleUploadTaskDocuments = async (taskId, files = []) => {
     if (!ticketId || !taskId || !files.length) return [];
     const result = await uploadTicketTaskAttachments(ticketId, taskId, files);
@@ -1996,8 +2215,10 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
       equipments: clientEquipments,
       locale,
       eventTypes: planningCopy.planningTypes,
+      workTime,
     });
   }, [
+    workTime,
     ticket,
     clientId,
     clientDisplayName,
@@ -3078,7 +3299,11 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                         formatDateTime={copy.formatDateTime}
                         formatTime={copy.formatTime}
                         formatDurationMs={copy.formatDurationMs}
-                        saving={savingTasks}
+                        formatDate={copy.formatDate}
+                        formatWeekdayShort={copy.formatWeekdayShort}
+                        formatWorkDays={copy.formatWorkDays}
+                        workTime={workTime}
+                        saving={savingTasks || savingCredits}
                         variant="pane"
                         canManageTasks={canTasks}
                         supportCredit={canDebitCredits ? supportCredit : null}
@@ -3095,6 +3320,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                         onToggleTask={handleToggleTask}
                         onRemoveTask={handleRemoveTask}
                         onReorderTasks={handleReorderTasks}
+                        onBulkAction={handleBulkTaskAction}
                         onConsumeTaskCredits={handleConsumeTaskCreditsFromForm}
                         onRefundTaskCredits={handleRefundTaskCreditsFromForm}
                         onUploadDocuments={handleUploadTaskDocuments}
@@ -3344,29 +3570,42 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                         <p className={td.emptyText}>{copy.taskStats.empty}</p>
                       ) : (
                         <>
-                          <p className={styles.taskStatsHint}>{copy.taskStats.hoursHint}</p>
-
                           <div className={styles.taskStatsHero}>
                             <span className={styles.taskStatsHeroLabel}>
                               {copy.taskStats.hoursPlanned}
                             </span>
                             <span className={styles.taskStatsHeroValue}>
                               {copy.formatDurationMs(taskStats.plannedMs)}
+                              <span className={styles.taskStatsHeroDays}>
+                                {copy.formatWorkDays(taskStats.plannedDays)}
+                              </span>
                             </span>
-                            <span className={styles.taskStatsHeroSub}>
-                              {copy.taskStats.hoursDone}: {copy.formatDurationMs(taskStats.doneMs)}
-                              {" · "}
-                              {copy.taskStats.hoursRemaining}:{" "}
-                              {copy.formatDurationMs(taskStats.remainingMs)}
+                            <dl className={styles.taskStatsHeroRows}>
+                              <div>
+                                <dt>{copy.taskStats.hoursDone}</dt>
+                                <dd>
+                                  <strong>{copy.formatDurationMs(taskStats.doneMs)}</strong>
+                                  <span>{copy.formatWorkDays(taskStats.doneDays)}</span>
+                                </dd>
+                              </div>
+                              <div>
+                                <dt>{copy.taskStats.hoursRemaining}</dt>
+                                <dd>
+                                  <strong>{copy.formatDurationMs(taskStats.remainingMs)}</strong>
+                                  <span>{copy.formatWorkDays(taskStats.remainingDays)}</span>
+                                </dd>
+                              </div>
                               {taskStats.breakMs > 0 ? (
-                                <>
-                                  {" · "}
-                                  {copy.taskStats.breaksDeducted}:{" "}
-                                  {copy.formatDurationMs(taskStats.breakMs)}
-                                </>
+                                <div>
+                                  <dt>{copy.taskStats.breaksDeducted}</dt>
+                                  <dd>
+                                    <strong>{copy.formatDurationMs(taskStats.breakMs)}</strong>
+                                  </dd>
+                                </div>
                               ) : null}
-                            </span>
+                            </dl>
                           </div>
+                          <p className={styles.taskStatsHint}>{copy.taskStats.hoursHint}</p>
 
                           <div className={styles.taskStatsGrid}>
                             <div className={styles.taskStatsCard}>
@@ -3444,6 +3683,9 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                                     </div>
                                     <span className={styles.taskStatsAssigneeHours}>
                                       {copy.formatDurationMs(row.plannedMs)}
+                                      <span className={styles.taskStatsAssigneeDays}>
+                                        {copy.formatWorkDays(row.plannedDays)}
+                                      </span>
                                     </span>
                                   </li>
                                 ))}

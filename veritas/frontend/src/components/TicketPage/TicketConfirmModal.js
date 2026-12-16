@@ -13,6 +13,9 @@ export default function TicketConfirmModal({
   variant = "default",
   icon = "mdi:alert-circle-outline",
   loading = false,
+  confirmDisabled = false,
+  confirmIcon = null,
+  children = null,
   onClose,
   onConfirm,
 }) {
@@ -73,6 +76,7 @@ export default function TicketConfirmModal({
             <CloseIcon />
           </button>
         </div>
+        {children ? <div className={styles.body}>{children}</div> : null}
         <div className={styles.footer}>
           <button type="button" className={styles.cancelBtn} onClick={onClose} disabled={loading}>
             {resolvedCancelLabel}
@@ -81,10 +85,14 @@ export default function TicketConfirmModal({
             type="button"
             className={`${styles.confirmBtn} ${isDanger ? styles.confirmBtnDanger : ""}`.trim()}
             onClick={onConfirm}
-            disabled={loading}
+            disabled={loading || confirmDisabled}
           >
             <Icon
-              icon={loading ? "mdi:loading" : isDanger ? "mdi:delete-outline" : "mdi:check-bold"}
+              icon={
+                loading
+                  ? "mdi:loading"
+                  : confirmIcon || (isDanger ? "mdi:delete-outline" : "mdi:check-bold")
+              }
               className={loading ? styles.confirmSpinner : undefined}
             />
             {loading ? copy.processing : resolvedConfirmLabel}

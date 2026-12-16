@@ -47,7 +47,6 @@ import {
   suggestTaskBreakSlot,
   taskBreakMs,
   taskGrossDurationMs,
-  taskWorkedMs,
 } from "../../../utils/tickets/salesTaskBreaks";
 import TicketVaultArchiveOptions, {
   collectVaultArchiveEntries,
@@ -63,6 +62,20 @@ import {
 } from "../detail/ticketAttachmentAccept";
 import { CloseIcon } from "../../Misc/Icons/AppIcons";
 import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
+import { getUsableSupportCreditPacks } from "../ticketClientSummaryUtils";
+import SalesTaskCard from "./SalesTaskCard";
+import { getSalesTasksListCopy } from "./salesTasksListI18n";
+import {
+  computeTaskWorkload,
+  formatDayHoursNumber,
+  getSalesReferenceDayHours,
+  salesLocaleTag,
+} from "../../../utils/tickets/salesWorkTime";
+import {
+  BULK_CREDIT_PACK_AUTO,
+  planBulkCreditDebits,
+  planBulkCreditRefunds,
+} from "../../../utils/tickets/salesTaskBulkCredits";
 
 const MAX_ATTACHMENT_BYTES = MAX_TICKET_ATTACHMENT_BYTES;
 
@@ -74,12 +87,22 @@ function toAbsoluteUrl(path) {
   return raw.startsWith("/") ? `${base}${raw}` : `${base}/${raw}`;
 }
 
-function getInitials(label) {
-  const cleaned = String(label || "").trim();
-  if (!cleaned) return "?";
-  const parts = cleaned.split(/\s+/).filter(Boolean);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0] || ""}${parts[parts.length - 1][0] || ""}`.toUpperCase();
+function sameLocalDay(a, b) {
+  const da = new Date(a);
+  const db = new Date(b);
+  if (Number.isNaN(da.getTime()) || Number.isNaN(db.getTime())) return false;
+  return (
+    da.getFullYear() === db.getFullYear() &&
+    da.getMonth() === db.getMonth() &&
+    da.getDate() === db.getDate()
+  );
+}
+
+function taskDeadlineMs(task) {
+  const end = task?.endAt ? new Date(task.endAt).getTime() : NaN;
+  if (!Number.isNaN(end)) return end;
+  const start = task?.startAt ? new Date(task.startAt).getTime() : NaN;
+  return Number.isNaN(start) ? null : start;
 }
 
 function formatRelativeLabel(value, copy) {
@@ -125,14 +148,6 @@ function breakRowsToIso(rows) {
   }));
 }
 
-function formatTaskSchedule(task, formatDateTime, rangeJoiner) {
-  if (!task?.startAt && !task?.endAt) return null;
-  if (task.startAt && task.endAt) {
-    return `${formatDateTime(task.startAt)} ${rangeJoiner} ${formatDateTime(task.endAt)}`;
-  }
-  return formatDateTime(task.startAt || task.endAt);
-}
-
 function resolveDefaultEventType(types, preferred) {
   const list = Array.isArray(types) ? types : [];
   if (preferred && list.some((type) => type.value === preferred)) return preferred;
@@ -149,7 +164,7 @@ const TASK_FORM_SECTIONS_BASE = [
   { id: "credits", icon: "mdi:ticket-percent-outline" },
 ];
 
-function SortableTaskRow({ id, canDrag, disabled, done, justAdded, reorderAria, children }) {
+function SortableTaskRow({ id, canDrag, disabled, justAdded, reorderAria, children }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id,
     disabled: !canDrag || disabled,
@@ -164,8 +179,6 @@ function SortableTaskRow({ id, canDrag, disabled, done, justAdded, reorderAria, 
       style={style}
       className={[
         styles.taskGlpiRow,
-        canDrag ? styles.taskGlpiRowSortable : "",
-        done ? styles.taskGlpiRowDone : "",
         isDragging ? styles.taskGlpiRowDragging : "",
         justAdded ? styles.taskGlpiRowJustAdded : "",
       ]
@@ -199,6 +212,10 @@ export default function SalesTasksPanel({
   formatDateTime,
   formatTime,
   formatDurationMs,
+  formatDate = null,
+  formatWeekdayShort = null,
+  formatWorkDays = null,
+  workTime = null,
   saving = false,
   variant = "card",
   canManageTasks = true,
@@ -211,6 +228,7 @@ export default function SalesTasksPanel({
   onToggleTask,
   onRemoveTask,
   onReorderTasks,
+  onBulkAction,
   onConsumeTaskCredits,
   onRefundTaskCredits,
   onUploadDocuments,
@@ -271,6 +289,15 @@ export default function SalesTasksPanel({
   const documentInputRef = useRef(null);
   const justAddedTimersRef = useRef(new Map());
   const [justAddedTaskIds, setJustAddedTaskIds] = useState([]);
+  const [filter, setFilter] = useState("all");
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [bulkDialog, setBulkDialog] = useState(null);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkAssigneeId, setBulkAssigneeId] = useState("");
+  const [bulkAssignMode, setBulkAssignMode] = useState("replace");
+  const [bulkPerTask, setBulkPerTask] = useState("1");
+  const [bulkPackId, setBulkPackId] = useState(BULK_CREDIT_PACK_AUTO);
+  const [bulkOnlyMissing, setBulkOnlyMissing] = useState(true);
 
   const markTaskJustAdded = useCallback((taskId) => {
     const key = String(taskId || "");
@@ -309,7 +336,9 @@ export default function SalesTasksPanel({
     [tasks],
   );
 
-  const canReorder = Boolean(canManageTasks && onReorderTasks && tasks.length > 1);
+  const canReorderAll = Boolean(canManageTasks && onReorderTasks && tasks.length > 1);
+  // Glisser-déposer seulement sur la liste complète : un filtre masque des tâches.
+  const canReorder = canReorderAll && filter === "all";
 
   const handleDragEnd = (event) => {
     const { active, over } = event;
@@ -490,6 +519,7 @@ export default function SalesTasksPanel({
     const endAt = fromDatetimeLocalValue(endLocal);
     const breaks = breakRowsToIso(breakRows);
     const task = { startAt, endAt, breaks };
+    const workload = computeTaskWorkload(task, workTime);
     return {
       startAt,
       endAt,
@@ -497,9 +527,10 @@ export default function SalesTasksPanel({
       error: breaksEnabled ? findTaskBreakError(breaks, startAt, endAt) : null,
       grossMs: taskGrossDurationMs(task),
       breakMs: taskBreakMs(task),
-      workedMs: taskWorkedMs(task),
+      workedMs: workload.workedMs,
+      workDays: workload.days,
     };
-  }, [breakRows, breaksEnabled, startLocal, endLocal]);
+  }, [breakRows, breaksEnabled, startLocal, endLocal, workTime]);
 
   const breakErrorMessage = breakDraft.error
     ? interpolate(copy.breakErrors?.[breakDraft.error.code] || "", {
@@ -1131,7 +1162,9 @@ export default function SalesTasksPanel({
                     <p className={styles.taskBreakSummary}>
                       <Icon icon="mdi:timer-outline" aria-hidden />
                       {interpolate(copy.workedSummary || "{worked}", {
-                        worked: formatDurationMs(breakDraft.workedMs),
+                        worked: formatWorkDays
+                          ? `${formatDurationMs(breakDraft.workedMs)} · ${formatWorkDays(breakDraft.workDays)}`
+                          : formatDurationMs(breakDraft.workedMs),
                         breaks: formatDurationMs(breakDraft.breakMs),
                       })}
                     </p>
@@ -1555,6 +1588,236 @@ export default function SalesTasksPanel({
       )
     : null;
 
+  const listCopy = useMemo(() => getSalesTasksListCopy(locale), [locale]);
+  const bulkCopy = listCopy.bulk;
+  const localeTag = salesLocaleTag(locale);
+  const referenceDayHours = getSalesReferenceDayHours(workTime);
+  const usablePacks = useMemo(
+    () => getUsableSupportCreditPacks(supportCredit?.packs),
+    [supportCredit?.packs],
+  );
+
+  const taskHasCredit = useCallback(
+    (task) =>
+      Boolean(getTaskCreditBalance(sourceBalances, task?.id)) ||
+      Boolean(creditDebitedSources?.has?.(`task:${task?.id}`)),
+    [sourceBalances, creditDebitedSources],
+  );
+
+  const effectiveFilter = filter === "nocredit" && !canManageCredits ? "all" : filter;
+  const filterCounts = useMemo(
+    () => ({
+      all: tasks.length,
+      todo: tasks.filter((task) => !task.done).length,
+      done: tasks.filter((task) => task.done).length,
+      nocredit: tasks.filter((task) => !taskHasCredit(task)).length,
+    }),
+    [tasks, taskHasCredit],
+  );
+  const visibleTasks = useMemo(
+    () =>
+      tasks.filter((task) => {
+        if (effectiveFilter === "todo") return !task.done;
+        if (effectiveFilter === "done") return Boolean(task.done);
+        if (effectiveFilter === "nocredit") return !taskHasCredit(task);
+        return true;
+      }),
+    [tasks, effectiveFilter, taskHasCredit],
+  );
+  const visibleIds = useMemo(() => visibleTasks.map((task) => String(task.id)), [visibleTasks]);
+
+  useEffect(() => {
+    setSelectedIds((prev) => {
+      const next = prev.filter((id) => taskIds.includes(id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [taskIds]);
+
+  const selectedSet = useMemo(() => new Set(selectedIds), [selectedIds]);
+  const selectedTasks = useMemo(
+    () => tasks.filter((task) => selectedSet.has(String(task.id))),
+    [tasks, selectedSet],
+  );
+  const canSelect = Boolean(canManageTasks && onBulkAction);
+  const allVisibleSelected = visibleIds.length > 0 && visibleIds.every((id) => selectedSet.has(id));
+  const someVisibleSelected = visibleIds.some((id) => selectedSet.has(id));
+
+  const toggleSelectAll = () => {
+    setSelectedIds((prev) => {
+      if (allVisibleSelected) return prev.filter((id) => !visibleIds.includes(id));
+      const next = new Set(prev);
+      visibleIds.forEach((id) => next.add(id));
+      return [...next];
+    });
+  };
+  const toggleSelected = (taskId) => {
+    const id = String(taskId);
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  const selectionLoad = useMemo(
+    () =>
+      selectedTasks.reduce(
+        (acc, task) => {
+          const load = computeTaskWorkload(task, workTime);
+          return { ms: acc.ms + load.workedMs, days: acc.days + load.days };
+        },
+        { ms: 0, days: 0 },
+      ),
+    [selectedTasks, workTime],
+  );
+
+  const debitCandidates = useMemo(
+    () => (bulkOnlyMissing ? selectedTasks.filter((task) => !taskHasCredit(task)) : selectedTasks),
+    [bulkOnlyMissing, selectedTasks, taskHasCredit],
+  );
+  const debitPlan = useMemo(
+    () =>
+      planBulkCreditDebits(
+        debitCandidates.map((task) => String(task.id)),
+        bulkPerTask,
+        {
+          packs: supportCredit?.packs,
+          balance: supportCredit?.balance,
+          packId: bulkPackId,
+        },
+      ),
+    [debitCandidates, bulkPerTask, supportCredit?.packs, supportCredit?.balance, bulkPackId],
+  );
+  const refundPlan = useMemo(
+    () => planBulkCreditRefunds(selectedIds, sourceBalances),
+    [selectedIds, sourceBalances],
+  );
+  const selectedWithCredit = selectedTasks.filter((task) => taskHasCredit(task)).length;
+
+  const openBulkDialog = (kind) => {
+    if (kind === "assign") {
+      setBulkAssigneeId("");
+      setBulkAssignMode("replace");
+    }
+    if (kind === "debit") {
+      setBulkPerTask("1");
+      setBulkPackId(BULK_CREDIT_PACK_AUTO);
+      setBulkOnlyMissing(selectedWithCredit > 0 && selectedWithCredit < selectedTasks.length);
+    }
+    setBulkDialog(kind);
+  };
+
+  const runBulk = async (action, extra = {}) => {
+    if (!onBulkAction || selectedTasks.length === 0 || bulkBusy) return;
+    setBulkBusy(true);
+    try {
+      const ok = await onBulkAction({
+        action,
+        taskIds: selectedTasks.map((task) => String(task.id)),
+        ...extra,
+      });
+      if (ok !== false) {
+        setBulkDialog(null);
+        if (action === "remove") setSelectedIds([]);
+      }
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+
+  const confirmBulkAssign = () => {
+    const assignee = userOptions.find((user) => user.id === String(bulkAssigneeId));
+    if (!assignee) return;
+    runBulk("assign", { assignee, mode: bulkAssignMode });
+  };
+
+  const weekdayOf = (value) => (formatWeekdayShort ? formatWeekdayShort(value) : "");
+  const dayHoursLabel = (hours) => formatDayHoursNumber(hours, localeTag);
+
+  const scheduleFor = (task) => {
+    const joiner = copy.rangeJoiner || "→";
+    const startAt = task?.startAt || null;
+    const endAt = task?.endAt || null;
+    if (!startAt && !endAt) return { text: listCopy.unscheduled, empty: true };
+    const prefix = (value, label) => [weekdayOf(value), label].filter(Boolean).join(" ");
+    if (startAt && endAt && sameLocalDay(startAt, endAt)) {
+      const day = prefix(startAt, formatDate ? formatDate(startAt) : formatDateTime(startAt));
+      return {
+        text: `${day} · ${formatTime(startAt)} ${joiner} ${formatTime(endAt)}`,
+        empty: false,
+      };
+    }
+    if (startAt && endAt) {
+      return {
+        text: `${prefix(startAt, formatDateTime(startAt))} ${joiner} ${prefix(endAt, formatDateTime(endAt))}`,
+        empty: false,
+      };
+    }
+    const only = startAt || endAt;
+    return { text: prefix(only, formatDateTime(only)), empty: false };
+  };
+
+  const workedFor = (task) => {
+    if (!formatDurationMs) return null;
+    const load = computeTaskWorkload(task, workTime);
+    if (load.mode === "none") return null;
+    const detail = load.segments
+      .map((segment) =>
+        segment.skipped
+          ? interpolate(listCopy.daysSkipped, { day: weekdayOf(segment.dayStart) })
+          : `${weekdayOf(segment.dayStart)} ${formatDurationMs(segment.workedMs)} / ${dayHoursLabel(
+              segment.standardHours > 0 ? segment.standardHours : referenceDayHours,
+            )} h`,
+      )
+      .join(" · ");
+    return {
+      hours: formatDurationMs(load.workedMs),
+      days: formatWorkDays ? formatWorkDays(load.days) : "",
+      tooltip: detail ? interpolate(listCopy.daysTooltip, { detail }) : "",
+    };
+  };
+
+  const metaFor = (task) => {
+    const parts = [];
+    const created = formatRelativeLabel(task.createdAt, copy);
+    if (created) {
+      parts.push(
+        [
+          interpolate(listCopy.metaCreated, { when: created }),
+          task.createdByLabel ? interpolate(listCopy.metaBy, { name: task.createdByLabel }) : "",
+        ]
+          .filter(Boolean)
+          .join(" "),
+      );
+    }
+    const updatedAt = task.updatedAt && task.updatedAt !== task.createdAt ? task.updatedAt : null;
+    const updated = formatRelativeLabel(updatedAt, copy);
+    if (updated) {
+      parts.push(
+        [
+          interpolate(listCopy.metaUpdated, { when: updated }),
+          task.updatedByLabel ? interpolate(listCopy.metaBy, { name: task.updatedByLabel }) : "",
+        ]
+          .filter(Boolean)
+          .join(" "),
+      );
+    }
+    return parts.join(" · ");
+  };
+
+  const filterDefs = [
+    { key: "all", label: listCopy.filterAll },
+    { key: "todo", label: listCopy.filterTodo },
+    { key: "done", label: listCopy.filterDone },
+    ...(canManageCredits ? [{ key: "nocredit", label: listCopy.filterNoCredit }] : []),
+  ];
+  const busy = saving || docsBusy || bulkBusy;
+  const selectedAssignee = userOptions.find((user) => user.id === String(bulkAssigneeId));
+  const selectionLabel = interpolate(
+    selectedTasks.length === 1 ? bulkCopy.selectedOne : bulkCopy.selectedMany,
+    { count: String(selectedTasks.length) },
+  );
+  const anySelectedTodo = selectedTasks.some((task) => !task.done);
+  const anySelectedDone = selectedTasks.some((task) => task.done);
+  const debitAmount = Math.max(0, Math.floor(Number(bulkPerTask) || 0));
+  const nowMs = Date.now();
+
   return (
     <div className={variant === "pane" ? styles.tasksInPane : styles.tasksInChat}>
       <div className={styles.tasksInChatHead}>
@@ -1571,7 +1834,7 @@ export default function SalesTasksPanel({
             type="button"
             className={styles.tasksAddTrigger}
             onClick={openCreateModal}
-            disabled={saving}
+            disabled={busy}
           >
             <Icon icon="mdi:plus" aria-hidden />
             {copy.add}
@@ -1579,17 +1842,140 @@ export default function SalesTasksPanel({
         ) : null}
       </div>
 
+      {tasks.length > 0 ? (
+        <div className={styles.taskToolbar}>
+          {canSelect ? (
+            <label className={styles.taskSelectAll} title={listCopy.selectAll}>
+              <input
+                type="checkbox"
+                checked={allVisibleSelected}
+                ref={(el) => {
+                  if (el) el.indeterminate = someVisibleSelected && !allVisibleSelected;
+                }}
+                onChange={toggleSelectAll}
+                disabled={visibleIds.length === 0}
+                aria-label={listCopy.selectAll}
+              />
+            </label>
+          ) : null}
+          <div className={styles.taskFilters} role="group" aria-label={listCopy.filtersAria}>
+            {filterDefs.map((def) => (
+              <button
+                key={def.key}
+                type="button"
+                className={`${styles.taskFilterBtn} ${effectiveFilter === def.key ? styles.taskFilterBtnActive : ""}`.trim()}
+                aria-pressed={effectiveFilter === def.key}
+                onClick={() => setFilter(def.key)}
+                title={def.key !== "all" && canReorderAll ? listCopy.reorderFiltered : undefined}
+              >
+                {def.label}
+                <span className={styles.taskFilterCount}>{filterCounts[def.key]}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {canSelect && selectedTasks.length > 0 ? (
+        <div className={styles.taskBulkBar} role="toolbar" aria-label={bulkCopy.aria}>
+          <div className={styles.taskBulkInfo}>
+            <strong>{selectionLabel}</strong>
+            {selectionLoad.ms > 0 && formatDurationMs ? (
+              <span>
+                {formatDurationMs(selectionLoad.ms)}
+                {formatWorkDays ? ` · ${formatWorkDays(selectionLoad.days)}` : ""}
+              </span>
+            ) : null}
+          </div>
+          <div className={styles.taskBulkActions}>
+            {anySelectedTodo ? (
+              <button
+                type="button"
+                className={styles.taskBulkBtn}
+                onClick={() => runBulk("done")}
+                disabled={busy}
+              >
+                <Icon icon="mdi:check-all" aria-hidden />
+                {bulkCopy.markDone}
+              </button>
+            ) : null}
+            {anySelectedDone ? (
+              <button
+                type="button"
+                className={styles.taskBulkBtn}
+                onClick={() => runBulk("todo")}
+                disabled={busy}
+              >
+                <Icon icon="mdi:restore" aria-hidden />
+                {bulkCopy.markTodo}
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className={styles.taskBulkBtn}
+              onClick={() => openBulkDialog("assign")}
+              disabled={busy || userOptions.length === 0}
+            >
+              <Icon icon="mdi:account-arrow-right-outline" aria-hidden />
+              {bulkCopy.assign}
+            </button>
+            {canManageCredits ? (
+              <button
+                type="button"
+                className={styles.taskBulkBtn}
+                onClick={() => openBulkDialog("debit")}
+                disabled={busy}
+              >
+                <Icon icon="mdi:ticket-percent-outline" aria-hidden />
+                {bulkCopy.debit}
+              </button>
+            ) : null}
+            {canManageCredits && selectedWithCredit > 0 ? (
+              <button
+                type="button"
+                className={styles.taskBulkBtn}
+                onClick={() => openBulkDialog("refund")}
+                disabled={busy}
+              >
+                <Icon icon="mdi:cash-refund" aria-hidden />
+                {bulkCopy.refund}
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className={`${styles.taskBulkBtn} ${styles.taskBulkBtnDanger}`}
+              onClick={() => openBulkDialog("remove")}
+              disabled={busy}
+            >
+              <Icon icon="mdi:delete-outline" aria-hidden />
+              {bulkCopy.remove}
+            </button>
+          </div>
+          <button
+            type="button"
+            className={styles.taskBulkClear}
+            onClick={() => setSelectedIds([])}
+            aria-label={bulkCopy.clear}
+            title={bulkCopy.clear}
+          >
+            <Icon icon="mdi:close" aria-hidden />
+          </button>
+        </div>
+      ) : null}
+
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-        <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
+        <SortableContext items={visibleIds} strategy={verticalListSortingStrategy}>
           <ul className={styles.taskChatList}>
             {tasks.length === 0 ? <li className={styles.taskChatEmpty}>{copy.empty}</li> : null}
-            {tasks.map((task) => {
-              const schedule = formatTaskSchedule(task, formatDateTime, copy.rangeJoiner);
+            {tasks.length > 0 && visibleTasks.length === 0 ? (
+              <li className={styles.taskChatEmpty}>{listCopy.emptyFiltered}</li>
+            ) : null}
+            {visibleTasks.map((task) => {
+              const taskId = String(task.id);
               const typeLabel = typeLabels[task.eventType] || typeLabels[task.type] || null;
               const creditBalance = getTaskCreditBalance(sourceBalances, task.id);
-              const creditDebited =
-                Boolean(creditBalance) || creditDebitedSources?.has?.(`task:${task.id}`);
-              const creditedCount = Number(creditBalance?.total) || (creditDebited ? 1 : 0);
+              const creditActive = taskHasCredit(task);
+              const creditedCount = Number(creditBalance?.total) || (creditActive ? 1 : 0);
               const assigneeList =
                 Array.isArray(task.assignees) && task.assignees.length > 0
                   ? task.assignees
@@ -1604,20 +1990,15 @@ export default function SalesTasksPanel({
                     entry.id,
                 )
                 .filter(Boolean);
-              const avatarLabel =
-                assigneeLabels[0] || task.createdByLabel || copy.unknownAuthor || "?";
-              const createdRelative = formatRelativeLabel(task.createdAt, copy);
-              const updatedRelative = formatRelativeLabel(task.updatedAt || task.createdAt, copy);
               const docs = Array.isArray(task.documents) ? task.documents : [];
               const equipmentLabel =
                 (task.equipmentId &&
                   equipmentOptions.find((eq) => eq.id === String(task.equipmentId))?.label) ||
                 task.equipmentLabel ||
                 null;
-              const taskId = String(task.id);
               const taskBreaks = task.startAt && task.endAt ? normalizeTaskBreaks(task.breaks) : [];
               const taskBreakTotalMs = taskBreaks.length > 0 ? taskBreakMs(task) : 0;
-              const breakLabels = taskBreaks.map((entry) =>
+              const breakRanges = taskBreaks.map((entry) =>
                 formatTaskBreakRange(entry, {
                   formatDateTime,
                   formatTime,
@@ -1625,220 +2006,87 @@ export default function SalesTasksPanel({
                   referenceAt: task.startAt,
                 }),
               );
-              const breaksTagLabel =
-                taskBreaks.length === 1
-                  ? interpolate(copy.breakSingle || "{range}", { range: breakLabels[0] })
-                  : interpolate(copy.breaksCount || "{count}", {
-                      count: String(taskBreaks.length),
-                      duration: formatDurationMs ? formatDurationMs(taskBreakTotalMs) : "",
-                    });
-              const workedTagLabel =
-                taskBreaks.length > 0 && formatDurationMs
-                  ? interpolate(copy.workedDuration || "{duration}", {
-                      duration: formatDurationMs(taskWorkedMs(task)),
-                    })
-                  : null;
+              const breakDuration = formatDurationMs ? formatDurationMs(taskBreakTotalMs) : "";
+              const breakLabel =
+                taskBreaks.length === 0
+                  ? null
+                  : taskBreaks.length === 1
+                    ? interpolate(listCopy.breakOne, { duration: breakDuration })
+                    : interpolate(listCopy.breakMany, {
+                        count: String(taskBreaks.length),
+                        duration: breakDuration,
+                      });
+              const deadline = taskDeadlineMs(task);
+              const overdue = !task.done && deadline != null && deadline < nowMs;
               return (
                 <SortableTaskRow
                   key={taskId}
                   id={taskId}
                   canDrag={canReorder}
                   justAdded={justAddedTaskIds.includes(taskId)}
-                  disabled={saving || docsBusy}
-                  done={task.done}
+                  disabled={busy}
                   reorderAria={copy.reorder || copy.reorderAria || "Reorder task"}
                 >
-                  <div className={styles.taskGlpiAvatar} aria-hidden title={avatarLabel}>
-                    {getInitials(avatarLabel)}
-                  </div>
-                  <article className={styles.taskGlpiCard}>
-                    <div className={styles.taskGlpiMetaRow}>
-                      {createdRelative ? (
-                        <span className={styles.taskGlpiMetaPill}>
-                          {copy.createdBy} : <Icon icon="mdi:clock-outline" aria-hidden />{" "}
-                          {createdRelative}
-                          {task.createdByLabel ? (
-                            <>
-                              {" "}
-                              {copy.byAuthor} <Icon icon="mdi:account-outline" aria-hidden />{" "}
-                              {task.createdByLabel}
-                            </>
-                          ) : null}
-                        </span>
-                      ) : null}
-                      {updatedRelative ? (
-                        <span className={styles.taskGlpiMetaPill}>
-                          {copy.updatedBy} : <Icon icon="mdi:clock-outline" aria-hidden />{" "}
-                          {updatedRelative}
-                          {task.updatedByLabel ? (
-                            <>
-                              {" "}
-                              {copy.byAuthor} <Icon icon="mdi:account-outline" aria-hidden />{" "}
-                              {task.updatedByLabel}
-                            </>
-                          ) : null}
-                        </span>
-                      ) : null}
-                    </div>
-
-                    <div className={styles.taskGlpiBody}>
-                      {canManageTasks ? (
-                        <button
-                          type="button"
-                          className={styles.taskGlpiTitleBtn}
-                          onClick={() => openEditModal(task)}
-                          disabled={saving || docsBusy}
-                          title={copy.edit}
-                        >
-                          <span className={styles.taskGlpiTitle}>{task.label}</span>
-                        </button>
-                      ) : (
-                        <span className={styles.taskGlpiTitle}>{task.label}</span>
-                      )}
-                      {task.description ? (
-                        <p className={styles.taskGlpiDescription}>{task.description}</p>
-                      ) : null}
-                    </div>
-
-                    <div className={styles.taskGlpiFooter}>
-                      {typeLabel ? (
-                        <span className={styles.taskGlpiTag}>
-                          <Icon icon="mdi:shape-outline" aria-hidden />
-                          {typeLabel}
-                        </span>
-                      ) : null}
-                      <span className={styles.taskGlpiTag}>
-                        <Icon icon="mdi:account-outline" aria-hidden />
-                        {assigneeLabels.length > 0 ? assigneeLabels.join(", ") : copy.assigneeNone}
-                      </span>
-                      <span
-                        className={`${styles.taskGlpiTag} ${!equipmentLabel ? styles.taskGlpiTagMuted : ""}`.trim()}
-                        title={copy.equipment}
-                      >
-                        <Icon icon="mdi:desktop-classic" aria-hidden />
-                        {equipmentLabel || copy.equipmentNone}
-                      </span>
-                      {docs.length > 0 ? (
-                        docs.map((doc) => (
-                          <a
-                            key={doc.id || doc.filePath}
-                            href={toAbsoluteUrl(doc.filePath)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={`${styles.taskGlpiTag} ${styles.taskGlpiTagLink}`}
-                            title={copy.documentsOpen}
-                          >
-                            <Icon icon="mdi:paperclip" aria-hidden />
-                            {doc.fileName || copy.documents}
-                          </a>
-                        ))
-                      ) : (
-                        <span
-                          className={`${styles.taskGlpiTag} ${styles.taskGlpiTagMuted}`}
-                          title={copy.documents}
-                        >
-                          <Icon icon="mdi:paperclip" aria-hidden />
-                          {copy.documentsEmpty}
-                        </span>
-                      )}
-                      {canManageCredits ? (
-                        <span
-                          className={`${styles.taskGlpiTag} ${creditDebited ? styles.taskGlpiTagCredit : styles.taskGlpiTagMuted}`.trim()}
-                          title={
-                            creditDebited
+                  {canSelect ? (
+                    <label className={styles.taskSelect}>
+                      <input
+                        type="checkbox"
+                        checked={selectedSet.has(taskId)}
+                        onChange={() => toggleSelected(taskId)}
+                        aria-label={interpolate(listCopy.selectTask, { label: task.label })}
+                      />
+                    </label>
+                  ) : null}
+                  <SalesTaskCard
+                    label={task.label}
+                    description={task.description}
+                    typeLabel={typeLabel}
+                    done={Boolean(task.done)}
+                    overdue={overdue}
+                    selected={selectedSet.has(taskId)}
+                    schedule={scheduleFor(task)}
+                    worked={workedFor(task)}
+                    breakLabel={breakLabel}
+                    breakTitle={[copy.breaksTitle, ...breakRanges].filter(Boolean).join("\n")}
+                    assignees={
+                      assigneeLabels.length > 0 ? assigneeLabels.join(", ") : copy.assigneeNone
+                    }
+                    assigneesEmpty={assigneeLabels.length === 0}
+                    credits={
+                      canManageCredits
+                        ? {
+                            active: creditActive,
+                            label: creditActive
                               ? interpolate(
-                                  copy.creditsDebitedCount ||
-                                    creditAlreadyLabel ||
-                                    copy.creditsDebited ||
-                                    "{count}",
-                                  {
-                                    count: String(creditedCount),
-                                  },
+                                  creditedCount === 1 ? listCopy.creditsOne : listCopy.creditsMany,
+                                  { count: String(creditedCount) },
                                 )
-                              : copy.creditsNotDebited
+                              : listCopy.creditsNone,
+                            title: (creditBalance?.packs || [])
+                              .map((pack) => `${pack.label || "Pack"} : ${pack.amount}`)
+                              .join("\n"),
                           }
-                        >
-                          <Icon icon="mdi:ticket-percent-outline" aria-hidden />
-                          {creditDebited
-                            ? interpolate(
-                                copy.creditsDebitedCount ||
-                                  creditAlreadyLabel ||
-                                  copy.creditsDebited ||
-                                  "{count}",
-                                {
-                                  count: String(creditedCount),
-                                },
-                              )
-                            : copy.creditsNotDebited}
-                        </span>
-                      ) : null}
-                      {schedule ? (
-                        <span className={`${styles.taskGlpiTag} ${styles.taskGlpiTagSchedule}`}>
-                          <Icon icon="mdi:calendar-clock" aria-hidden />
-                          {schedule}
-                        </span>
-                      ) : null}
-                      {taskBreaks.length > 0 ? (
-                        <span
-                          className={`${styles.taskGlpiTag} ${styles.taskGlpiTagBreak}`}
-                          title={[copy.breaksTitle, ...breakLabels].filter(Boolean).join("\n")}
-                        >
-                          <Icon icon="mdi:coffee-outline" aria-hidden />
-                          {breaksTagLabel}
-                        </span>
-                      ) : null}
-                      {workedTagLabel ? (
-                        <span className={`${styles.taskGlpiTag} ${styles.taskGlpiTagSchedule}`}>
-                          <Icon icon="mdi:timer-outline" aria-hidden />
-                          {workedTagLabel}
-                        </span>
-                      ) : null}
-                    </div>
-                  </article>
-
-                  <div className={styles.taskGlpiSideActions}>
-                    <button
-                      type="button"
-                      className={[
-                        styles.taskGlpiActionBtn,
-                        styles.taskGlpiDoneBtn,
-                        task.done ? styles.taskGlpiDoneBtnActive : "",
-                      ]
-                        .filter(Boolean)
-                        .join(" ")}
-                      onClick={() => canManageTasks && onToggleTask?.(task.id)}
-                      aria-pressed={task.done}
-                      aria-label={task.done ? copy.markTodo : copy.markDone}
-                      title={task.done ? copy.markTodo : copy.markDone}
-                      disabled={!canManageTasks || saving || docsBusy}
-                    >
-                      <Icon icon={task.done ? "mdi:check-bold" : "mdi:check"} aria-hidden />
-                    </button>
-                    {canManageTasks ? (
-                      <>
-                        <button
-                          type="button"
-                          className={styles.taskGlpiActionBtn}
-                          onClick={() => openEditModal(task)}
-                          aria-label={copy.edit}
-                          title={copy.edit}
-                          disabled={saving || docsBusy}
-                        >
-                          <Icon icon="mdi:pencil-outline" aria-hidden />
-                        </button>
-                        <button
-                          type="button"
-                          className={`${styles.taskGlpiActionBtn} ${styles.taskGlpiDeleteBtn}`}
-                          onClick={() => setTaskToDelete(task)}
-                          aria-label={copy.remove}
-                          title={copy.remove}
-                          disabled={saving || docsBusy}
-                        >
-                          <Icon icon="mdi:delete-outline" aria-hidden />
-                        </button>
-                      </>
-                    ) : null}
-                  </div>
+                        : null
+                    }
+                    equipmentLabel={equipmentLabel}
+                    documents={docs.map((doc) => ({
+                      key: String(doc.id || doc.filePath),
+                      href: toAbsoluteUrl(doc.filePath),
+                      label: doc.fileName || copy.documents,
+                    }))}
+                    meta={metaFor(task)}
+                    statusLabels={{
+                      done: listCopy.statusDone,
+                      todo: listCopy.statusTodo,
+                      overdue: listCopy.statusOverdue,
+                    }}
+                    copy={copy}
+                    canManage={canManageTasks}
+                    disabled={busy}
+                    onToggleDone={() => canManageTasks && onToggleTask?.(task.id)}
+                    onEdit={() => openEditModal(task)}
+                    onRemove={() => setTaskToDelete(task)}
+                  />
                 </SortableTaskRow>
               );
             })}
@@ -1861,6 +2109,189 @@ export default function SalesTasksPanel({
           if (!saving) setTaskToDelete(null);
         }}
         onConfirm={handleConfirmDelete}
+      />
+
+      <TicketConfirmModal
+        open={bulkDialog === "assign"}
+        title={bulkCopy.assignTitle}
+        message={interpolate(bulkCopy.assignSubtitle, { count: String(selectedTasks.length) })}
+        confirmLabel={bulkCopy.assignConfirm}
+        cancelLabel={bulkCopy.cancel}
+        icon="mdi:account-arrow-right-outline"
+        confirmIcon="mdi:account-check-outline"
+        loading={bulkBusy}
+        confirmDisabled={!selectedAssignee}
+        onClose={() => !bulkBusy && setBulkDialog(null)}
+        onConfirm={confirmBulkAssign}
+      >
+        <div className={styles.bulkForm}>
+          <label className={styles.bulkField}>
+            <span>{bulkCopy.assignAgent}</span>
+            <select
+              value={bulkAssigneeId}
+              onChange={(e) => setBulkAssigneeId(e.target.value)}
+              disabled={bulkBusy}
+            >
+              <option value="">{bulkCopy.assignChoose}</option>
+              {userOptions.map((user) => (
+                <option key={user.id} value={user.id}>
+                  {user.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className={styles.bulkChoices} role="radiogroup">
+            {["replace", "add"].map((mode) => (
+              <label key={mode} className={styles.bulkChoice}>
+                <input
+                  type="radio"
+                  name="sales-bulk-assign-mode"
+                  value={mode}
+                  checked={bulkAssignMode === mode}
+                  onChange={() => setBulkAssignMode(mode)}
+                  disabled={bulkBusy}
+                />
+                {mode === "replace" ? bulkCopy.assignReplace : bulkCopy.assignAdd}
+              </label>
+            ))}
+          </div>
+        </div>
+      </TicketConfirmModal>
+
+      <TicketConfirmModal
+        open={bulkDialog === "debit"}
+        title={bulkCopy.debitTitle}
+        message={bulkCopy.debitSubtitle}
+        confirmLabel={interpolate(bulkCopy.debitConfirm, { total: String(debitPlan.requested) })}
+        cancelLabel={bulkCopy.cancel}
+        icon="mdi:ticket-percent-outline"
+        confirmIcon="mdi:ticket-percent-outline"
+        loading={bulkBusy}
+        confirmDisabled={debitPlan.plan.length === 0 || debitPlan.missing > 0}
+        onClose={() => !bulkBusy && setBulkDialog(null)}
+        onConfirm={() => runBulk("debit", { plan: debitPlan.plan })}
+      >
+        <div className={styles.bulkForm}>
+          <div className={styles.bulkFieldRow}>
+            <label className={styles.bulkField}>
+              <span>{bulkCopy.debitPerTask}</span>
+              <input
+                type="number"
+                min={1}
+                max={99}
+                step={1}
+                value={bulkPerTask}
+                onChange={(e) => setBulkPerTask(e.target.value)}
+                disabled={bulkBusy}
+              />
+            </label>
+            {usablePacks.length > 0 ? (
+              <label className={styles.bulkField}>
+                <span>{bulkCopy.debitPack}</span>
+                <select
+                  value={bulkPackId}
+                  onChange={(e) => setBulkPackId(e.target.value)}
+                  disabled={bulkBusy}
+                >
+                  <option value={BULK_CREDIT_PACK_AUTO}>{bulkCopy.debitPackAuto}</option>
+                  {usablePacks.map((pack) => (
+                    <option key={pack.id} value={pack.id}>
+                      {interpolate(bulkCopy.debitPackOption, {
+                        label: pack.label || "Pack",
+                        count: String(Number(pack.remaining_amount) || 0),
+                      })}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+          </div>
+          {selectedWithCredit > 0 ? (
+            <label className={styles.bulkChoice}>
+              <input
+                type="checkbox"
+                checked={bulkOnlyMissing}
+                onChange={(e) => setBulkOnlyMissing(e.target.checked)}
+                disabled={bulkBusy}
+              />
+              {interpolate(bulkCopy.debitOnlyMissing, {
+                count: String(selectedTasks.length - selectedWithCredit),
+                total: String(selectedTasks.length),
+              })}
+            </label>
+          ) : null}
+          {debitCandidates.length === 0 || debitAmount <= 0 ? (
+            <p className={styles.bulkNote}>{bulkCopy.debitNothing}</p>
+          ) : (
+            <p className={styles.bulkSummary}>
+              {interpolate(bulkCopy.debitTotal, {
+                total: String(debitPlan.requested),
+                count: String(debitCandidates.length),
+                balance: String(Number(supportCredit?.balance) || 0),
+              })}
+            </p>
+          )}
+          {debitPlan.missing > 0 ? (
+            <p className={styles.bulkError} role="alert">
+              {interpolate(bulkCopy.debitInsufficient, { missing: String(debitPlan.missing) })}
+            </p>
+          ) : null}
+        </div>
+      </TicketConfirmModal>
+
+      <TicketConfirmModal
+        open={bulkDialog === "refund"}
+        title={bulkCopy.refundTitle}
+        message={bulkCopy.refundSubtitle}
+        confirmLabel={interpolate(bulkCopy.refundConfirm, { total: String(refundPlan.total) })}
+        cancelLabel={bulkCopy.cancel}
+        icon="mdi:cash-refund"
+        confirmIcon="mdi:cash-refund"
+        loading={bulkBusy}
+        confirmDisabled={refundPlan.plan.length === 0}
+        onClose={() => !bulkBusy && setBulkDialog(null)}
+        onConfirm={() => runBulk("refund", { plan: refundPlan.plan })}
+      >
+        {refundPlan.plan.length === 0 ? (
+          <p className={styles.bulkNote}>{bulkCopy.refundNothing}</p>
+        ) : (
+          <div className={styles.bulkForm}>
+            <p className={styles.bulkSummary}>
+              {interpolate(bulkCopy.refundSummary, {
+                total: String(refundPlan.total),
+                count: String(refundPlan.plan.length),
+              })}
+            </p>
+            <ul className={styles.bulkList}>
+              {refundPlan.plan.map((row) => {
+                const task = tasks.find((entry) => String(entry.id) === row.taskId);
+                return (
+                  <li key={row.taskId}>
+                    <span>{task?.label || row.taskId}</span>
+                    <strong>
+                      {interpolate(row.total === 1 ? listCopy.creditsOne : listCopy.creditsMany, {
+                        count: String(row.total),
+                      })}
+                    </strong>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+      </TicketConfirmModal>
+
+      <TicketConfirmModal
+        open={bulkDialog === "remove"}
+        title={interpolate(bulkCopy.removeTitle, { count: String(selectedTasks.length) })}
+        message={bulkCopy.removeMessage}
+        confirmLabel={bulkCopy.removeConfirm}
+        cancelLabel={bulkCopy.cancel}
+        variant="danger"
+        icon="mdi:delete-outline"
+        loading={bulkBusy}
+        onClose={() => !bulkBusy && setBulkDialog(null)}
+        onConfirm={() => runBulk("remove")}
       />
     </div>
   );

@@ -151,6 +151,14 @@
   cursor: not-allowed;
 }
 
+.body {
+  padding: 0.9rem 1.1rem;
+  max-height: min(60vh, 520px);
+  overflow: auto;
+  font-size: 0.86rem;
+  color: var(--msp-text, #0f1c2e);
+}
+
 .footer {
   display: flex;
   align-items: center;

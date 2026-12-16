@@ -44,6 +44,12 @@ export default function SalesTaskReportCapture({
   const statsCopy = copy.taskStats || {};
   const stats = model.stats || null;
   const doneCount = model.rows.filter((row) => row.done).length;
+  const withDays = (ms, days) => {
+    const hours = formatDurationMs(ms);
+    return typeof copy.formatWorkDays === "function" && days != null
+      ? `${hours} · ${copy.formatWorkDays(days)}`
+      : hours;
+  };
 
   const body = (
     <div className={styles.host} aria-hidden="true">
@@ -81,11 +87,13 @@ export default function SalesTaskReportCapture({
                 ) : null}
                 <div className={styles.statsHero}>
                   <span className={styles.statsHeroLabel}>{statsCopy.hoursPlanned}</span>
-                  <span className={styles.statsHeroValue}>{formatDurationMs(stats.plannedMs)}</span>
+                  <span className={styles.statsHeroValue}>
+                    {withDays(stats.plannedMs, stats.plannedDays)}
+                  </span>
                   <span className={styles.statsHeroSub}>
-                    {statsCopy.hoursDone}: {formatDurationMs(stats.doneMs)}
+                    {statsCopy.hoursDone}: {withDays(stats.doneMs, stats.doneDays)}
                     {" · "}
-                    {statsCopy.hoursRemaining}: {formatDurationMs(stats.remainingMs)}
+                    {statsCopy.hoursRemaining}: {withDays(stats.remainingMs, stats.remainingDays)}
                     {stats.breakMs > 0 ? (
                       <>
                         {" · "}
@@ -144,7 +152,7 @@ export default function SalesTaskReportCapture({
                             </div>
                           </div>
                           <span className={styles.statsAssigneeHours}>
-                            {formatDurationMs(row.plannedMs)}
+                            {withDays(row.plannedMs, row.plannedDays)}
                           </span>
                         </li>
                       ))}
@@ -173,10 +181,10 @@ export default function SalesTaskReportCapture({
                 row.durationMs != null && formatDurationMs
                   ? hasBreaks
                     ? interpolate(copy.report.durationWithBreaks || "{worked}", {
-                        worked: formatDurationMs(row.durationMs),
+                        worked: withDays(row.durationMs, row.workDays),
                         breaks: formatDurationMs(row.breakMs),
                       })
-                    : formatDurationMs(row.durationMs)
+                    : withDays(row.durationMs, row.workDays)
                   : "";
               const scheduleText = durationText ? `${schedule} (${durationText})` : schedule;
               const breakLines = hasBreaks

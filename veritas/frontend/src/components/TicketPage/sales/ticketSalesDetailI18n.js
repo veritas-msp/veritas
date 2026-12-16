@@ -1,4 +1,8 @@
 import { interpolate, pickLocaleMessages } from "../../../i18n/translate";
+import {
+  formatSalesWorkWeekSummary,
+  formatWorkDaysNumber,
+} from "../../../utils/tickets/salesWorkTime";
 
 const LOCALE_BCP47 = {
   fr: "fr-FR",
@@ -209,7 +213,7 @@ const COPY = {
       relativeJustNow: "à l'instant",
       relativeMinutes: "il y a {count} min",
       relativeHours: "il y a {count} h",
-      relativeDays: "il y a {count} j",
+      relativeDays: "il y a {count} jours",
       modal: {
         eyebrow: "Tâches",
         createSubtitle: "Planifiez une tâche liée à cette demande.",
@@ -299,8 +303,9 @@ const COPY = {
       toggleAria: "Afficher les statistiques des tâches",
       empty: "Aucune tâche pour calculer des statistiques.",
       hoursHint:
-        "Heures effectives calculées à partir des plages début → fin des tâches, pauses déduites. 1 jour = {hours} h ouvrées (Administration → SLA).",
+        "Heures effectives : plages début → fin des tâches, pauses déduites. Les jours sont comptés avec la journée type de chaque jour ({summary}) — Administration › Prestations › Temps de travail.",
       hoursPlanned: "Heures planifiées",
+      daysValue: "{days} j",
       hoursDone: "Heures terminées",
       hoursRemaining: "Heures restantes",
       progress: "Avancement",
@@ -316,8 +321,6 @@ const COPY = {
     },
     formatDuration: {
       lessThanOneMin: "< 1 min",
-      daysHours: "{days} j {hours} h",
-      daysOnly: "{days} j",
       hoursMinutes: "{hours} h {minutes} min",
       hoursOnly: "{hours} h",
       minutesOnly: "{minutes} min",
@@ -572,7 +575,7 @@ const COPY = {
       relativeJustNow: "just now",
       relativeMinutes: "{count} min ago",
       relativeHours: "{count} h ago",
-      relativeDays: "{count} d ago",
+      relativeDays: "{count} days ago",
       modal: {
         eyebrow: "Tasks",
         createSubtitle: "Schedule a task linked to this request.",
@@ -662,8 +665,9 @@ const COPY = {
       toggleAria: "Show task statistics",
       empty: "No tasks to compute statistics.",
       hoursHint:
-        "Worked hours are calculated from each task’s start → end range, minus breaks. 1 day = {hours} business hours (Administration → SLA).",
+        "Worked hours: each task’s start → end range, minus breaks. Days are counted with the standard day of each weekday ({summary}) — Administration › Services › Work time.",
       hoursPlanned: "Planned hours",
+      daysValue: "{days} d",
       hoursDone: "Completed hours",
       hoursRemaining: "Remaining hours",
       progress: "Progress",
@@ -679,8 +683,6 @@ const COPY = {
     },
     formatDuration: {
       lessThanOneMin: "< 1 min",
-      daysHours: "{days} d {hours} h",
-      daysOnly: "{days} d",
       hoursMinutes: "{hours} h {minutes} min",
       hoursOnly: "{hours} h",
       minutesOnly: "{minutes} min",
@@ -928,7 +930,7 @@ const COPY = {
       relativeJustNow: "gerade eben",
       relativeMinutes: "vor {count} Min.",
       relativeHours: "vor {count} Std.",
-      relativeDays: "vor {count} T",
+      relativeDays: "vor {count} Tagen",
       description: "Beschreibung",
       descriptionPlaceholder: "Aufgabendetails (optional)…",
       modal: {
@@ -1020,8 +1022,9 @@ const COPY = {
       toggleAria: "Aufgabenstatistik anzeigen",
       empty: "Keine Aufgaben für Statistiken.",
       hoursHint:
-        "Effektive Stunden werden aus den Start→Ende-Zeiträumen der Aufgaben abzüglich der Pausen berechnet. 1 Tag = {hours} Geschäftsstunden (Administration → SLA).",
+        "Effektive Stunden: Zeiträume Start → Ende der Aufgaben abzüglich Pausen. Tage werden mit dem Standardtag jedes Wochentags gezählt ({summary}) — Administration › Leistungen › Arbeitszeit.",
       hoursPlanned: "Geplante Stunden",
+      daysValue: "{days} T.",
       hoursDone: "Erledigte Stunden",
       hoursRemaining: "Verbleibende Stunden",
       progress: "Fortschritt",
@@ -1037,8 +1040,6 @@ const COPY = {
     },
     formatDuration: {
       lessThanOneMin: "< 1 Min.",
-      daysHours: "{days} T {hours} Std.",
-      daysOnly: "{days} T",
       hoursMinutes: "{hours} Std. {minutes} Min.",
       hoursOnly: "{hours} Std.",
       minutesOnly: "{minutes} Min.",
@@ -1284,7 +1285,7 @@ const COPY = {
       relativeJustNow: "proprio ora",
       relativeMinutes: "{count} min fa",
       relativeHours: "{count} h fa",
-      relativeDays: "{count} g fa",
+      relativeDays: "{count} giorni fa",
       description: "Descrizione",
       descriptionPlaceholder: "Dettagli attività (opzionale)…",
       modal: {
@@ -1376,8 +1377,9 @@ const COPY = {
       toggleAria: "Mostra le statistiche delle attività",
       empty: "Nessuna attività per calcolare le statistiche.",
       hoursHint:
-        "Le ore effettive sono calcolate dagli intervalli inizio → fine delle attività, pause dedotte. 1 giorno = {hours} ore lavorative (Amministrazione → SLA).",
+        "Ore effettive: intervalli inizio → fine delle attività, pause dedotte. I giorni sono contati con la giornata tipo di ogni giorno ({summary}) — Amministrazione › Servizi › Orario di lavoro.",
       hoursPlanned: "Ore pianificate",
+      daysValue: "{days} g",
       hoursDone: "Ore completate",
       hoursRemaining: "Ore rimanenti",
       progress: "Avanzamento",
@@ -1393,8 +1395,6 @@ const COPY = {
     },
     formatDuration: {
       lessThanOneMin: "< 1 min",
-      daysHours: "{days} g {hours} h",
-      daysOnly: "{days} g",
       hoursMinutes: "{hours} h {minutes} min",
       hoursOnly: "{hours} h",
       minutesOnly: "{minutes} min",
@@ -1642,7 +1642,7 @@ const COPY = {
       relativeJustNow: "ahora mismo",
       relativeMinutes: "hace {count} min",
       relativeHours: "hace {count} h",
-      relativeDays: "hace {count} d",
+      relativeDays: "hace {count} días",
       description: "Descripción",
       descriptionPlaceholder: "Detalles de la tarea (opcional)…",
       modal: {
@@ -1734,8 +1734,9 @@ const COPY = {
       toggleAria: "Mostrar estadísticas de tareas",
       empty: "No hay tareas para calcular estadísticas.",
       hoursHint:
-        "Las horas efectivas se calculan a partir de los rangos inicio → fin de las tareas, descontando las pausas. 1 día = {hours} h laborables (Administración → SLA).",
+        "Horas efectivas: intervalos inicio → fin de las tareas, descontando las pausas. Los días se cuentan con la jornada tipo de cada día ({summary}) — Administración › Servicios › Tiempo de trabajo.",
       hoursPlanned: "Horas planificadas",
+      daysValue: "{days} d",
       hoursDone: "Horas completadas",
       hoursRemaining: "Horas restantes",
       progress: "Progreso",
@@ -1751,8 +1752,6 @@ const COPY = {
     },
     formatDuration: {
       lessThanOneMin: "< 1 min",
-      daysHours: "{days} d {hours} h",
-      daysOnly: "{days} d",
       hoursMinutes: "{hours} h {minutes} min",
       hoursOnly: "{hours} h",
       minutesOnly: "{minutes} min",
@@ -1815,19 +1814,41 @@ const COPY = {
   },
 };
 
-export function getTicketSalesDetailCopy(locale, { standardWorkdayHours = 8 } = {}) {
+function weekdayShortLabel(localeTag, day) {
+  // 3 janvier 2027 : un dimanche (jour 0).
+  try {
+    return new Date(2027, 0, 3 + day).toLocaleDateString(localeTag, { weekday: "short" });
+  } catch {
+    return String(day);
+  }
+}
+
+export function getTicketSalesDetailCopy(locale, { workTime = null } = {}) {
   const t = pickLocaleMessages(COPY, locale);
   const localeTag = LOCALE_BCP47[locale] || "fr-FR";
-  const dayHours = Math.max(1, Number(standardWorkdayHours) || 8);
-  const minutesPerDay = Math.round(dayHours * 60);
+  const workWeekSummary = formatSalesWorkWeekSummary(
+    workTime,
+    (day) => weekdayShortLabel(localeTag, day),
+    localeTag,
+  );
   return {
     ...t,
     locale,
     localeTag,
-    standardWorkdayHours: dayHours,
+    workWeekSummary,
     taskStats: {
       ...t.taskStats,
-      hoursHint: interpolate(t.taskStats.hoursHint, { hours: String(dayHours) }),
+      hoursHint: interpolate(t.taskStats.hoursHint, { summary: workWeekSummary || "—" }),
+    },
+    formatWorkDays: (days) =>
+      interpolate(t.taskStats.daysValue || "{days}", {
+        days: formatWorkDaysNumber(days, localeTag),
+      }),
+    formatWeekdayShort: (value) => {
+      if (!value) return "";
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return "";
+      return d.toLocaleDateString(localeTag, { weekday: "short" });
     },
     statusOptions: STATUS_KEYS.map((value) => ({
       value,
@@ -1850,6 +1871,12 @@ export function getTicketSalesDetailCopy(locale, { standardWorkdayHours = 8 } = 
         minute: "2-digit",
       });
     },
+    formatDate: (value) => {
+      if (!value) return t.meta.none;
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return t.meta.none;
+      return d.toLocaleDateString(localeTag, { day: "2-digit", month: "2-digit", year: "numeric" });
+    },
     formatTime: (value) => {
       if (!value) return t.meta.none;
       const d = new Date(value);
@@ -1860,16 +1887,10 @@ export function getTicketSalesDetailCopy(locale, { standardWorkdayHours = 8 } = 
       if (ms == null || Number.isNaN(ms) || ms < 0) return t.meta.none;
       if (ms === 0) return interpolate(t.formatDuration.hoursOnly, { hours: "0" });
       if (ms < 60000) return t.formatDuration.lessThanOneMin;
-      const totalMinutes = Math.floor(ms / 60000);
-      const days = Math.floor(totalMinutes / minutesPerDay);
-      const remAfterDays = totalMinutes % minutesPerDay;
-      const hours = Math.floor(remAfterDays / 60);
-      const minutes = remAfterDays % 60;
-      if (days > 0) {
-        return hours > 0
-          ? interpolate(t.formatDuration.daysHours, { days: String(days), hours: String(hours) })
-          : interpolate(t.formatDuration.daysOnly, { days: String(days) });
-      }
+      // Toujours en heures : les jours se lisent à part (formatWorkDays), selon la journée type.
+      const totalMinutes = Math.round(ms / 60000);
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
       if (hours > 0) {
         return minutes > 0
           ? interpolate(t.formatDuration.hoursMinutes, {

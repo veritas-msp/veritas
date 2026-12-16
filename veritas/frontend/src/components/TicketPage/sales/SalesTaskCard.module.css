@@ -1,0 +1,283 @@
+/* Carte de tâche : une bande de statut à gauche, le titre, puis les faits en texte simple. */
+.card {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.6rem 0.75rem 0.55rem 0.9rem;
+  border: 1px solid var(--msp-border, #d6dfeb);
+  border-radius: 10px;
+  background: var(--msp-surface, #fff);
+  transition:
+    border-color var(--msp-duration-fast, 160ms) var(--msp-ease, ease),
+    box-shadow var(--msp-duration-fast, 160ms) var(--msp-ease, ease);
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--msp-accent, #2b5fab);
+}
+
+.card_done::before {
+  background: var(--msp-success, #3d8f6a);
+}
+
+.card_overdue::before {
+  background: var(--msp-danger, #c45a5a);
+}
+
+.card_done {
+  background: color-mix(in srgb, var(--msp-surface-2, #f4f7fb) 55%, var(--msp-surface, #fff));
+}
+
+.cardSelected {
+  border-color: var(--msp-accent, #2b5fab);
+  box-shadow: 0 0 0 1px var(--msp-accent, #2b5fab);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.check {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin-top: 0.05rem;
+  padding: 0;
+  border-radius: 999px;
+  border: 1.5px solid var(--msp-border, #c9d7ea);
+  background: var(--msp-surface, #fff);
+  color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition:
+    background var(--msp-duration-fast, 160ms) var(--msp-ease, ease),
+    border-color var(--msp-duration-fast, 160ms) var(--msp-ease, ease),
+    color var(--msp-duration-fast, 160ms) var(--msp-ease, ease);
+}
+
+.check:hover:not(:disabled) {
+  border-color: var(--msp-success, #3d8f6a);
+  color: var(--msp-success, #3d8f6a);
+}
+
+.checkDone {
+  border-color: var(--msp-success, #3d8f6a);
+  background: var(--msp-success, #3d8f6a);
+  color: #fff;
+}
+
+.checkDone:hover:not(:disabled) {
+  color: #fff;
+  background: color-mix(in srgb, var(--msp-success) 82%, #000);
+}
+
+.check:disabled {
+  cursor: default;
+}
+
+.check:focus-visible,
+.iconBtn:focus-visible,
+.titleBtn:focus-visible {
+  outline: 2px solid var(--msp-accent, #2b5fab);
+  outline-offset: 2px;
+}
+
+.titleBlock {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+}
+
+.titleBtn,
+.title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--msp-text, #0f1c2e);
+  text-align: left;
+}
+
+.titleBtn {
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.titleBtn:hover:not(:disabled) {
+  color: var(--msp-accent, #2b5fab);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.status,
+.type {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 650;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.status_overdue {
+  color: var(--msp-danger, #c45a5a);
+  background: var(--msp-danger-soft, rgba(196, 90, 90, 0.12));
+}
+
+.type {
+  color: var(--msp-muted, #5c6b82);
+  background: var(--msp-surface-2, #f1f5f9);
+  font-weight: 600;
+}
+
+.actions {
+  flex-shrink: 0;
+  display: flex;
+  gap: 0.2rem;
+  opacity: 0.55;
+  transition: opacity var(--msp-duration-fast, 160ms) var(--msp-ease, ease);
+}
+
+.card:hover .actions,
+.card:focus-within .actions {
+  opacity: 1;
+}
+
+.iconBtn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: var(--msp-radius-btn, 8px);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--msp-muted, #5c6b82);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.iconBtn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--msp-accent) 35%, var(--msp-border));
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
+  color: var(--msp-accent, #2b5fab);
+}
+
+.iconBtnDanger:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--msp-danger) 40%, var(--msp-border));
+  background: var(--msp-danger-soft, rgba(196, 90, 90, 0.12));
+  color: var(--msp-danger, #c45a5a);
+}
+
+.iconBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.description {
+  margin: 0 0 0 calc(24px + 0.55rem);
+  white-space: pre-wrap;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--msp-text-secondary, #334155);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.facts {
+  margin-left: calc(24px + 0.55rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 1rem;
+  font-size: 0.78rem;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.fact > svg {
+  flex-shrink: 0;
+  color: var(--msp-muted, #5c6b82);
+  font-size: 0.95rem;
+}
+
+.factMuted {
+  color: var(--msp-muted, #5c6b82);
+}
+
+.factTime strong {
+  font-weight: 750;
+}
+
+.days {
+  padding: 0 0.35rem;
+  border-radius: 6px;
+  font-weight: 650;
+  color: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
+}
+
+.factCredit {
+  color: var(--msp-success, #3d8f6a);
+  font-weight: 650;
+}
+
+.factCredit > svg {
+  color: inherit;
+}
+
+.factLink {
+  color: var(--msp-accent, #2b5fab);
+  text-decoration: none;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.factLink:hover {
+  text-decoration: underline;
+}
+
+.meta {
+  margin: 0 0 0 calc(24px + 0.55rem);
+  font-size: 0.7rem;
+  color: var(--msp-muted, #5c6b82);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

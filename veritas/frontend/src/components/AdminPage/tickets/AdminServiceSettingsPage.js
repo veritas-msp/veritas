@@ -6,6 +6,7 @@ import AdminPlatformShell from "../AdminPlatformShell";
 import SalesFormsAdmin from "./SalesFormsAdmin";
 import SalesCategoriesAdmin from "./SalesCategoriesAdmin";
 import AdminTicketViews from "./AdminTicketViews";
+import AdminSalesWorkTime from "./AdminSalesWorkTime";
 import styles from "./AdminTickets.module.css";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { pickLocaleMessages } from "../../../i18n/translate";
@@ -15,26 +16,31 @@ const SERVICE_SETTINGS_TABS = {
     "sales-forms": "Formulaires",
     "sales-categories": "Catégories",
     "sales-ticket-views": "Vues prestations",
+    "sales-work-time": "Temps de travail",
   },
   en: {
     "sales-forms": "Forms",
     "sales-categories": "Categories",
     "sales-ticket-views": "Service views",
+    "sales-work-time": "Work time",
   },
   de: {
     "sales-forms": "Formulare",
     "sales-categories": "Kategorien",
     "sales-ticket-views": "Leistungsansichten",
+    "sales-work-time": "Arbeitszeit",
   },
   it: {
     "sales-forms": "Moduli",
     "sales-categories": "Categorie",
     "sales-ticket-views": "Viste servizi",
+    "sales-work-time": "Orario di lavoro",
   },
   es: {
     "sales-forms": "Formularios",
     "sales-categories": "Categorías",
     "sales-ticket-views": "Vistas de servicios",
+    "sales-work-time": "Tiempo de trabajo",
   },
 };
 
@@ -50,6 +56,10 @@ const TAB_DEFS = [
   {
     key: "sales-ticket-views",
     icon: "mdi:view-dashboard-outline",
+  },
+  {
+    key: "sales-work-time",
+    icon: "mdi:calendar-clock",
   },
 ];
 
@@ -147,6 +157,7 @@ export default function AdminServiceSettingsPage() {
             teams={teams}
           />
         ) : null}
+        {activeView === "sales-work-time" ? <AdminSalesWorkTime /> : null}
       </div>
     </AdminPlatformShell>
   );

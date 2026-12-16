@@ -156,6 +156,7 @@ export const MODULE_GUARDS: Record<string, ModuleGuard> = {
     write: ["admin_panel.equipment_families", "admin_panel.injection"],
   },
   "/api/sla-settings": { read: null, write: ["admin_panel.sla"] },
+  "/api/sales-work-time": { read: null, write: ["admin_panel.service_settings"] },
   "/api/report-branding": { read: null, write: ["admin_panel.reports"] },
   "/api/contract-module-options": { read: null, write: ["admin_panel.contract_modules"] },
   "/api/planning-event-types": { read: null, write: ["admin_panel.planning"] },
