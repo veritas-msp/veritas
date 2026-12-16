@@ -409,7 +409,6 @@
   white-space: nowrap;
 }
 
-:global(.dark) .typeBtn,
 :global(.dark) .assigneePickerButton,
 :global(.dark) .objectList {
   background: var(--msp-surface, #1e293b);
@@ -417,7 +416,6 @@
   color: var(--msp-text, #f1f5f9);
 }
 
-:global(.dark) .typeBtnActive,
 :global(.dark) .objectTypeButtonActive {
   background: color-mix(in srgb, var(--msp-accent) 22%, transparent);
 }

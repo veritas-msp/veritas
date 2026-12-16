@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.53",
+    date: "2026-12-16",
+    highlights: [
+      "Tickets prestation › Tâches : la fenêtre d'ajout ou de modification d'une tâche affiche de nouveau les tuiles « Type d'événement » du planning (Intervention, Présentation, Préventive…) au lieu de boutons gris bruts.",
+      "Tickets prestation › Tâches : plus de trait en diagonale sur les cartes (filigrane retiré) ; les cartes, l'avatar et les étiquettes prennent les couleurs du thème choisi.",
+      "Tickets prestation › Tâches : les trois boutons à droite de chaque tâche (Fait, Modifier, Supprimer) ont la même taille et la même forme ; la coche passe au vert quand la tâche est faite, Supprimer rougit au survol.",
+    ],
+  },
+  {
     version: "2.1.52",
     date: "2026-12-16",
     highlights: [

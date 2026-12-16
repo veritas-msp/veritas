@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import {
@@ -9,43 +9,9 @@ import {
 } from "../UiKit";
 import layout from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import eventStyles from "./PlanningEventFormModal.module.css";
-import pickerStyles from "../EquipmentPage/form/EquipmentAddFlowModal.module.css";
-import EquipmentHoverIcon, {
-  PLANNING_EVENT_TYPE_ANIMATED,
-} from "../EquipmentPage/EquipmentHoverIcon";
 import NumberStepperInput from "../Misc/NumberStepperInput/NumberStepperInput";
+import PlanningEventTypePicker from "./PlanningEventTypePicker";
 import { getLinkedItemIcon } from "./planningEventFormConfig";
-
-function PlanningEventTypeTile({ type, selected, onSelect }) {
-  const animRef = useRef(null);
-  const Animated = PLANNING_EVENT_TYPE_ANIMATED[type.value] || null;
-  return (
-    <button
-      type="button"
-      role="option"
-      className={`${pickerStyles.categoryTile} ${selected ? pickerStyles.categoryTileActive : ""}`}
-      onClick={() => onSelect(type.value)}
-      onMouseEnter={() => animRef.current?.startAnimation?.()}
-      onMouseLeave={() => animRef.current?.stopAnimation?.()}
-      aria-pressed={selected}
-      aria-selected={selected}
-    >
-      {selected ? (
-        <Icon icon="mdi:check-circle" className={pickerStyles.categoryCheck} aria-hidden />
-      ) : null}
-      <span className={pickerStyles.categoryIconWrap} aria-hidden>
-        <EquipmentHoverIcon
-          Animated={Animated}
-          iconify={type.icon || "mdi:calendar-blank"}
-          size={20}
-          className={pickerStyles.categoryIcon}
-          animRef={animRef}
-        />
-      </span>
-      <span className={pickerStyles.categoryLabel}>{type.label}</span>
-    </button>
-  );
-}
 
 function useFixedDropdownPosition(isOpen, anchorRef, offset = 6) {
   const [style, setStyle] = useState(null);
@@ -326,20 +292,12 @@ export default function PlanningEventFormModal({
           <div className={layout.fieldStack}>
             <div className={`${layout.field} ${layout.fieldFull}`}>
               <span className={layout.label}>{copy.fields.eventType}</span>
-              <div
-                className={`${pickerStyles.categoryGrid} ${pickerStyles.computerTypeGrid} ${eventStyles.eventTypeGrid}`}
-                role="listbox"
-                aria-label={copy.fields.eventType}
-              >
-                {visiblePlanningTypes.map((type) => (
-                  <PlanningEventTypeTile
-                    key={type.value}
-                    type={type}
-                    selected={eventForm.type === type.value}
-                    onSelect={(value) => onInputChange("type", value)}
-                  />
-                ))}
-              </div>
+              <PlanningEventTypePicker
+                types={visiblePlanningTypes}
+                value={eventForm.type}
+                onChange={(value) => onInputChange("type", value)}
+                ariaLabel={copy.fields.eventType}
+              />
             </div>
             <div className={`${layout.field} ${layout.fieldFull}`}>
               <label

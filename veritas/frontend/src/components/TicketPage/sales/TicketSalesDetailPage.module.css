@@ -689,13 +689,13 @@
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: light-dark(#1e3a8a, color-mix(in srgb, #1e3a8a 30%, var(--msp-text)));
+  color: color-mix(in srgb, var(--msp-accent) 70%, var(--msp-text));
   background: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--msp-accent) 16%, var(--msp-surface)) 0%,
-    #bfdbfe 100%
+    color-mix(in srgb, var(--msp-accent) 10%, var(--msp-surface)) 0%,
+    color-mix(in srgb, var(--msp-accent) 24%, var(--msp-surface)) 100%
   );
-  border: 1px solid color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 40%, var(--msp-border));
   flex-shrink: 0;
   margin-top: 0.15rem;
   position: relative;
@@ -710,7 +710,7 @@
   height: 0;
   border-top: 6px solid transparent;
   border-bottom: 6px solid transparent;
-  border-left: 6px solid color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
+  border-left: 6px solid color-mix(in srgb, var(--msp-accent) 40%, var(--msp-border));
 }
 
 .taskGlpiCard {
@@ -718,7 +718,7 @@
   min-width: 0;
   border: 1px solid var(--msp-border, #c9d7ea);
   border-radius: 10px;
-  background: linear-gradient(180deg, #f3f7fc 0%, #eaf1f9 100%);
+  background: color-mix(in srgb, var(--msp-surface-2, #f4f7fb) 70%, var(--msp-surface, #fff));
   padding: 0.55rem 0.65rem 0.6rem;
   display: flex;
   flex-direction: column;
@@ -750,15 +750,6 @@
   padding: 0.15rem 0 0.1rem;
 }
 
-.taskGlpiWatermark {
-  position: absolute;
-  top: -0.1rem;
-  left: 0;
-  font-size: 2.4rem;
-  color: color-mix(in srgb, var(--msp-accent) 8%, transparent);
-  pointer-events: none;
-}
-
 .taskGlpiTitleBtn {
   display: block;
   width: 100%;
@@ -771,7 +762,6 @@
 }
 
 .taskGlpiTitle {
-  position: relative;
   display: block;
   font-size: 0.92rem;
   font-weight: 700;
@@ -784,7 +774,6 @@
 }
 
 .taskGlpiDescription {
-  position: relative;
   margin: 0.35rem 0 0;
   white-space: pre-wrap;
   font-size: 0.8rem;
@@ -827,7 +816,7 @@
   gap: 0.25rem;
   padding: 0.18rem 0.45rem;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.72);
+  background: var(--msp-surface, #fff);
   border: 1px solid color-mix(in srgb, var(--msp-accent) 12%, transparent);
   color: var(--msp-muted, #5c6b82);
   font-size: 0.72rem;
@@ -884,28 +873,77 @@
   flex-shrink: 0;
 }
 
-.taskGlpiDoneBtn {
+/* Fait / Modifier / Supprimer : trois boutons carrés identiques, aux couleurs du thème. */
+.taskGlpiActionBtn {
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--msp-radius-btn, 8px);
   border: 1px solid var(--msp-border, #c9d7ea);
   background: var(--msp-surface, #fff);
   color: var(--msp-muted, #5c6b82);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  font-size: 1rem;
+  line-height: 0;
   cursor: pointer;
+  transition:
+    background var(--msp-duration-fast, 160ms) var(--msp-ease, ease),
+    border-color var(--msp-duration-fast, 160ms) var(--msp-ease, ease),
+    color var(--msp-duration-fast, 160ms) var(--msp-ease, ease),
+    transform var(--msp-duration-fast, 160ms) var(--msp-ease, ease);
 }
 
-.taskGlpiDoneBtn:hover:not(:disabled) {
-  border-color: var(--msp-accent, #2b5fab);
+.taskGlpiActionBtn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--msp-accent) 45%, var(--msp-border));
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
   color: var(--msp-accent, #2b5fab);
 }
 
-.taskGlpiDoneBtnActive {
-  background: var(--msp-accent-fill, var(--msp-accent));
-  border-color: var(--msp-accent, #2b5fab);
-  color: var(--msp-on-accent, #fff);
+.taskGlpiActionBtn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.taskGlpiActionBtn:focus-visible {
+  outline: 2px solid var(--msp-accent, #2b5fab);
+  outline-offset: 2px;
+}
+
+.taskGlpiActionBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Sans droit de gestion, la coche reste lisible : elle indique l'état de la tâche. */
+.taskGlpiDoneBtn:disabled {
+  opacity: 0.85;
+  cursor: default;
+}
+
+.taskGlpiDoneBtn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--msp-success) 45%, var(--msp-border));
+  background: var(--msp-success-soft, rgba(61, 143, 106, 0.12));
+  color: var(--msp-success, #3d8f6a);
+}
+
+.taskGlpiDoneBtnActive,
+.taskGlpiDoneBtnActive:disabled {
+  border-color: color-mix(in srgb, var(--msp-success) 45%, var(--msp-border));
+  background: var(--msp-success-soft, rgba(61, 143, 106, 0.12));
+  color: var(--msp-success, #3d8f6a);
+}
+
+.taskGlpiDoneBtnActive:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--msp-success) 22%, var(--msp-surface));
+}
+
+.taskGlpiDeleteBtn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--msp-danger) 45%, var(--msp-border));
+  background: var(--msp-danger-soft, rgba(196, 90, 90, 0.12));
+  color: var(--msp-danger, #c45a5a);
 }
 
 .taskDocDropZone {
@@ -990,11 +1028,6 @@
   color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
 }
 
-:global(html.dark) .taskGlpiCard {
-  background: linear-gradient(180deg, #1a2740 0%, var(--msp-surface-2, #152035) 100%);
-  border-color: var(--msp-border, #2a3a55);
-}
-
 :global(html.dark) .taskGlpiMetaPill {
   background: rgba(74, 127, 212, 0.16);
   color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
@@ -1009,7 +1042,6 @@
 }
 
 :global(html.dark) .taskGlpiTag {
-  background: rgba(26, 37, 64, 0.9);
   border-color: var(--msp-border, #2a3a55);
   color: var(--msp-muted, #a8b6cc);
 }
@@ -1034,11 +1066,6 @@
   color: #fbbf24;
   background: rgba(251, 191, 36, 0.12);
   border-color: rgba(251, 191, 36, 0.25);
-}
-
-:global(html.dark) .taskGlpiDoneBtn {
-  background: var(--msp-surface, #1a2540);
-  border-color: var(--msp-border, #2a3a55);
 }
 
 :global(html.dark) .taskDocItem {
@@ -1263,24 +1290,13 @@
   color: var(--msp-muted, #5c6b82);
 }
 
-.taskCheck,
-.taskEdit,
 .taskRemove {
   border: none;
   background: transparent;
   display: inline-flex;
   cursor: pointer;
   padding: 0.1rem;
-  color: var(--msp-accent, #2b5fab);
-}
-
-.taskEdit,
-.taskRemove {
   color: var(--msp-muted, #5c6b82);
-}
-
-.taskEdit:hover {
-  color: var(--msp-accent, #2b5fab);
 }
 
 .taskItemActions {
@@ -1894,16 +1910,10 @@
   color: var(--msp-muted, #8fa8c4);
 }
 
-:global(html.dark) .taskCheck {
-  color: #7eb0f0;
-}
-
-:global(html.dark) .taskEdit,
 :global(html.dark) .taskRemove {
   color: var(--msp-muted, #8fa8c4);
 }
 
-:global(html.dark) .taskEdit:hover,
 :global(html.dark) .taskChatLabelBtn:hover:not(:disabled) .taskChatLabel {
   color: #7eb0f0;
 }

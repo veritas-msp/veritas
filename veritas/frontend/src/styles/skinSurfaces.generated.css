@@ -137,7 +137,6 @@ html[data-skinned]
     .TicketLinkRequesterEmailModal_shell__Ssksx,
     .TicketResolveModal_creditPanel__0x-wZ,
     .TicketResolveModal_validationCard__axngv,
-    .TicketSalesDetailPage_taskGlpiCard__zS8On,
     .UnifiApiConfigModal_footer__r1Nf2,
     .UnifiApiConfigModal_header__SQnJN,
     .UnifiApiConfigModal_modal__G6Q1r,
@@ -468,11 +467,6 @@ html.dark[data-skinned] .TicketLinkRequesterEmailModal_shell__Ssksx {
 }
 html.dark[data-skinned] .TicketLinkRequesterEmailModal_header__Sfqyl,
 html.dark[data-skinned] .TicketLinkRequesterEmailModal_footer___4xUM {
-  background: var(--msp-surface-2);
-}
-
-/* src/components/TicketPage/sales/TicketSalesDetailPage.module.css */
-html.dark[data-skinned] .TicketSalesDetailPage_taskGlpiTag__Df1zN {
   background: var(--msp-surface-2);
 }
 

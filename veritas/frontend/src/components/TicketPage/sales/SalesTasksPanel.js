@@ -21,7 +21,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import TicketConfirmModal from "../TicketConfirmModal";
 import layout from "../../EnterprisesPage/EnterpriseFormModal.module.css";
-import eventStyles from "../../PlanningPage/PlanningEventFormModal.module.css";
+import PlanningEventTypePicker from "../../PlanningPage/PlanningEventTypePicker";
 import styles from "./TicketSalesDetailPage.module.css";
 import {
   SalesCreditDebitFields,
@@ -912,25 +912,13 @@ export default function SalesTasksPanel({
                 <span className={`${layout.label} ${layout.labelRequired}`}>
                   {copy.eventType || planningFormCopy.fields?.eventType}
                 </span>
-                <div
-                  className={eventStyles.typeGrid}
-                  role="group"
-                  aria-label={copy.eventType || planningFormCopy.fields?.eventType}
-                >
-                  {selectableTypes.map((type) => (
-                    <button
-                      key={type.value}
-                      type="button"
-                      className={`${eventStyles.typeBtn} ${eventType === type.value ? eventStyles.typeBtnActive : ""}`}
-                      onClick={() => setEventType(type.value)}
-                      aria-pressed={eventType === type.value}
-                      disabled={saving}
-                    >
-                      <Icon icon={type.icon} className={eventStyles.typeBtnIcon} aria-hidden />
-                      <span className={eventStyles.typeBtnLabel}>{type.label}</span>
-                    </button>
-                  ))}
-                </div>
+                <PlanningEventTypePicker
+                  types={selectableTypes}
+                  value={eventType}
+                  onChange={setEventType}
+                  ariaLabel={copy.eventType || planningFormCopy.fields?.eventType}
+                  disabled={saving}
+                />
                 {!eventType ? (
                   <p className={styles.taskPlanningHint}>{copy.eventTypeRequired}</p>
                 ) : null}
@@ -1694,11 +1682,6 @@ export default function SalesTasksPanel({
                     </div>
 
                     <div className={styles.taskGlpiBody}>
-                      <Icon
-                        icon="mdi:wrench-outline"
-                        className={styles.taskGlpiWatermark}
-                        aria-hidden
-                      />
                       {canManageTasks ? (
                         <button
                           type="button"
@@ -1816,34 +1799,42 @@ export default function SalesTasksPanel({
                   <div className={styles.taskGlpiSideActions}>
                     <button
                       type="button"
-                      className={`${styles.taskGlpiDoneBtn} ${task.done ? styles.taskGlpiDoneBtnActive : ""}`}
+                      className={[
+                        styles.taskGlpiActionBtn,
+                        styles.taskGlpiDoneBtn,
+                        task.done ? styles.taskGlpiDoneBtnActive : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
                       onClick={() => canManageTasks && onToggleTask?.(task.id)}
                       aria-pressed={task.done}
+                      aria-label={task.done ? copy.markTodo : copy.markDone}
                       title={task.done ? copy.markTodo : copy.markDone}
                       disabled={!canManageTasks || saving || docsBusy}
                     >
-                      <Icon icon={task.done ? "mdi:check-bold" : "mdi:check"} />
+                      <Icon icon={task.done ? "mdi:check-bold" : "mdi:check"} aria-hidden />
                     </button>
                     {canManageTasks ? (
                       <>
                         <button
                           type="button"
-                          className={styles.taskEdit}
+                          className={styles.taskGlpiActionBtn}
                           onClick={() => openEditModal(task)}
                           aria-label={copy.edit}
                           title={copy.edit}
                           disabled={saving || docsBusy}
                         >
-                          <Icon icon="mdi:pencil-outline" />
+                          <Icon icon="mdi:pencil-outline" aria-hidden />
                         </button>
                         <button
                           type="button"
-                          className={styles.taskRemove}
+                          className={`${styles.taskGlpiActionBtn} ${styles.taskGlpiDeleteBtn}`}
                           onClick={() => setTaskToDelete(task)}
                           aria-label={copy.remove}
+                          title={copy.remove}
                           disabled={saving || docsBusy}
                         >
-                          <Icon icon="mdi:delete-outline" />
+                          <Icon icon="mdi:delete-outline" aria-hidden />
                         </button>
                       </>
                     ) : null}
