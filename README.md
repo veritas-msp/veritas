@@ -16,7 +16,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/License-AGPL%20v3-blue.svg" alt="License: AGPL v3">
   <img src="https://img.shields.io/badge/Deployment-self--hosted-2ea44f" alt="Self-hosted">
-  <img src="https://img.shields.io/badge/RMM-Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-14b8a6" alt="RMM agent: Windows, Linux, macOS">
+  <img src="https://img.shields.io/badge/RMM-Windows-14b8a6" alt="RMM agent: Windows">
   <img src="https://img.shields.io/badge/Open%20Core-Community%20%2B%20Pro-6366f1" alt="Open Core">
 </p>
 
@@ -58,14 +58,14 @@ The Community edition is free (AGPL-3.0) and usable on its own. Features marked 
 
 ### RMM agent
 
-One .NET core with native packages for **Windows** 10/11 and Server 2016+, **Linux** x64/ARM64 (Debian, Ubuntu, RHEL family, SUSE, Arch, Raspberry Pi OS) and **macOS** 13+.
+A .NET agent for **Windows** 10/11 and Server 2016+. Linux and macOS agents are in preparation: their code is in the repository, but no package is built and they have not been tested on real machines yet.
 
 - Inventory: hardware, software, services, pending OS updates, Defender, firewall, BitLocker
 - CPU, RAM, disk and temperature metrics with a health score, configurable retention
-- Remote actions: scripts (PowerShell, cmd, bash, sh, zsh) and a shared script library, reboot, services, processes
-- OS updates (security only or all) and software installs with winget, apt, dnf, zypper, pacman, snap or Homebrew
+- Remote actions: PowerShell and cmd scripts and a shared script library, reboot, services, processes
+- Windows updates (security only or all) and software installs with winget
 - Every action is logged with its author on the equipment record
-- Deployed with an MSI (GPO, Intune) or one `curl | sh` command; remote updates are SHA-256 verified, with automatic rollback on Linux and macOS
+- Deployed with an MSI (GPO, Intune); remote agent updates are SHA-256 verified
 
 Details: [veritas/RMM/Agents/README.md](./veritas/RMM/Agents/README.md).
 
@@ -124,7 +124,7 @@ SSO (SAML / OIDC), remote desktop in the RMM agent, and a global audit log (hist
 |-----------|------|
 | API & database | `veritas/backend` |
 | Web UI | `veritas/frontend` |
-| RMM agents (Windows, Linux, macOS) | `veritas/RMM/Agents` |
+| RMM agent (Windows; Linux and macOS in preparation) | `veritas/RMM/Agents` |
 
 This repository is a monorepo: clone once, then run with Docker or from source.
 
