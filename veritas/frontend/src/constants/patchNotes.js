@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.57",
+    date: "2026-12-16",
+    highlights: [
+      "Veritas Pro se compte désormais en utilisateurs : Administration › Utilisateurs, Licence Pro, assistant de démarrage et messages de limite parlent d'« utilisateurs » (les comptes internes actifs, hors contacts du portail). Community : 5 utilisateurs ; Pro : le nombre d'utilisateurs de l'abonnement, 5 au minimum, avec des postes RMM illimités. Les messages de limite s'affichent dans la langue de l'interface, à la création comme à la réactivation d'un compte.",
+      "Édition Community : les intégrations vendues avec Veritas Pro — Checkmk, UniFi, Proxmox, Hyper-V, AWS, Azure, HYCU, Microsoft 365 et WhatsApp — sont fermées sur le serveur, synchronisations automatiques et webhooks compris. L'IA, Bitdefender, Mailinblack et OVHcloud restent gratuits, tout comme la collecte d'e-mails.",
+      "Édition Community : les écrans ne sollicitent plus ces intégrations et n'affichent plus d'erreur — onglet Microsoft 365 de Cloud & services marqué Pro, courbes Checkmk et « Rafraîchir le statut » retirés du centre de supervision, boutons de mapping Checkmk et HYCU et synchronisation des sauvegardes masqués.",
+      "Administration › RMM : les agents Linux et macOS sont indiqués « En préparation », avec un avertissement dans leurs instructions : ils sont écrits mais ni publiés ni testés sur de vraies machines. Seul l'agent Windows est livré aujourd'hui.",
+    ],
+  },
+  {
     version: "2.1.56",
     date: "2026-12-16",
     highlights: [
