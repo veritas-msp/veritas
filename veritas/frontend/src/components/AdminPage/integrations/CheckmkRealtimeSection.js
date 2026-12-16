@@ -8,7 +8,7 @@ import {
   testCheckmkWebhook,
 } from "../../../api/supervision/checkmkAssistant";
 import { showError, showSuccess } from "../../../utils/toast";
-import { CHECKMK_NOTIFY_SCRIPT } from "./checkmkLot1I18n";
+import { CHECKMK_NOTIFY_SCRIPT, checkmkWebhookCurlTest } from "./checkmkLot1I18n";
 import formStyles from "../../EnterprisesPage/EnterpriseFormModal.module.css";
 import checkmkStyles from "./CheckmkIntegrationModal.module.css";
 import styles from "./CheckmkLot1.module.css";
@@ -51,6 +51,8 @@ export default function CheckmkRealtimeSection({ copy, onEnabledChange }) {
   const [busy, setBusy] = useState(false);
   const [freshSecret, setFreshSecret] = useState(null);
   const [confirmRotate, setConfirmRotate] = useState(false);
+  // Mise en place dépliée d'office tant que Checkmk n'a jamais appelé : c'est ce qui manque.
+  const [setupOpen, setSetupOpen] = useState(false);
   const url = checkmkWebhookUrl();
 
   useEffect(() => {
@@ -60,6 +62,7 @@ export default function CheckmkRealtimeSection({ copy, onEnabledChange }) {
         .then((data) => {
           if (!alive) return;
           setSettings(data);
+          setSetupOpen(Boolean(data?.enabled) && !data?.lastReceivedAt);
           onEnabledRef.current?.(Boolean(data?.enabled), { initial: true });
         })
         .catch(() => alive && showError(copy.loadError));
@@ -90,6 +93,8 @@ export default function CheckmkRealtimeSection({ copy, onEnabledChange }) {
     }
   };
   const wt = copy.webhookTest || {};
+  const cf = copy.checkFromCheckmk || {};
+  const curlTest = checkmkWebhookCurlTest(url, freshSecret);
   const testMessage = !testResult
     ? null
     : testResult.ok
@@ -108,9 +113,13 @@ export default function CheckmkRealtimeSection({ copy, onEnabledChange }) {
         triggerSync: settings?.triggerSync,
         ...patch,
       });
-      setSettings(next);
+      // La réponse ne porte que les réglages : on garde l'activité (dernier appel, 24 h).
+      setSettings((prev) => ({ ...prev, ...next }));
       if (next.secret) setFreshSecret(next.secret);
-      if ("enabled" in patch) onEnabledRef.current?.(Boolean(next.enabled), { initial: false });
+      if ("enabled" in patch) {
+        onEnabledRef.current?.(Boolean(next.enabled), { initial: false });
+        if (next.enabled && !settings?.lastReceivedAt) setSetupOpen(true);
+      }
       showSuccess(copy.saved);
     } catch (err) {
       showError(err.message);
@@ -124,7 +133,7 @@ export default function CheckmkRealtimeSection({ copy, onEnabledChange }) {
     setBusy(true);
     try {
       const next = await rotateCheckmkWebhookSecret();
-      setSettings(next);
+      setSettings((prev) => ({ ...prev, ...next }));
       setFreshSecret(next.secret || null);
     } catch (err) {
       showError(err.message);
@@ -268,10 +277,19 @@ export default function CheckmkRealtimeSection({ copy, onEnabledChange }) {
             )}
             <span className={styles.muted}>{wt.count?.(settings?.last24h || 0)}</span>
           </div>
+          {settings?.enabled && !settings?.lastReceivedAt ? (
+            <p className={styles.notice} role="status">
+              <Icon icon="mdi:alert-outline" aria-hidden /> {wt.neverCalled}
+            </p>
+          ) : null}
           <p className={styles.muted}>{wt.fromCheckmk}</p>
         </div>
 
-        <details className={`${styles.setup} ${styles.setupDetails}`}>
+        <details
+          className={`${styles.setup} ${styles.setupDetails}`}
+          open={setupOpen}
+          onToggle={(e) => setSetupOpen(e.currentTarget.open)}
+        >
           <summary className={styles.setupTitle}>{copy.setupTitle}</summary>
           <ol className={styles.steps}>
             {copy.setupSteps.map((step) => (
@@ -283,6 +301,23 @@ export default function CheckmkRealtimeSection({ copy, onEnabledChange }) {
             <CopyButton value={CHECKMK_NOTIFY_SCRIPT} copy={copy} />
           </div>
           <pre className={styles.script}>{CHECKMK_NOTIFY_SCRIPT}</pre>
+
+          {cf.title ? (
+            <>
+              <h5 className={styles.setupSubTitle}>{cf.title}</h5>
+              <p className={styles.muted}>
+                {cf.hint}
+                {freshSecret ? "" : ` ${cf.replaceSecret}`}
+              </p>
+              <div className={styles.scriptHead}>
+                <span className={styles.kvLabel}>curl</span>
+                <CopyButton value={curlTest} copy={copy} />
+              </div>
+              <pre className={styles.script}>{curlTest}</pre>
+              <p className={styles.muted}>{cf.expected}</p>
+              <p className={styles.muted}>{cf.log}</p>
+            </>
+          ) : null}
         </details>
       </div>
     </>

@@ -269,6 +269,14 @@
   list-style: revert;
 }
 
+/* « Rien n'arrive ? » : test à lancer depuis le serveur Checkmk. */
+.setupSubTitle {
+  margin: 8px 0 0;
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--msp-text, #0f172a);
+}
+
 .callsTable td:first-child,
 .callsTable th:first-child {
   width: auto;
