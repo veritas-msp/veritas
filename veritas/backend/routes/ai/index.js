@@ -773,6 +773,8 @@ router.post("/enterprise-summary", requirePermission("clients.view"), async (req
       summary: result.summary,
       strengths: result.strengths,
       risks: result.risks,
+      watchpoints: result.watchpoints,
+      sectionComments: result.sectionComments,
       nextActions: result.nextActions,
       usage: result.usage,
       provider: result.provider,

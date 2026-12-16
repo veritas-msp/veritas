@@ -78,7 +78,8 @@ function expiryKpis(items, getExpiry) {
   ];
 }
 
-function sslExpiry(item) {
+/** Échéance d'un certificat : jours restants mesurés par la sonde, sinon date de fin. */
+export function sslExpiry(item) {
   if (item?.daysRemaining != null && item.daysRemaining !== "") {
     const days = Number(item.daysRemaining);
     if (Number.isFinite(days)) return new Date(Date.now() + days * 24 * 60 * 60 * 1000);

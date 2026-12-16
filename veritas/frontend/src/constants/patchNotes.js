@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.47",
+    date: "2026-12-16",
+    highlights: [
+      "Fiche entreprise : nouveau bouton « Rapport d'entreprise » dans les actions rapides. Il génère un rapport PDF complet sur la période choisie (30 jours à 12 mois) : support et contrat, infrastructure, supervision, sauvegarde, Cyber & Cloud, événements et projets, chaque domaine pouvant être retiré.",
+      "Le rapport commence par une synthèse : état de chaque domaine (OK, à surveiller, critique) et points de vigilance relevés automatiquement, par exemple tickets urgents ou hors SLA, crédit support épuisé, contrat à renouveler, garanties et licences de pare-feu échues, serveurs ou postes en fin de support, alertes critiques, sauvegardes en retard ou en échec, certificats et domaines expirés, MFA incomplet, projets en retard ou hors budget.",
+      "Quand l'IA est configurée dans Intégrations, elle rédige la synthèse, les points d'attention, un commentaire par domaine et les prochaines actions à partir des chiffres du rapport ; les points calculés restent listés à côté. Une nouvelle rubrique « Rapports » de la fenêtre IA permet de couper cette fonction.",
+      "Le détail complet Cyber & Cloud peut être ajouté en annexe du rapport.",
+    ],
+  },
+  {
     version: "2.1.46",
     date: "2026-12-16",
     highlights: [

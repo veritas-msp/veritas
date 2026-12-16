@@ -145,3 +145,22 @@ export async function fetchAiBriefings({ featureKey, scopeKey = "", limit = 50 }
   });
   return handleResponse(response);
 }
+/**
+ * Synthèse IA du rapport d'entreprise : résumé, points forts / risques, points d'attention
+ * structurés, commentaire par domaine et prochaines actions.
+ */
+export async function generateEnterpriseSummaryAi({ profile, locale = "fr", scopeKey = "" }) {
+  const response = await fetch(`${API_BASE_URL}/ai/enterprise-summary`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      profile,
+      locale,
+      scopeKey,
+    }),
+  });
+  return handleResponse(response);
+}

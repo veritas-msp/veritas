@@ -29,7 +29,7 @@ export const CYBER_CLOUD_EXPORT_TYPES = [
   "LicensesAbonnements",
 ];
 
-const LOADERS = {
+export const CYBER_LIVE_LOADERS = {
   Antivirus: loadAntivirusExportData,
   Antispam: loadAntispamExportData,
   TenantMicrosoft: loadMicrosoftTenantExportData,
@@ -45,6 +45,7 @@ function visibleItems(type, brick, siteFilter) {
 /**
  * Construit toutes les sections de l'export global : une par rubrique (tableaux) ou par
  * solution (antivirus, antispam, tenant), en lisant les intégrations en parallèle.
+ * `liveData` (Map élément → données) reprend des lectures déjà faites, sans nouvel appel.
  */
 export async function buildCyberCloudSections({
   client,
@@ -52,6 +53,7 @@ export async function buildCyberCloudSections({
   siteFilter = null,
   isCommunity = false,
   signal,
+  liveData = null,
 }) {
   const jobs = CYBER_CLOUD_EXPORT_TYPES.map((type) => {
     const brick = bricksByType[type];
@@ -68,7 +70,9 @@ export async function buildCyberCloudSections({
       if (!hasLiveCyberIntegration(type, item)) {
         return buildManualSolutionSection(type, label, item, { title, index });
       }
-      const data = await LOADERS[type](client, item, { signal });
+      const data = liveData?.has(item)
+        ? liveData.get(item)
+        : await CYBER_LIVE_LOADERS[type](client, item, { signal });
       if (type === "Antivirus") return buildAntivirusSection({ item, data, title });
       if (type === "Antispam") return buildAntispamSection({ item, data, title });
       return buildMicrosoftTenantSection({ item, data, client, title });

@@ -43,6 +43,7 @@ const AI_TICKET_FEATURE_KEYS = {
   autoPriority: "AI_FEATURE_AUTO_PRIORITY",
   suggestReply: "AI_FEATURE_SUGGEST_REPLY",
   ticketRunbook: "AI_FEATURE_TICKET_RUNBOOK",
+  enterpriseReport: "AI_FEATURE_ENTERPRISE_SUMMARY",
 };
 function aiFeatureOn(value) {
   if (value === undefined || value === null || `${value}`.trim() === "") return true;
@@ -503,6 +504,7 @@ export default function AdminInterconnections({ isCommunity = false }) {
           autoPriority: aiFeatureOn(settings.AI_FEATURE_AUTO_PRIORITY),
           suggestReply: aiFeatureOn(settings.AI_FEATURE_SUGGEST_REPLY),
           ticketRunbook: aiFeatureOn(settings.AI_FEATURE_TICKET_RUNBOOK),
+          enterpriseReport: aiFeatureOn(settings.AI_FEATURE_ENTERPRISE_SUMMARY),
         }}
         onEnabledChange={(on) => handleFieldChange(selected?.enabledKey, on ? "true" : "false")}
         onProviderChange={(value) => handleFieldChange("AI_PROVIDER", value)}

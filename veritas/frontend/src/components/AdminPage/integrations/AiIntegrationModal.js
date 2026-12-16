@@ -44,9 +44,18 @@ const TICKET_FEATURES = [
   },
 ];
 
+/** Fonctions IA proposées dans les rapports (fiche entreprise → Rapport). */
+const REPORT_FEATURES = [
+  {
+    id: "enterpriseReport",
+    icon: "mdi:file-chart-outline",
+  },
+];
+
 const SECTION_ICONS = {
   connection: "mdi:key-variant",
   tickets: "mdi:ticket-confirmation-outline",
+  reports: "mdi:file-chart-outline",
   guide: "mdi:book-open-outline",
 };
 
@@ -173,7 +182,7 @@ export default function AiIntegrationModal({
   const copy = useMemo(() => getAiIntegrationModalCopy(locale), [locale]);
   const sections = useMemo(
     () =>
-      ["connection", "tickets", "guide"].map((id) => ({
+      ["connection", "tickets", "reports", "guide"].map((id) => ({
         id,
         label: copy.sections[id].label,
         description: copy.sections[id].description,
@@ -191,6 +200,7 @@ export default function AiIntegrationModal({
     autoPriority: ticketFeatures?.autoPriority !== false,
     suggestReply: ticketFeatures?.suggestReply !== false,
     ticketRunbook: ticketFeatures?.ticketRunbook !== false,
+    enterpriseReport: ticketFeatures?.enterpriseReport !== false,
   };
   const readyForTickets = Boolean(enabled && String(apiKey || "").trim());
 
@@ -334,21 +344,21 @@ export default function AiIntegrationModal({
     </>
   );
 
-  const renderTickets = () => (
+  const renderFeatureSection = ({ title, desc, locked, list, texts }) => (
     <>
       <div className={formStyles.sectionHead}>
-        <h3 className={formStyles.sectionTitle}>{copy.ticketFeaturesTitle}</h3>
-        <p className={formStyles.sectionDesc}>{copy.ticketFeaturesDesc}</p>
+        <h3 className={formStyles.sectionTitle}>{title}</h3>
+        <p className={formStyles.sectionDesc}>{desc}</p>
       </div>
       {!readyForTickets ? (
         <p className={aiStyles.lockNotice}>
           <Icon icon="mdi:information-outline" aria-hidden />
-          {copy.ticketFeaturesLocked}
+          {locked}
         </p>
       ) : null}
       <ul className={aiStyles.featureList}>
-        {TICKET_FEATURES.map((feature) => {
-          const text = copy.features?.[feature.id] || {};
+        {list.map((feature) => {
+          const text = texts?.[feature.id] || {};
           const checked = Boolean(features[feature.id]);
           return (
             <li key={feature.id} className={aiStyles.featureRow}>
@@ -379,6 +389,24 @@ export default function AiIntegrationModal({
       <p className={aiStyles.fieldHint}>{copy.quotasHint}</p>
     </>
   );
+
+  const renderTickets = () =>
+    renderFeatureSection({
+      title: copy.ticketFeaturesTitle,
+      desc: copy.ticketFeaturesDesc,
+      locked: copy.ticketFeaturesLocked,
+      list: TICKET_FEATURES,
+      texts: copy.features,
+    });
+
+  const renderReports = () =>
+    renderFeatureSection({
+      title: copy.reportFeaturesTitle,
+      desc: copy.reportFeaturesDesc,
+      locked: copy.reportFeaturesLocked,
+      list: REPORT_FEATURES,
+      texts: copy.reportFeatures,
+    });
 
   const renderGuide = () => (
     <>
@@ -466,9 +494,11 @@ export default function AiIntegrationModal({
             <div className={formStyles.content}>
               {activeSection === "tickets"
                 ? renderTickets()
-                : activeSection === "guide"
-                  ? renderGuide()
-                  : renderConnection()}
+                : activeSection === "reports"
+                  ? renderReports()
+                  : activeSection === "guide"
+                    ? renderGuide()
+                    : renderConnection()}
             </div>
           </div>
 

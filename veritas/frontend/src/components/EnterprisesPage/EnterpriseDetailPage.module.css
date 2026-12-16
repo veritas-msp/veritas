@@ -5307,11 +5307,11 @@
   box-sizing: border-box;
 }
 
-/* Boutons compressibles (1,75 → 2,1 rem) : la colonne de 300 px garde ses 9 actions sur une ligne. */
+/* Boutons compressibles (1,6 → 2,1 rem) : la colonne de 300 px garde ses 10 actions sur une ligne. */
 .sidebarActionToolbar > .sidebarActionIconBtn {
-  flex: 1 1 1.75rem;
+  flex: 1 1 1.6rem;
   width: auto;
-  min-width: 1.75rem;
+  min-width: 1.6rem;
   max-width: 2.1rem;
 }
 

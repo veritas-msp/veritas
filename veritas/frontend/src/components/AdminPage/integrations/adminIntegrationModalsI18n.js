@@ -1371,6 +1371,10 @@ const AI = {
         label: "Tickets",
         description: "Actions sur les tickets",
       },
+      reports: {
+        label: "Rapports",
+        description: "Rapport d’entreprise",
+      },
       guide: {
         description: "Obtenir une clé API",
       },
@@ -1400,6 +1404,17 @@ const AI = {
     ticketFeaturesLocked:
       "Activez l’intégration et enregistrez une clé API pour les afficher sur les tickets.",
     quotasHint: "Les plafonds journaliers se règlent dans Administration → IA · Copilote.",
+    reportFeaturesTitle: "Rapports d’entreprise",
+    reportFeaturesDesc:
+      "Depuis une fiche entreprise, l’IA rédige la synthèse du rapport, commente chaque domaine (support, infrastructure, sauvegarde, cyber, projets) et complète les points d’attention.",
+    reportFeaturesLocked:
+      "Activez l’intégration et enregistrez une clé API pour l’utiliser dans les rapports.",
+    reportFeatures: {
+      enterpriseReport: {
+        title: "Commentaires et points d’attention",
+        desc: "Ajoute au rapport d’entreprise une synthèse rédigée, un commentaire par domaine et des points d’attention. Sans IA, le rapport garde ses points de vigilance calculés automatiquement.",
+      },
+    },
     features: {
       autoPriority: {
         title: "Priorité automatique",
@@ -1443,6 +1458,10 @@ const AI = {
         label: "Tickets",
         description: "Actions on tickets",
       },
+      reports: {
+        label: "Reports",
+        description: "Company report",
+      },
       guide: {
         description: "Get an API key",
       },
@@ -1471,6 +1490,16 @@ const AI = {
       "Each enabled action appears on the ticket: priority, reply and technician assist.",
     ticketFeaturesLocked: "Enable the integration and save an API key to show them on tickets.",
     quotasHint: "Daily caps are set in Administration → AI · Copilot.",
+    reportFeaturesTitle: "Company reports",
+    reportFeaturesDesc:
+      "From a company page, AI writes the report summary, comments on each area (support, infrastructure, backup, cyber, projects) and adds points of attention.",
+    reportFeaturesLocked: "Enable the integration and save an API key to use it in reports.",
+    reportFeatures: {
+      enterpriseReport: {
+        title: "Comments and points of attention",
+        desc: "Adds a written summary, one comment per area and points of attention to the company report. Without AI, the report keeps its automatically computed watch points.",
+      },
+    },
     features: {
       autoPriority: {
         title: "Automatic priority",
@@ -1514,6 +1543,10 @@ const AI = {
         label: "Tickets",
         description: "Aktionen auf Tickets",
       },
+      reports: {
+        label: "Berichte",
+        description: "Unternehmensbericht",
+      },
       guide: {
         description: "API-Schlüssel erhalten",
       },
@@ -1543,6 +1576,17 @@ const AI = {
     ticketFeaturesLocked:
       "Aktivieren Sie die Integration und speichern Sie einen API-Schlüssel, damit sie auf Tickets erscheinen.",
     quotasHint: "Tageslimits stellen Sie unter Administration → KI · Copilot ein.",
+    reportFeaturesTitle: "Unternehmensberichte",
+    reportFeaturesDesc:
+      "Auf der Unternehmensseite verfasst die KI die Zusammenfassung des Berichts, kommentiert jeden Bereich (Support, Infrastruktur, Backup, Cyber, Projekte) und ergänzt Hinweise.",
+    reportFeaturesLocked:
+      "Aktivieren Sie die Integration und speichern Sie einen API-Schlüssel, um sie in Berichten zu nutzen.",
+    reportFeatures: {
+      enterpriseReport: {
+        title: "Kommentare und Hinweise",
+        desc: "Ergänzt den Unternehmensbericht um eine Zusammenfassung, einen Kommentar je Bereich und Hinweise. Ohne KI behält der Bericht seine automatisch berechneten Warnpunkte.",
+      },
+    },
     features: {
       autoPriority: {
         title: "Automatische Priorität",
@@ -1586,6 +1630,10 @@ const AI = {
         label: "Ticket",
         description: "Azioni sui ticket",
       },
+      reports: {
+        label: "Report",
+        description: "Report aziendale",
+      },
       guide: {
         description: "Ottenere una chiave API",
       },
@@ -1615,6 +1663,16 @@ const AI = {
     ticketFeaturesLocked:
       "Attivate l’integrazione e salvate una chiave API per mostrarle sui ticket.",
     quotasHint: "I tetti giornalieri si impostano in Amministrazione → IA · Copilota.",
+    reportFeaturesTitle: "Report aziendali",
+    reportFeaturesDesc:
+      "Dalla scheda azienda, l’IA scrive la sintesi del report, commenta ogni ambito (supporto, infrastruttura, backup, cyber, progetti) e aggiunge i punti di attenzione.",
+    reportFeaturesLocked: "Attiva l’integrazione e salva una chiave API per usarla nei report.",
+    reportFeatures: {
+      enterpriseReport: {
+        title: "Commenti e punti di attenzione",
+        desc: "Aggiunge al report aziendale una sintesi, un commento per ambito e punti di attenzione. Senza IA il report mantiene i punti di vigilanza calcolati automaticamente.",
+      },
+    },
     features: {
       autoPriority: {
         title: "Priorità automatica",
@@ -1658,6 +1716,10 @@ const AI = {
         label: "Tickets",
         description: "Acciones en los tickets",
       },
+      reports: {
+        label: "Informes",
+        description: "Informe de empresa",
+      },
       guide: {
         description: "Obtener una clave API",
       },
@@ -1687,6 +1749,17 @@ const AI = {
     ticketFeaturesLocked:
       "Active la integración y guarde una clave API para mostrarlas en los tickets.",
     quotasHint: "Los topes diarios se configuran en Administración → IA · Copiloto.",
+    reportFeaturesTitle: "Informes de empresa",
+    reportFeaturesDesc:
+      "Desde la ficha de empresa, la IA redacta la síntesis del informe, comenta cada ámbito (soporte, infraestructura, copias de seguridad, ciber, proyectos) y añade puntos de atención.",
+    reportFeaturesLocked:
+      "Active la integración y guarde una clave API para usarla en los informes.",
+    reportFeatures: {
+      enterpriseReport: {
+        title: "Comentarios y puntos de atención",
+        desc: "Añade al informe de empresa una síntesis redactada, un comentario por ámbito y puntos de atención. Sin IA, el informe conserva sus puntos de vigilancia calculados automáticamente.",
+      },
+    },
     features: {
       autoPriority: {
         title: "Prioridad automática",

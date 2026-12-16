@@ -6,6 +6,9 @@ import { toast } from "react-toastify";
 import useClientAlertMute from "./useClientAlertMute";
 import useClientPriority from "./useClientPriority";
 import ClientPriorityModal from "./ClientPriorityModal";
+import EnterpriseReportModal from "./report/EnterpriseReportModal";
+import { getEnterpriseReportCopy } from "./report/enterpriseReportI18n";
+import { fetchAiStatus } from "../../api/ai";
 import PortalInviteModal from "./PortalInviteModal";
 import ClientPortalBrandingModal from "./ClientPortalBrandingModal";
 import SupervisionMaintenanceModal from "../EquipmentPage/supervision/SupervisionMaintenanceModal";
@@ -723,6 +726,11 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   const [priorityModalOpen, setPriorityModalOpen] = useState(false);
   const [portalInviteOpen, setPortalInviteOpen] = useState(false);
   const [portalBrandingOpen, setPortalBrandingOpen] = useState(false);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [reportAiAvailability, setReportAiAvailability] = useState({
+    available: false,
+    reason: "unavailable",
+  });
   const [generatingReversibility, setGeneratingReversibility] = useState(false);
   const [deletingClient, setDeletingClient] = useState(false);
   const [deleteClientModalOpen, setDeleteClientModalOpen] = useState(false);
@@ -1302,6 +1310,35 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
     });
     return map;
   }, [cyberBrickGroups]);
+  const enterpriseReportCopy = useMemo(() => getEnterpriseReportCopy(locale), [locale]);
+  const enterpriseReportPageData = useMemo(
+    () => ({
+      bricksByType: cyberBrickByType,
+      equipements: client?.equipements || null,
+      supportTickets,
+      prestationTickets,
+      supportCreditBalance,
+      supportCreditPacks,
+      upcomingEvents,
+      recentEvents,
+      backupInstances,
+      backupJobs,
+      campaigns,
+    }),
+    [
+      cyberBrickByType,
+      client?.equipements,
+      supportTickets,
+      prestationTickets,
+      supportCreditBalance,
+      supportCreditPacks,
+      upcomingEvents,
+      recentEvents,
+      backupInstances,
+      backupJobs,
+      campaigns,
+    ],
+  );
   const cyberCloudExport = useCyberCloudExport({
     client,
     bricksByType: cyberBrickByType,
@@ -4650,6 +4687,64 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
       if (!silent) setLoadingBackups(false);
     }
   };
+
+  /**
+   * Rapport d'entreprise : charge les données des onglets pas encore ouverts (support,
+   * événements, sauvegarde, cyber, campagnes) avec les mêmes chargeurs que la fiche, pour que
+   * le rapport et les onglets partagent ensuite les mêmes données.
+   */
+  const ensureEnterpriseReportData = async () => {
+    const targetClientId = client?.id;
+    if (!targetClientId) return;
+    if (String(deferredLoadsForClientRef.current.clientId) !== String(targetClientId)) {
+      deferredLoadsForClientRef.current = {
+        clientId: String(targetClientId),
+        cyber: false,
+        backup: false,
+        activity: false,
+        campaigns: false,
+        ssl: false,
+      };
+    }
+    const flags = deferredLoadsForClientRef.current;
+    const tasks = [];
+    if (!flags.backup) {
+      flags.backup = true;
+      tasks.push(loadBackupData(targetClientId, undefined, { silent: true }));
+    }
+    if (!isCommunity && !flags.cyber) {
+      flags.cyber = true;
+      tasks.push(loadCybersecurityData(targetClientId));
+    }
+    if (isCommunity && !flags.ssl) {
+      flags.ssl = true;
+      tasks.push(loadSslLicensesData(targetClientId));
+    }
+    if (!flags.activity) {
+      flags.activity = true;
+      tasks.push(loadClientActivity(targetClientId, undefined, { keepVisible: true }));
+    }
+    if (!isCommunity && !flags.campaigns) {
+      flags.campaigns = true;
+      tasks.push(loadCampaigns(targetClientId));
+    }
+    await Promise.allSettled(tasks);
+  };
+
+  const openEnterpriseReport = () => {
+    setReportAiAvailability({ available: false, reason: "loading" });
+    setReportModalOpen(true);
+    fetchAiStatus()
+      .then((status) => {
+        const configured = Boolean(status?.configured && status?.enabled !== false);
+        const featureOn = status?.features?.enterpriseSummary !== false;
+        setReportAiAvailability({
+          available: configured && featureOn,
+          reason: !configured ? "unavailable" : featureOn ? "" : "disabled",
+        });
+      })
+      .catch(() => setReportAiAvailability({ available: false, reason: "unavailable" }));
+  };
   const handleModuleToggle = (moduleKey) => {
     if (!enterpriseEditModalOpen) return;
     setFormData((prev) => {
@@ -7022,6 +7117,15 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                       }
                     />
                   ) : null}
+                  {client?.id ? (
+                    <EnterpriseQuickActionButton
+                      actionId="report"
+                      iconify="mdi:file-chart-outline"
+                      className={styles.sidebarActionIconBtn}
+                      onClick={openEnterpriseReport}
+                      aria-label={enterpriseReportCopy.action}
+                    />
+                  ) : null}
                   {canInvitePortal && client?.id ? (
                     <EnterpriseQuickActionButton
                       actionId="portal-invite"
@@ -8057,6 +8161,17 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
         onInvited={() => {
           if (client?.id) loadContacts(client.id, undefined, { keepVisible: true });
         }}
+      />
+      <EnterpriseReportModal
+        open={reportModalOpen}
+        client={client}
+        copy={enterpriseReportCopy}
+        locale={locale}
+        aiAvailability={reportAiAvailability}
+        isCommunity={isCommunity}
+        pageData={enterpriseReportPageData}
+        onPrepare={ensureEnterpriseReportData}
+        onClose={() => setReportModalOpen(false)}
       />
       <ClientPriorityModal
         open={priorityModalOpen}

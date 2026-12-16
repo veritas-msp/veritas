@@ -897,15 +897,66 @@ export async function generateSupervisionBriefing({ stats = {}, locale = "fr", u
     ...result,
   };
 }
+const ENTERPRISE_WATCHPOINT_LEVELS = new Set(["critical", "warning", "info"]);
+
+/** Points d'attention rendus par l'IA : niveau connu, domaine et texte obligatoires. */
+function asWatchpointList(value, max = 8) {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => {
+      if (typeof item === "string") {
+        const title = item.trim();
+        return title ? { level: "warning", domain: "", title, detail: "" } : null;
+      }
+      if (!item || typeof item !== "object") return null;
+      const title = String(item.title || item.text || "").trim();
+      if (!title) return null;
+      const level = String(item.level || item.severity || "").toLowerCase();
+      return {
+        level: ENTERPRISE_WATCHPOINT_LEVELS.has(level) ? level : "warning",
+        domain: String(item.domain || "").trim(),
+        title: title.slice(0, 240),
+        detail: String(item.detail || item.details || "")
+          .trim()
+          .slice(0, 600),
+      };
+    })
+    .filter(Boolean)
+    .slice(0, max);
+}
+
+/** Commentaire par domaine : seules les clés connues du profil sont gardées. */
+function asSectionComments(value, allowedKeys) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const out = {};
+  Object.entries(value).forEach(([key, text]) => {
+    if (allowedKeys.size && !allowedKeys.has(key)) return;
+    const comment = String(text || "").trim();
+    if (comment) out[key] = comment.slice(0, 1200);
+  });
+  return out;
+}
+
 export async function generateEnterpriseSummary({ profile = {}, locale = "fr", userId = null }) {
   const aiLocale = resolveAiLocale(locale);
+  const domainKeys = new Set(
+    (Array.isArray(profile?.domains) ? profile.domains : [])
+      .map((domain) => String(domain?.id || "").trim())
+      .filter(Boolean),
+  );
   const system = withLocaleInstruction(
-    'You are an MSP account manager. Summarize one client account. Return JSON: {"summary":"...","strengths":["..."],"risks":["..."],"nextActions":["..."]}. 2-5 items per list. Stick to provided facts.',
+    [
+      "You are an MSP account manager writing the commentary of a client account report.",
+      "The data holds the report period, one entry per domain (support, infrastructure, supervision, backup, cyber, events, projects…) with its figures, and the watchpoints already computed by rules.",
+      "Stick strictly to the provided facts and numbers; never invent equipment, dates or figures. When a domain has no data, say so briefly.",
+      'Return JSON: {"summary":"3-5 sentences for the client manager","strengths":["..."],"risks":["..."],"watchpoints":[{"level":"critical|warning|info","domain":"<domain id>","title":"...","detail":"..."}],"sectionComments":{"<domain id>":"2-3 sentences"},"nextActions":["..."]}.',
+      "watchpoints: at most 6, the most important first; you may merge, reword or add to the computed ones but keep their level when you keep them. sectionComments: one entry per domain id present in the data. 2-5 items per other list.",
+    ].join(" "),
     locale,
   );
   const user = [
     `Language: ${aiLocale.code} (${aiLocale.name})`,
-    `Client account:\n${slimStatsPayload(profile)}`,
+    `Client account report data:\n${slimStatsPayload(profile, 16000)}`,
   ].join("\n\n");
   const result = await completeAiJson({
     feature: "enterprise_summary",
@@ -913,6 +964,7 @@ export async function generateEnterpriseSummary({ profile = {}, locale = "fr", u
     user,
     userId,
     temperature: 0.3,
+    maxTokens: 2200,
   });
   const summary = String(result.data.summary || "").trim();
   if (!summary) {
@@ -924,6 +976,11 @@ export async function generateEnterpriseSummary({ profile = {}, locale = "fr", u
     summary,
     strengths: asStringList(result.data.strengths, 5),
     risks: asStringList(result.data.risks, 5),
+    watchpoints: asWatchpointList(result.data.watchpoints, 6),
+    sectionComments: asSectionComments(
+      result.data.sectionComments || result.data.section_comments,
+      domainKeys,
+    ),
     nextActions: asStringList(result.data.nextActions || result.data.next_actions, 5),
     ...result,
   };
