@@ -1,6 +1,7 @@
 import { createPortal } from "react-dom";
 import ReportBrandingChrome from "../../ReportsPage/ReportBrandingChrome";
 import { interpolate } from "../../../i18n/translate";
+import { formatTaskBreakRange } from "../../../utils/tickets/salesTaskBreaks";
 import styles from "./SalesTaskReportCapture.module.css";
 
 function formatBytes(value) {
@@ -34,6 +35,7 @@ export default function SalesTaskReportCapture({
   model,
   copy,
   formatDateTime,
+  formatTime,
   formatDurationMs,
 }) {
   if (!model || typeof document === "undefined") return null;
@@ -84,6 +86,12 @@ export default function SalesTaskReportCapture({
                     {statsCopy.hoursDone}: {formatDurationMs(stats.doneMs)}
                     {" · "}
                     {statsCopy.hoursRemaining}: {formatDurationMs(stats.remainingMs)}
+                    {stats.breakMs > 0 ? (
+                      <>
+                        {" · "}
+                        {statsCopy.breaksDeducted}: {formatDurationMs(stats.breakMs)}
+                      </>
+                    ) : null}
                   </span>
                 </div>
                 <div className={styles.statsGrid}>
@@ -159,10 +167,31 @@ export default function SalesTaskReportCapture({
                       .filter((value) => value && value !== none)
                       .join(` ${tasksCopy.rangeJoiner || "→"} `)
                   : tasksCopy.unscheduled || none;
-              const scheduleText =
+              const hasBreaks =
+                row.breakMs > 0 && Array.isArray(row.breaks) && row.breaks.length > 0;
+              const durationText =
                 row.durationMs != null && formatDurationMs
-                  ? `${schedule} (${formatDurationMs(row.durationMs)})`
-                  : schedule;
+                  ? hasBreaks
+                    ? interpolate(copy.report.durationWithBreaks || "{worked}", {
+                        worked: formatDurationMs(row.durationMs),
+                        breaks: formatDurationMs(row.breakMs),
+                      })
+                    : formatDurationMs(row.durationMs)
+                  : "";
+              const scheduleText = durationText ? `${schedule} (${durationText})` : schedule;
+              const breakLines = hasBreaks
+                ? row.breaks.map((entry) => {
+                    const range = formatTaskBreakRange(entry, {
+                      formatDateTime,
+                      formatTime,
+                      joiner: tasksCopy.rangeJoiner || "→",
+                      referenceAt: row.startAt,
+                    });
+                    return formatDurationMs
+                      ? `${range} (${formatDurationMs(entry.durationMs)})`
+                      : range;
+                  })
+                : [];
               const creditsText =
                 row.creditsTotal > 0
                   ? [
@@ -203,6 +232,18 @@ export default function SalesTaskReportCapture({
                       value={joinPeople(row.assignees, tasksCopy.assigneeNone || none)}
                     />
                     <Field label={tasksCopy.range || "Planning"} value={scheduleText} />
+                    {breakLines.length > 0 ? (
+                      <Field
+                        label={copy.report.breaks || tasksCopy.breaksTitle || "Pauses"}
+                        value={
+                          <ul className={styles.docs}>
+                            {breakLines.map((line, breakIndex) => (
+                              <li key={row.breaks[breakIndex]?.id || line}>{line}</li>
+                            ))}
+                          </ul>
+                        }
+                      />
+                    ) : null}
                     <Field
                       label={tasksCopy.equipment || "Périphérique"}
                       value={row.equipmentLabel || tasksCopy.equipmentNone || none}

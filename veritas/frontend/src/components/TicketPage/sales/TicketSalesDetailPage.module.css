@@ -861,6 +861,12 @@
   background: rgba(16, 185, 129, 0.12);
 }
 
+.taskGlpiTagBreak {
+  color: #6d28d9;
+  border-color: rgba(109, 40, 217, 0.2);
+  background: rgba(139, 92, 246, 0.1);
+}
+
 .taskGlpiTagSchedule {
   color: #b45309;
   border-color: rgba(180, 83, 9, 0.2);
@@ -1016,6 +1022,12 @@
   color: #34d399;
   background: rgba(16, 185, 129, 0.14);
   border-color: rgba(52, 211, 153, 0.28);
+}
+
+:global(html.dark) .taskGlpiTagBreak {
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.14);
+  border-color: rgba(196, 181, 253, 0.28);
 }
 
 :global(html.dark) .taskGlpiTagSchedule {
@@ -1406,6 +1418,105 @@
   font-size: 0.74rem;
   line-height: 1.35;
   color: var(--msp-muted, #5c6b82);
+}
+
+/* Pauses pointées d'une tâche (section Planning du formulaire) */
+.taskBreaks {
+  margin-top: 1.25rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--msp-border-light, #eef2f7);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.taskBreaksHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.taskBreaksHead .tasksAddTrigger {
+  flex-shrink: 0;
+}
+
+.taskBreaksTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.taskBreaksHint {
+  margin: 0.2rem 0 0;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.taskBreakList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.taskBreakItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.65rem 0.75rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--msp-border-light, #eef2f7);
+  background: var(--msp-surface-2, #f8fafc);
+}
+
+.taskBreakItemInvalid {
+  border-color: color-mix(in srgb, var(--msp-danger, #dc2626) 55%, transparent);
+}
+
+.taskBreakItemHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.taskBreakItemTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--msp-text, #0f1c2e);
+}
+
+.taskBreakItemDuration {
+  font-weight: 600;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.taskBreakError {
+  margin: 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--msp-danger, #dc2626);
+}
+
+.taskBreakSummary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--msp-text, #0f1c2e);
 }
 
 .taskAddRow {

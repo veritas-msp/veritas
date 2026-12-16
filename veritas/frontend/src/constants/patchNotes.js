@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.49",
+    date: "2026-12-16",
+    highlights: [
+      "Tickets prestation / installation → Tâches : chaque tâche peut recevoir des pauses, avec une heure de début et une heure de fin (fenêtre de la tâche → Planning → « Ajouter une pause »). Le créneau 12 h → 13 h est proposé d'office quand il tombe dans la plage de la tâche ; une pause hors de la plage, inversée ou qui en chevauche une autre est signalée et bloque l'enregistrement.",
+      "Les heures des tâches deviennent des heures effectives, pauses déduites : statistiques des tâches (panneau et PDF, avec une ligne « Pauses déduites »), carte de la tâche (« 3 pauses · 1 h 45 min », « 7 h 15 min effectives ») et rapport PDF, qui détaille chaque pause et sa durée.",
+      "Export CSV des tâches : trois colonnes ajoutées après end_at — breaks (détail des pauses), break_minutes et worked_minutes.",
+    ],
+  },
+  {
     version: "2.1.48",
     date: "2026-12-16",
     highlights: [

@@ -1,6 +1,12 @@
 import { getTaskCreditBalance } from "../../components/TicketPage/sales/SalesCreditDebitFields";
 import { getEquipmentPickerLabel } from "../../components/TicketPage/ticketEquipmentUtils";
 import { computeSalesTaskStats } from "./salesTicketUtils";
+import {
+  normalizeTaskBreaks,
+  taskBreakMs,
+  taskGrossDurationMs,
+  taskWorkedMs,
+} from "./salesTaskBreaks";
 
 function isoOrEmpty(value) {
   if (!value) return "";
@@ -9,12 +15,15 @@ function isoOrEmpty(value) {
   return date.toISOString();
 }
 
-function durationMs(startAt, endAt) {
-  if (!startAt || !endAt) return null;
-  const start = new Date(startAt).getTime();
-  const end = new Date(endAt).getTime();
-  if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) return null;
-  return end - start;
+function hasValidRange(task) {
+  if (!task?.startAt || !task?.endAt) return false;
+  const start = new Date(task.startAt).getTime();
+  const end = new Date(task.endAt).getTime();
+  return Number.isFinite(start) && Number.isFinite(end) && end >= start;
+}
+
+function toMinutes(ms) {
+  return ms == null ? "" : Math.round(ms / 60000);
 }
 
 function toCsvCell(value) {
@@ -39,6 +48,9 @@ const CSV_COLUMNS = [
   "assignee_labels",
   "start_at",
   "end_at",
+  "breaks",
+  "break_minutes",
+  "worked_minutes",
   "equipment_id",
   "equipment_label",
   "planning_event_id",
@@ -117,6 +129,13 @@ export function buildSalesTaskReportModel({
       createdAt: isoOrEmpty(doc?.createdAt || doc?.created_at),
     }));
     const eventType = String(task?.eventType || "").trim();
+    const ranged = hasValidRange(task);
+    const breaks = ranged
+      ? normalizeTaskBreaks(task?.breaks).map((entry) => ({
+          ...entry,
+          durationMs: new Date(entry.endAt).getTime() - new Date(entry.startAt).getTime(),
+        }))
+      : [];
     return {
       index: index + 1,
       id: String(task?.id || ""),
@@ -128,7 +147,10 @@ export function buildSalesTaskReportModel({
       assignees,
       startAt: task?.startAt || null,
       endAt: task?.endAt || null,
-      durationMs: durationMs(task?.startAt, task?.endAt),
+      breaks,
+      grossDurationMs: ranged ? taskGrossDurationMs(task) : null,
+      breakMs: ranged ? taskBreakMs(task) : null,
+      durationMs: ranged ? taskWorkedMs(task) : null,
       equipmentId: task?.equipmentId || null,
       equipmentLabel,
       planningEventId: task?.planningEventId || null,
@@ -171,7 +193,8 @@ export function buildSalesTaskReportModel({
   };
 }
 
-export function downloadSalesTasksCsv(model) {
+/** Contenu CSV (séparateur « ; ») des tâches d'un rapport. */
+export function buildSalesTasksCsv(model) {
   const shared = {
     ticket_id: model?.ticketId || "",
     ticket_number: model?.ticketNumber || "",
@@ -199,6 +222,17 @@ export function downloadSalesTasksCsv(model) {
         .join("|"),
       start_at: isoOrEmpty(row.startAt),
       end_at: isoOrEmpty(row.endAt),
+      breaks: row.breaks?.length
+        ? JSON.stringify(
+            row.breaks.map((entry) => ({
+              start_at: isoOrEmpty(entry.startAt),
+              end_at: isoOrEmpty(entry.endAt),
+              minutes: toMinutes(entry.durationMs),
+            })),
+          )
+        : "",
+      break_minutes: toMinutes(row.breakMs),
+      worked_minutes: toMinutes(row.durationMs),
       equipment_id: row.equipmentId || "",
       equipment_label: row.equipmentLabel || "",
       planning_event_id: row.planningEventId || "",
@@ -214,7 +248,13 @@ export function downloadSalesTasksCsv(model) {
     };
     lines.push(CSV_COLUMNS.map((column) => toCsvCell(record[column])).join(";"));
   });
-  const blob = new Blob([`\uFEFF${lines.join("\n")}`], { type: "text/csv;charset=utf-8;" });
+  return lines.join("\n");
+}
+
+export function downloadSalesTasksCsv(model) {
+  const blob = new Blob([`\uFEFF${buildSalesTasksCsv(model)}`], {
+    type: "text/csv;charset=utf-8;",
+  });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;

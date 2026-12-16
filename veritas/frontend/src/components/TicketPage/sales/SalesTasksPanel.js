@@ -39,6 +39,16 @@ import API_BASE_URL from "../../../config";
 import { interpolate } from "../../../i18n/translate";
 import { archiveTicketFilesToVault } from "../../../utils/tickets/archiveTicketFilesToVault";
 import { MAX_DATETIME_LOCAL } from "../../../utils/dateInputValue";
+import {
+  MAX_TASK_BREAKS,
+  findTaskBreakError,
+  formatTaskBreakRange,
+  normalizeTaskBreaks,
+  suggestTaskBreakSlot,
+  taskBreakMs,
+  taskGrossDurationMs,
+  taskWorkedMs,
+} from "../../../utils/tickets/salesTaskBreaks";
 import TicketVaultArchiveOptions, {
   collectVaultArchiveEntries,
   createDefaultVaultFileOptions,
@@ -101,6 +111,18 @@ function fromDatetimeLocalValue(value) {
   const d = new Date(raw);
   if (Number.isNaN(d.getTime())) return null;
   return d.toISOString();
+}
+
+function toDatetimeLocalFromMs(ms) {
+  return Number.isFinite(ms) ? toDatetimeLocalValue(new Date(ms).toISOString()) : "";
+}
+
+function breakRowsToIso(rows) {
+  return (Array.isArray(rows) ? rows : []).map((row) => ({
+    id: row.id,
+    startAt: fromDatetimeLocalValue(row.startLocal),
+    endAt: fromDatetimeLocalValue(row.endLocal),
+  }));
 }
 
 function formatTaskSchedule(task, formatDateTime, rangeJoiner) {
@@ -175,6 +197,8 @@ export default function SalesTasksPanel({
   defaultEquipmentId = null,
   copy,
   formatDateTime,
+  formatTime,
+  formatDurationMs,
   saving = false,
   variant = "card",
   canManageTasks = true,
@@ -229,6 +253,7 @@ export default function SalesTasksPanel({
   const [startLocal, setStartLocal] = useState("");
   const [endLocal, setEndLocal] = useState("");
   const [rangeMode, setRangeMode] = useState(false);
+  const [breakRows, setBreakRows] = useState([]);
   const [assigneeSearch, setAssigneeSearch] = useState("");
   const [showAssigneeDropdown, setShowAssigneeDropdown] = useState(false);
   const [assigneeHighlight, setAssigneeHighlight] = useState(0);
@@ -353,6 +378,7 @@ export default function SalesTasksPanel({
     setStartLocal("");
     setEndLocal("");
     setRangeMode(false);
+    setBreakRows([]);
     setExistingDocuments([]);
     setPendingFiles([]);
     setDocsToRemove([]);
@@ -398,6 +424,13 @@ export default function SalesTasksPanel({
     setStartLocal(toDatetimeLocalValue(task.startAt));
     setEndLocal(toDatetimeLocalValue(task.endAt));
     setRangeMode(Boolean(task.startAt && task.endAt));
+    setBreakRows(
+      normalizeTaskBreaks(task.breaks).map((entry) => ({
+        id: entry.id,
+        startLocal: toDatetimeLocalValue(entry.startAt),
+        endLocal: toDatetimeLocalValue(entry.endAt),
+      })),
+    );
     setExistingDocuments(Array.isArray(task.documents) ? task.documents : []);
     setPendingFiles([]);
     setDocsToRemove([]);
@@ -451,6 +484,54 @@ export default function SalesTasksPanel({
     return list;
   }, [canManageCredits]);
 
+  const breaksEnabled = Boolean(rangeMode && startLocal && endLocal);
+  const breakDraft = useMemo(() => {
+    const startAt = fromDatetimeLocalValue(startLocal);
+    const endAt = fromDatetimeLocalValue(endLocal);
+    const breaks = breakRowsToIso(breakRows);
+    const task = { startAt, endAt, breaks };
+    return {
+      startAt,
+      endAt,
+      breaks,
+      error: breaksEnabled ? findTaskBreakError(breaks, startAt, endAt) : null,
+      grossMs: taskGrossDurationMs(task),
+      breakMs: taskBreakMs(task),
+      workedMs: taskWorkedMs(task),
+    };
+  }, [breakRows, breaksEnabled, startLocal, endLocal]);
+
+  const breakErrorMessage = breakDraft.error
+    ? interpolate(copy.breakErrors?.[breakDraft.error.code] || "", {
+        index: String(breakDraft.error.index + 1),
+      })
+    : "";
+
+  const addBreakRow = () => {
+    if (!breaksEnabled || breakRows.length >= MAX_TASK_BREAKS) return;
+    const slot = suggestTaskBreakSlot(
+      new Date(breakDraft.startAt).getTime(),
+      new Date(breakDraft.endAt).getTime(),
+      breakDraft.breaks,
+    );
+    setBreakRows((prev) => [
+      ...prev,
+      {
+        id: `break-${Date.now()}-${prev.length + 1}`,
+        startLocal: slot ? toDatetimeLocalFromMs(slot.start) : startLocal,
+        endLocal: slot ? toDatetimeLocalFromMs(slot.end) : endLocal,
+      },
+    ]);
+  };
+
+  const patchBreakRow = (rowId, patch) => {
+    setBreakRows((prev) => prev.map((row) => (row.id === rowId ? { ...row, ...patch } : row)));
+  };
+
+  const removeBreakRow = (rowId) => {
+    setBreakRows((prev) => prev.filter((row) => row.id !== rowId));
+  };
+
   const sectionMeta = useMemo(() => {
     const addOk =
       !creditEnabled ||
@@ -465,7 +546,7 @@ export default function SalesTasksPanel({
       ).length > 0;
     return {
       general: Boolean(label.trim() && eventType),
-      schedule: true,
+      schedule: !breakDraft.error,
       assignee: true,
       equipment: true,
       documents: true,
@@ -483,6 +564,7 @@ export default function SalesTasksPanel({
     sourceBalances,
     supportCredit?.packs,
     supportCredit?.balance,
+    breakDraft.error,
   ]);
 
   const formSections = useMemo(
@@ -545,7 +627,9 @@ export default function SalesTasksPanel({
     modalCopy.footerUntitled,
   ]);
 
-  const canSubmit = Boolean(label.trim() && eventType && !saving && !docsBusy);
+  const canSubmit = Boolean(
+    label.trim() && eventType && !saving && !docsBusy && !(breaksEnabled && breakDraft.error),
+  );
 
   const addPendingFiles = (fileList) => {
     const next = Array.from(fileList || []);
@@ -724,6 +808,12 @@ export default function SalesTasksPanel({
     }
     const endAt = startAt && rangeMode ? fromDatetimeLocalValue(endLocal) : null;
     const scheduleEnd = endAt && startAt && new Date(endAt) < new Date(startAt) ? startAt : endAt;
+    if (breaksEnabled && breakDraft.error) {
+      setActiveSection("schedule");
+      return;
+    }
+    const breaks =
+      breaksEnabled && startAt && scheduleEnd ? normalizeTaskBreaks(breakDraft.breaks) : [];
 
     const taskId = isEditing ? String(editingTask.id) : `task-${Date.now()}`;
     const payload = {
@@ -737,6 +827,7 @@ export default function SalesTasksPanel({
       equipmentLabel: equipment?.label || null,
       startAt,
       endAt: scheduleEnd,
+      breaks,
     };
 
     if (isEditing) {
@@ -937,6 +1028,129 @@ export default function SalesTasksPanel({
             {copy.planningOptionalHint ? (
               <p className={styles.taskPlanningHint}>{copy.planningOptionalHint}</p>
             ) : null}
+            <section className={styles.taskBreaks} aria-labelledby="sales-task-breaks-title">
+              <div className={styles.taskBreaksHead}>
+                <div>
+                  <h4 className={styles.taskBreaksTitle} id="sales-task-breaks-title">
+                    <Icon icon="mdi:coffee-outline" aria-hidden />
+                    {copy.breaksTitle}
+                  </h4>
+                  <p className={styles.taskBreaksHint}>
+                    {breaksEnabled ? copy.breaksHint : copy.breaksNeedRange}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className={styles.tasksAddTrigger}
+                  onClick={addBreakRow}
+                  disabled={saving || !breaksEnabled || breakRows.length >= MAX_TASK_BREAKS}
+                >
+                  <Icon icon="mdi:plus" aria-hidden />
+                  {copy.breaksAdd}
+                </button>
+              </div>
+              {breaksEnabled ? (
+                <>
+                  {breakRows.length === 0 ? (
+                    <p className={styles.taskPlanningHint}>{copy.breaksEmpty}</p>
+                  ) : (
+                    <ol className={styles.taskBreakList}>
+                      {breakRows.map((row, index) => {
+                        const draft = breakDraft.breaks[index];
+                        const rowMs =
+                          draft?.startAt && draft?.endAt
+                            ? new Date(draft.endAt).getTime() - new Date(draft.startAt).getTime()
+                            : null;
+                        const invalid = breakDraft.error?.index === index;
+                        const startId = `sales-task-break-start-${index}`;
+                        const endId = `sales-task-break-end-${index}`;
+                        return (
+                          <li
+                            key={row.id}
+                            className={`${styles.taskBreakItem} ${invalid ? styles.taskBreakItemInvalid : ""}`.trim()}
+                          >
+                            <div className={styles.taskBreakItemHead}>
+                              <span className={styles.taskBreakItemTitle}>
+                                {interpolate(copy.breakSingle || "{range}", {
+                                  range: String(index + 1),
+                                })}
+                                {rowMs != null && rowMs > 0 && formatDurationMs ? (
+                                  <span className={styles.taskBreakItemDuration}>
+                                    {formatDurationMs(rowMs)}
+                                  </span>
+                                ) : null}
+                              </span>
+                              <button
+                                type="button"
+                                className={styles.taskRemove}
+                                onClick={() => removeBreakRow(row.id)}
+                                disabled={saving}
+                                aria-label={copy.breakRemove}
+                                title={copy.breakRemove}
+                              >
+                                <Icon icon="mdi:delete-outline" aria-hidden />
+                              </button>
+                            </div>
+                            <div className={layout.fieldGrid2}>
+                              <div className={layout.field}>
+                                <label className={layout.label} htmlFor={startId}>
+                                  {copy.breakStart}
+                                </label>
+                                <input
+                                  id={startId}
+                                  type="datetime-local"
+                                  className={layout.input}
+                                  value={row.startLocal}
+                                  onChange={(e) =>
+                                    patchBreakRow(row.id, { startLocal: e.target.value })
+                                  }
+                                  min={startLocal || undefined}
+                                  max={endLocal || MAX_DATETIME_LOCAL}
+                                  aria-invalid={invalid || undefined}
+                                  disabled={saving}
+                                />
+                              </div>
+                              <div className={layout.field}>
+                                <label className={layout.label} htmlFor={endId}>
+                                  {copy.breakEnd}
+                                </label>
+                                <input
+                                  id={endId}
+                                  type="datetime-local"
+                                  className={layout.input}
+                                  value={row.endLocal}
+                                  onChange={(e) =>
+                                    patchBreakRow(row.id, { endLocal: e.target.value })
+                                  }
+                                  min={row.startLocal || startLocal || undefined}
+                                  max={endLocal || MAX_DATETIME_LOCAL}
+                                  aria-invalid={invalid || undefined}
+                                  disabled={saving}
+                                />
+                              </div>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  )}
+                  {breakErrorMessage ? (
+                    <p className={styles.taskBreakError} role="alert">
+                      {breakErrorMessage}
+                    </p>
+                  ) : null}
+                  {breakDraft.grossMs > 0 && formatDurationMs ? (
+                    <p className={styles.taskBreakSummary}>
+                      <Icon icon="mdi:timer-outline" aria-hidden />
+                      {interpolate(copy.workedSummary || "{worked}", {
+                        worked: formatDurationMs(breakDraft.workedMs),
+                        breaks: formatDurationMs(breakDraft.breakMs),
+                      })}
+                    </p>
+                  ) : null}
+                </>
+              ) : null}
+            </section>
           </>
         );
       case "assignee":
@@ -1413,6 +1627,29 @@ export default function SalesTasksPanel({
                 task.equipmentLabel ||
                 null;
               const taskId = String(task.id);
+              const taskBreaks = task.startAt && task.endAt ? normalizeTaskBreaks(task.breaks) : [];
+              const taskBreakTotalMs = taskBreaks.length > 0 ? taskBreakMs(task) : 0;
+              const breakLabels = taskBreaks.map((entry) =>
+                formatTaskBreakRange(entry, {
+                  formatDateTime,
+                  formatTime,
+                  joiner: copy.rangeJoiner,
+                  referenceAt: task.startAt,
+                }),
+              );
+              const breaksTagLabel =
+                taskBreaks.length === 1
+                  ? interpolate(copy.breakSingle || "{range}", { range: breakLabels[0] })
+                  : interpolate(copy.breaksCount || "{count}", {
+                      count: String(taskBreaks.length),
+                      duration: formatDurationMs ? formatDurationMs(taskBreakTotalMs) : "",
+                    });
+              const workedTagLabel =
+                taskBreaks.length > 0 && formatDurationMs
+                  ? interpolate(copy.workedDuration || "{duration}", {
+                      duration: formatDurationMs(taskWorkedMs(task)),
+                    })
+                  : null;
               return (
                 <SortableTaskRow
                   key={taskId}
@@ -1556,6 +1793,21 @@ export default function SalesTasksPanel({
                         <span className={`${styles.taskGlpiTag} ${styles.taskGlpiTagSchedule}`}>
                           <Icon icon="mdi:calendar-clock" aria-hidden />
                           {schedule}
+                        </span>
+                      ) : null}
+                      {taskBreaks.length > 0 ? (
+                        <span
+                          className={`${styles.taskGlpiTag} ${styles.taskGlpiTagBreak}`}
+                          title={[copy.breaksTitle, ...breakLabels].filter(Boolean).join("\n")}
+                        >
+                          <Icon icon="mdi:coffee-outline" aria-hidden />
+                          {breaksTagLabel}
+                        </span>
+                      ) : null}
+                      {workedTagLabel ? (
+                        <span className={`${styles.taskGlpiTag} ${styles.taskGlpiTagSchedule}`}>
+                          <Icon icon="mdi:timer-outline" aria-hidden />
+                          {workedTagLabel}
                         </span>
                       ) : null}
                     </div>

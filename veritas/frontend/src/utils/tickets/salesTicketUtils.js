@@ -1,3 +1,5 @@
+import { taskBreakMs, taskWorkedMs } from "./salesTaskBreaks";
+
 const SALES_TYPES = new Set(["prestation", "installation"]);
 
 function normalizeType(type) {
@@ -291,14 +293,6 @@ export function resolveSalesKind(ticket) {
   return null;
 }
 
-function taskDurationMs(task) {
-  if (!task?.startAt || !task?.endAt) return 0;
-  const start = new Date(task.startAt).getTime();
-  const end = new Date(task.endAt).getTime();
-  if (Number.isNaN(start) || Number.isNaN(end) || end <= start) return 0;
-  return end - start;
-}
-
 function taskDeadlineMs(task) {
   const end = task?.endAt ? new Date(task.endAt).getTime() : NaN;
   if (!Number.isNaN(end)) return end;
@@ -306,7 +300,7 @@ function taskDeadlineMs(task) {
   return Number.isNaN(start) ? null : start;
 }
 
-/** Aggregate PM task stats (hours from start→end ranges). */
+/** Aggregate PM task stats (effective hours: start→end ranges minus breaks). */
 export function computeSalesTaskStats(tasks = [], nowMs = Date.now()) {
   const list = Array.isArray(tasks) ? tasks : [];
   const byAssigneeMap = new Map();
@@ -314,13 +308,15 @@ export function computeSalesTaskStats(tasks = [], nowMs = Date.now()) {
   let plannedMs = 0;
   let doneMs = 0;
   let remainingMs = 0;
+  let breakMs = 0;
   let done = 0;
   let overdue = 0;
   let unassigned = 0;
   let unscheduled = 0;
 
   for (const task of list) {
-    const duration = taskDurationMs(task);
+    const duration = taskWorkedMs(task);
+    breakMs += taskBreakMs(task);
     const isDone = Boolean(task?.done);
     const assigneesRaw = Array.isArray(task?.assignees) ? task.assignees : [];
     const assigneeEntries =
@@ -396,6 +392,7 @@ export function computeSalesTaskStats(tasks = [], nowMs = Date.now()) {
     plannedMs,
     doneMs,
     remainingMs,
+    breakMs,
     byAssignee,
   };
 }

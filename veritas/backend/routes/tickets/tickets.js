@@ -25,6 +25,7 @@ import {
   normalizeInAppSettings,
 } from "../../services/notifications/userNotificationService.js";
 import { extractTicketMentionsFromHtml } from "../../utils/tickets/ticketMentions.js";
+import { sanitizeSalesTaskBreaks } from "../../utils/tickets/salesTaskBreaks.js";
 import {
   getTicketSatisfaction,
   listTicketSatisfactions,
@@ -4749,6 +4750,7 @@ router.put(
                 assigneeLabel: primary?.label || null,
                 startAt: startAt ? String(startAt) : null,
                 endAt: endAt ? String(endAt) : null,
+                breaks: sanitizeSalesTaskBreaks(task?.breaks),
                 eventType,
                 planningEventId: planningEventId ? String(planningEventId) : null,
                 equipmentId: equipmentId ? String(equipmentId) : null,

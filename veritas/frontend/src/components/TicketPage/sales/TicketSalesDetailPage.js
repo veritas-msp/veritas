@@ -75,6 +75,7 @@ import styles from "./TicketSalesDetailPage.module.css";
 import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import TicketDetailPageSkeleton from "../detail/TicketDetailPageSkeleton";
 import SalesTaskReportCapture from "./SalesTaskReportCapture";
+import { normalizeTaskBreaks } from "../../../utils/tickets/salesTaskBreaks";
 import { fetchReportBranding } from "../../../api/reporting/reportBranding";
 import { exportTaskReportPdfFromElement } from "../../ReportsPage/exportBrandedReportPdfFromElement";
 import {
@@ -130,6 +131,7 @@ function normalizePmTasks(formData) {
         assigneeLabel: primary?.label || null,
         startAt: task?.startAt || task?.start_at || null,
         endAt: task?.endAt || task?.end_at || null,
+        breaks: normalizeTaskBreaks(task?.breaks),
         eventType: String(task?.eventType || task?.event_type || task?.type || "").trim() || null,
         planningEventId: task?.planningEventId || task?.planning_event_id || null,
         equipmentId: task?.equipmentId || task?.equipment_id || null,
@@ -3074,6 +3076,8 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                         defaultEquipmentId={ticketEquipmentId}
                         copy={copy.tasks}
                         formatDateTime={copy.formatDateTime}
+                        formatTime={copy.formatTime}
+                        formatDurationMs={copy.formatDurationMs}
                         saving={savingTasks}
                         variant="pane"
                         canManageTasks={canTasks}
@@ -3354,6 +3358,13 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                               {" · "}
                               {copy.taskStats.hoursRemaining}:{" "}
                               {copy.formatDurationMs(taskStats.remainingMs)}
+                              {taskStats.breakMs > 0 ? (
+                                <>
+                                  {" · "}
+                                  {copy.taskStats.breaksDeducted}:{" "}
+                                  {copy.formatDurationMs(taskStats.breakMs)}
+                                </>
+                              ) : null}
                             </span>
                           </div>
 
@@ -3491,6 +3502,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
           model={reportCapture.model}
           copy={copy}
           formatDateTime={copy.formatDateTime}
+          formatTime={copy.formatTime}
           formatDurationMs={copy.formatDurationMs}
         />
       ) : null}

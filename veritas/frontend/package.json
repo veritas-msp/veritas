@@ -1,6 +1,6 @@
 {
   "name": "veritas-frontend",
-  "version": "2.1.48",
+  "version": "2.1.49",
   "license": "AGPL-3.0-or-later",
   "engines": {
     "node": ">=24"
