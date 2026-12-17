@@ -42,13 +42,18 @@ const query = vi.fn(async (sql: string, params: unknown[] = []) => {
     return { rows: db.team.map((id) => ({ id, role: "user", profile: null })) };
   }
   if (sql.includes("INSERT INTO v_b_user_notifications")) {
-    const [userIds, types, titles, bodies] = params as string[][];
+    const [userIds, types, titles, bodies] = params as [
+      string[],
+      string[],
+      string[],
+      Array<string | null>,
+    ];
     userIds.forEach((userId, index) =>
       db.inserted.push({
         userId,
-        type: types[index],
-        title: titles[index],
-        body: bodies[index],
+        type: types[index] ?? "",
+        title: titles[index] ?? "",
+        body: bodies[index] ?? null,
       }),
     );
     return { rows: userIds.map((user_id, index) => ({ id: `n-${index}`, user_id })) };
@@ -82,12 +87,42 @@ vi.mock("../utils/notifications/userNotificationStream.js", () => ({
   },
 }));
 
-const catalog = await import("../services/notifications/inAppNotificationCatalog.js");
+// Modules JavaScript : on donne ici la forme de ce qu'ils renvoient.
+type Flags = Record<string, boolean | undefined>;
+type InAppSettings = {
+  version: number;
+  enabled: boolean;
+  events: Record<string, Flags | undefined>;
+  delivery: Flags;
+};
+type EffectiveSettings = { events: Record<string, Flags | undefined> };
+type Notify = (input: Record<string, unknown>) => Promise<{ notified: number }>;
+type NotificationService = Record<
+  "notifyInAppTicketCommented" | "notifyInAppTicketCreated" | "notifyInAppSideConversation",
+  Notify
+>;
 
-async function loadService() {
+const catalogModule = await import("../services/notifications/inAppNotificationCatalog.js");
+const catalog = {
+  IN_APP_EVENT_KEYS: catalogModule.IN_APP_EVENT_KEYS as string[],
+  normalizeAdminInAppSettings: (raw?: unknown) =>
+    catalogModule.normalizeAdminInAppSettings(raw as never) as unknown as InAppSettings,
+  normalizeUserInAppPreferences: (raw?: unknown) =>
+    catalogModule.normalizeUserInAppPreferences(raw as never) as unknown as InAppSettings,
+  isInAppEventDelivered: (admin: unknown, user: unknown, key: string) =>
+    catalogModule.isInAppEventDelivered(admin as never, user as never, key) as boolean,
+  resolveEffectiveInAppPreferences: (admin: unknown, user: unknown) =>
+    catalogModule.resolveEffectiveInAppPreferences(
+      admin as never,
+      user as never,
+    ) as unknown as EffectiveSettings,
+};
+
+async function loadService(): Promise<NotificationService> {
   // Les réglages et l'équipe sont mis en cache dans le module : un module neuf par test.
   vi.resetModules();
-  return import("../services/notifications/userNotificationService.js");
+  const service = await import("../services/notifications/userNotificationService.js");
+  return service as unknown as NotificationService;
 }
 
 const notifiedIds = () => db.inserted.map((row) => row.userId).sort();
@@ -125,7 +160,7 @@ describe("réglages de la cloche (administration)", () => {
     expect(settings.version).toBe(2);
     expect(settings.enabled).toBe(true);
     for (const key of catalog.IN_APP_EVENT_KEYS) {
-      expect(settings.events[key].enabled).toBe(true);
+      expect(settings.events[key]?.enabled).toBe(true);
     }
     expect(settings.events.ticket_created).toMatchObject({
       notifyAssignees: true,
@@ -155,9 +190,9 @@ describe("réglages de la cloche (administration)", () => {
       enabled: true,
       events: { ticket_validation_requested: { enabled: false } },
     });
-    expect(settings.events.ticket_validation_requested.enabled).toBe(false);
-    expect(settings.events.ticket_side_conversation.enabled).toBe(true);
-    expect(settings.events.planning_tour_published.enabled).toBe(true);
+    expect(settings.events.ticket_validation_requested?.enabled).toBe(false);
+    expect(settings.events.ticket_side_conversation?.enabled).toBe(true);
+    expect(settings.events.planning_tour_published?.enabled).toBe(true);
   });
 
   it("respecte l'interrupteur général coupé au format actuel", () => {
@@ -174,9 +209,9 @@ describe("préférences d'un agent", () => {
         supervision_priority_alert: { enabled: false },
       },
     });
-    expect(prefs.events.ticket_mentioned.enabled).toBe(false);
-    expect(prefs.events.supervision_priority_alert.enabled).toBe(false);
-    expect(prefs.events.ticket_commented.enabled).toBe(true);
+    expect(prefs.events.ticket_mentioned?.enabled).toBe(false);
+    expect(prefs.events.supervision_priority_alert?.enabled).toBe(false);
+    expect(prefs.events.ticket_commented?.enabled).toBe(true);
     expect(prefs.delivery).toEqual({ toast: true, sound: false, desktop: false });
   });
 
@@ -208,8 +243,8 @@ describe("envoi des notifications de ticket", () => {
     // « sales-1 » ne voit pas les tickets : pas prévenu.
     expect(notifiedIds()).toEqual(["a-1", "a-2", "a-3"]);
     expect(result).toEqual({ notified: 3 });
-    expect(db.inserted[0].title).toBe("Nouveau message · #16 Imprimante en panne");
-    expect(db.inserted[0].body).toBe("Camille (client) : Toujours bloqué");
+    expect(db.inserted[0]?.title).toBe("Nouveau message · #16 Imprimante en panne");
+    expect(db.inserted[0]?.body).toBe("Camille (client) : Toujours bloqué");
     expect(broadcasts).toEqual([["a-1", "a-2", "a-3"]]);
   });
 
@@ -237,7 +272,7 @@ describe("envoi des notifications de ticket", () => {
     const service = await loadService();
     await service.notifyInAppTicketCreated({ ticketId: "t-1", createdByUserId: "c-1" });
     expect(notifiedIds()).toEqual(["a-1", "a-3"]);
-    expect(db.inserted[0].body).toBe("Ticket non assigné · Domaine des Coteaux.");
+    expect(db.inserted[0]?.body).toBe("Ticket non assigné · Domaine des Coteaux.");
   });
 
   it("n'envoie rien quand l'administration a coupé la cloche", async () => {
