@@ -4,8 +4,8 @@ import { Icon } from "@iconify/react";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { RESULT_TYPE_ICONS, getGlobalSearchCopy } from "./globalSearchI18n";
 import {
-  GLOBAL_SEARCH_MIN_QUERY as MIN_QUERY,
   groupSearchResults,
+  isGlobalSearchQueryReady,
   mapEquipmentNavigate,
   useGlobalSearchResults,
 } from "./useGlobalSearchResults";
@@ -92,9 +92,9 @@ export default function GlobalSearchPalette({ open, onClose, onNavigate, access 
 
   let runningIndex = -1;
   const showEmptyHint = !query.trim();
-  const showNoResults = query.trim().length >= MIN_QUERY && !loading && allResults.length === 0;
-  const showShortQuery =
-    query.trim().length > 0 && query.trim().length < MIN_QUERY && allResults.length === 0;
+  const queryReady = isGlobalSearchQueryReady(query);
+  const showNoResults = queryReady && !loading && allResults.length === 0;
+  const showShortQuery = query.trim().length > 0 && !queryReady && allResults.length === 0;
 
   return createPortal(
     <div className={styles.overlay} onClick={onClose} role="presentation">

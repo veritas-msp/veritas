@@ -8,6 +8,18 @@ import { listKnowledgeArticles } from "./knowledge/knowledgeArticlesService.js";
 const PER_TYPE_LIMIT = 8;
 const MIN_QUERY_LENGTH = 2;
 
+// « 16 », « #16 », « n° 16 », « ticket 16 », « prestation #9 »…
+const TICKET_NUMBER_QUERY_RE =
+  /^(?:(?:tickets?|prestations?|n°|n[o°]\.?|num(?:[ée]ro)?\.?)\s*)?#?\s*(\d{1,15})$/i;
+
+/** Ticket number typed in the search box (digits only), or null. */
+export function parseTicketNumberQuery(rawQuery) {
+  const match = TICKET_NUMBER_QUERY_RE.exec(String(rawQuery || "").trim());
+  if (!match) return null;
+  const digits = match[1].replace(/^0+(?=\d)/, "");
+  return digits === "0" ? null : digits;
+}
+
 function likePattern(raw) {
   return `%${String(raw || "")
     .trim()
@@ -109,7 +121,17 @@ function trimJoin(...parts) {
     .join(" ");
 }
 
-async function searchTickets(like, limit, family) {
+/**
+ * Tickets by title, client or number. A query that is a ticket number (« 16 », « #16 »…)
+ * also matches that exact number, listed first and flagged `exactMatch`; with `numberOnly`
+ * (a one-digit query) only the exact number is looked up.
+ */
+async function searchTickets(
+  like,
+  limit,
+  family,
+  { ticketNumber = null, numberOnly = false } = {},
+) {
   const familySql = family === "sales" ? SALES_TICKET_MATCH_SQL : SUPPORT_TICKET_SQL;
   const type = family === "sales" ? "ticket_sales" : "ticket";
   const docType = family === "sales" ? "TicketSalesDetail" : "TicketDetail";
@@ -117,11 +139,26 @@ async function searchTickets(like, limit, family) {
             c.name AS client_name
        FROM v_b_tickets t
        LEFT JOIN v_b_clients c ON c.id = t.client_id`;
-  const searchSql = `(
+  let searchSql;
+  let orderSql = "t.updated_at DESC NULLS LAST";
+  let params;
+  if (numberOnly) {
+    if (!ticketNumber) return [];
+    searchSql = "t.ticket_number = $1::bigint";
+    params = [ticketNumber, limit];
+  } else {
+    const exactSql = ticketNumber ? "OR t.ticket_number = $3::bigint" : "";
+    searchSql = `(
           LOWER(COALESCE(t.title, '')) LIKE $1
           OR LOWER(COALESCE(t.ticket_number::text, '')) LIKE $1
           OR LOWER(COALESCE(c.name, '')) LIKE $1
+          ${exactSql}
         )`;
+    params = ticketNumber ? [like, limit, ticketNumber] : [like, limit];
+    if (ticketNumber) {
+      orderSql = `(t.ticket_number = $3::bigint) DESC NULLS LAST, ${orderSql}`;
+    }
+  }
   let rows = [];
   try {
     const result = await pool.query(
@@ -129,9 +166,9 @@ async function searchTickets(like, limit, family) {
         WHERE COALESCE(t.is_deleted, false) = false
           AND ${familySql}
           AND ${searchSql}
-        ORDER BY t.updated_at DESC NULLS LAST
+        ORDER BY ${orderSql}
         LIMIT $2`,
-      [like, limit],
+      params,
     );
     rows = result.rows || [];
   } catch (err) {
@@ -140,9 +177,9 @@ async function searchTickets(like, limit, family) {
       `${selectSql}
         WHERE ${familySql}
           AND ${searchSql}
-        ORDER BY t.updated_at DESC NULLS LAST
+        ORDER BY ${orderSql}
         LIMIT $2`,
-      [like, limit],
+      params,
     );
   }
   return rows.map((row) => {
@@ -159,7 +196,9 @@ async function searchTickets(like, limit, family) {
       payload.ticketFamily = "sales";
       payload.fromPage = "TicketSales";
     }
-    return item(type, row.id, title, subtitle, { docType, payload });
+    const result = item(type, row.id, title, subtitle, { docType, payload });
+    if (ticketNumber && String(row.ticket_number) === ticketNumber) result.exactMatch = true;
+    return result;
   });
 }
 
@@ -454,9 +493,13 @@ async function searchAgents(like, limit) {
 
 export async function runGlobalSearch(user, rawQuery) {
   const query = String(rawQuery || "").trim();
-  if (query.length < MIN_QUERY_LENGTH) {
+  const ticketNumber = parseTicketNumberQuery(query);
+  // Une recherche d'un seul chiffre ne cherche que le ticket portant ce numéro.
+  const numberOnly = query.length < MIN_QUERY_LENGTH;
+  if (numberOnly && !ticketNumber) {
     return { query, results: [] };
   }
+  const ticketOptions = { ticketNumber, numberOnly };
   const like = likePattern(query);
   const community = isCommunity();
   const isAdmin = String(user?.role || "").toLowerCase() === "admin";
@@ -482,20 +525,21 @@ export async function runGlobalSearch(user, rawQuery) {
     Promise.resolve(isAdmin || (await userHasAnyPermission(user, ["config.view"]))),
   ]);
 
+  const allTypes = !numberOnly;
   const tasks = [];
-  if (canClients) tasks.push(searchClients(like, PER_TYPE_LIMIT));
+  if (allTypes && canClients) tasks.push(searchClients(like, PER_TYPE_LIMIT));
   else tasks.push(Promise.resolve([]));
-  if (canContacts) tasks.push(searchContacts(like, PER_TYPE_LIMIT));
+  if (allTypes && canContacts) tasks.push(searchContacts(like, PER_TYPE_LIMIT));
   else tasks.push(Promise.resolve([]));
-  if (canTickets) tasks.push(searchTickets(like, PER_TYPE_LIMIT, "support"));
+  if (canTickets) tasks.push(searchTickets(like, PER_TYPE_LIMIT, "support", ticketOptions));
   else tasks.push(Promise.resolve([]));
-  if (canSales) tasks.push(searchTickets(like, PER_TYPE_LIMIT, "sales"));
+  if (canSales) tasks.push(searchTickets(like, PER_TYPE_LIMIT, "sales", ticketOptions));
   else tasks.push(Promise.resolve([]));
-  if (canEquipment) tasks.push(searchEquipment(like, PER_TYPE_LIMIT));
+  if (allTypes && canEquipment) tasks.push(searchEquipment(like, PER_TYPE_LIMIT));
   else tasks.push(Promise.resolve([]));
-  if (canServices) tasks.push(searchTenants(like, PER_TYPE_LIMIT));
+  if (allTypes && canServices) tasks.push(searchTenants(like, PER_TYPE_LIMIT));
   else tasks.push(Promise.resolve([]));
-  if (canCyber)
+  if (allTypes && canCyber)
     tasks.push(
       searchCyberModule(
         "v_b_clients_m_antivirus",
@@ -506,7 +550,7 @@ export async function runGlobalSearch(user, rawQuery) {
       ),
     );
   else tasks.push(Promise.resolve([]));
-  if (canCyber)
+  if (allTypes && canCyber)
     tasks.push(
       searchCyberModule(
         "v_b_clients_m_antispam",
@@ -517,9 +561,9 @@ export async function runGlobalSearch(user, rawQuery) {
       ),
     );
   else tasks.push(Promise.resolve([]));
-  if (canKb) tasks.push(searchArticles(query, PER_TYPE_LIMIT));
+  if (allTypes && canKb) tasks.push(searchArticles(query, PER_TYPE_LIMIT));
   else tasks.push(Promise.resolve([]));
-  if (canAdmin && isAdmin) tasks.push(searchAgents(like, PER_TYPE_LIMIT));
+  if (allTypes && canAdmin && isAdmin) tasks.push(searchAgents(like, PER_TYPE_LIMIT));
   else tasks.push(Promise.resolve([]));
 
   const settled = await Promise.allSettled(tasks);

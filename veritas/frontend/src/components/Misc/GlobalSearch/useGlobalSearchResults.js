@@ -14,6 +14,12 @@ import { RESULT_TYPE_ICONS, RESULT_TYPE_ORDER } from "./globalSearchI18n";
 
 export const GLOBAL_SEARCH_MIN_QUERY = 2;
 
+/** Server search runs from 2 characters, or from 1 when it is a ticket number (« 9 »). */
+export function isGlobalSearchQueryReady(query) {
+  const trimmed = String(query || "").trim();
+  return trimmed.length >= GLOBAL_SEARCH_MIN_QUERY || /^[1-9]$/.test(trimmed);
+}
+
 function normalizeSearch(value) {
   return String(value || "")
     .normalize("NFD")
@@ -60,6 +66,10 @@ export function mapEquipmentNavigate(navigate) {
   };
 }
 
+/**
+ * Groups results by type in RESULT_TYPE_ORDER. A group holding an exact match (the ticket
+ * whose number was typed) comes first, with that match at its top.
+ */
 export function groupSearchResults(items) {
   const buckets = new Map();
   for (const item of items) {
@@ -67,10 +77,18 @@ export function groupSearchResults(items) {
     if (!buckets.has(type)) buckets.set(type, []);
     buckets.get(type).push(item);
   }
-  return RESULT_TYPE_ORDER.filter((type) => buckets.has(type)).map((type) => ({
-    type,
-    items: buckets.get(type),
-  }));
+  const groups = RESULT_TYPE_ORDER.filter((type) => buckets.has(type)).map((type) => {
+    const list = buckets.get(type);
+    const exact = list.filter((item) => item.exactMatch);
+    return {
+      type,
+      exact: exact.length > 0,
+      items: exact.length ? [...exact, ...list.filter((item) => !item.exactMatch)] : list,
+    };
+  });
+  return [...groups.filter((g) => g.exact), ...groups.filter((g) => !g.exact)].map(
+    ({ type, items: groupItems }) => ({ type, items: groupItems }),
+  );
 }
 
 /**
@@ -133,7 +151,7 @@ export function useGlobalSearchResults(
   }, [can, canAccessAdmin, isAdmin, locale, trimmed]);
 
   useEffect(() => {
-    if (!enabled || trimmed.length < GLOBAL_SEARCH_MIN_QUERY) {
+    if (!enabled || !isGlobalSearchQueryReady(trimmed)) {
       setRemoteResults([]);
       setLoading(false);
       return undefined;
@@ -167,7 +185,8 @@ export function useGlobalSearchResults(
       seen.add(item.id);
       return true;
     });
-    return [...local, ...remote];
+    // Same order as the grouped list, so the keyboard index points at the row shown.
+    return groupSearchResults([...local, ...remote]).flatMap((group) => group.items);
   }, [adminResults, pageResults, remoteResults, trimmed]);
 
   return { results, remoteResults, loading };

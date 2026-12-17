@@ -13,8 +13,8 @@ import { getTabLabelsCopy } from "../../i18n/tabLabelsI18n";
 import { getTabIcon } from "../Misc/TabsBar/TabsBar";
 import { RESULT_TYPE_ICONS, getGlobalSearchCopy } from "../Misc/GlobalSearch/globalSearchI18n";
 import {
-  GLOBAL_SEARCH_MIN_QUERY,
   groupSearchResults,
+  isGlobalSearchQueryReady,
   mapEquipmentNavigate,
   useGlobalSearchResults,
 } from "../Misc/GlobalSearch/useGlobalSearchResults";
@@ -373,7 +373,7 @@ export default function TabLauncherPage({
               <p className={styles.hint}>
                 {loading
                   ? copy.searching
-                  : trimmed.length < GLOBAL_SEARCH_MIN_QUERY
+                  : !isGlobalSearchQueryReady(trimmed)
                     ? copy.minChars
                     : interpolate(copy.noResults, { query: trimmed })}
               </p>

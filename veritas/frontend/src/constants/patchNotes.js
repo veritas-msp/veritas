@@ -5,6 +5,13 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.70",
+    date: "2026-12-17",
+    highlights: [
+      "Recherche globale (Ctrl+K et page « + » de la barre d'onglets) : un ticket se retrouve par son numéro, écrit « 16 », « #16 », « n° 16 » ou « ticket 16 », support comme prestation. Le ticket portant exactement ce numéro passe en tête de la liste, avant les entreprises et les contacts, déjà sélectionné : Entrée l'ouvre directement. Un seul chiffre suffit (« 9 » cherche le ticket n° 9) ; auparavant « #16 » ne trouvait rien et « 16 » noyait le ticket parmi les numéros 116, 160 et les téléphones.",
+    ],
+  },
+  {
     version: "2.1.69",
     date: "2026-12-17",
     highlights: [
