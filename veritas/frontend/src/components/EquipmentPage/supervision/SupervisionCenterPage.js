@@ -31,6 +31,7 @@ import {
   updateEquipmentAlertSuspension,
 } from "../../../api/equipment/equipmentMonitoringAlerts";
 import {
+  closeSupervisionAlert,
   createSupervisionExclusion,
   deleteSupervisionExclusion,
   fetchSupervisionAlertsActive,
@@ -58,6 +59,7 @@ import layout from "../../EnterprisesPage/EnterprisesPage.module.css";
 import dashStyles from "../../CybersecurityPage/AntivirusMspDashboard.module.css";
 import styles from "./SupervisionCenterPage.module.css";
 import SupervisionFleetSyncModal from "./SupervisionFleetSyncModal";
+import ConfirmModal from "../../Misc/ConfirmModal/ConfirmModal";
 import { useCheckmkFleetSync } from "../integrations/useCheckmkFleetSync";
 import { consumeSupervisionFocus } from "../../EnterprisesPage/impactMap/supervisionFocus";
 import { usePersistedUiState } from "../../../utils/persistedUiState";
@@ -564,10 +566,12 @@ export default function MonitoringCenterPage({
         // L'alerte telle qu'elle est affichée, avant que la file ne la retire.
         const shownItem = findResolvedQueueItem(payload.alert, visibleQueueRef.current);
         applyAlertResult(payload);
-        // Retour à la normale constaté par la supervision (pas un clic d'un technicien).
+        // Retour à la normale constaté par la supervision (pas un clic d'un technicien, ni la
+        // fermeture des alertes d'un périphérique supprimé).
         if (
           payload.action === "resolved" &&
           !payload.actorUserId &&
+          payload.alert.meta?.autoResolveReason !== "equipment_deleted" &&
           !isAlertSourceSilent(payload.alert, alertRulesRef.current)
         ) {
           playSoundRef.current?.("supervision_resolved");
@@ -691,6 +695,35 @@ export default function MonitoringCenterPage({
     },
     [applyAlertResult, loadActiveAlerts, pageCopy.ops?.toasts, refreshHistory],
   );
+  /**
+   * « Clore l'alerte » (administrateurs) : une alerte qu'aucun outil ne fermera plus, par
+   * exemple celle d'un périphérique supprimé. Confirmée d'abord dans une fenêtre.
+   */
+  const [closeItem, setCloseItem] = useState(null);
+  const [closingAlert, setClosingAlert] = useState(false);
+  const confirmForceClose = useCallback(async () => {
+    const item = closeItem;
+    if (!item || closingAlert) return;
+    const fc = n2.forceClose || {};
+    setClosingAlert(true);
+    try {
+      const result = await closeSupervisionAlert(item);
+      applyAlertResult(result);
+      refreshHistory();
+      toast.success(fc.done);
+      setCloseItem(null);
+    } catch (err) {
+      if (err?.code === "already_closed") {
+        // Fermée entre-temps (par l'outil ou un collègue) : rien de plus à faire.
+        loadActiveAlerts();
+        setCloseItem(null);
+      } else {
+        toast.error(interpolate(fc.failed || "{detail}", { detail: err?.message || "" }));
+      }
+    } finally {
+      setClosingAlert(false);
+    }
+  }, [closeItem, closingAlert, n2.forceClose, applyAlertResult, refreshHistory, loadActiveAlerts]);
   const resolveMuteFamily = useCallback((item) => {
     return item?.family || item?.alertState?.meta?.family || item?.equipment?.family || null;
   }, []);
@@ -1062,6 +1095,7 @@ export default function MonitoringCenterPage({
     onOpenHistory: openHistoryDrawer,
     onMaintenance: canActOnAlerts ? (item) => setMaintenanceItem(item) : undefined,
     onRefresh: canActOnAlerts && !isCommunity ? refreshAlert : undefined,
+    onForceClose: isAdmin ? (item) => setCloseItem(item) : undefined,
     onOpenFollow: (item) => openFollow(item),
     onInterventionChanged: () => loadActiveAlerts(),
   };
@@ -1620,6 +1654,30 @@ export default function MonitoringCenterPage({
         onClose={() => {
           if (triageModalBusy) return;
           setMaintenanceItem(null);
+        }}
+      />
+      <ConfirmModal
+        open={Boolean(closeItem)}
+        title={n2.forceClose?.title}
+        message={
+          closeItem ? (
+            <>
+              <strong>{closeItem.title}</strong>
+              {closeItem.equipment?.name || closeItem.clientName
+                ? ` · ${[closeItem.equipment?.name, closeItem.clientName].filter(Boolean).join(" · ")}`
+                : ""}
+              <br />
+              {n2.forceClose?.message}
+            </>
+          ) : null
+        }
+        confirmLabel={n2.forceClose?.confirm}
+        icon="mdi:close-circle-outline"
+        loading={closingAlert}
+        container={tvMode ? tvRoot : null}
+        onConfirm={confirmForceClose}
+        onClose={() => {
+          if (!closingAlert) setCloseItem(null);
         }}
       />
       <PageGuideTour

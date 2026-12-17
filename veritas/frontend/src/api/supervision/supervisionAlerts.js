@@ -281,6 +281,16 @@ export async function refreshSupervisionAlert(item) {
   return postAction(qid, "refresh", {});
 }
 
+/**
+ * « Clore l'alerte » (administrateurs) : ferme à la main une alerte qu'aucun outil ne fermera
+ * plus. Si l'outil signale toujours le problème, elle revient à la synchro suivante.
+ * @returns {Promise<{ alert: object, event: object | null }>}
+ */
+export async function closeSupervisionAlert(item, note) {
+  const qid = item.queueItemId || item.id;
+  return postAction(qid, "close", { note: note || null });
+}
+
 export async function fetchSupervisionIntervention(id, { signal } = {}) {
   const response = await authFetch(
     `${API_BASE_URL}/supervision/interventions/${encodeURIComponent(id)}`,

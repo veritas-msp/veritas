@@ -329,7 +329,8 @@ export function SupervisionHistoryTab({
                       </td>
                       <td className={styles.cellLinkCol}>
                         {deviceName ? (
-                          alert.equipmentId && onOpenDevice ? (
+                          // Périphérique supprimé depuis : sa fiche n'existe plus, pas de lien.
+                          alert.equipmentId && onOpenDevice && !alert.meta?.equipmentDeleted ? (
                             <CellLink
                               href={buildAgentPath("EquipmentDetail", {
                                 id: alert.equipmentId,

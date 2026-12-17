@@ -65,6 +65,7 @@ import {
   SUPERVISION_SCAN_FAMILIES,
 } from "../../utils/equipment/equipmentInventoryScan.js";
 import { resolveEquipmentFamilyKey } from "../../utils/supervision/equipmentMonitoringAlerts.js";
+import { closeSupervisionAlertsOfDeletedEquipment } from "../../utils/supervision/supervisionAlertOrphans.js";
 import {
   resolveCheckmkMappingFamily,
   resolveCheckmkMappingTable,
@@ -2888,6 +2889,7 @@ router.delete(
       } catch (logError) {
         console.warn("[DELETE custom-equipment] equipment log:", logError?.message || logError);
       }
+      await closeAlertsOfDeletedEquipment(deleted.id || itemId);
       res.status(204).send();
     } catch (err) {
       if (err.status) {
@@ -4436,6 +4438,18 @@ modulesRouter.delete(
     }
   },
 );
+/**
+ * Périphérique supprimé : ses alertes du centre de supervision (Checkmk, échéances…) sont
+ * fermées tout de suite, aucune synchro ne le relira plus. Un échec n'annule pas la suppression
+ * (le balayage du centre les rattrapera).
+ */
+async function closeAlertsOfDeletedEquipment(equipmentId) {
+  try {
+    await closeSupervisionAlertsOfDeletedEquipment([equipmentId]);
+  } catch (err) {
+    console.warn("[DELETE equipment] supervision alerts:", err?.message || err);
+  }
+}
 async function resolveRequestUserName(req) {
   const userId = req.user?.id || req.user?.user_id || null;
   if (!userId) {
@@ -4979,6 +4993,7 @@ modulesRouter.delete(
           );
         } catch (mappingErr) {}
       }
+      await closeAlertsOfDeletedEquipment(id);
       res.json({
         success: true,
       });

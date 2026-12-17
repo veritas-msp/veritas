@@ -14,10 +14,15 @@ import {
   removeSupervisionAlertStreamClient,
   upsertAndActOnSupervisionAlert,
 } from "../../utils/supervision/supervisionAlerts.js";
-import { takeSupervisionAlert } from "../../utils/supervision/supervisionInterventions.js";
+import {
+  onSupervisionAlertsClosed,
+  takeSupervisionAlert,
+} from "../../utils/supervision/supervisionInterventions.js";
+import { userBypassesMatrix } from "../../services/auth/permissionService.ts";
 import { isCheckmkIntegrationEnabled } from "../../utils/integrations/checkmkIntegrationStatus.js";
 import { getCheckmkMonitoringSettings } from "../../utils/integrations/checkmkMonitoringSettings.js";
 import { reconcileEquipmentLifecycleSupervisionAlerts } from "../../utils/supervision/equipmentLifecycleSupervisionReconcile.js";
+import { closeOrphanSupervisionAlerts } from "../../utils/supervision/supervisionAlertOrphans.js";
 import {
   clearMonitoringExclusion,
   listActiveMonitoringExclusions,
@@ -44,6 +49,10 @@ router.get("/active", verifyJWT, canView, async (_req, res) => {
     ]);
     await reconcileEquipmentLifecycleSupervisionAlerts().catch((err) => {
       console.warn("[supervision-alerts] lifecycle reconcile:", err?.message || err);
+    });
+    // Périphérique supprimé : plus aucune synchro ne fermera ses alertes.
+    await closeOrphanSupervisionAlerts().catch((err) => {
+      console.warn("[supervision-alerts] orphan sweep:", err?.message || err);
     });
     // Les échéances (contrats, licences) ne font plus partie du centre de supervision.
     const alerts = (await listActiveSupervisionAlerts()).filter(
@@ -307,6 +316,51 @@ router.post("/:queueItemId/link", verifyJWT, canAct, async (req, res) => {
     res.json(result);
   } catch (err) {
     sendRouteError(res, "[supervision-alerts] POST link", err);
+  }
+});
+
+/** Administrateurs seulement : rôle admin ou profil Super Admin (comme /permissions/me). */
+async function requireAdmin(req, res, next) {
+  try {
+    if (await userBypassesMatrix(req.user)) return next();
+  } catch (err) {
+    return sendRouteError(res, "[supervision-alerts] admin check", err);
+  }
+  return res.status(403).json({
+    error: "Only administrators can close an alert by hand.",
+    code: "PERMISSION_DENIED",
+  });
+}
+
+/**
+ * « Clore l'alerte » (administrateurs) : pour une alerte qu'aucun outil ne fermera plus, par
+ * exemple un périphérique sorti de Checkmk. Ce n'est pas un silence : si l'outil signale
+ * toujours le problème, l'alerte revient d'elle-même à la synchro suivante (après 5 minutes).
+ */
+router.post("/:queueItemId/close", verifyJWT, requireAdmin, async (req, res) => {
+  try {
+    const queueItemId = String(req.params.queueItemId || "");
+    const [alert] = await listSupervisionAlertsByQueueItemIds([queueItemId]);
+    if (!alert) return res.status(404).json({ error: "Alert not found", code: "not_found" });
+    if (alert.status === "closed") {
+      return res.status(409).json({ error: "Alert already closed", code: "already_closed" });
+    }
+    const result = await upsertAndActOnSupervisionAlert({
+      queueItemId,
+      action: "resolve",
+      closedReason: "resolved",
+      createIfMissing: false,
+      actorUserId: req.user?.id || null,
+      note: cleanText(req.body?.note, 2000) || "Fermée à la main par un administrateur.",
+      meta: { manualClose: true, manualCloseAt: new Date().toISOString() },
+    });
+    // Intervention dont plus aucune alerte n'est active : elle se ferme comme d'habitude.
+    await onSupervisionAlertsClosed([result.alert]).catch((err) =>
+      console.warn("[supervision-alerts] close intervention:", err?.message || err),
+    );
+    res.json(result);
+  } catch (err) {
+    sendRouteError(res, "[supervision-alerts] POST close", err);
   }
 });
 

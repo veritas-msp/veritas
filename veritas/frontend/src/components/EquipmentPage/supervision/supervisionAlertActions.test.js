@@ -62,3 +62,34 @@ describe("buildAlertMenuEntries — ticket", () => {
     });
   });
 });
+
+describe("buildAlertMenuEntries — « Clore l'alerte » (administrators)", () => {
+  const copy = { ...n2, menu: { ...n2.menu, forceClose: "Clore l'alerte" } };
+  const entry = (item, handlers) =>
+    buildAlertMenuEntries(item, copy, handlers).find((e) => e.key === "forceClose");
+
+  it("is offered only with the administrators' handler, as a danger action", () => {
+    const onForceClose = vi.fn();
+    const found = entry(openAlert, { onForceClose });
+    expect(found).toMatchObject({ label: "Clore l'alerte", danger: true });
+    found.onClick();
+    expect(onForceClose).toHaveBeenCalledWith(openAlert);
+    expect(entry(openAlert, {})).toBeUndefined();
+  });
+
+  it("is not offered on a merged child nor on a test alert", () => {
+    const handlers = { onForceClose: () => {} };
+    expect(entry({ ...openAlert, isMergeChild: true }, handlers)).toBeUndefined();
+    expect(entry({ ...openAlert, isTest: true }, handlers)).toBeUndefined();
+  });
+
+  it("waits while another action runs on the alert", () => {
+    const found = buildAlertMenuEntries(
+      openAlert,
+      copy,
+      { onForceClose: () => {} },
+      { busy: true },
+    );
+    expect(found.find((e) => e.key === "forceClose")?.disabled).toBe(true);
+  });
+});

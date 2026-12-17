@@ -95,9 +95,18 @@ const COPY = {
       history: "Historique de cette alerte",
       refresh: "Rafraîchir le statut",
       refreshHint: "Relit cet équipement dans Checkmk maintenant",
+      forceClose: "Clore l'alerte",
       resync: "Relancer la synchronisation",
       unmerge: "Détacher de la fusion",
       undo: "Annuler",
+    },
+    forceClose: {
+      title: "Clore cette alerte ?",
+      message:
+        "L'alerte part dans l'historique, à votre nom. À réserver aux alertes qu'aucun outil ne fermera plus, par exemple celle d'un périphérique supprimé ou retiré de la supervision. Si l'outil signale toujours le problème, l'alerte reviendra d'elle-même à la synchro suivante.",
+      confirm: "Clore l'alerte",
+      done: "Alerte close — déplacée dans l'historique",
+      failed: "Impossible de clore l'alerte : {detail}",
     },
     merged: "+{count} fusionnée(s)",
     mergedChild: "Fusionnée",
@@ -330,9 +339,18 @@ const COPY = {
       history: "History of this alert",
       refresh: "Refresh status",
       refreshHint: "Reads this device from Checkmk now",
+      forceClose: "Close the alert",
       resync: "Run the sync again",
       unmerge: "Detach from merge",
       undo: "Undo",
+    },
+    forceClose: {
+      title: "Close this alert?",
+      message:
+        "The alert moves to the history, in your name. Use it for alerts no tool will ever close, such as one for a deleted device or a device taken out of monitoring. If the tool still reports the problem, the alert comes back by itself at the next sync.",
+      confirm: "Close the alert",
+      done: "Alert closed — moved to history",
+      failed: "Could not close the alert: {detail}",
     },
     merged: "+{count} merged",
     mergedChild: "Merged",
@@ -495,6 +513,18 @@ COPY.de = {
     follow: "Nachverfolgung",
     resolve: "Lösen",
   },
+  menu: {
+    ...COPY.en.menu,
+    forceClose: "Alarm schließen",
+  },
+  forceClose: {
+    title: "Diesen Alarm schließen?",
+    message:
+      "Der Alarm wandert in den Verlauf, unter Ihrem Namen. Nur für Alarme gedacht, die kein Tool mehr schließen wird, etwa für ein gelöschtes oder aus der Überwachung genommenes Gerät. Meldet das Tool das Problem weiterhin, kehrt der Alarm bei der nächsten Synchronisierung von selbst zurück.",
+    confirm: "Alarm schließen",
+    done: "Alarm geschlossen — in den Verlauf verschoben",
+    failed: "Alarm konnte nicht geschlossen werden: {detail}",
+  },
 };
 COPY.it = {
   ...COPY.en,
@@ -526,6 +556,18 @@ COPY.it = {
     follow: "Seguito",
     resolve: "Risolvi",
   },
+  menu: {
+    ...COPY.en.menu,
+    forceClose: "Chiudi l'allarme",
+  },
+  forceClose: {
+    title: "Chiudere questo allarme?",
+    message:
+      "L'allarme passa nella cronologia, a tuo nome. Da usare per gli allarmi che nessuno strumento chiuderà più, ad esempio quello di un dispositivo eliminato o tolto dal monitoraggio. Se lo strumento segnala ancora il problema, l'allarme tornerà da solo alla sincronizzazione successiva.",
+    confirm: "Chiudi l'allarme",
+    done: "Allarme chiuso — spostato nella cronologia",
+    failed: "Impossibile chiudere l'allarme: {detail}",
+  },
 };
 COPY.es = {
   ...COPY.en,
@@ -556,6 +598,18 @@ COPY.es = {
     take: "Crear seguimiento",
     follow: "Seguimiento",
     resolve: "Resolver",
+  },
+  menu: {
+    ...COPY.en.menu,
+    forceClose: "Cerrar la alerta",
+  },
+  forceClose: {
+    title: "¿Cerrar esta alerta?",
+    message:
+      "La alerta pasa al historial, a tu nombre. Úsalo para alertas que ninguna herramienta cerrará ya, por ejemplo la de un dispositivo eliminado o retirado de la supervisión. Si la herramienta sigue señalando el problema, la alerta volverá sola en la próxima sincronización.",
+    confirm: "Cerrar la alerta",
+    done: "Alerta cerrada — movida al historial",
+    failed: "No se pudo cerrar la alerta: {detail}",
   },
 };
 

@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.63",
+    date: "2026-12-17",
+    highlights: [
+      "Centre de supervision : un périphérique supprimé ne laisse plus d'alerte ouverte derrière lui. Ses alertes (Checkmk, échéances, Proxmox, virtualisation) se ferment au moment de la suppression, et celles laissées par une ancienne suppression se ferment d'elles-mêmes dans la minute ; dans l'historique, son nom n'est plus un lien vers une fiche vide.",
+      "Centre de supervision : les administrateurs peuvent clore à la main une alerte qu'aucun outil ne fermera plus (« Clore l'alerte » dans le volet de l'alerte, après confirmation). La fermeture est notée à leur nom ; si l'outil signale toujours le problème, l'alerte revient d'elle-même à la synchro suivante.",
+    ],
+  },
+  {
     version: "2.1.62",
     date: "2026-12-17",
     highlights: [

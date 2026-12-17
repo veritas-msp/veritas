@@ -14,6 +14,7 @@ import {
 } from "../integrations/checkmkFleetSync.js";
 import { closeObservedSupervisionAlerts } from "../../utils/supervision/supervisionAlerts.js";
 import { dedupeAllSupervisionAlerts } from "../../utils/supervision/supervisionAlertDedup.js";
+import { closeOrphanSupervisionAlerts } from "../../utils/supervision/supervisionAlertOrphans.js";
 
 const TICK_MS = 60 * 1000;
 const FIRST_RUN_DELAY_MS = 45 * 1000;
@@ -78,6 +79,10 @@ async function runTick() {
     // la synchro suivante (toutes intégrations confondues).
     await closeObservedSupervisionAlerts().catch((err) =>
       console.warn("[monitoring-alert-poller] observation sweep:", err?.message || err),
+    );
+    // Alertes d'un périphérique supprimé (Checkmk, échéances, Proxmox…) : plus rien ne les relit.
+    await closeOrphanSupervisionAlerts().catch((err) =>
+      console.warn("[monitoring-alert-poller] orphan sweep:", err?.message || err),
     );
     // Doublons outil / Veritas sur un même périphérique (y compris ceux d'avant la fusion auto).
     await dedupeAllSupervisionAlerts().catch((err) =>

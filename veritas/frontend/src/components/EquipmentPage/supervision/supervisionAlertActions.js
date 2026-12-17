@@ -101,6 +101,19 @@ export function buildAlertMenuEntries(item, n2, handlers, { busy = false } = {})
     label: m.history,
     onClick: () => handlers.onOpenHistory?.(item.title || ""),
   });
+  // Administrateurs : fermer à la main une alerte qu'aucun outil ne fermera plus
+  // (périphérique supprimé ou sorti de la supervision). Elle revient si le problème tient.
+  if (!isChild && handlers.onForceClose) {
+    entries.push({ key: "sep2", separator: true });
+    entries.push({
+      key: "forceClose",
+      icon: "mdi:close-circle-outline",
+      label: m.forceClose || "Clore l'alerte",
+      danger: true,
+      disabled: busy,
+      onClick: () => handlers.onForceClose(item),
+    });
+  }
   return entries.filter((entry, i, list) => {
     if (!entry.separator) return true;
     const prev = list[i - 1];
