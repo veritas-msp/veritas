@@ -5,6 +5,13 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.61",
+    date: "2026-12-17",
+    highlights: [
+      "Centre de supervision : les alertes « Veritas Inventaire » (batterie à remplacer, garantie ou licence de maintenance qui expire) gardent leur date de début. La colonne « Depuis » affichait toujours quelques minutes, car chaque vérification de l'inventaire, au plus une fois par minute, la remettait à l'heure courante. Une alerte encore active garde le début de son épisode ; une nouvelle ou une rouverte part de maintenant. Les dates déjà faussées sont rétablies d'elles-mêmes, d'après l'ouverture enregistrée dans l'historique de l'alerte.",
+    ],
+  },
+  {
     version: "2.1.60",
     date: "2026-12-17",
     highlights: [
