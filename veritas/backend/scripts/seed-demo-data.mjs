@@ -424,6 +424,10 @@ const TICKET_CATEGORIES = [
   ],
 ];
 
+const CATEGORY_NAMES = Object.fromEntries(
+  TICKET_CATEGORIES.flatMap(([, , cats]) => cats.map(([id, name]) => [id, name])),
+);
+
 const TICKET_TAGS = [
   ["vip", "#dc2626"],
   ["à rappeler", "#f59e0b"],
@@ -1101,7 +1105,8 @@ async function seedAll(client) {
       statut: "actif",
       icon: c.icon,
       icon_color: c.color,
-      commercial_id: admin.id,
+      // Account manager shown in the client portal: a fictional demo technician, never a real account.
+      commercial_id: techIds[n % techIds.length],
       contrat: JSON.stringify({
         sla: SLA,
         type: c.contrat,
@@ -1265,7 +1270,8 @@ async function seedAll(client) {
         requester_contact_id: requester,
         assigned_user_id: assigned,
         created_by: channel === "web" || channel === "email" ? null : assigned || admin.id,
-        category,
+        // Tickets store the category name (as the app does), not its id.
+        category: CATEGORY_NAMES[category] || category,
         created_at: createdAt,
         updated_at: updatedAt,
         resolved_at: resolvedAt,

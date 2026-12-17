@@ -89,6 +89,63 @@
       ],
       "port": 3014,
       "autoPort": false
+    },
+    {
+      "name": "billing-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "veritas-billing"
+      ],
+      "port": 3002
+    },
+    {
+      "name": "website-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "veritas-website",
+        "--",
+        "--port",
+        "5173",
+        "--strictPort"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "billing-demo",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "demo",
+        "--prefix",
+        "veritas-billing"
+      ],
+      "port": 3002
+    },
+    {
+      "name": "billing-demo-alt",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set PORT=3012&& set BILLING_DEMO_DIR=%TEMP%\\veritas-billing-demo-alt&& npm run demo --prefix veritas-billing"
+      ],
+      "port": 3012,
+      "autoPort": false
+    },
+    {
+      "name": "billing-admin-dev",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set BILLING_API=http://localhost:3012&& npm run dev --prefix veritas-billing/admin-ui -- --port 5181 --strictPort"
+      ],
+      "port": 5181,
+      "autoPort": false
     }
   ]
 }
