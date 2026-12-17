@@ -3921,9 +3921,10 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
     });
     return assigneeIds.has(String(currentUserId));
   }, [currentUserId, ticket]);
+  // Tout destinataire (assigné, observateur, mentionné) : ouvrir le ticket vaut lecture.
   const { unreadByCommentId, markRead: markCommentNotificationRead } = useNotifications({
-    ticketId: isCurrentUserAssigned ? ticketId : null,
-    enabled: Boolean(ticketId && isCurrentUserAssigned),
+    ticketId: ticketId || null,
+    enabled: Boolean(ticketId),
   });
   const currentAgentUser = useMemo(
     () =>

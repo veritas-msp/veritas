@@ -8,9 +8,20 @@ async function handleJsonResponse(response, fallbackMessage) {
   }
   return payload;
 }
+function jsonRequest(path, method = "GET", body = undefined) {
+  return fetch(`${API_BASE_URL}${path}`, {
+    method,
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+  });
+}
+
+/** `view` : "unread" | "inbox" | "archived" (remplace unreadOnly / archivedOnly). */
 export async function fetchNotifications({
   limit = 30,
   offset = 0,
+  view = null,
   unreadOnly = false,
   archivedOnly = false,
   ticketId = null,
@@ -18,6 +29,7 @@ export async function fetchNotifications({
   const params = new URLSearchParams();
   params.set("limit", String(limit));
   params.set("offset", String(offset));
+  if (view) params.set("view", view);
   if (unreadOnly) params.set("unreadOnly", "true");
   if (archivedOnly) params.set("archivedOnly", "true");
   if (ticketId) params.set("ticketId", ticketId);
@@ -78,22 +90,41 @@ export async function markAllNotificationsRead(ticketId = null) {
   });
   return handleJsonResponse(response, "Error marking notifications");
 }
-export async function archiveAllNotifications(ticketId = null) {
-  const response = await fetch(`${API_BASE_URL}/notifications/archive-all`, {
-    method: "POST",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(
-      ticketId
-        ? {
-            ticketId,
-          }
-        : {},
-    ),
+export async function archiveAllNotifications(ticketId = null, { readOnly = false } = {}) {
+  const response = await jsonRequest("/notifications/archive-all", "POST", {
+    ...(ticketId ? { ticketId } : {}),
+    ...(readOnly ? { readOnly: true } : {}),
   });
   return handleJsonResponse(response, "Error archiving notifications");
+}
+export async function markNotificationUnread(notificationId) {
+  const response = await jsonRequest(`/notifications/${notificationId}/unread`, "PATCH");
+  return handleJsonResponse(response, "Error updating notification");
+}
+export async function unarchiveNotification(notificationId) {
+  const response = await jsonRequest(`/notifications/${notificationId}/unarchive`, "PATCH");
+  return handleJsonResponse(response, "Error restoring notification");
+}
+/** Réception active (administrateur, utilisateur) et façon d'annoncer les nouvelles. */
+export async function fetchNotificationCenterState() {
+  const response = await jsonRequest("/notifications/state");
+  return handleJsonResponse(response, "Error fetching notification state");
+}
+export async function sendTestNotification(locale = "fr") {
+  const response = await jsonRequest("/notifications/test", "POST", { locale });
+  return handleJsonResponse(response, "Error sending test notification");
+}
+export async function fetchAdminInAppSettings() {
+  const response = await jsonRequest("/notifications/admin-settings");
+  return handleJsonResponse(response, "Error fetching notification settings");
+}
+export async function saveAdminInAppSettings(settings) {
+  const response = await jsonRequest("/notifications/admin-settings", "PUT", { settings });
+  return handleJsonResponse(response, "Error saving notification settings");
+}
+/** Flux temps réel (SSE) de la cloche. */
+export function notificationStreamUrl() {
+  return `${API_BASE_URL}/notifications/stream`;
 }
 export async function fetchNotificationPreferences() {
   const response = await fetch(`${API_BASE_URL}/notifications/preferences`, {

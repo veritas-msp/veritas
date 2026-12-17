@@ -17,6 +17,8 @@ describe("notification sounds", () => {
         supervision_new_critical: "builtin",
         supervision_new_warning: "builtin",
         supervision_resolved: "none",
+        // Arrivée d'une notification dans la cloche (si l'agent a choisi le son).
+        notification_center: "builtin:Marimba",
       },
       volume: 80,
       resolvedNotice: {
@@ -67,6 +69,7 @@ describe("notification sounds", () => {
       supervision_new_critical: ID,
       supervision_new_warning: "builtin",
       supervision_resolved: "builtin",
+      notification_center: "builtin:Marimba",
     });
     expect(config.volume).toBe(100);
   });

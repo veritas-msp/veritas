@@ -77,6 +77,13 @@ export function normalizeSystemNotificationsWithCatalog(catalog, raw = {}) {
           body: text(saved.body || saved.content, d.body),
           inAppTitle: text(saved.inAppTitle, d.inAppTitle),
           inAppBody: text(saved.inAppBody, d.inAppBody),
+          // Destinataires de l'e-mail (tickets) : null tant que l'admin ne les a pas choisis.
+          ...Object.fromEntries(
+            (item.audienceFields || []).map((field) => [
+              field,
+              typeof saved[field] === "boolean" ? saved[field] : null,
+            ]),
+          ),
         },
       ];
     }),

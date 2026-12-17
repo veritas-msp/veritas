@@ -1,225 +1,83 @@
+/**
+ * Notifications de la cloche (centre de notifications des agents).
+ *
+ * Chaque événement passe par `deliverInAppNotifications` : on retire l'auteur, on applique le
+ * réglage de l'administrateur et la préférence de chaque destinataire, on enregistre toutes les
+ * notifications en une requête, puis on prévient les onglets ouverts (flux temps réel).
+ * Les réglages vivent dans inAppNotificationCatalog.js (une seule source de vérité).
+ */
 import { pool } from "../../database/db.js";
-import { loadNotificationSettingsRaw } from "../tickets/ticketAutomationConfigStore.js";
-import { normalizeSystemNotifications, renderSystemTemplate } from "./systemNotificationCatalog.js";
+import {
+  loadNotificationEventsConfigRaw,
+  saveInAppSettingsRaw,
+} from "../tickets/ticketAutomationConfigStore.js";
 import { upsertUserSetting } from "../../utils/auth/userSettingsStore.js";
 import { getTestNotificationSample } from "../../utils/notifications/inAppNotificationI18n.js";
+import { buildInAppNotificationText } from "../../utils/notifications/inAppNotificationText.js";
+import { broadcastUserNotificationsChanged } from "../../utils/notifications/userNotificationStream.js";
+import { decryptSetting } from "../../utils/platform/settingsHelper.js";
+import { userHasAnyPermission } from "../auth/permissionService.ts";
 import { listTicketSubscriberUserIds } from "./entitySubscriptionService.js";
+import {
+  getInAppEventDef,
+  isInAppEventDelivered,
+  normalizeAdminInAppSettings,
+  normalizeUserInAppPreferences,
+  resolveEffectiveInAppPreferences,
+} from "./inAppNotificationCatalog.js";
+
 const IN_APP_USER_SETTINGS_KEY = "in_app_notification_settings";
-const DEFAULT_IN_APP_SETTINGS = {
-  enabled: false,
-  events: {
-    ticket_commented: {
-      enabled: false,
-      notifyAssignees: true,
-      notifyWatchers: true,
-      excludeInternalComments: false,
-    },
-    ticket_assigned: {
-      enabled: false,
-    },
-    ticket_created: {
-      enabled: false,
-      notifyAssignees: true,
-      notifyWatchers: false,
-    },
-    ticket_updated: {
-      enabled: false,
-      notifyAssignees: true,
-      notifyWatchers: false,
-    },
-    ticket_resolved: {
-      enabled: false,
-      notifyAssignees: true,
-      notifyWatchers: false,
-    },
-    ticket_satisfaction: {
-      enabled: false,
-      notifyAssignees: true,
-      notifyWatchers: false,
-    },
-    ticket_validation_requested: {
-      enabled: false,
-    },
-    ticket_validation_responded: {
-      enabled: false,
-    },
-    ticket_mentioned: {
-      enabled: true,
-      excludeInternalComments: false,
-    },
-  },
-};
-export function normalizeInAppSettings(raw = {}) {
-  const defaults = DEFAULT_IN_APP_SETTINGS;
-  const events = defaults.events;
-  const sourceEvents =
-    raw?.events && typeof raw.events === "object" && !Array.isArray(raw.events) ? raw.events : {};
-  const normalizeEvent = (key, fallback) => {
-    const item = sourceEvents[key];
-    if (!item || typeof item !== "object")
-      return {
-        ...fallback,
-      };
-    return {
-      ...fallback,
-      ...Object.fromEntries(
-        Object.entries(fallback).map(([field, defaultValue]) => [
-          field,
-          typeof item[field] === "boolean" ? item[field] : defaultValue,
-        ]),
-      ),
-    };
-  };
-  return {
-    enabled: typeof raw?.enabled === "boolean" ? raw.enabled : defaults.enabled,
-    events: {
-      ticket_commented: normalizeEvent("ticket_commented", events.ticket_commented),
-      ticket_assigned: normalizeEvent("ticket_assigned", events.ticket_assigned),
-      ticket_created: normalizeEvent("ticket_created", events.ticket_created),
-      ticket_updated: normalizeEvent("ticket_updated", events.ticket_updated),
-      ticket_resolved: normalizeEvent("ticket_resolved", events.ticket_resolved),
-      ticket_satisfaction: normalizeEvent("ticket_satisfaction", events.ticket_satisfaction),
-      ticket_validation_requested: normalizeEvent(
-        "ticket_validation_requested",
-        events.ticket_validation_requested,
-      ),
-      ticket_validation_responded: normalizeEvent(
-        "ticket_validation_responded",
-        events.ticket_validation_responded,
-      ),
-      ticket_mentioned: normalizeEvent("ticket_mentioned", events.ticket_mentioned),
-    },
-  };
+const PREVIEW_LENGTH = 160;
+/** Réglages admin relus au plus toutes les 5 s (plusieurs événements par action). */
+const ADMIN_CACHE_MS = 5000;
+const TEAM_CACHE_MS = 30000;
+const LOCALE_CACHE_MS = 60000;
+/** Conservation : archivées 90 jours, toutes 365 jours. */
+const ARCHIVED_RETENTION_DAYS = 90;
+const ANY_RETENTION_DAYS = 365;
+
+let adminCache = null;
+let teamCache = null;
+let localeCache = null;
+
+/* ——————————————————————— Réglages ——————————————————————— */
+
+/** Ancien nom, gardé pour les appelants (routes des tickets, e-mails). */
+export const normalizeInAppSettings = normalizeAdminInAppSettings;
+
+export async function loadInAppSettings({ fresh = false } = {}) {
+  if (!fresh && adminCache && Date.now() - adminCache.at < ADMIN_CACHE_MS) return adminCache.value;
+  const config = await loadNotificationEventsConfigRaw().catch(() => ({}));
+  const value = normalizeAdminInAppSettings(config?.inAppSettings);
+  adminCache = { value, at: Date.now() };
+  return value;
 }
-const DEFAULT_USER_IN_APP_PREFERENCES = {
-  enabled: true,
-  events: {
-    ticket_commented: {
-      enabled: true,
-    },
-    ticket_assigned: {
-      enabled: true,
-    },
-    ticket_created: {
-      enabled: true,
-    },
-    ticket_updated: {
-      enabled: true,
-    },
-    ticket_resolved: {
-      enabled: true,
-    },
-    ticket_satisfaction: {
-      enabled: true,
-    },
-    ticket_validation_requested: {
-      enabled: true,
-    },
-    ticket_validation_responded: {
-      enabled: true,
-    },
-    ticket_mentioned: {
-      enabled: true,
-    },
-  },
-};
-const IN_APP_EVENT_KEYS = Object.keys(DEFAULT_IN_APP_SETTINGS.events);
-function normalizeUserInAppPreferences(raw = {}) {
-  const defaults = DEFAULT_USER_IN_APP_PREFERENCES;
-  const sourceEvents =
-    raw?.events && typeof raw.events === "object" && !Array.isArray(raw.events) ? raw.events : {};
-  const normalizeEvent = (key) => {
-    const item = sourceEvents[key];
-    const defaultEnabled = defaults.events[key]?.enabled !== false;
-    if (!item || typeof item !== "object")
-      return {
-        enabled: defaultEnabled,
-      };
-    return {
-      enabled: item.enabled !== false,
-    };
-  };
-  return {
-    enabled: raw?.enabled !== false,
-    events: Object.fromEntries(IN_APP_EVENT_KEYS.map((key) => [key, normalizeEvent(key)])),
-  };
+
+export async function saveAdminInAppSettings(raw) {
+  const next = normalizeAdminInAppSettings({ ...(raw || {}), version: 2 });
+  await saveInAppSettingsRaw(next);
+  adminCache = { value: next, at: Date.now() };
+  return next;
 }
-function resolveEffectiveInAppPreferences(adminSettings, userPreferences) {
-  const admin = normalizeInAppSettings(adminSettings);
-  const user = normalizeUserInAppPreferences(userPreferences);
-  if (!admin.enabled) {
-    return {
-      enabled: false,
-      lockedByAdmin: true,
-      events: Object.fromEntries(
-        IN_APP_EVENT_KEYS.map((key) => [
-          key,
-          {
-            enabled: false,
-            lockedByAdmin: true,
-            adminEnabled: admin.events[key]?.enabled !== false,
-          },
-        ]),
-      ),
-    };
-  }
-  if (user.enabled === false) {
-    return {
-      enabled: false,
-      lockedByAdmin: false,
-      events: Object.fromEntries(
-        IN_APP_EVENT_KEYS.map((key) => [
-          key,
-          {
-            enabled: false,
-            lockedByAdmin: false,
-            adminEnabled: admin.events[key]?.enabled !== false,
-          },
-        ]),
-      ),
-    };
-  }
-  return {
-    enabled: true,
-    lockedByAdmin: false,
-    events: Object.fromEntries(
-      IN_APP_EVENT_KEYS.map((key) => {
-        const adminEnabled = admin.events[key]?.enabled !== false;
-        const userEnabled = user.events[key]?.enabled !== false;
-        return [
-          key,
-          {
-            enabled: adminEnabled && userEnabled,
-            lockedByAdmin: !adminEnabled,
-            adminEnabled,
-            userEnabled,
-          },
-        ];
-      }),
-    ),
-  };
-}
-export async function loadInAppSettings() {
-  const settings = await loadNotificationSettingsRaw().catch(() => ({}));
-  return normalizeInAppSettings(settings?.inAppSettings);
-}
+
 export async function loadUserInAppPreferences(userId) {
   if (!userId) return normalizeUserInAppPreferences();
   const result = await pool.query(
     `SELECT setting_value
-     FROM v_b_users_settings
-     WHERE user_id = $1 AND setting_key = $2
-     LIMIT 1`,
+       FROM v_b_users_settings
+      WHERE user_id = $1 AND setting_key = $2
+      LIMIT 1`,
     [userId, IN_APP_USER_SETTINGS_KEY],
   );
-  if (!result.rows.length) return normalizeUserInAppPreferences();
   return normalizeUserInAppPreferences(result.rows[0]?.setting_value);
 }
+
 export async function saveUserInAppPreferences(userId, rawPreferences) {
   const normalized = normalizeUserInAppPreferences(rawPreferences);
   await upsertUserSetting(userId, IN_APP_USER_SETTINGS_KEY, normalized);
   return normalized;
 }
+
 export async function getUserInAppPreferencesPayload(userId) {
   const [adminDefaults, userPreferences] = await Promise.all([
     loadInAppSettings(),
@@ -231,31 +89,123 @@ export async function getUserInAppPreferencesPayload(userId) {
     effective: resolveEffectiveInAppPreferences(adminDefaults, userPreferences),
   };
 }
-async function filterNotifiableUserIds(userIds = [], eventKey) {
+
+async function loadAppLocale() {
+  if (localeCache && Date.now() - localeCache.at < LOCALE_CACHE_MS) return localeCache.value;
+  let value = "fr";
+  try {
+    const result = await pool.query(
+      `SELECT key, value, value_encrypted, value_iv, value_auth_tag
+         FROM v_b_settings
+        WHERE key = 'app_default_locale'
+        LIMIT 1`,
+    );
+    if (result.rows[0]) value = String(decryptSetting(result.rows[0]) || "fr").trim() || "fr";
+  } catch {
+    /* table absente (installation en cours) : français */
+  }
+  localeCache = { value, at: Date.now() };
+  return value;
+}
+
+/* ——————————————————————— Destinataires ——————————————————————— */
+
+/** Garde les destinataires qui reçoivent cet événement (admin + préférence personnelle). */
+export async function filterNotifiableUserIds(userIds = [], eventKey) {
+  if (!getInAppEventDef(eventKey)) return [];
   const admin = await loadInAppSettings();
-  if (!admin.enabled || !admin.events[eventKey]?.enabled) return [];
-  const uniqueIds = [...new Set(userIds.map((id) => String(id)).filter(Boolean))];
-  if (uniqueIds.length === 0) return [];
+  if (!admin.enabled || admin.events[eventKey]?.enabled === false) return [];
+  const uniqueIds = [...new Set(userIds.map((id) => String(id || "").trim()).filter(Boolean))];
+  if (!uniqueIds.length) return [];
   const prefsResult = await pool.query(
-    `SELECT user_id, setting_value
-     FROM v_b_users_settings
-     WHERE setting_key = $1
-       AND user_id = ANY($2::uuid[])`,
+    `SELECT u.id AS user_id, s.setting_value
+       FROM v_b_users u
+       LEFT JOIN v_b_users_settings s
+         ON s.user_id = u.id AND s.setting_key = $1
+      WHERE u.id = ANY($2::uuid[])
+        AND COALESCE(u.is_active, true) = true`,
     [IN_APP_USER_SETTINGS_KEY, uniqueIds],
   );
-  const prefsByUser = new Map(
-    prefsResult.rows.map((row) => [
-      String(row.user_id),
-      normalizeUserInAppPreferences(row.setting_value),
-    ]),
-  );
-  return uniqueIds.filter((userId) => {
-    const userPrefs = prefsByUser.get(userId) || normalizeUserInAppPreferences();
-    if (userPrefs.enabled === false) return false;
-    if (userPrefs.events[eventKey]?.enabled === false) return false;
-    return true;
-  });
+  return prefsResult.rows
+    .filter((row) => isInAppEventDelivered(admin, row.setting_value, eventKey))
+    .map((row) => String(row.user_id));
 }
+
+/** Agents actifs qui voient les tickets : relais quand un ticket n'a pas d'assigné. */
+export async function listTicketTeamUserIds() {
+  if (teamCache && Date.now() - teamCache.at < TEAM_CACHE_MS) return teamCache.value;
+  const result = await pool.query(
+    `SELECT id, role, profile
+       FROM v_b_users
+      WHERE COALESCE(is_active, true) = true
+        AND client_id IS NULL
+        AND contact_id IS NULL
+        AND COALESCE(role, '') <> 'client'`,
+  );
+  const ids = [];
+  for (const row of result.rows) {
+    const allowed = await userHasAnyPermission(
+      { id: row.id, role: row.role, profile: row.profile },
+      ["tickets.view"],
+    ).catch(() => false);
+    if (allowed) ids.push(String(row.id));
+  }
+  teamCache = { value: ids, at: Date.now() };
+  return ids;
+}
+
+async function loadTicketPeople(ticketId) {
+  const [assignees, watchers] = await Promise.all([
+    pool
+      .query(`SELECT user_id FROM v_b_ticket_assignees WHERE ticket_id = $1`, [ticketId])
+      .catch(() => ({ rows: [] })),
+    pool
+      .query(`SELECT user_id FROM v_b_ticket_watchers WHERE ticket_id = $1`, [ticketId])
+      .catch(() => ({ rows: [] })),
+  ]);
+  return {
+    assigneeIds: assignees.rows.map((row) => String(row.user_id)).filter(Boolean),
+    watcherIds: watchers.rows.map((row) => String(row.user_id)).filter(Boolean),
+  };
+}
+
+/**
+ * Destinataires d'un événement de ticket : assignés, observateurs, abonnés (cloche) et, si le
+ * ticket n'a personne et que l'événement le prévoit, l'équipe support.
+ */
+export async function getTicketRecipientIds(
+  ticketId,
+  {
+    notifyAssignees = true,
+    notifyWatchers = true,
+    notifySubscribers = true,
+    notifyTeamWhenUnassigned = false,
+  } = {},
+) {
+  const ticket = await resolveTicketContext(ticketId);
+  if (!ticket) return [];
+  const ids = new Set();
+  const { assigneeIds, watcherIds } = await loadTicketPeople(ticketId);
+  const allAssignees = [
+    ...(ticket.assigned_user_id ? [String(ticket.assigned_user_id)] : []),
+    ...assigneeIds,
+  ];
+  if (notifyAssignees) allAssignees.forEach((id) => ids.add(id));
+  if (notifyWatchers) watcherIds.forEach((id) => ids.add(id));
+  if (notifySubscribers) {
+    const subscriberIds = await listTicketSubscriberUserIds(ticketId, { channel: "inapp" }).catch(
+      () => [],
+    );
+    subscriberIds.forEach((id) => ids.add(String(id)));
+  }
+  if (notifyTeamWhenUnassigned && allAssignees.length === 0) {
+    (await listTicketTeamUserIds().catch(() => [])).forEach((id) => ids.add(id));
+  }
+  return [...ids];
+}
+
+/* ——————————————————————— Contexte ——————————————————————— */
+
 function resolveTicketFamilyFromRow(ticket = {}) {
   const type = String(ticket.type || "")
     .trim()
@@ -272,191 +222,180 @@ function resolveTicketFamilyFromRow(ticket = {}) {
 }
 
 async function resolveTicketContext(ticketId) {
+  if (!ticketId) return null;
   const result = await pool.query(
     `SELECT t.id,
             t.ticket_number,
             t.title,
+            t.status,
             t.type,
             t.category,
+            t.client_id,
             t.assigned_user_id,
             c.name AS client_name
-     FROM v_b_tickets t
-     LEFT JOIN v_b_clients c ON c.id = t.client_id
-     WHERE t.id = $1
-     LIMIT 1`,
+       FROM v_b_tickets t
+       LEFT JOIN v_b_clients c ON c.id = t.client_id
+      WHERE t.id = $1
+      LIMIT 1`,
     [ticketId],
   );
   return result.rows[0] || null;
 }
-async function resolveAuthorName(authorUserId) {
-  if (!authorUserId) return "Client";
-  const result = await pool.query(
-    `SELECT COALESCE(NULLIF(TRIM(username), ''), email, 'Agent') AS display_name
-     FROM v_b_users
-     WHERE id = $1
-     LIMIT 1`,
-    [authorUserId],
-  );
-  return result.rows[0]?.display_name || "Agent";
+
+/** Nom et nature de l'auteur : agent, client (portail, e-mail) ou Veritas (automatique). */
+async function resolveActor(userId, { fallbackKind = "system", name = "" } = {}) {
+  const explicitName = String(name || "").trim();
+  if (!userId) return { id: null, name: explicitName, kind: fallbackKind };
+  const result = await pool
+    .query(
+      `SELECT COALESCE(NULLIF(TRIM(username), ''), email) AS display_name, role, client_id, contact_id
+         FROM v_b_users
+        WHERE id = $1
+        LIMIT 1`,
+      [userId],
+    )
+    .catch(() => ({ rows: [] }));
+  const row = result.rows[0];
+  if (!row) return { id: String(userId), name: explicitName, kind: fallbackKind };
+  const isClient = row.role === "client" || row.client_id != null || row.contact_id != null;
+  return {
+    id: String(userId),
+    name: explicitName || row.display_name || "",
+    kind: isClient ? "client" : "agent",
+  };
 }
-export async function getTicketRecipientIds(
-  ticketId,
-  { notifyAssignees = true, notifyWatchers = true, notifySubscribers = true } = {},
-) {
-  const ids = new Set();
-  const ticket = await resolveTicketContext(ticketId);
-  if (!ticket) return [];
-  if (notifyAssignees && ticket.assigned_user_id) {
-    ids.add(String(ticket.assigned_user_id));
-  }
-  if (notifyAssignees) {
-    const assigneesResult = await pool.query(
-      `SELECT user_id FROM v_b_ticket_assignees WHERE ticket_id = $1`,
-      [ticketId],
-    );
-    assigneesResult.rows.forEach((row) => {
-      if (row?.user_id) ids.add(String(row.user_id));
-    });
-  }
-  if (notifyWatchers) {
-    const watchersResult = await pool.query(
-      `SELECT user_id FROM v_b_ticket_watchers WHERE ticket_id = $1`,
-      [ticketId],
-    );
-    watchersResult.rows.forEach((row) => {
-      if (row?.user_id) ids.add(String(row.user_id));
-    });
-  }
-  if (notifySubscribers) {
-    const subscriberIds = await listTicketSubscriberUserIds(ticketId, { channel: "inapp" }).catch(
-      () => [],
-    );
-    subscriberIds.forEach((id) => ids.add(String(id)));
-  }
-  return [...ids];
+
+function ticketPayload(ticket) {
+  return {
+    ticketFamily: resolveTicketFamilyFromRow(ticket),
+    ticketNumber: ticket.ticket_number ?? null,
+    ticketTitle: ticket.title || "",
+    clientName: ticket.client_name || "",
+    clientId: ticket.client_id != null ? String(ticket.client_id) : null,
+  };
 }
+
+function actorPayload(actor) {
+  return {
+    actorUserId: actor?.id || null,
+    actorName: actor?.name || "",
+    actorKind: actor?.kind || "system",
+  };
+}
+
+function previewOf(value) {
+  return String(value || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, PREVIEW_LENGTH);
+}
+
+/* ——————————————————————— Envoi ——————————————————————— */
+
 async function insertUserNotifications(rows = []) {
-  if (!Array.isArray(rows) || rows.length === 0) return;
-  for (const row of rows) {
-    await pool.query(
-      `INSERT INTO v_b_user_notifications
-        (user_id, type, title, body, ticket_id, comment_id, payload, created_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, NOW())`,
-      [
-        row.userId,
-        row.type,
-        row.title,
-        row.body || null,
-        row.ticketId || null,
-        row.commentId || null,
-        JSON.stringify(row.payload || {}),
-      ],
-    );
-  }
+  if (!rows.length) return [];
+  const result = await pool.query(
+    `INSERT INTO v_b_user_notifications
+       (user_id, type, title, body, ticket_id, comment_id, payload, created_at)
+     SELECT u, t, ti, b, tk, cm, p, NOW()
+       FROM unnest($1::uuid[], $2::text[], $3::text[], $4::text[], $5::uuid[], $6::uuid[], $7::jsonb[])
+         AS x(u, t, ti, b, tk, cm, p)
+     RETURNING id, user_id`,
+    [
+      rows.map((row) => row.userId),
+      rows.map((row) => row.type),
+      rows.map((row) => String(row.title || row.type).slice(0, 250)),
+      rows.map((row) => row.body || null),
+      rows.map((row) => row.ticketId || null),
+      rows.map((row) => row.commentId || null),
+      rows.map((row) => JSON.stringify(row.payload || {})),
+    ],
+  );
+  return result.rows;
 }
-async function resolveSystemInAppCopy(systemKey, context, fallbackTitle, fallbackBody) {
-  const settings = await loadNotificationSettingsRaw().catch(() => ({}));
-  const cfg = normalizeSystemNotifications(settings?.systemNotifications)[systemKey];
-  if (!cfg)
-    return {
-      title: fallbackTitle,
-      body: fallbackBody,
-    };
-  return {
-    title: renderSystemTemplate(cfg.inAppTitle || cfg.title, context) || fallbackTitle,
-    body: renderSystemTemplate(cfg.inAppBody, context) || fallbackBody,
-  };
+
+/**
+ * Point d'entrée unique : filtre les destinataires, enregistre, prévient les onglets.
+ * `excludeUserIds` : l'auteur de l'action n'est jamais prévenu de son propre geste.
+ */
+export async function deliverInAppNotifications({
+  eventKey,
+  userIds = [],
+  excludeUserIds = [],
+  ticketId = null,
+  commentId = null,
+  payload = {},
+  title = "",
+  body = "",
+}) {
+  const excluded = new Set(excludeUserIds.filter(Boolean).map(String));
+  const candidates = userIds.map(String).filter((id) => id && !excluded.has(id));
+  if (!candidates.length) return { notified: 0 };
+  const recipients = await filterNotifiableUserIds(candidates, eventKey);
+  if (!recipients.length) return { notified: 0 };
+  const text = title
+    ? { title, body }
+    : buildInAppNotificationText(eventKey, payload, await loadAppLocale());
+  await insertUserNotifications(
+    recipients.map((userId) => ({
+      userId,
+      type: eventKey,
+      title: text.title,
+      body: text.body,
+      ticketId,
+      commentId,
+      payload,
+    })),
+  );
+  broadcastUserNotificationsChanged(recipients, { reason: "created" });
+  return { notified: recipients.length };
 }
-function buildTicketLabel(ticket = {}) {
-  const number = ticket.ticket_number != null ? `#${ticket.ticket_number}` : "Ticket";
-  const title = String(ticket.title || "").trim();
-  return title ? `${number} · ${title}` : number;
-}
-function ticketSystemContext(ticket = {}, extra = {}) {
-  return {
-    ticket: {
-      ticket_number: ticket.ticket_number ?? "",
-      title: ticket.title || "",
-      status: ticket.status || "",
-    },
-    entreprise: {
-      nom: ticket.client_name || "",
-    },
-    ...extra,
-  };
-}
+
+/* ——————————————————————— Événements de ticket ——————————————————————— */
+
 export async function notifyInAppTicketCommented({
   ticketId,
   commentId,
   authorUserId,
+  authorName = "",
   isInternal = false,
   contentPreview = "",
 }) {
   const settings = await loadInAppSettings();
-  if (!settings.enabled || !settings.events.ticket_commented.enabled) return;
-  if (isInternal && settings.events.ticket_commented.excludeInternalComments) return;
   const eventSettings = settings.events.ticket_commented;
+  if (!settings.enabled || !eventSettings.enabled) return { notified: 0 };
+  if (isInternal && eventSettings.excludeInternalComments) return { notified: 0 };
   const ticket = await resolveTicketContext(ticketId);
-  if (!ticket) return;
-  const recipientIds = await getTicketRecipientIds(ticketId, {
-    notifyAssignees: eventSettings.notifyAssignees !== false,
-    notifyWatchers: eventSettings.notifyWatchers !== false,
+  if (!ticket) return { notified: 0 };
+  // Sans auteur : message arrivé par e-mail ou WhatsApp (client), sauf note interne (automate).
+  const actor = await resolveActor(authorUserId, {
+    fallbackKind: isInternal ? "system" : "client",
+    name: authorName,
   });
-  const authorId = authorUserId ? String(authorUserId) : null;
-  const filteredRecipients = await filterNotifiableUserIds(
-    recipientIds.filter((id) => id !== authorId),
-    "ticket_commented",
-  );
-  if (filteredRecipients.length === 0) return;
-  const authorName = await resolveAuthorName(authorUserId);
-  const preview = String(contentPreview || "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 140);
-  const ticketLabel = buildTicketLabel(ticket);
-  const fallbackTitle = isInternal
-    ? `Internal note on ${ticketLabel}`
-    : `New comment on ${ticketLabel}`;
-  const fallbackBody = preview
-    ? `${authorName}: ${preview}`
-    : `${authorName} commented on the ticket`;
-  const copy = await resolveSystemInAppCopy(
-    "tickets.commented",
-    ticketSystemContext(ticket, {
-      comment: {
-        author: authorName,
-        preview,
-      },
-    }),
-    fallbackTitle,
-    fallbackBody,
-  );
-  const title = copy.title;
-  const body = copy.body;
-  await insertUserNotifications(
-    filteredRecipients.map((userId) => ({
-      userId,
-      type: "ticket_commented",
-      title,
-      body,
-      ticketId,
-      commentId: commentId || null,
-      payload: {
-        authorUserId,
-        authorName,
-        isInternal: Boolean(isInternal),
-        ticketFamily: resolveTicketFamilyFromRow(ticket),
-        ticketNumber: ticket.ticket_number ?? null,
-        ticketTitle: ticket.title || "",
-        clientName: ticket.client_name || "",
-      },
-    })),
-  );
+  const fromClient = !isInternal && actor.kind === "client";
+  const recipients = await getTicketRecipientIds(ticketId, {
+    notifyAssignees: eventSettings.notifyAssignees,
+    notifyWatchers: eventSettings.notifyWatchers,
+    notifyTeamWhenUnassigned: fromClient && eventSettings.notifyTeamWhenUnassigned,
+  });
+  return deliverInAppNotifications({
+    eventKey: "ticket_commented",
+    userIds: recipients,
+    excludeUserIds: [actor.id],
+    ticketId,
+    commentId: commentId || null,
+    payload: {
+      ...ticketPayload(ticket),
+      ...actorPayload(actor),
+      isInternal: Boolean(isInternal),
+      preview: previewOf(contentPreview),
+    },
+  });
 }
 
-/**
- * In-app ping for users explicitly @mentioned (user or team) in a ticket comment.
- */
+/** Personnes (ou membres d'une équipe) mentionnées avec @ dans un message de ticket. */
 export async function notifyInAppTicketMentioned({
   ticketId,
   commentId,
@@ -466,210 +405,92 @@ export async function notifyInAppTicketMentioned({
   contentPreview = "",
 } = {}) {
   const settings = await loadInAppSettings();
-  if (!settings.enabled) return { notified: 0 };
-  const eventSettings = settings.events.ticket_mentioned || { enabled: true };
-  if (eventSettings.enabled === false) return { notified: 0 };
+  const eventSettings = settings.events.ticket_mentioned;
+  if (!settings.enabled || !eventSettings.enabled) return { notified: 0 };
   if (isInternal && eventSettings.excludeInternalComments) return { notified: 0 };
-
-  const authorId = authorUserId ? String(authorUserId) : null;
-  const uniqueTargets = [
-    ...new Set(
-      (Array.isArray(mentionedUserIds) ? mentionedUserIds : [])
-        .map((id) => String(id || "").trim())
-        .filter((id) => id && id !== authorId),
-    ),
-  ];
-  if (uniqueTargets.length === 0) return { notified: 0 };
-
-  const notifiableRecipients = await filterNotifiableUserIds(uniqueTargets, "ticket_mentioned");
-  if (notifiableRecipients.length === 0) return { notified: 0 };
-
   const ticket = await resolveTicketContext(ticketId);
   if (!ticket) return { notified: 0 };
-
-  const authorName = await resolveAuthorName(authorUserId);
-  const preview = String(contentPreview || "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 140);
-  const ticketLabel = buildTicketLabel(ticket);
-  const fallbackTitle = `Mention on ${ticketLabel}`;
-  const fallbackBody = preview
-    ? `${authorName} mentioned you: ${preview}`
-    : `${authorName} mentioned you in a ticket message`;
-  const copy = await resolveSystemInAppCopy(
-    "tickets.mentioned",
-    ticketSystemContext(ticket, {
-      comment: {
-        author: authorName,
-        preview,
-      },
-    }),
-    fallbackTitle,
-    fallbackBody,
-  );
-
-  await insertUserNotifications(
-    notifiableRecipients.map((userId) => ({
-      userId,
-      type: "ticket_mentioned",
-      title: copy.title,
-      body: copy.body,
-      ticketId,
-      commentId: commentId || null,
-      payload: {
-        authorUserId,
-        authorName,
-        isInternal: Boolean(isInternal),
-        ticketFamily: resolveTicketFamilyFromRow(ticket),
-        ticketNumber: ticket.ticket_number ?? null,
-        ticketTitle: ticket.title || "",
-        clientName: ticket.client_name || "",
-        mentioned: true,
-      },
-    })),
-  );
-
-  return { notified: notifiableRecipients.length };
+  const actor = await resolveActor(authorUserId, { fallbackKind: "agent" });
+  return deliverInAppNotifications({
+    eventKey: "ticket_mentioned",
+    userIds: Array.isArray(mentionedUserIds) ? mentionedUserIds : [],
+    excludeUserIds: [actor.id],
+    ticketId,
+    commentId: commentId || null,
+    payload: {
+      ...ticketPayload(ticket),
+      ...actorPayload(actor),
+      isInternal: Boolean(isInternal),
+      preview: previewOf(contentPreview),
+      mentioned: true,
+    },
+  });
 }
 
 export async function notifyInAppTicketAssigned({ ticketId, assignedUserId, assignedByUserId }) {
-  const settings = await loadInAppSettings();
-  if (!settings.enabled || !settings.events.ticket_assigned.enabled) return;
   const userId = assignedUserId ? String(assignedUserId) : "";
-  if (!userId || userId === String(assignedByUserId || "")) return;
-  const notifiableRecipients = await filterNotifiableUserIds([userId], "ticket_assigned");
-  if (notifiableRecipients.length === 0) return;
+  if (!userId) return { notified: 0 };
   const ticket = await resolveTicketContext(ticketId);
-  if (!ticket) return;
-  const ticketLabel = buildTicketLabel(ticket);
-  const copy = await resolveSystemInAppCopy(
-    "tickets.assigned",
-    {
-      ticket: {
-        ticket_number: ticket.ticket_number ?? "",
-        title: ticket.title || "",
-        status: ticket.status || "",
-      },
-      entreprise: {
-        nom: ticket.client_name || "",
-      },
-    },
-    `Assignment on ${ticketLabel}`,
-    "You have been assigned to this ticket.",
-  );
-  await insertUserNotifications([
-    {
-      userId: notifiableRecipients[0],
-      type: "ticket_assigned",
-      title: copy.title,
-      body: copy.body,
-      ticketId,
-      commentId: null,
-      payload: {
-        assignedByUserId: assignedByUserId || null,
-        ticketFamily: resolveTicketFamilyFromRow(ticket),
-        ticketNumber: ticket.ticket_number ?? null,
-        ticketTitle: ticket.title || "",
-        clientName: ticket.client_name || "",
-      },
-    },
-  ]);
+  if (!ticket) return { notified: 0 };
+  const actor = await resolveActor(assignedByUserId, { fallbackKind: "system" });
+  return deliverInAppNotifications({
+    eventKey: "ticket_assigned",
+    userIds: [userId],
+    excludeUserIds: [actor.id],
+    ticketId,
+    payload: { ...ticketPayload(ticket), ...actorPayload(actor) },
+  });
 }
+
 export async function notifyInAppTicketCreated({ ticketId, createdByUserId }) {
   const settings = await loadInAppSettings();
-  if (!settings.enabled || !settings.events.ticket_created.enabled) return;
   const eventSettings = settings.events.ticket_created;
+  if (!settings.enabled || !eventSettings.enabled) return { notified: 0 };
   const ticket = await resolveTicketContext(ticketId);
-  if (!ticket) return;
-  const recipientIds = await getTicketRecipientIds(ticketId, {
-    notifyAssignees: eventSettings.notifyAssignees !== false,
-    notifyWatchers: eventSettings.notifyWatchers === true,
+  if (!ticket) return { notified: 0 };
+  const { assigneeIds } = await loadTicketPeople(ticketId);
+  const unassigned = !ticket.assigned_user_id && assigneeIds.length === 0;
+  const actor = await resolveActor(createdByUserId, { fallbackKind: "client" });
+  const recipients = await getTicketRecipientIds(ticketId, {
+    notifyAssignees: eventSettings.notifyAssignees,
+    notifyWatchers: eventSettings.notifyWatchers,
+    notifyTeamWhenUnassigned: eventSettings.notifyTeamWhenUnassigned,
   });
-  const filteredRecipients = await filterNotifiableUserIds(
-    recipientIds.filter((id) => id !== String(createdByUserId || "")),
-    "ticket_created",
-  );
-  if (filteredRecipients.length === 0) return;
-  const ticketLabel = buildTicketLabel(ticket);
-  const copy = await resolveSystemInAppCopy(
-    "tickets.created",
-    ticketSystemContext(ticket),
-    `New ticket ${ticketLabel}`,
-    "A new ticket was created.",
-  );
-  await insertUserNotifications(
-    filteredRecipients.map((userId) => ({
-      userId,
-      type: "ticket_created",
-      title: copy.title,
-      body: copy.body,
-      ticketId,
-      commentId: null,
-      payload: {
-        createdByUserId: createdByUserId || null,
-        ticketFamily: resolveTicketFamilyFromRow(ticket),
-        ticketNumber: ticket.ticket_number ?? null,
-        ticketTitle: ticket.title || "",
-        clientName: ticket.client_name || "",
-      },
-    })),
-  );
+  return deliverInAppNotifications({
+    eventKey: "ticket_created",
+    userIds: recipients,
+    excludeUserIds: [actor.id],
+    ticketId,
+    payload: { ...ticketPayload(ticket), ...actorPayload(actor), unassigned },
+  });
 }
+
 export async function notifyInAppTicketStatusChanged({ ticketId, newStatus, changedByUserId }) {
   const settings = await loadInAppSettings();
-  if (!settings.enabled) return;
   const isResolved = String(newStatus || "").toLowerCase() === "resolved";
   const eventKey = isResolved ? "ticket_resolved" : "ticket_updated";
   const eventSettings = settings.events[eventKey];
-  if (!eventSettings?.enabled) return;
+  if (!settings.enabled || !eventSettings?.enabled) return { notified: 0 };
   const ticket = await resolveTicketContext(ticketId);
-  if (!ticket) return;
-  const recipientIds = await getTicketRecipientIds(ticketId, {
-    notifyAssignees: eventSettings.notifyAssignees !== false,
-    notifyWatchers: eventSettings.notifyWatchers === true,
+  if (!ticket) return { notified: 0 };
+  const actor = await resolveActor(changedByUserId, { fallbackKind: "system" });
+  const recipients = await getTicketRecipientIds(ticketId, {
+    notifyAssignees: eventSettings.notifyAssignees,
+    notifyWatchers: eventSettings.notifyWatchers,
   });
-  const filteredRecipients = await filterNotifiableUserIds(
-    recipientIds.filter((id) => id !== String(changedByUserId || "")),
+  return deliverInAppNotifications({
     eventKey,
-  );
-  if (filteredRecipients.length === 0) return;
-  const ticketLabel = buildTicketLabel(ticket);
-  const fallbackTitle = isResolved ? `${ticketLabel} resolved` : `${ticketLabel} updated`;
-  const fallbackBody = isResolved
-    ? "The ticket was marked as resolved."
-    : "The ticket was updated.";
-  const copy = await resolveSystemInAppCopy(
-    isResolved ? "tickets.resolved" : "tickets.updated",
-    ticketSystemContext(ticket, {
-      ticket: {
-        ticket_number: ticket.ticket_number ?? "",
-        title: ticket.title || "",
-        status: newStatus || ticket.status || "",
-      },
-    }),
-    fallbackTitle,
-    fallbackBody,
-  );
-  await insertUserNotifications(
-    filteredRecipients.map((userId) => ({
-      userId,
-      type: eventKey,
-      title: copy.title,
-      body: copy.body,
-      ticketId,
-      commentId: null,
-      payload: {
-        newStatus: newStatus || "",
-        changedByUserId: changedByUserId || null,
-        ticketFamily: resolveTicketFamilyFromRow(ticket),
-        ticketNumber: ticket.ticket_number ?? null,
-        ticketTitle: ticket.title || "",
-        clientName: ticket.client_name || "",
-      },
-    })),
-  );
+    userIds: recipients,
+    excludeUserIds: [actor.id],
+    ticketId,
+    payload: {
+      ...ticketPayload(ticket),
+      ...actorPayload(actor),
+      newStatus: String(newStatus || ticket.status || ""),
+    },
+  });
 }
+
 export async function notifyInAppTicketSatisfaction({
   ticketId,
   rating,
@@ -677,208 +498,62 @@ export async function notifyInAppTicketSatisfaction({
   averageRating = null,
   message = "",
   authorUserId,
-  authorName = "Client",
+  authorName = "",
 }) {
   const settings = await loadInAppSettings();
-  if (!settings.enabled || !settings.events.ticket_satisfaction?.enabled) return;
   const eventSettings = settings.events.ticket_satisfaction;
+  if (!settings.enabled || !eventSettings?.enabled) return { notified: 0 };
   const ticket = await resolveTicketContext(ticketId);
-  if (!ticket) return;
-  const recipientIds = await getTicketRecipientIds(ticketId, {
-    notifyAssignees: eventSettings.notifyAssignees !== false,
-    notifyWatchers: eventSettings.notifyWatchers === true,
-  });
-  const filteredRecipients = await filterNotifiableUserIds(recipientIds, "ticket_satisfaction");
-  if (filteredRecipients.length === 0) return;
+  if (!ticket) return { notified: 0 };
+  const actor = await resolveActor(authorUserId, { fallbackKind: "client", name: authorName });
   const stars = Math.max(1, Math.min(5, Number(rating) || 0));
   const avg =
     averageRating != null && !Number.isNaN(Number(averageRating)) ? Number(averageRating) : stars;
-  const ticketLabel = buildTicketLabel(ticket);
-  const preview = String(message || "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 140);
-  const fallbackTitle = `Customer feedback on ${ticketLabel}`;
-  const fallbackBody = preview
-    ? `${authorName} · avg. ${avg}/5 — ${preview}`
-    : `${authorName} rated the ticket (avg. ${avg}/5)`;
-  const copy = await resolveSystemInAppCopy(
-    "tickets.satisfaction",
-    ticketSystemContext(ticket, {
-      satisfaction: {
-        author: authorName,
-        rating: avg,
-        message: preview,
-      },
-    }),
-    fallbackTitle,
-    fallbackBody,
-  );
-  const title = copy.title;
-  const body = copy.body;
-  await insertUserNotifications(
-    filteredRecipients.map((userId) => ({
-      userId,
-      type: "ticket_satisfaction",
-      title,
-      body,
-      ticketId,
-      commentId: null,
-      payload: {
-        rating: stars,
-        ratings: ratings && typeof ratings === "object" ? ratings : null,
-        averageRating: avg,
-        message: String(message || "").trim(),
-        authorUserId: authorUserId || null,
-        authorName,
-        ticketFamily: resolveTicketFamilyFromRow(ticket),
-        ticketNumber: ticket.ticket_number ?? null,
-        ticketTitle: ticket.title || "",
-        clientName: ticket.client_name || "",
-      },
-    })),
-  );
+  const recipients = await getTicketRecipientIds(ticketId, {
+    notifyAssignees: eventSettings.notifyAssignees,
+    notifyWatchers: eventSettings.notifyWatchers,
+  });
+  return deliverInAppNotifications({
+    eventKey: "ticket_satisfaction",
+    userIds: recipients,
+    excludeUserIds: [actor.kind === "agent" ? actor.id : null],
+    ticketId,
+    payload: {
+      ...ticketPayload(ticket),
+      ...actorPayload({ ...actor, kind: "client" }),
+      rating: stars,
+      ratings: ratings && typeof ratings === "object" ? ratings : null,
+      averageRating: avg,
+      preview: previewOf(message),
+    },
+  });
 }
+
 export async function notifyInAppTicketValidationRequested({
   ticketId,
   validationRequestId,
   validatorUserId,
   requestedByUserId,
   message = "",
-  ticketFamily = "support",
+  ticketFamily = null,
 }) {
-  const settings = await loadInAppSettings();
-  if (!settings.enabled || !settings.events.ticket_validation_requested?.enabled) return;
-  const userId = validatorUserId ? String(validatorUserId) : "";
-  if (!userId) return;
-  const notifiableRecipients = await filterNotifiableUserIds(
-    [userId],
-    "ticket_validation_requested",
-  );
-  if (notifiableRecipients.length === 0) return;
-  const ticket = await resolveTicketContext(ticketId);
-  if (!ticket) return;
-  const authorName = await resolveAuthorName(requestedByUserId);
-  const ticketLabel = buildTicketLabel(ticket);
-  const preview = String(message || "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 140);
-  const fallbackTitle = `Validation requested on ${ticketLabel}`;
-  const fallbackBody = preview
-    ? `${authorName}: ${preview}`
-    : `${authorName} asked you to validate this ticket`;
-  const copy = await resolveSystemInAppCopy(
-    "tickets.validation_requested",
-    ticketSystemContext(ticket, {
-      agent: {
-        username: authorName,
-      },
-      validation: {
-        message: preview,
-      },
-    }),
-    fallbackTitle,
-    fallbackBody,
-  );
-  const title = copy.title;
-  const body = copy.body;
-  await insertUserNotifications([
-    {
-      userId: notifiableRecipients[0],
-      type: "ticket_validation_requested",
-      title,
-      body,
-      ticketId,
-      commentId: null,
-      payload: {
-        validationRequestId: validationRequestId || null,
-        requestedByUserId: requestedByUserId || null,
-        authorName,
-        message: String(message || "").trim(),
-        ticketFamily: ticketFamily || resolveTicketFamilyFromRow(ticket),
-        ticketNumber: ticket.ticket_number ?? null,
-        ticketTitle: ticket.title || "",
-        clientName: ticket.client_name || "",
-      },
-    },
-  ]);
-}
-/**
- * Direct in-app ping for ticket side conversations targeting an agent.
- * Notifies the other participant(s) — no SMTP.
- */
-export async function notifyInAppSideConversation({
-  ticketId,
-  sideConversationId,
-  recipientUserIds = [],
-  authorUserId = null,
-  subject = "",
-  contentPreview = "",
-} = {}) {
-  const settings = await loadInAppSettings();
-  if (!settings.enabled) return { notified: 0 };
-
-  const authorId = authorUserId ? String(authorUserId) : null;
-  const uniqueTargets = [
-    ...new Set(
-      (Array.isArray(recipientUserIds) ? recipientUserIds : [])
-        .map((id) => String(id || "").trim())
-        .filter((id) => id && id !== authorId),
-    ),
-  ];
-  if (uniqueTargets.length === 0) return { notified: 0 };
-
-  // Prefer a dedicated preference when present; otherwise respect master in-app toggle only.
-  const notifiableRecipients = await filterNotifiableUserIds(
-    uniqueTargets,
-    "ticket_side_conversation",
-  );
-  if (notifiableRecipients.length === 0) return { notified: 0 };
-
+  if (!validatorUserId) return { notified: 0 };
   const ticket = await resolveTicketContext(ticketId);
   if (!ticket) return { notified: 0 };
-
-  const authorName = await resolveAuthorName(authorUserId);
-  const preview = String(contentPreview || "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 140);
-  const subjectLabel = String(subject || "")
-    .trim()
-    .slice(0, 80);
-  const ticketLabel = buildTicketLabel(ticket);
-  const title = subjectLabel
-    ? `Side conversation · ${ticketLabel}`
-    : `Side conversation on ${ticketLabel}`;
-  const body = preview
-    ? `${authorName}: ${preview}`
-    : subjectLabel
-      ? `${authorName} · ${subjectLabel}`
-      : `${authorName} sent a side conversation message`;
-
-  await insertUserNotifications(
-    notifiableRecipients.map((userId) => ({
-      userId,
-      type: "ticket_side_conversation",
-      title,
-      body,
-      ticketId,
-      commentId: null,
-      payload: {
-        sideConversationId: sideConversationId || null,
-        authorUserId,
-        authorName,
-        subject: subjectLabel,
-        ticketFamily: resolveTicketFamilyFromRow(ticket),
-        ticketNumber: ticket.ticket_number ?? null,
-        ticketTitle: ticket.title || "",
-        clientName: ticket.client_name || "",
-      },
-    })),
-  );
-
-  return { notified: notifiableRecipients.length };
+  const actor = await resolveActor(requestedByUserId, { fallbackKind: "agent" });
+  return deliverInAppNotifications({
+    eventKey: "ticket_validation_requested",
+    userIds: [String(validatorUserId)],
+    excludeUserIds: [actor.id],
+    ticketId,
+    payload: {
+      ...ticketPayload(ticket),
+      ...(ticketFamily ? { ticketFamily } : {}),
+      ...actorPayload(actor),
+      validationRequestId: validationRequestId || null,
+      preview: previewOf(message),
+    },
+  });
 }
 
 export async function notifyInAppTicketValidationResponded({
@@ -888,70 +563,115 @@ export async function notifyInAppTicketValidationResponded({
   validatorUserId,
   decision,
   responseMessage = "",
-  ticketFamily = "support",
+  ticketFamily = null,
 }) {
-  const settings = await loadInAppSettings();
-  if (!settings.enabled || !settings.events.ticket_validation_responded?.enabled) return;
-  const userId = requestedByUserId ? String(requestedByUserId) : "";
-  if (!userId || userId === String(validatorUserId || "")) return;
-  const notifiableRecipients = await filterNotifiableUserIds(
-    [userId],
-    "ticket_validation_responded",
-  );
-  if (notifiableRecipients.length === 0) return;
+  if (!requestedByUserId) return { notified: 0 };
   const ticket = await resolveTicketContext(ticketId);
-  if (!ticket) return;
-  const validatorName = await resolveAuthorName(validatorUserId);
-  const ticketLabel = buildTicketLabel(ticket);
-  const approved = decision === "approved";
-  const preview = String(responseMessage || "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 140);
-  const fallbackTitle = approved
-    ? `Validation approved on ${ticketLabel}`
-    : `Validation rejected on ${ticketLabel}`;
-  const fallbackBody = preview
-    ? `${validatorName}: ${preview}`
-    : approved
-      ? `${validatorName} approved the validation`
-      : `${validatorName} rejected the validation`;
-  const copy = await resolveSystemInAppCopy(
-    "tickets.validation_responded",
-    ticketSystemContext(ticket, {
-      validation: {
-        validator: validatorName,
-        decision: approved ? "approuvé" : "refusé",
-        message: preview,
-      },
-    }),
-    fallbackTitle,
-    fallbackBody,
-  );
-  const title = copy.title;
-  const body = copy.body;
-  await insertUserNotifications([
-    {
-      userId: notifiableRecipients[0],
-      type: "ticket_validation_responded",
-      title,
-      body,
-      ticketId,
-      commentId: null,
-      payload: {
-        validationRequestId: validationRequestId || null,
-        validatorUserId: validatorUserId || null,
-        validatorName,
-        decision,
-        responseMessage: String(responseMessage || "").trim(),
-        ticketFamily: ticketFamily || resolveTicketFamilyFromRow(ticket),
-        ticketNumber: ticket.ticket_number ?? null,
-        ticketTitle: ticket.title || "",
-        clientName: ticket.client_name || "",
-      },
+  if (!ticket) return { notified: 0 };
+  const actor = await resolveActor(validatorUserId, { fallbackKind: "agent" });
+  return deliverInAppNotifications({
+    eventKey: "ticket_validation_responded",
+    userIds: [String(requestedByUserId)],
+    excludeUserIds: [actor.id],
+    ticketId,
+    payload: {
+      ...ticketPayload(ticket),
+      ...(ticketFamily ? { ticketFamily } : {}),
+      ...actorPayload(actor),
+      validationRequestId: validationRequestId || null,
+      decision: decision === "approved" ? "approved" : "rejected",
+      preview: previewOf(responseMessage),
     },
-  ]);
+  });
 }
+
+/** Message d'une conversation annexe adressé à un ou plusieurs agents. */
+export async function notifyInAppSideConversation({
+  ticketId,
+  sideConversationId,
+  recipientUserIds = [],
+  authorUserId = null,
+  subject = "",
+  contentPreview = "",
+} = {}) {
+  const ticket = await resolveTicketContext(ticketId);
+  if (!ticket) return { notified: 0 };
+  const actor = await resolveActor(authorUserId, { fallbackKind: "client" });
+  return deliverInAppNotifications({
+    eventKey: "ticket_side_conversation",
+    userIds: Array.isArray(recipientUserIds) ? recipientUserIds : [],
+    excludeUserIds: [actor.id],
+    ticketId,
+    payload: {
+      ...ticketPayload(ticket),
+      ...actorPayload(actor),
+      sideConversationId: sideConversationId || null,
+      subject: String(subject || "")
+        .trim()
+        .slice(0, 80),
+      preview: previewOf(contentPreview),
+    },
+  });
+}
+
+/* ——————————————————————— Planning ——————————————————————— */
+
+export async function notifyInAppPlanningEventAssigned({
+  eventRow,
+  assignedUserId,
+  actorUser = {},
+  enterpriseName = "",
+}) {
+  const userId = String(assignedUserId || eventRow?.assigned_user_id || "").trim();
+  if (!userId) return { notified: 0 };
+  const actor = await resolveActor(actorUser?.id || null, { fallbackKind: "system" });
+  return deliverInAppNotifications({
+    eventKey: "planning_event_assigned",
+    userIds: [userId],
+    excludeUserIds: [actor.id],
+    ticketId: eventRow?.ticket_id || null,
+    payload: {
+      ...actorPayload(actor),
+      eventId: eventRow?.id != null ? String(eventRow.id) : null,
+      eventTitle: String(eventRow?.title || "").slice(0, 160),
+      eventType: eventRow?.type || "",
+      start: eventRow?.start ? new Date(eventRow.start).toISOString() : null,
+      end: eventRow?.end ? new Date(eventRow.end).toISOString() : null,
+      clientName: enterpriseName || "",
+      clientId: eventRow?.client_id != null ? String(eventRow.client_id) : null,
+    },
+  });
+}
+
+export async function notifyInAppPlanningTourPublished({
+  technicianId,
+  actor: actorUser = {},
+  tourId = null,
+  tourDate = null,
+  tourDateLabel = "",
+  stopsCount = 0,
+}) {
+  if (!technicianId) return { notified: 0 };
+  const actor = await resolveActor(actorUser?.id || null, { fallbackKind: "system" });
+  return deliverInAppNotifications({
+    eventKey: "planning_tour_published",
+    userIds: [String(technicianId)],
+    excludeUserIds: [actor.id],
+    payload: {
+      ...actorPayload(actor),
+      tourId: tourId != null ? String(tourId) : null,
+      tourDate: tourDate || null,
+      tourDateLabel: tourDateLabel || "",
+      stopsCount: Number(stopsCount) || 0,
+    },
+  });
+}
+
+/* ——————————————————————— Lecture et actions ——————————————————————— */
+
+const NOTIFICATION_COLUMNS =
+  "id, type, title, body, ticket_id, comment_id, payload, read_at, archived_at, created_at";
+
 function mapNotificationRow(row) {
   return {
     id: row.id,
@@ -968,120 +688,170 @@ function mapNotificationRow(row) {
     isArchived: Boolean(row.archived_at),
   };
 }
+
+/**
+ * `view` : "unread" (non lues), "inbox" (toutes sauf archivées), "archived".
+ * Les anciens paramètres (`unreadOnly`, `archivedOnly`) restent compris.
+ */
 export async function listUserNotifications(
   userId,
-  { limit = 30, offset = 0, unreadOnly = false, ticketId = null, archivedOnly = false } = {},
+  {
+    limit = 30,
+    offset = 0,
+    view = null,
+    unreadOnly = false,
+    ticketId = null,
+    archivedOnly = false,
+  } = {},
 ) {
+  const resolvedView = view || (archivedOnly ? "archived" : unreadOnly ? "unread" : "inbox");
   const params = [userId];
-  const archiveFilter = archivedOnly ? "archived_at IS NOT NULL" : "archived_at IS NULL";
-  const filters = ["user_id = $1", archiveFilter];
-  if (unreadOnly) filters.push("read_at IS NULL");
+  const filters = ["user_id = $1"];
+  filters.push(resolvedView === "archived" ? "archived_at IS NOT NULL" : "archived_at IS NULL");
+  if (resolvedView === "unread") filters.push("read_at IS NULL");
   if (ticketId) {
     params.push(ticketId);
     filters.push(`ticket_id = $${params.length}`);
   }
+  const where = filters.join(" AND ");
+  const countParams = [...params];
   params.push(Math.min(Math.max(Number(limit) || 30, 1), 100));
   const limitParam = `$${params.length}`;
   params.push(Math.max(Number(offset) || 0, 0));
   const offsetParam = `$${params.length}`;
-  const result = await pool.query(
-    `SELECT id, type, title, body, ticket_id, comment_id, payload, read_at, archived_at, created_at
-     FROM v_b_user_notifications
-     WHERE ${filters.join(" AND ")}
-     ORDER BY created_at DESC
-     LIMIT ${limitParam} OFFSET ${offsetParam}`,
-    params,
-  );
-  const countParams = [userId];
-  const countFilters = ["user_id = $1", archiveFilter];
-  if (unreadOnly) countFilters.push("read_at IS NULL");
-  if (ticketId) {
-    countParams.push(ticketId);
-    countFilters.push(`ticket_id = $${countParams.length}`);
-  }
-  const countResult = await pool.query(
-    `SELECT COUNT(*)::int AS total
-     FROM v_b_user_notifications
-     WHERE ${countFilters.join(" AND ")}`,
-    countParams,
-  );
+  const [result, countResult, unreadResult] = await Promise.all([
+    pool.query(
+      `SELECT ${NOTIFICATION_COLUMNS}
+         FROM v_b_user_notifications
+        WHERE ${where}
+        ORDER BY created_at DESC, id DESC
+        LIMIT ${limitParam} OFFSET ${offsetParam}`,
+      params,
+    ),
+    pool.query(
+      `SELECT COUNT(*)::int AS total FROM v_b_user_notifications WHERE ${where}`,
+      countParams,
+    ),
+    getUnreadNotificationCount(userId),
+  ]);
   return {
     items: result.rows.map(mapNotificationRow),
     total: countResult.rows[0]?.total ?? result.rows.length,
+    unreadCount: unreadResult,
   };
 }
+
 export async function getUnreadNotificationCount(userId) {
   const result = await pool.query(
     `SELECT COUNT(*)::int AS count
-     FROM v_b_user_notifications
-     WHERE user_id = $1 AND read_at IS NULL AND archived_at IS NULL`,
+       FROM v_b_user_notifications
+      WHERE user_id = $1 AND read_at IS NULL AND archived_at IS NULL`,
     [userId],
   );
   return result.rows[0]?.count ?? 0;
 }
-export async function markNotificationRead(userId, notificationId) {
+
+/** État de la cloche pour cet utilisateur : réception active ? et comment l'annoncer. */
+export async function getNotificationCenterState(userId) {
+  const payload = await getUserInAppPreferencesPayload(userId);
+  return {
+    adminEnabled: payload.adminDefaults.enabled,
+    userEnabled: payload.userPreferences.enabled,
+    delivery: payload.userPreferences.delivery,
+  };
+}
+
+async function updateOne(userId, notificationId, setSql, extraWhere = "") {
   const result = await pool.query(
     `UPDATE v_b_user_notifications
-     SET read_at = COALESCE(read_at, NOW())
-     WHERE id = $1 AND user_id = $2 AND archived_at IS NULL
-     RETURNING id, type, title, body, ticket_id, comment_id, payload, read_at, archived_at, created_at`,
+        SET ${setSql}
+      WHERE id = $1 AND user_id = $2 ${extraWhere}
+      RETURNING ${NOTIFICATION_COLUMNS}`,
     [notificationId, userId],
   );
   if (!result.rows.length) return null;
+  broadcastUserNotificationsChanged([userId]);
   return mapNotificationRow(result.rows[0]);
 }
-export async function archiveNotification(userId, notificationId) {
-  const result = await pool.query(
-    `UPDATE v_b_user_notifications
-     SET archived_at = COALESCE(archived_at, NOW()),
-         read_at = COALESCE(read_at, NOW())
-     WHERE id = $1 AND user_id = $2 AND archived_at IS NULL
-     RETURNING id, type, title, body, ticket_id, comment_id, payload, read_at, archived_at, created_at`,
-    [notificationId, userId],
+
+export function markNotificationRead(userId, notificationId) {
+  return updateOne(userId, notificationId, "read_at = COALESCE(read_at, NOW())");
+}
+
+export function markNotificationUnread(userId, notificationId) {
+  return updateOne(userId, notificationId, "read_at = NULL", "AND archived_at IS NULL");
+}
+
+export function archiveNotification(userId, notificationId) {
+  return updateOne(
+    userId,
+    notificationId,
+    "archived_at = COALESCE(archived_at, NOW()), read_at = COALESCE(read_at, NOW())",
   );
-  if (!result.rows.length) return null;
-  return mapNotificationRow(result.rows[0]);
 }
+
+export function unarchiveNotification(userId, notificationId) {
+  return updateOne(userId, notificationId, "archived_at = NULL");
+}
+
 export async function markAllNotificationsRead(userId, { ticketId = null } = {}) {
   const params = [userId];
-  let sql = `UPDATE v_b_user_notifications SET read_at = NOW() WHERE user_id = $1 AND read_at IS NULL AND archived_at IS NULL`;
+  let sql = `UPDATE v_b_user_notifications SET read_at = NOW()
+              WHERE user_id = $1 AND read_at IS NULL AND archived_at IS NULL`;
   if (ticketId) {
     params.push(ticketId);
     sql += ` AND ticket_id = $${params.length}`;
   }
-  const result = await pool.query(`${sql} RETURNING id`, params);
+  const result = await pool.query(sql, params);
+  if (result.rowCount) broadcastUserNotificationsChanged([userId]);
   return result.rowCount || 0;
 }
-export async function archiveAllNotifications(userId, { ticketId = null } = {}) {
+
+/** `readOnly` : n'archive que ce qui est déjà lu (« ranger ce que j'ai vu »). */
+export async function archiveAllNotifications(userId, { ticketId = null, readOnly = false } = {}) {
   const params = [userId];
   let sql = `UPDATE v_b_user_notifications
-     SET archived_at = NOW(), read_at = COALESCE(read_at, NOW())
-     WHERE user_id = $1 AND archived_at IS NULL`;
+                SET archived_at = NOW(), read_at = COALESCE(read_at, NOW())
+              WHERE user_id = $1 AND archived_at IS NULL`;
+  if (readOnly) sql += " AND read_at IS NOT NULL";
   if (ticketId) {
     params.push(ticketId);
     sql += ` AND ticket_id = $${params.length}`;
   }
-  const result = await pool.query(`${sql} RETURNING id`, params);
+  const result = await pool.query(sql, params);
+  if (result.rowCount) broadcastUserNotificationsChanged([userId]);
   return result.rowCount || 0;
 }
+
+/** Conservation : supprime les archivées de plus de 90 jours et tout ce qui a plus d'un an. */
+export async function purgeOldUserNotifications() {
+  const result = await pool.query(
+    `DELETE FROM v_b_user_notifications
+      WHERE (archived_at IS NOT NULL AND archived_at < NOW() - ($1 || ' days')::interval)
+         OR created_at < NOW() - ($2 || ' days')::interval`,
+    [String(ARCHIVED_RETENTION_DAYS), String(ANY_RETENTION_DAYS)],
+  );
+  return result.rowCount || 0;
+}
+
+/**
+ * Notification d'essai, envoyée à soi-même depuis ses préférences : elle passe par le même
+ * chemin que les vraies (flux temps réel, fenêtre, son), sans dépendre des réglages.
+ */
 export async function createTestUserNotification(userId, type = "ticket_commented", locale = "fr") {
   const sample = getTestNotificationSample(type, locale);
-  const safeType = sample.type;
   const result = await pool.query(
-    `INSERT INTO v_b_user_notifications
-      (user_id, type, title, body, payload, created_at)
+    `INSERT INTO v_b_user_notifications (user_id, type, title, body, payload, created_at)
      VALUES ($1, $2, $3, $4, $5::jsonb, NOW())
-     RETURNING id, type, title, body, ticket_id, comment_id, payload, read_at, created_at`,
+     RETURNING ${NOTIFICATION_COLUMNS}`,
     [
       userId,
       sample.type,
       sample.title,
       sample.body,
-      JSON.stringify({
-        isTest: true,
-        testType: safeType,
-      }),
+      JSON.stringify({ isTest: true, testType: sample.type }),
     ],
   );
+  broadcastUserNotificationsChanged([userId], { reason: "created" });
   return mapNotificationRow(result.rows[0]);
 }

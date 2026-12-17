@@ -7,9 +7,14 @@ const hasPermission = vi.fn(async (..._args: unknown[]) => true);
 vi.mock("../services/auth/permissionService.ts", () => ({
   userHasAnyPermission: (...args: unknown[]) => hasPermission(...args),
 }));
+// L'envoi commun applique les préférences : « u-off » a coupé cette notification.
+const delivered: Array<{ eventKey: string; userIds: string[] }> = [];
 vi.mock("../services/notifications/userNotificationService.js", () => ({
-  loadUserInAppPreferences: async (userId: string) =>
-    userId === "u-off" ? { events: { supervision_priority_alert: { enabled: false } } } : {},
+  deliverInAppNotifications: async (input: { eventKey: string; userIds: string[] }) => {
+    const userIds = input.userIds.filter((id) => id !== "u-off");
+    delivered.push({ eventKey: input.eventKey, userIds });
+    return { notified: userIds.length };
+  },
 }));
 
 const { isPriorityActive, mapClientPriorityRow, parsePriorityInput, toAlertPriority } =
@@ -129,9 +134,7 @@ describe("notification d'une alerte de client prioritaire", () => {
       { id: "a3", clientId: 12, severity: "info", title: "Garantie" },
     ]);
     expect(sent).toBe(1);
-    const inserts = query.mock.calls.filter(([sql]) => String(sql).includes("INSERT INTO"));
-    expect(inserts).toHaveLength(1);
-    expect((inserts[0]?.[1] as unknown[] | undefined)?.[0]).toBe("u-1");
+    expect(delivered).toEqual([{ eventKey: "supervision_priority_alert", userIds: ["u-1"] }]);
   });
 
   it("ne fait rien sans client prioritaire", async () => {

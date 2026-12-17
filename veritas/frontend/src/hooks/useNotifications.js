@@ -1,148 +1,109 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   fetchNotifications,
-  fetchUnreadNotificationCount,
   markAllNotificationsRead,
   markNotificationRead,
-  archiveNotification,
-  archiveAllNotifications,
 } from "../api/notifications/notifications";
-const UPDATE_EVENT = "veritas:notifications-updated";
-const POLL_INTERVAL_MS = 30000;
-const PAGE_SIZE = 30;
+import {
+  NOTIFICATIONS_UPDATED_EVENT,
+  onNotificationsChanged,
+} from "../components/Notifications/notificationCenterStore";
+
+/** Une page a lu ou changé des notifications : la cloche se relit. */
 export function emitNotificationsUpdated() {
-  window.dispatchEvent(new CustomEvent(UPDATE_EVENT));
+  window.dispatchEvent(new CustomEvent(NOTIFICATIONS_UPDATED_EVENT));
 }
-export function useNotifications({ ticketId = null, enabled = true } = {}) {
+
+/**
+ * Notifications non lues d'un ticket, pour repérer les nouveaux messages dans sa fiche.
+ * La cloche a son propre centre (components/Notifications/notificationCenterStore.js).
+ *
+ * `markReadOnView` : ouvrir le ticket vaut lecture — ses notifications passent en lues (la
+ * cloche se vide), mais les messages restent repérés « nouveaux » le temps de la visite.
+ */
+export function useNotifications({ ticketId = null, enabled = true, markReadOnView = true } = {}) {
   const [items, setItems] = useState([]);
-  const [total, setTotal] = useState(0);
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [showArchived, setShowArchived] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false);
   const mountedRef = useRef(true);
+  const markedTicketRef = useRef(null);
+  const active = Boolean(enabled && ticketId);
+
   const refresh = useCallback(async () => {
-    if (!enabled) return;
+    if (!active) {
+      setItems([]);
+      return;
+    }
     setLoading(true);
     try {
-      const archivedOnly = !ticketId && showArchived;
-      const [listPayload, count] = await Promise.all([
-        fetchNotifications({
-          limit: ticketId ? 100 : PAGE_SIZE,
-          offset: 0,
-          unreadOnly: Boolean(ticketId),
-          archivedOnly,
-          ticketId,
-        }),
-        ticketId ? Promise.resolve(null) : fetchUnreadNotificationCount(),
-      ]);
+      const payload = await fetchNotifications({ view: "unread", limit: 100, ticketId });
       if (!mountedRef.current) return;
-      setItems(Array.isArray(listPayload?.items) ? listPayload.items : []);
-      setTotal(Number(listPayload?.total) || 0);
-      if (count != null) setUnreadCount(count);
-      else {
-        const unreadItems = (listPayload?.items || []).filter((item) => !item.isRead);
-        setUnreadCount(unreadItems.length);
+      const unread = Array.isArray(payload?.items) ? payload.items : [];
+      // Après le marquage « lu » à l'ouverture, on garde les repères de la visite.
+      setItems((prev) => {
+        if (markedTicketRef.current !== ticketId) return unread;
+        const ids = new Set(prev.map((item) => String(item.id)));
+        return [...prev, ...unread.filter((item) => !ids.has(String(item.id)))];
+      });
+      if (markReadOnView && unread.length) {
+        markedTicketRef.current = ticketId;
+        await markAllNotificationsRead(ticketId).catch(() => {});
+        emitNotificationsUpdated();
+      } else if (markReadOnView) {
+        markedTicketRef.current = ticketId;
       }
-    } catch (_err) {
-      if (!mountedRef.current) return;
+    } catch {
+      /* la fiche reste utilisable sans repères */
     } finally {
       if (mountedRef.current) setLoading(false);
     }
-  }, [enabled, ticketId, showArchived]);
-  const loadMore = useCallback(async () => {
-    if (!enabled || ticketId || loadingMore || items.length >= total) return;
-    setLoadingMore(true);
-    try {
-      const listPayload = await fetchNotifications({
-        limit: PAGE_SIZE,
-        offset: items.length,
-        archivedOnly: showArchived,
-        ticketId: null,
-      });
-      if (!mountedRef.current) return;
-      const nextItems = Array.isArray(listPayload?.items) ? listPayload.items : [];
-      setItems((prev) => [...prev, ...nextItems]);
-      setTotal(Number(listPayload?.total) || total);
-    } catch (_err) {
-    } finally {
-      if (mountedRef.current) setLoadingMore(false);
-    }
-  }, [enabled, ticketId, loadingMore, items.length, total, showArchived]);
-  const markRead = useCallback(
-    async (notificationId) => {
-      await markNotificationRead(notificationId);
-      emitNotificationsUpdated();
-      await refresh();
-    },
-    [refresh],
-  );
-  const markAllRead = useCallback(
-    async (scopeTicketId = ticketId) => {
-      await markAllNotificationsRead(scopeTicketId || null);
-      emitNotificationsUpdated();
-      await refresh();
-    },
-    [refresh, ticketId],
-  );
-  const archive = useCallback(
-    async (notificationId) => {
-      await archiveNotification(notificationId);
-      emitNotificationsUpdated();
-      await refresh();
-    },
-    [refresh],
-  );
-  const archiveAll = useCallback(
-    async (scopeTicketId = ticketId) => {
-      await archiveAllNotifications(scopeTicketId || null);
-      emitNotificationsUpdated();
-      await refresh();
-    },
-    [refresh, ticketId],
-  );
+  }, [active, ticketId, markReadOnView]);
+
+  const markRead = useCallback(async (notificationId) => {
+    setItems((prev) => prev.filter((item) => String(item.id) !== String(notificationId)));
+    await markNotificationRead(notificationId).catch(() => {});
+    emitNotificationsUpdated();
+  }, []);
+
+  const markAllRead = useCallback(async () => {
+    setItems([]);
+    if (!ticketId) return;
+    await markAllNotificationsRead(ticketId).catch(() => {});
+    emitNotificationsUpdated();
+  }, [ticketId]);
+
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
     };
   }, []);
+
   useEffect(() => {
+    markedTicketRef.current = null;
     refresh();
   }, [refresh]);
+
+  // Nouveau message arrivé pendant la visite (flux temps réel de la cloche).
   useEffect(() => {
-    if (!enabled) return undefined;
-    const handleUpdate = () => refresh();
-    window.addEventListener(UPDATE_EVENT, handleUpdate);
-    const timer = window.setInterval(refresh, POLL_INTERVAL_MS);
-    return () => {
-      window.removeEventListener(UPDATE_EVENT, handleUpdate);
-      window.clearInterval(timer);
-    };
-  }, [enabled, refresh]);
-  const unreadByCommentId = useCallback(() => {
+    if (!active) return undefined;
+    return onNotificationsChanged(() => refresh());
+  }, [active, refresh]);
+
+  const unreadByCommentId = useMemo(() => {
     const map = new Map();
     items.forEach((item) => {
-      if (item.isRead || !item.commentId) return;
-      map.set(String(item.commentId), item);
+      if (item.commentId) map.set(String(item.commentId), item);
     });
     return map;
   }, [items]);
+
   return {
     items,
-    total,
-    hasMore: !ticketId && items.length < total,
-    unreadCount,
-    showArchived,
-    setShowArchived,
     loading,
-    loadingMore,
+    unreadCount: items.length,
     refresh,
-    loadMore,
     markRead,
     markAllRead,
-    archive,
-    archiveAll,
-    unreadByCommentId: unreadByCommentId(),
+    unreadByCommentId,
   };
 }

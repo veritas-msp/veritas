@@ -6,7 +6,11 @@ import {
   saveNotificationLogsRaw,
 } from "../tickets/ticketAutomationConfigStore.js";
 import { TICKET_REQUESTER_EMAIL_SQL } from "../tickets/ticketEmailThread.js";
-import { getTicketRecipientIds, loadInAppSettings } from "./userNotificationService.js";
+import {
+  getTicketRecipientIds,
+  loadInAppSettings,
+  notifyInAppPlanningEventAssigned,
+} from "./userNotificationService.js";
 import { listTicketSubscriptionsDetailed } from "./entitySubscriptionService.js";
 import {
   getSystemNotificationDef,
@@ -357,6 +361,23 @@ export async function sendSystemNotification(
   };
 }
 
+/**
+ * Destinataires d'un e-mail de ticket : ceux choisis sur le modèle (Administration › E-mails),
+ * sinon l'ancien réglage, partagé autrefois avec la cloche.
+ */
+async function resolveEmailAudience(key, def) {
+  const loaded = await loadSystemConfig(key).catch(() => null);
+  const config = loaded?.config || {};
+  const inApp = await loadInAppSettings().catch(() => ({ events: {} }));
+  const legacy = inApp.events?.[def?.inAppKey] || {};
+  const pick = (field) => (typeof config[field] === "boolean" ? config[field] : legacy[field]);
+  return {
+    notifyAssignees: pick("notifyAssignees"),
+    notifyWatchers: pick("notifyWatchers"),
+    excludeInternalComments: pick("excludeInternalComments") === true,
+  };
+}
+
 async function notifyTicketRecipients(
   key,
   {
@@ -373,15 +394,11 @@ async function notifyTicketRecipients(
   if (!ticket) return;
   let ids = Array.isArray(userIds) ? userIds : null;
   if (!ids) {
-    const inApp = await loadInAppSettings().catch(() => ({
-      events: {},
-    }));
-    const eventSettings = inApp.events?.[def?.inAppKey] || {};
+    const audience = await resolveEmailAudience(key, def);
     ids = await getTicketRecipientIds(ticketId, {
-      notifyAssignees: eventSettings.notifyAssignees !== false,
+      notifyAssignees: audience.notifyAssignees !== false,
       notifyWatchers:
-        eventSettings.notifyWatchers === true ||
-        (watchersDefault && eventSettings.notifyWatchers !== false),
+        audience.notifyWatchers === true || (watchersDefault && audience.notifyWatchers !== false),
       // Assignees/watchers only here; email-channel subscribers merged below.
       notifySubscribers: false,
     });
@@ -529,10 +546,11 @@ export async function notifyTicketCommented({
   isInternal = false,
   extraContext = {},
 }) {
-  const inApp = await loadInAppSettings().catch(() => ({
-    events: {},
-  }));
-  if (isInternal && inApp.events?.ticket_commented?.excludeInternalComments) return;
+  const audience = await resolveEmailAudience(
+    "tickets.commented",
+    getSystemNotificationDef("tickets.commented"),
+  );
+  if (isInternal && audience.excludeInternalComments) return;
   return notifyTicketRecipients("tickets.commented", {
     ticketId,
     excludeUserId: authorUserId,
@@ -600,6 +618,13 @@ export async function notifyPlanningEventAssigned({
 }) {
   const userId = String(assignedUserId || eventRow?.assigned_user_id || "").trim();
   if (!userId) return;
+  // Cloche : indépendante du modèle d'e-mail (Administration › Notifications).
+  await notifyInAppPlanningEventAssigned({
+    eventRow,
+    assignedUserId: userId,
+    actorUser,
+    enterpriseName,
+  }).catch((err) => console.warn("[notifications] planning in-app:", err?.message || err));
   const start = eventRow?.start ? new Date(eventRow.start).toLocaleString("fr-FR") : "";
   const end = eventRow?.end ? new Date(eventRow.end).toLocaleString("fr-FR") : "";
   return sendSystemNotification("planning.event_created", {

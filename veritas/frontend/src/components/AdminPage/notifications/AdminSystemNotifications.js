@@ -13,10 +13,7 @@ import {
   sendNotificationEmailPreview,
   uploadNotificationEmailAsset,
 } from "../../../api/notifications/notificationEmailPreview";
-import {
-  DEFAULT_IN_APP_SETTINGS,
-  normalizeInAppSettings,
-} from "../../../utils/notifications/inAppNotificationSettings";
+import { normalizeInAppSettings } from "../../../utils/notifications/inAppNotificationSettings";
 import {
   normalizeSystemNotificationsWithCatalog,
   renderEmailPreview,
@@ -157,18 +154,24 @@ export default function AdminSystemNotifications() {
 
   const openEdit = (key) => {
     const itemDef = defs.find((item) => item.key === key);
-    const inApp = normalizeInAppSettings(settings?.inAppSettings);
-    const event = itemDef?.inAppKey
-      ? inApp.events[itemDef.inAppKey] || DEFAULT_IN_APP_SETTINGS.events[itemDef.inAppKey] || {}
+    // Tant que l'admin n'a rien choisi, l'e-mail suit l'ancien réglage commun avec la cloche
+    // (même repli que le serveur, resolveEmailAudience).
+    const legacy = itemDef?.inAppKey
+      ? normalizeInAppSettings(settings?.inAppSettings).events[itemDef.inAppKey] || {}
       : {};
+    const saved = system[key] || {};
+    const pick = (field, fallback) => (typeof saved[field] === "boolean" ? saved[field] : fallback);
     setDraftKey(key);
     setActiveSection("channels");
     setShowEmailPreview(false);
     setDraft({
-      ...system[key],
-      notifyAssignees: event.notifyAssignees !== false,
-      notifyWatchers: event.notifyWatchers === true,
-      excludeInternalComments: event.excludeInternalComments === true,
+      ...saved,
+      notifyAssignees: pick("notifyAssignees", legacy.notifyAssignees !== false),
+      notifyWatchers: pick("notifyWatchers", legacy.notifyWatchers === true),
+      excludeInternalComments: pick(
+        "excludeInternalComments",
+        legacy.excludeInternalComments === true,
+      ),
     });
   };
 
@@ -205,49 +208,20 @@ export default function AdminSystemNotifications() {
       body,
       inAppTitle: String(draft.inAppTitle || ""),
       inAppBody: String(draft.inAppBody || ""),
+      ...Object.fromEntries(
+        (itemDef?.audienceFields || []).map((field) => [
+          field,
+          field === "notifyAssignees" ? draft[field] !== false : draft[field] === true,
+        ]),
+      ),
     };
     const nextSystem = {
       ...system,
       [draftKey]: nextItem,
     };
-    let nextInApp = normalizeInAppSettings(settings?.inAppSettings);
-    if (itemDef?.inAppKey) {
-      const currentEvent =
-        nextInApp.events[itemDef.inAppKey] ||
-        DEFAULT_IN_APP_SETTINGS.events[itemDef.inAppKey] ||
-        {};
-      const fields = itemDef.inAppFields || [];
-      nextInApp = {
-        ...nextInApp,
-        enabled: nextItem.inAppEnabled ? true : nextInApp.enabled,
-        events: {
-          ...nextInApp.events,
-          [itemDef.inAppKey]: {
-            ...currentEvent,
-            enabled: nextItem.enabled && nextItem.inAppEnabled,
-            ...(fields.includes("notifyAssignees")
-              ? {
-                  notifyAssignees: draft.notifyAssignees !== false,
-                }
-              : {}),
-            ...(fields.includes("notifyWatchers")
-              ? {
-                  notifyWatchers: draft.notifyWatchers === true,
-                }
-              : {}),
-            ...(fields.includes("excludeInternalComments")
-              ? {
-                  excludeInternalComments: draft.excludeInternalComments === true,
-                }
-              : {}),
-          },
-        },
-      };
-    }
     const nextSettings = {
       ...settings,
       systemNotifications: nextSystem,
-      inAppSettings: nextInApp,
     };
     setSaving(true);
     try {
@@ -263,7 +237,6 @@ export default function AdminSystemNotifications() {
   };
 
   const toggleEnabled = async (key, enabled) => {
-    const itemDef = defs.find((item) => item.key === key);
     const nextSystem = {
       ...system,
       [key]: {
@@ -271,25 +244,9 @@ export default function AdminSystemNotifications() {
         enabled,
       },
     };
-    let nextInApp = normalizeInAppSettings(settings?.inAppSettings);
-    if (itemDef?.inAppKey) {
-      const inAppOn = enabled && nextSystem[key].inAppEnabled;
-      nextInApp = {
-        ...nextInApp,
-        enabled: inAppOn ? true : nextInApp.enabled,
-        events: {
-          ...nextInApp.events,
-          [itemDef.inAppKey]: {
-            ...(nextInApp.events[itemDef.inAppKey] || {}),
-            enabled: inAppOn,
-          },
-        },
-      };
-    }
     const nextSettings = {
       ...settings,
       systemNotifications: nextSystem,
-      inAppSettings: nextInApp,
     };
     const previous = settings;
     setSettings(nextSettings);
@@ -301,7 +258,7 @@ export default function AdminSystemNotifications() {
     }
   };
 
-  const inAppFields = def?.inAppFields || [];
+  const audienceFields = def?.audienceFields || [];
 
   const execEditorCommand = (command, value = null) => {
     if (!editorRef.current) return;
@@ -444,7 +401,9 @@ export default function AdminSystemNotifications() {
                   <p className={formStyles.statusHint}>
                     {def.essential
                       ? copy.system.fields.essentialHint
-                      : copy.system.fields.enabledHint}
+                      : def.channels.includes("inapp")
+                        ? copy.system.fields.enabledHint
+                        : copy.system.fields.enabledHintEmailOnly || copy.system.fields.enabledHint}
                   </p>
                 </div>
                 {def.essential ? (
@@ -498,12 +457,17 @@ export default function AdminSystemNotifications() {
                 </div>
               ) : null}
             </div>
-            {inAppFields.length ? (
+            {audienceFields.length ? (
               <div className={layout.fieldGroupBlock}>
                 <h4 className={layout.fieldGroupTitle}>
                   {copy.system.sections?.channels?.recipientsTitle || "Destinataires"}
                 </h4>
-                {inAppFields.includes("notifyAssignees") ? (
+                {copy.system.sections?.channels?.recipientsHint ? (
+                  <p className={formStyles.statusHint}>
+                    {copy.system.sections.channels.recipientsHint}
+                  </p>
+                ) : null}
+                {audienceFields.includes("notifyAssignees") ? (
                   <div className={formStyles.statusRow}>
                     <div>
                       <div className={formStyles.statusLabel}>
@@ -524,7 +488,7 @@ export default function AdminSystemNotifications() {
                     />
                   </div>
                 ) : null}
-                {inAppFields.includes("notifyWatchers") ? (
+                {audienceFields.includes("notifyWatchers") ? (
                   <div className={formStyles.statusRow}>
                     <div>
                       <div className={formStyles.statusLabel}>
@@ -545,7 +509,7 @@ export default function AdminSystemNotifications() {
                     />
                   </div>
                 ) : null}
-                {inAppFields.includes("excludeInternalComments") ? (
+                {audienceFields.includes("excludeInternalComments") ? (
                   <div className={formStyles.statusRow}>
                     <div>
                       <div className={formStyles.statusLabel}>

@@ -104,6 +104,10 @@ const COPY = {
         label: "Alerte résolue",
         hint: "Une alerte quitte la file (retour à la normale)",
       },
+      notification_center: {
+        label: "Notification (cloche)",
+        hint: "Nouvelle notification d'un agent qui a activé le son dans son profil",
+      },
     },
     builtin: "Son Veritas (par défaut)",
     builtinGroup: "Sons Veritas",
@@ -193,6 +197,10 @@ const COPY = {
       supervision_resolved: {
         label: "Alert resolved",
         hint: "An alert leaves the queue (back to normal)",
+      },
+      notification_center: {
+        label: "Notification (bell)",
+        hint: "New notification, for agents who turned the sound on in their profile",
       },
     },
     builtin: "Veritas sound (default)",

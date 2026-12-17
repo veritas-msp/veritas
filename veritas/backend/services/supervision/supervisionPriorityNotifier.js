@@ -6,7 +6,7 @@
 import { pool } from "../../database/db.js";
 import { loadActivePrioritiesByClientIds } from "../../utils/clients/clientPriority.js";
 import { userHasAnyPermission } from "../auth/permissionService.ts";
-import { loadUserInAppPreferences } from "../notifications/userNotificationService.js";
+import { deliverInAppNotifications } from "../notifications/userNotificationService.js";
 
 const PRIORITY_ALERT_NOTIFICATION_TYPE = "supervision_priority_alert";
 const SUPERVISION_KEYS = ["supervision.view", "supervision.manage"];
@@ -29,14 +29,6 @@ async function listSupervisionRecipientIds() {
     if (allowed) ids.push(String(row.id));
   }
   return ids;
-}
-
-/** L'utilisateur peut couper cette notification dans ses préférences ; sinon elle passe. */
-async function wantsPriorityNotification(userId) {
-  const prefs = await loadUserInAppPreferences(userId).catch(() => null);
-  if (!prefs) return true;
-  if (prefs.events?.[PRIORITY_ALERT_NOTIFICATION_TYPE]?.enabled === false) return false;
-  return true;
 }
 
 export function buildPriorityAlertNotification(alert, priority) {
@@ -77,10 +69,8 @@ export async function notifyPriorityAlertsArrived(alerts = []) {
   const concerned = list.filter((alert) => priorities.has(String(alert.clientId)));
   if (!concerned.length) return 0;
 
-  const recipients = [];
-  for (const userId of await listSupervisionRecipientIds()) {
-    if (await wantsPriorityNotification(userId)) recipients.push(userId);
-  }
+  // Réglage de l'administrateur et préférence de chacun : appliqués par l'envoi commun.
+  const recipients = await listSupervisionRecipientIds();
   if (!recipients.length) return 0;
 
   let sent = 0;
@@ -89,21 +79,14 @@ export async function notifyPriorityAlertsArrived(alerts = []) {
       alert,
       priorities.get(String(alert.clientId)),
     );
-    for (const userId of recipients) {
-      await pool.query(
-        `INSERT INTO v_b_user_notifications
-           (user_id, type, title, body, ticket_id, comment_id, payload, created_at)
-         VALUES ($1, $2, $3, $4, NULL, NULL, $5::jsonb, NOW())`,
-        [
-          userId,
-          notification.type,
-          notification.title,
-          notification.body,
-          JSON.stringify(notification.payload),
-        ],
-      );
-      sent += 1;
-    }
+    const result = await deliverInAppNotifications({
+      eventKey: notification.type,
+      userIds: recipients,
+      title: notification.title,
+      body: notification.body,
+      payload: notification.payload,
+    });
+    sent += result?.notified || 0;
   }
   return sent;
 }

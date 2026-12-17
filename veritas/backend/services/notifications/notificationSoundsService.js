@@ -50,6 +50,8 @@ export const SOUND_USAGES = {
   supervision_new_critical: SOUND_BUILTIN,
   supervision_new_warning: SOUND_BUILTIN,
   supervision_resolved: SOUND_NONE,
+  // Cloche des agents : son doux, joué seulement pour qui l'a activé dans son profil.
+  notification_center: "builtin:Marimba",
 };
 
 /** Animation d'apparition de la popup « Nouvelle alerte » du centre de supervision. */

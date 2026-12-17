@@ -3,12 +3,21 @@ import ProFeaturePromoModal from "../../Misc/ProFeature/ProFeaturePromoModal";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import AdminNotificationLogs from "./AdminNotificationLogs";
 import AdminWebhooksSettings from "./AdminWebhooksSettings";
+import AdminInAppNotifications from "./AdminInAppNotifications";
+import { getNotificationCenterCopy } from "../../Notifications/notificationCenterI18n";
 import { getAdminNotificationCenterCopy } from "./adminNotificationCenterI18n";
 import AdminPlatformShell from "../AdminPlatformShell";
 import hubStyles from "./AdminNotificationsHub.module.css";
 
 // Les e-mails (modèles, règles, textes réutilisables) ont leur page : Administration › E-mails.
 const HUB_VIEW_DEFS = [
+  {
+    // Cloche des agents : ce qu'elle annonce et à qui (édition Community comprise).
+    key: "bell",
+    icon: "mdi:bell-cog-outline",
+    promoKey: "adminNotifications",
+    proOnly: false,
+  },
   {
     key: "connectors",
     icon: "mdi:link-variant",
@@ -24,23 +33,24 @@ const HUB_VIEW_DEFS = [
 ];
 
 function normalizeHubView(view) {
-  if (view === "logs") return "logs";
-  return "connectors";
+  if (view === "logs" || view === "connectors") return view;
+  return "bell";
 }
 
 export default function AdminNotificationsHub({ isCommunity = false }) {
   const locale = useAppLocale();
   const hubCopy = useMemo(() => getAdminNotificationCenterCopy(locale), [locale]);
-  const [activeView, setActiveView] = useState("connectors");
+  const centerCopy = useMemo(() => getNotificationCenterCopy(locale), [locale]);
+  const [activeView, setActiveView] = useState("bell");
   const [proPromoFeature, setProPromoFeature] = useState(null);
   const views = useMemo(
     () =>
       HUB_VIEW_DEFS.map((view) => ({
         ...view,
-        label: hubCopy.tabs[view.key],
+        label: view.key === "bell" ? centerCopy.admin.title : hubCopy.tabs[view.key],
         proOnly: isCommunity && Boolean(view.proOnly),
       })),
-    [hubCopy, isCommunity],
+    [hubCopy, centerCopy, isCommunity],
   );
   const tabs = useMemo(
     () =>
@@ -80,6 +90,7 @@ export default function AdminNotificationsHub({ isCommunity = false }) {
         fill
       >
         <div className={hubStyles.panel} data-page-fill>
+          {activeView === "bell" ? <AdminInAppNotifications /> : null}
           {activeView === "connectors" ? <AdminWebhooksSettings isCommunity={isCommunity} /> : null}
           {activeView === "logs" ? <AdminNotificationLogs /> : null}
         </div>

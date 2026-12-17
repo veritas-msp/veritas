@@ -21,16 +21,25 @@ import {
   renderSystemTemplate,
 } from "../../services/notifications/systemNotificationCatalog.js";
 import {
+  archiveAllNotifications,
+  archiveNotification,
   createTestUserNotification,
+  getNotificationCenterState,
   getUnreadNotificationCount,
   getUserInAppPreferencesPayload,
   listUserNotifications,
+  loadInAppSettings,
   markAllNotificationsRead,
   markNotificationRead,
-  archiveNotification,
-  archiveAllNotifications,
+  markNotificationUnread,
+  saveAdminInAppSettings,
   saveUserInAppPreferences,
+  unarchiveNotification,
 } from "../../services/notifications/userNotificationService.js";
+import {
+  addNotificationStreamClient,
+  removeNotificationStreamClient,
+} from "../../utils/notifications/userNotificationStream.js";
 
 const router = express.Router();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -235,12 +244,14 @@ router.get(
     }),
     query("unreadOnly").optional().isBoolean(),
     query("archivedOnly").optional().isBoolean(),
+    query("view").optional().isIn(["unread", "inbox", "archived"]),
     query("ticketId").optional().isUUID(),
   ],
   async (req, res) => {
     const validationResponse = validationErrorOrNull(req, res);
     if (validationResponse) return;
     try {
+      const view = req.query.view ? String(req.query.view) : null;
       const unreadOnly =
         req.query.unreadOnly === "true" ||
         req.query.unreadOnly === true ||
@@ -252,6 +263,7 @@ router.get(
       const payload = await listUserNotifications(req.user.id, {
         limit: Number(req.query.limit) || 30,
         offset: Number(req.query.offset) || 0,
+        view,
         unreadOnly,
         archivedOnly,
         ticketId: req.query.ticketId ? String(req.query.ticketId) : null,
@@ -265,6 +277,76 @@ router.get(
     }
   },
 );
+/** Réception active ? (administrateur, utilisateur) et façon d'annoncer les nouvelles. */
+router.get("/state", async (req, res) => {
+  try {
+    res.json(await getNotificationCenterState(req.user.id));
+  } catch (err) {
+    console.error("GET /notifications/state:", err);
+    res.status(500).json({ error: "Error retrieving notification state" });
+  }
+});
+
+/**
+ * Flux temps réel : un signal à chaque changement (nouvelle notification, lecture, archivage),
+ * le navigateur relit alors sa liste. Sans flux (trop de connexions, proxy), il relève toutes
+ * les 30 s.
+ */
+router.get("/stream", (req, res) => {
+  const userId = String(req.user?.id || "");
+  if (!addNotificationStreamClient(userId, res)) {
+    return res.status(503).json({ error: "Too many realtime connections." });
+  }
+  res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
+  res.setHeader("Connection", "keep-alive");
+  // Nginx : pas de mise en tampon, sinon les signaux arrivent par paquets.
+  res.setHeader("X-Accel-Buffering", "no");
+  res.flushHeaders?.();
+  res.write(`retry: 5000\ndata: ${JSON.stringify({ type: "connected" })}\n\n`);
+  const heartbeat = setInterval(() => {
+    try {
+      res.write(`: ping\n\n`);
+    } catch {
+      clearInterval(heartbeat);
+      removeNotificationStreamClient(userId, res);
+    }
+  }, 25000);
+  heartbeat.unref?.();
+  req.on("close", () => {
+    clearInterval(heartbeat);
+    removeNotificationStreamClient(userId, res);
+  });
+});
+
+/* —— Centre de notifications (Administration › Notifications) —— */
+const requireNotificationAdmin = requirePermission("admin_panel.notifications");
+
+router.get("/admin-settings", requireNotificationAdmin, async (_req, res) => {
+  try {
+    res.json({ settings: await loadInAppSettings({ fresh: true }) });
+  } catch (err) {
+    console.error("GET /notifications/admin-settings:", err);
+    res.status(500).json({ error: "Error retrieving notification settings" });
+  }
+});
+
+router.put(
+  "/admin-settings",
+  requireNotificationAdmin,
+  [body("settings").isObject()],
+  async (req, res) => {
+    const validationResponse = validationErrorOrNull(req, res);
+    if (validationResponse) return;
+    try {
+      res.json({ success: true, settings: await saveAdminInAppSettings(req.body.settings) });
+    } catch (err) {
+      console.error("PUT /notifications/admin-settings:", err);
+      res.status(500).json({ error: "Error saving notification settings" });
+    }
+  },
+);
+
 router.get("/unread-count", async (req, res) => {
   try {
     const count = await getUnreadNotificationCount(req.user.id);
@@ -314,6 +396,30 @@ router.patch("/:id/archive", [param("id").isUUID()], async (req, res) => {
     });
   }
 });
+router.patch("/:id/unread", [param("id").isUUID()], async (req, res) => {
+  const validationResponse = validationErrorOrNull(req, res);
+  if (validationResponse) return;
+  try {
+    const updated = await markNotificationUnread(req.user.id, req.params.id);
+    if (!updated) return res.status(404).json({ error: "Notification not found" });
+    res.json(updated);
+  } catch (err) {
+    console.error("PATCH /notifications/:id/unread:", err);
+    res.status(500).json({ error: "Error updating notification" });
+  }
+});
+router.patch("/:id/unarchive", [param("id").isUUID()], async (req, res) => {
+  const validationResponse = validationErrorOrNull(req, res);
+  if (validationResponse) return;
+  try {
+    const updated = await unarchiveNotification(req.user.id, req.params.id);
+    if (!updated) return res.status(404).json({ error: "Notification not found" });
+    res.json(updated);
+  } catch (err) {
+    console.error("PATCH /notifications/:id/unarchive:", err);
+    res.status(500).json({ error: "Error restoring notification" });
+  }
+});
 router.post(
   "/test",
   [body("type").optional().isString(), body("locale").optional().isString()],
@@ -326,13 +432,13 @@ router.post(
       const notification = await createTestUserNotification(req.user.id, type, locale);
       res.status(201).json({
         success: true,
-        message: "Tis notification created.",
+        message: "Test notification created.",
         notification,
       });
     } catch (err) {
       console.error("POST /notifications/test:", err);
       res.status(500).json({
-        error: "Unabto send tis notification.",
+        error: "Unable to send test notification.",
       });
     }
   },
@@ -355,24 +461,29 @@ router.post("/read-all", [body("ticketId").optional().isUUID()], async (req, res
     });
   }
 });
-router.post("/archive-all", [body("ticketId").optional().isUUID()], async (req, res) => {
-  const validationResponse = validationErrorOrNull(req, res);
-  if (validationResponse) return;
-  try {
-    const count = await archiveAllNotifications(req.user.id, {
-      ticketId: req.body?.ticketId ? String(req.body.ticketId) : null,
-    });
-    res.json({
-      success: true,
-      count,
-    });
-  } catch (err) {
-    console.error("POST /notifications/archive-all:", err);
-    res.status(500).json({
-      error: "Error archiving notifications",
-    });
-  }
-});
+router.post(
+  "/archive-all",
+  [body("ticketId").optional().isUUID(), body("readOnly").optional().isBoolean()],
+  async (req, res) => {
+    const validationResponse = validationErrorOrNull(req, res);
+    if (validationResponse) return;
+    try {
+      const count = await archiveAllNotifications(req.user.id, {
+        ticketId: req.body?.ticketId ? String(req.body.ticketId) : null,
+        readOnly: req.body?.readOnly === true,
+      });
+      res.json({
+        success: true,
+        count,
+      });
+    } catch (err) {
+      console.error("POST /notifications/archive-all:", err);
+      res.status(500).json({
+        error: "Error archiving notifications",
+      });
+    }
+  },
+);
 
 router.post("/email-assets", (req, res) => {
   emailAssetUpload.single("file")(req, res, async (err) => {
@@ -406,7 +517,7 @@ router.post("/email-assets", (req, res) => {
 });
 
 /* —— Apparence commune des e-mails (Administration › E-mails › Apparence) —— */
-const requireEmailAdmin = requirePermission("admin_panel.notifications");
+const requireEmailAdmin = requireNotificationAdmin;
 
 /** Modèles par défaut, thèmes et variables : la page d'administration ne les duplique plus. */
 router.get("/system-catalog", requireEmailAdmin, (_req, res) => {

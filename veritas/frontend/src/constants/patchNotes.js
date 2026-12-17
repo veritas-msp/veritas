@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.73",
+    date: "2026-12-17",
+    highlights: [
+      "Notifications entièrement revues : elles arrivent en direct, sans attendre, avec si vous le souhaitez une petite fenêtre à l'écran, un son et une notification du système quand Veritas est en arrière-plan (Mon profil › Notifications, avec un bouton pour envoyer une notification de test).",
+      "La cloche est plus claire : vues Non lues, Toutes et Archivées, notifications rangées par jour et rédigées dans votre langue (qui a fait quoi, sur quel ticket), marquer comme lu ou non lu, archiver ou restaurer d'un clic, « Archiver les lues ». Un clic ouvre le ticket, la prestation, le planning ou la supervision.",
+      "Un ticket sans assigné prévient maintenant toute l'équipe support (nouveau ticket, réponse du client). Les messages des conversations annexes, les interventions planifiées et les tournées publiées arrivent aussi dans la cloche ; les choix « mentions » et « alertes de supervision » de votre profil sont bien retenus.",
+      "Administration › Notifications › Centre de notifications : un seul endroit pour choisir ce que la cloche annonce et à qui (assignés, observateurs, toute l'équipe quand personne n'est assigné, notes internes ignorées), enregistré automatiquement. Activée par défaut là où elle n'avait jamais été réglée. Les modèles d'e-mails gardent leurs propres destinataires.",
+    ],
+  },
+  {
     version: "2.1.72",
     date: "2026-12-17",
     highlights: [

@@ -9,11 +9,6 @@ import styles from "./AdminNotificationCatalog.module.css";
 import { fetchClientsList } from "../../../api/clients/clients";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import {
-  DEFAULT_IN_APP_SETTINGS,
-  IN_APP_EVENT_OPTIONS,
-  normalizeInAppSettings,
-} from "../../../utils/notifications/inAppNotificationSettings";
-import {
   fetchTicketAutomationConfig,
   getTicketAutomationConfig,
   saveTicketAutomationConfig,
@@ -22,10 +17,8 @@ import { getAdminNotificationCenterCopy, interpolate } from "./adminNotification
 import {
   buildDefaultNotificationEvent,
   getElementOption,
-  getInAppEventKey,
   getSourceOption,
   isDispatchWiredEvent,
-  isInAppOnlyEvent,
   isSoonElementKey,
   normalizeNotificationEventChannels,
   parseEmailTags,
@@ -35,10 +28,15 @@ function newEventId() {
   return `notif-event-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
 }
 
-function stripInAppChannels(channels = []) {
-  return normalizeNotificationEventChannels({
-    channels,
-  }).filter((key) => key !== "inapp" && key !== "browser" && key !== "sms");
+// La cloche se règle dans Administration › Notifications › Centre de notifications :
+// une règle ne porte que des envois e-mail ou vers une intégration.
+const RULE_CHANNELS = ["mail", "webhook"];
+
+// Accepte une règle ({ channels, channel }) ou directement la liste de ses canaux.
+function stripInAppChannels(ruleOrChannels = []) {
+  return normalizeNotificationEventChannels(ruleOrChannels).filter((key) =>
+    RULE_CHANNELS.includes(key),
+  );
 }
 
 async function persistNotificationSettings(nextSettings) {
@@ -49,13 +47,6 @@ async function persistNotificationSettings(nextSettings) {
   });
 }
 
-function catalogChannelsFor(source, element) {
-  if (isInAppOnlyEvent(source, element)) return ["inapp"];
-  const channels = ["mail", "webhook"];
-  if (getInAppEventKey(source, element)) channels.unshift("inapp");
-  return channels;
-}
-
 export default function AdminNotificationCatalog() {
   const locale = useAppLocale();
   const copy = useMemo(() => getAdminNotificationCenterCopy(locale), [locale]);
@@ -63,7 +54,6 @@ export default function AdminNotificationCatalog() {
   const [clients, setClients] = useState([]);
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState(null);
-  const [inAppDraft, setInAppDraft] = useState(null);
   const [modalMode, setModalMode] = useState("create");
   const [saving, setSaving] = useState(false);
   const [variablesOpen, setVariablesOpen] = useState(false);
@@ -76,7 +66,6 @@ export default function AdminNotificationCatalog() {
       .then((rows) => setClients(Array.isArray(rows) ? rows : []))
       .catch(() => setClients([]));
   }, []);
-  const inAppSettings = useMemo(() => normalizeInAppSettings(settings?.inAppSettings), [settings]);
   const events = Array.isArray(settings?.notificationEvents) ? settings.notificationEvents : [];
   const templates = Array.isArray(settings?.templates) ? settings.templates : [];
   const webhooks = Array.isArray(settings?.webhooks) ? settings.webhooks : [];
@@ -90,12 +79,7 @@ export default function AdminNotificationCatalog() {
       .map((source) => {
         const elements = source.elements.filter((element) => {
           // Un événement que Veritas n'émet jamais n'a rien à faire ici : sa règle ne partirait pas.
-          if (
-            !isDispatchWiredEvent(source.key, element.key) &&
-            !isInAppOnlyEvent(source.key, element.key)
-          ) {
-            return false;
-          }
+          if (!isDispatchWiredEvent(source.key, element.key)) return false;
           if (!needle) return true;
           return `${source.label} ${element.label} ${source.key} ${element.key}`
             .toLowerCase()
@@ -109,29 +93,21 @@ export default function AdminNotificationCatalog() {
       .filter((source) => source.elements.length > 0);
   }, [query, sourceOptions]);
   const describeRow = (source, element) => {
-    const inAppKey = getInAppEventKey(source.key, element.key);
     const matching = events.filter(
       (item) => item.source === source.key && item.element === element.key,
     );
     const globalRule = matching.find((item) => item.scopeType !== "enterprise") || null;
     const overrides = matching.filter((item) => item.scopeType === "enterprise");
-    const ruleChannels = stripInAppChannels(globalRule?.channels || globalRule || []);
-    const inAppOn =
-      Boolean(inAppKey) &&
-      inAppSettings.enabled !== false &&
-      inAppSettings.events[inAppKey]?.enabled !== false;
+    const ruleChannels = globalRule ? stripInAppChannels(globalRule) : [];
     const mailOn = Boolean(globalRule?.enabled !== false && ruleChannels.includes("mail"));
     const webhookOn = Boolean(globalRule?.enabled !== false && ruleChannels.includes("webhook"));
-    const active = inAppOn || mailOn || webhookOn;
+    const active = mailOn || webhookOn;
     return {
-      inAppKey,
       globalRule,
       overrides,
-      inAppOn,
       mailOn,
       webhookOn,
       active,
-      available: catalogChannelsFor(source.key, element.key),
     };
   };
   const openEditor = (source, element, existingRule = null, mode = "edit") => {
@@ -140,45 +116,27 @@ export default function AdminNotificationCatalog() {
       id: newEventId(),
       source: source.key,
       element: element.key,
-      channels: isInAppOnlyEvent(source.key, element.key) ? [] : ["mail"],
-      channel: isInAppOnlyEvent(source.key, element.key) ? "" : "mail",
+      channels: ["mail"],
+      channel: "mail",
       enabled: true,
     };
-    const inAppKey = getInAppEventKey(source.key, element.key);
     setModalMode(existingRule ? mode : "create");
-    const includeInApp =
-      Boolean(inAppKey) &&
-      base.scopeType !== "enterprise" &&
-      (existingRule
-        ? normalizeInAppSettings(settings?.inAppSettings).events[inAppKey]?.enabled !== false
-        : true);
+    const channels = stripInAppChannels(base);
     setDraft({
       ...base,
-      channels: [...(includeInApp ? ["inapp"] : []), ...stripInAppChannels(base)],
+      channels: channels.length ? channels : ["mail"],
     });
-    setInAppDraft(
-      inAppKey
-        ? {
-            ...(DEFAULT_IN_APP_SETTINGS.events[inAppKey] || {}),
-            ...(inAppSettings.events[inAppKey] || {}),
-          }
-        : null,
-    );
   };
   const closeEditor = () => {
     if (saving) return;
     setDraft(null);
-    setInAppDraft(null);
     setVariablesOpen(false);
   };
   const saveEditor = async () => {
     if (!draft) return;
     const source = getSourceOption(draft.source);
     const element = getElementOption(source.key, draft.element);
-    const selected = normalizeNotificationEventChannels(draft);
-    const wantsInApp = selected.includes("inapp") || selected.includes("browser");
-    const ruleChannels = stripInAppChannels(selected);
-    const inAppKey = getInAppEventKey(source.key, element.key);
+    const ruleChannels = stripInAppChannels(normalizeNotificationEventChannels(draft));
     const requiresWebhook = ruleChannels.includes("webhook");
     const requiresEmail = ruleChannels.includes("mail");
     if (requiresWebhook && !String(draft.webhookId || "").trim()) {
@@ -244,25 +202,9 @@ export default function AdminNotificationCatalog() {
       } else {
         nextEvents = currentEvents.filter((item) => String(item.id) !== String(payload.id));
       }
-      let nextInApp = inAppSettings;
-      if (inAppKey && payload.scopeType !== "enterprise") {
-        nextInApp = {
-          ...inAppSettings,
-          enabled: wantsInApp ? true : inAppSettings.enabled,
-          events: {
-            ...inAppSettings.events,
-            [inAppKey]: {
-              ...(inAppSettings.events[inAppKey] || DEFAULT_IN_APP_SETTINGS.events[inAppKey] || {}),
-              ...(inAppDraft || {}),
-              enabled: wantsInApp,
-            },
-          },
-        };
-      }
       const nextSettings = {
         ...settings,
         notificationEvents: nextEvents,
-        inAppSettings: nextInApp,
       };
       setSettings(nextSettings);
       await persistNotificationSettings(nextSettings);
@@ -292,25 +234,10 @@ export default function AdminNotificationCatalog() {
   };
   const toggleRow = async (source, element, enabled) => {
     const state = describeRow(source, element);
-    if (enabled && !state.globalRule && !state.inAppKey) {
+    if (enabled && !state.globalRule) {
       openEditor(source, element, null);
       return;
     }
-    const nextInApp = state.inAppKey
-      ? {
-          ...inAppSettings,
-          enabled: enabled ? true : inAppSettings.enabled,
-          events: {
-            ...inAppSettings.events,
-            [state.inAppKey]: {
-              ...(inAppSettings.events[state.inAppKey] ||
-                DEFAULT_IN_APP_SETTINGS.events[state.inAppKey] ||
-                {}),
-              enabled,
-            },
-          },
-        }
-      : inAppSettings;
     const nextEvents = events.map((item) =>
       item.source === source.key && item.element === element.key && item.scopeType !== "enterprise"
         ? {
@@ -322,7 +249,6 @@ export default function AdminNotificationCatalog() {
     const nextSettings = {
       ...settings,
       notificationEvents: nextEvents,
-      inAppSettings: nextInApp,
     };
     const previous = settings;
     setSettings(nextSettings);
@@ -334,11 +260,6 @@ export default function AdminNotificationCatalog() {
       toast.error(error?.message || copy.catalog.toast.error);
     }
   };
-  const inAppEventOption = draft
-    ? IN_APP_EVENT_OPTIONS.find(
-        (item) => item.key === getInAppEventKey(draft.source, draft.element),
-      )
-    : null;
   return (
     <div className={styles.layout}>
       <SettingsSection
@@ -377,13 +298,8 @@ export default function AdminNotificationCatalog() {
                           <div className={styles.rowMain}>
                             <p className={styles.rowTitle}>{element.label}</p>
                             <div className={styles.rowMeta}>
-                              {state.available.map((channel) => {
-                                const on =
-                                  channel === "inapp"
-                                    ? state.inAppOn
-                                    : channel === "mail"
-                                      ? state.mailOn
-                                      : state.webhookOn;
+                              {RULE_CHANNELS.map((channel) => {
+                                const on = channel === "mail" ? state.mailOn : state.webhookOn;
                                 return (
                                   <span
                                     key={channel}
@@ -394,15 +310,8 @@ export default function AdminNotificationCatalog() {
                                   </span>
                                 );
                               })}
-                              {!state.globalRule && !state.inAppKey ? (
+                              {!state.globalRule ? (
                                 <span className={styles.badge}>{copy.catalog.noRule}</span>
-                              ) : null}
-                              {isInAppOnlyEvent(source.key, element.key) ? (
-                                <span className={styles.badge}>{copy.catalog.inAppOnly}</span>
-                              ) : null}
-                              {!isDispatchWiredEvent(source.key, element.key) &&
-                              !isInAppOnlyEvent(source.key, element.key) ? (
-                                <span className={styles.badge}>{copy.catalog.unwired}</span>
                               ) : null}
                               {state.overrides.length > 0 ? (
                                 <span className={styles.badge}>
@@ -424,28 +333,26 @@ export default function AdminNotificationCatalog() {
                               title={copy.catalog.edit}
                               onClick={() => openEditor(source, element, state.globalRule)}
                             />
-                            {!isInAppOnlyEvent(source.key, element.key) ? (
-                              <BtnIcon
-                                icon="mdi:office-building-plus-outline"
-                                title={copy.catalog.addOverride}
-                                onClick={() =>
-                                  openEditor(
-                                    source,
-                                    element,
-                                    {
-                                      ...buildDefaultNotificationEvent(),
-                                      id: newEventId(),
-                                      source: source.key,
-                                      element: element.key,
-                                      scopeType: "enterprise",
-                                      channels: ["mail"],
-                                      channel: "mail",
-                                    },
-                                    "create",
-                                  )
-                                }
-                              />
-                            ) : null}
+                            <BtnIcon
+                              icon="mdi:office-building-plus-outline"
+                              title={copy.catalog.addOverride}
+                              onClick={() =>
+                                openEditor(
+                                  source,
+                                  element,
+                                  {
+                                    ...buildDefaultNotificationEvent(),
+                                    id: newEventId(),
+                                    source: source.key,
+                                    element: element.key,
+                                    scopeType: "enterprise",
+                                    channels: ["mail"],
+                                    channel: "mail",
+                                  },
+                                  "create",
+                                )
+                              }
+                            />
                           </div>
                         </article>
                         {state.overrides.map((override) => {
@@ -507,16 +414,7 @@ export default function AdminNotificationCatalog() {
         availableClients={clients}
         webhooks={webhooks}
         notificationTemplates={templates}
-        availableChannels={
-          draft
-            ? catalogChannelsFor(draft.source, draft.element).filter(
-                (channel) => draft.scopeType !== "enterprise" || channel !== "inapp",
-              )
-            : ["mail", "webhook"]
-        }
-        inAppEventOption={inAppEventOption}
-        inAppEventSettings={inAppDraft}
-        onInAppEventSettingsChange={setInAppDraft}
+        availableChannels={RULE_CHANNELS}
         formCopy={copy.form}
         editorRef={editorRef}
         onClose={closeEditor}

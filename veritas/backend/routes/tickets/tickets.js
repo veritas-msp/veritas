@@ -1447,7 +1447,12 @@ router.put(
         autoReplyTemplate: normalized.autoReplyTemplate,
         // Collectors are written below under a row lock, merged with the latest stored state.
         mailCollectSettings: normalized.mailCollectSettings,
-        notificationSettings: normalizeNotificationSettings(normalized.notificationSettings),
+        notificationSettings: {
+          ...normalizeNotificationSettings(normalized.notificationSettings),
+          // La cloche a son propre enregistrement (PUT /notifications/admin-settings) : une page
+          // restée ouverte avec d'anciens réglages ne doit pas les écraser.
+          inAppSettings: current.notificationSettings?.inAppSettings,
+        },
       });
       if (updateCollectors) {
         normalized.mailCollectors = await updateMailCollectorsLocked((stored) =>

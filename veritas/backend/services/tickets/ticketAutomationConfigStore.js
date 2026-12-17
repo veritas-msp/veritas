@@ -468,6 +468,35 @@ export async function loadNotificationSettingsRaw() {
     logs,
   };
 }
+/** Réglages des événements seuls (sans relire journaux, webhooks ni modèles). */
+export async function loadNotificationEventsConfigRaw() {
+  return readJsonTable(TABLES.notificationEvents, {});
+}
+/**
+ * Réglages de la cloche (Administration › Notifications › Centre de notifications), écrits
+ * seuls : l'enregistrement d'un modèle d'e-mail ou d'une règle ne les écrase jamais.
+ */
+export async function saveInAppSettingsRaw(inAppSettings = {}) {
+  const payload = JSON.stringify(
+    inAppSettings && typeof inAppSettings === "object" ? inAppSettings : {},
+  );
+  const update = await pool.query(
+    `UPDATE ${TABLES.notificationEvents}
+        SET data = jsonb_set(
+              CASE WHEN jsonb_typeof(data) = 'object' THEN data ELSE '{}'::jsonb END,
+              '{inAppSettings}', $1::jsonb, true),
+            updated_at = NOW()
+      WHERE id = $2`,
+    [payload, SINGLETON_ID],
+  );
+  if (update.rowCount === 0) {
+    await pool.query(
+      `INSERT INTO ${TABLES.notificationEvents} (id, data, created_at, updated_at)
+       VALUES ($1, jsonb_build_object('inAppSettings', $2::jsonb), NOW(), NOW())`,
+      [SINGLETON_ID, payload],
+    );
+  }
+}
 export async function saveNotificationLogsRaw(logs = []) {
   await writeNotificationLogsRows(Array.isArray(logs) ? logs : []);
 }

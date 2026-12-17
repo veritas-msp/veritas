@@ -9,10 +9,6 @@ import {
 } from "../../../api/platform/users";
 import { saveUserSetting } from "../../../api/platform/userSettings";
 import {
-  fetchNotificationPreferences,
-  saveNotificationPreferences,
-} from "../../../api/notifications/notifications";
-import {
   fetchSubscriptions,
   removeSubscription,
   saveSubscription,
@@ -28,10 +24,11 @@ import {
   TICKET_CHAT_UI_SETTINGS_KEY,
   normalizeTicketChatUiSettings,
 } from "../../../utils/tickets/ticketChatUiSettings";
+import NotificationPreferencesPanel from "../../Notifications/NotificationPreferencesPanel";
 import {
-  DEFAULT_USER_IN_APP_PREFERENCES,
-  normalizeUserInAppPreferences,
-} from "../../../utils/notifications/inAppNotificationSettings";
+  PROFILE_SECTION_EVENT,
+  PROFILE_SECTION_STORAGE_KEY,
+} from "../../Notifications/NotificationBell";
 import { Modal, ModalFooter, ModalForm, Switch, ChoiceGroup } from "../../AdminPage/AdminUi";
 import {
   UiKitAlert,
@@ -48,14 +45,7 @@ import {
 import s from "./UserProfile.module.css";
 import { useSidebarLayout } from "../../../hooks/useSidebarLayout";
 import { SIDEBAR_LAYOUTS } from "../../../utils/sidebarLayoutPreferences";
-import {
-  formatProfileDate,
-  getLocalizedNotifEventGroups,
-  getLocalizedNotifEventOptions,
-  getMfaStatus,
-  getNotificationsSectionDescription,
-  getUserProfileCopy,
-} from "./userProfileI18n";
+import { formatProfileDate, getMfaStatus, getUserProfileCopy } from "./userProfileI18n";
 import ThemeAppearancePicker from "../ThemeAppearance/ThemeAppearancePicker";
 import { getThemeAppearanceCopy } from "../ThemeAppearance/themeAppearanceI18n";
 
@@ -89,13 +79,6 @@ export default function UserProfile({ onNavigate } = {}) {
   const locale = useAppLocale();
   const t = useMemo(() => getUserProfileCopy(locale), [locale]);
   const appearanceCopy = useMemo(() => getThemeAppearanceCopy(locale), [locale]);
-  const notifEventOptions = useMemo(() => getLocalizedNotifEventOptions(locale), [locale]);
-  const notifEventGroups = useMemo(() => getLocalizedNotifEventGroups(locale), [locale]);
-  const notifEventsByKey = useMemo(() => {
-    const map = new Map();
-    notifEventOptions.forEach((option) => map.set(option.key, option));
-    return map;
-  }, [notifEventOptions]);
   const { patchUser, setMfaEnabledFlag } = useAuthContext();
   const {
     layout: sidebarLayout,
@@ -104,7 +87,19 @@ export default function UserProfile({ onNavigate } = {}) {
   } = useSidebarLayout();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [activeSection, setActiveSection] = useState("account");
+  // Lien direct depuis la cloche (« Paramètres des notifications ») : section demandée.
+  const [activeSection, setActiveSection] = useState(() => {
+    try {
+      const requested = sessionStorage.getItem(PROFILE_SECTION_STORAGE_KEY);
+      if (requested) {
+        sessionStorage.removeItem(PROFILE_SECTION_STORAGE_KEY);
+        return requested;
+      }
+    } catch {
+      /* stockage indisponible */
+    }
+    return "account";
+  });
   const [usernameModal, setUsernameModal] = useState(false);
   const [emailModal, setEmailModal] = useState(false);
   const [passwordModal, setPasswordModal] = useState(false);
@@ -119,9 +114,6 @@ export default function UserProfile({ onNavigate } = {}) {
   const [savingHelpdesk, setSavingHelpdesk] = useState(false);
   const [chatUiSettings, setChatUiSettings] = useState(DEFAULT_TICKET_CHAT_UI_SETTINGS);
   const [savingChatUi, setSavingChatUi] = useState(false);
-  const [notifAdminDefaults, setNotifAdminDefaults] = useState(null);
-  const [notifPreferences, setNotifPreferences] = useState(DEFAULT_USER_IN_APP_PREFERENCES);
-  const [savingNotifPrefs, setSavingNotifPrefs] = useState(false);
   const [subscriptions, setSubscriptions] = useState([]);
   const [loadingSubscriptions, setLoadingSubscriptions] = useState(false);
   const [savingSubscriptionKey, setSavingSubscriptionKey] = useState("");
@@ -143,10 +135,7 @@ export default function UserProfile({ onNavigate } = {}) {
 
   const loadUser = useCallback(async () => {
     try {
-      const [data, notifPayload] = await Promise.all([
-        fetchCurrentUser(),
-        fetchNotificationPreferences().catch(() => null),
-      ]);
+      const data = await fetchCurrentUser();
       setUser(data);
       setHelpdeskName(data.ticket_helpdesk_display_name || "");
       setChatUiSettings(normalizeTicketChatUiSettings(data.ticket_chat_ui_settings));
@@ -155,10 +144,6 @@ export default function UserProfile({ onNavigate } = {}) {
         applyUserLocale(data.app_locale);
       } else {
         setAppLocale((prev) => prev || data.app_locale || "fr");
-      }
-      if (notifPayload) {
-        setNotifAdminDefaults(notifPayload.adminDefaults || null);
-        setNotifPreferences(normalizeUserInAppPreferences(notifPayload.userPreferences));
       }
     } catch {
       toast.error(t.toast.loadError);
@@ -170,6 +155,22 @@ export default function UserProfile({ onNavigate } = {}) {
   useEffect(() => {
     loadUser();
   }, [loadUser]);
+
+  // Déjà sur le profil quand on clique « Paramètres des notifications » dans la cloche.
+  useEffect(() => {
+    const handleSection = (event) => {
+      const section = event?.detail;
+      if (!section) return;
+      try {
+        sessionStorage.removeItem(PROFILE_SECTION_STORAGE_KEY);
+      } catch {
+        /* ignore */
+      }
+      setActiveSection(section);
+    };
+    window.addEventListener(PROFILE_SECTION_EVENT, handleSection);
+    return () => window.removeEventListener(PROFILE_SECTION_EVENT, handleSection);
+  }, []);
 
   const loadSubscriptions = useCallback(async () => {
     setLoadingSubscriptions(true);
@@ -423,37 +424,6 @@ export default function UserProfile({ onNavigate } = {}) {
     }
   };
 
-  const handleSaveNotifPreferences = async () => {
-    setSavingNotifPrefs(true);
-    try {
-      const payload = normalizeUserInAppPreferences(notifPreferences);
-      const saved = await saveNotificationPreferences(payload);
-      setNotifPreferences(normalizeUserInAppPreferences(saved.userPreferences || payload));
-      setNotifAdminDefaults(saved.adminDefaults || notifAdminDefaults);
-      toast.success(t.toast.notifSaved);
-    } catch {
-      toast.error(t.toast.notifError);
-    } finally {
-      setSavingNotifPrefs(false);
-    }
-  };
-
-  const handleResetNotifPreferences = () => {
-    setNotifPreferences(normalizeUserInAppPreferences(DEFAULT_USER_IN_APP_PREFERENCES));
-  };
-
-  const updateNotifEvent = (eventKey, enabled) => {
-    setNotifPreferences((prev) => ({
-      ...prev,
-      events: {
-        ...prev.events,
-        [eventKey]: {
-          enabled,
-        },
-      },
-    }));
-  };
-
   const handleLocaleChange = async (value) => {
     if (!value || value === appLocale) return;
     setSavingLocale(true);
@@ -609,13 +579,6 @@ export default function UserProfile({ onNavigate } = {}) {
   }
 
   const helpdeskPreview = helpdeskName.trim() || user.username || user.email || t.defaultAgent;
-  const notifGloballyDisabled = notifAdminDefaults?.enabled === false;
-  const notifUserEnabled = notifPreferences.enabled !== false;
-  const activeNotifEventsCount = notifEventOptions.filter((option) => {
-    if (!notifUserEnabled || notifGloballyDisabled) return false;
-    if (notifAdminDefaults?.events?.[option.key]?.enabled === false) return false;
-    return notifPreferences.events?.[option.key]?.enabled !== false;
-  }).length;
 
   return (
     <div className={kit.settingsPage}>
@@ -1047,132 +1010,7 @@ export default function UserProfile({ onNavigate } = {}) {
                   </div>
                 )}
 
-                {activeSection === "notifications" && (
-                  <div className={kit.settingsGrid}>
-                    <UiKitPanel
-                      bare
-                      title={t.sections.notifications.title}
-                      description={getNotificationsSectionDescription(t, {
-                        notifGloballyDisabled,
-                        notifUserEnabled,
-                        activeCount: activeNotifEventsCount,
-                        total: notifEventOptions.length,
-                      })}
-                      className={kit.settingsPanelFull}
-                    >
-                      {notifGloballyDisabled ? (
-                        <UiKitAlert tone="warn">{t.notifications.adminBanner}</UiKitAlert>
-                      ) : (
-                        <div className={s.notifPrefs}>
-                          <div className={s.notifMaster}>
-                            <div className={s.notifMasterMain}>
-                              <Icon
-                                icon="mdi:bell-ring-outline"
-                                className={s.notifMasterIcon}
-                                aria-hidden
-                              />
-                              <div className={s.notifMasterText}>
-                                <span className={s.notifMasterLabel}>
-                                  {t.notifications.masterLabel}
-                                </span>
-                                <span className={s.notifMasterHint}>
-                                  {t.notifications.masterHint}
-                                </span>
-                              </div>
-                            </div>
-                            <Switch
-                              checked={notifUserEnabled}
-                              onChange={(value) =>
-                                setNotifPreferences((prev) => ({
-                                  ...prev,
-                                  enabled: value,
-                                }))
-                              }
-                            />
-                          </div>
-
-                          <div
-                            className={`${s.notifGroups} ${!notifUserEnabled ? s.notifEventsDisabled : ""}`}
-                          >
-                            {notifEventGroups.map((group) => {
-                              const groupActive = group.eventKeys.filter((eventKey) => {
-                                if (!notifUserEnabled || notifGloballyDisabled) return false;
-                                if (notifAdminDefaults?.events?.[eventKey]?.enabled === false)
-                                  return false;
-                                return notifPreferences.events?.[eventKey]?.enabled !== false;
-                              }).length;
-                              return (
-                                <section key={group.id} className={s.notifGroup}>
-                                  <header className={s.notifGroupHeader} title={group.description}>
-                                    <h3 className={s.notifGroupTitle}>{group.title}</h3>
-                                    <span className={s.notifGroupMeta}>
-                                      {groupActive}/{group.eventKeys.length}
-                                    </span>
-                                  </header>
-                                  <div className={s.notifTiles}>
-                                    {group.eventKeys.map((eventKey) => {
-                                      const option = notifEventsByKey.get(eventKey);
-                                      if (!option) return null;
-                                      const adminEnabled =
-                                        notifAdminDefaults?.events?.[option.key]?.enabled !== false;
-                                      const checked =
-                                        notifPreferences.events?.[option.key]?.enabled !== false;
-                                      const enabled = adminEnabled && checked;
-                                      const hint = adminEnabled
-                                        ? option.description
-                                        : t.notifications.adminDisabledHint;
-                                      return (
-                                        <div
-                                          key={option.key}
-                                          className={`${s.notifTile} ${enabled ? s.notifTileOn : ""} ${!adminEnabled ? s.notifTileLocked : ""}`}
-                                          title={hint}
-                                        >
-                                          <Icon
-                                            icon={option.icon}
-                                            className={s.notifTileIcon}
-                                            aria-hidden
-                                          />
-                                          <span className={s.notifTileLabel}>{option.label}</span>
-                                          <Switch
-                                            checked={adminEnabled && checked}
-                                            disabled={!adminEnabled || !notifUserEnabled}
-                                            onChange={(value) =>
-                                              updateNotifEvent(option.key, value)
-                                            }
-                                          />
-                                        </div>
-                                      );
-                                    })}
-                                  </div>
-                                </section>
-                              );
-                            })}
-                          </div>
-
-                          <p className={s.notifHint}>{t.notifications.hint}</p>
-
-                          <div className={s.notifActions}>
-                            <UiKitButton
-                              variant="ghost"
-                              onClick={handleResetNotifPreferences}
-                              disabled={savingNotifPrefs}
-                            >
-                              {t.notifications.reset}
-                            </UiKitButton>
-                            <UiKitButton
-                              variant="primary"
-                              icon="mdi:content-save-outline"
-                              onClick={handleSaveNotifPreferences}
-                              disabled={savingNotifPrefs}
-                            >
-                              {savingNotifPrefs ? t.notifications.saving : t.notifications.save}
-                            </UiKitButton>
-                          </div>
-                        </div>
-                      )}
-                    </UiKitPanel>
-                  </div>
-                )}
+                {activeSection === "notifications" && <NotificationPreferencesPanel />}
 
                 {activeSection === "subscriptions" && (
                   <div className={kit.settingsGrid}>

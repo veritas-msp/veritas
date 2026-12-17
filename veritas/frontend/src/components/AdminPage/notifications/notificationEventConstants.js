@@ -205,17 +205,6 @@ export const NOTIFICATION_CHANNEL_OPTIONS = [
     comingSoon: true,
   },
 ];
-const IN_APP_KEY_BY_EVENT = {
-  "tickets.created": "ticket_created",
-  "tickets.updated": "ticket_updated",
-  "tickets.resolved": "ticket_resolved",
-  "tickets.commented": "ticket_commented",
-  "tickets.mentioned": "ticket_mentioned",
-  "tickets.assigned": "ticket_assigned",
-  "tickets.satisfaction": "ticket_satisfaction",
-  "tickets.validation_requested": "ticket_validation_requested",
-  "tickets.validation_responded": "ticket_validation_responded",
-};
 const WIRED_DISPATCH_EVENTS = new Set([
   "tickets.created",
   "tickets.updated",
@@ -236,17 +225,6 @@ const WIRED_DISPATCH_EVENTS = new Set([
   "rapport.generated",
   "rapport.updated",
 ]);
-export function getInAppEventKey(source, element) {
-  return (
-    IN_APP_KEY_BY_EVENT[
-      `${String(source || "")
-        .trim()
-        .toLowerCase()}.${String(element || "")
-        .trim()
-        .toLowerCase()}`
-    ] || ""
-  );
-}
 export function isDispatchWiredEvent(source, element) {
   return WIRED_DISPATCH_EVENTS.has(
     `${String(source || "")
@@ -255,9 +233,6 @@ export function isDispatchWiredEvent(source, element) {
       .trim()
       .toLowerCase()}`,
   );
-}
-export function isInAppOnlyEvent(source, element) {
-  return Boolean(getInAppEventKey(source, element)) && !isDispatchWiredEvent(source, element);
 }
 export const WEBHOOK_CHANNEL_ICON_BY_KEY = {
   teams: "mdi:microsoft-teams",

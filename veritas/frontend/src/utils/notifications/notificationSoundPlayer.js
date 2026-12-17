@@ -44,7 +44,11 @@ export const SOUND_USAGE_KEYS = [
   "supervision_new_critical",
   "supervision_new_warning",
   "supervision_resolved",
+  "notification_center",
 ];
+
+/** Son de la cloche tant que l'administrateur n'en a pas choisi un autre. */
+export const NOTIFICATION_CENTER_DEFAULT_SOUND = `${SOUND_BUILTIN_PREFIX}Marimba`;
 
 /** URL à jouer pour un choix d'usage, ou null pour le silence. */
 export function resolveSoundUrl(choice) {

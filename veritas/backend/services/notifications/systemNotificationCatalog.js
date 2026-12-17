@@ -107,10 +107,10 @@ const SYSTEM_NOTIFICATION_DEFS = [
   {
     key: "tickets.assigned",
     group: "tickets",
-    channels: ["email", "inapp"],
+    channels: ["email"],
     recipients: "assignees",
     inAppKey: "ticket_assigned",
-    inAppFields: [],
+    audienceFields: [],
     defaultEnabled: false,
     defaultEmail: false,
     defaultInApp: false,
@@ -133,10 +133,10 @@ const SYSTEM_NOTIFICATION_DEFS = [
   {
     key: "tickets.updated",
     group: "tickets",
-    channels: ["email", "inapp"],
+    channels: ["email"],
     recipients: "assignees",
     inAppKey: "ticket_updated",
-    inAppFields: ["notifyAssignees", "notifyWatchers"],
+    audienceFields: ["notifyAssignees", "notifyWatchers"],
     defaultEnabled: false,
     defaultEmail: false,
     defaultInApp: false,
@@ -158,10 +158,10 @@ const SYSTEM_NOTIFICATION_DEFS = [
   {
     key: "tickets.created",
     group: "tickets",
-    channels: ["email", "inapp"],
+    channels: ["email"],
     recipients: "assignees",
     inAppKey: "ticket_created",
-    inAppFields: ["notifyAssignees", "notifyWatchers"],
+    audienceFields: ["notifyAssignees", "notifyWatchers"],
     defaultEnabled: false,
     defaultEmail: false,
     defaultInApp: false,
@@ -182,10 +182,10 @@ const SYSTEM_NOTIFICATION_DEFS = [
   {
     key: "tickets.commented",
     group: "tickets",
-    channels: ["email", "inapp"],
+    channels: ["email"],
     recipients: "assignees",
     inAppKey: "ticket_commented",
-    inAppFields: ["notifyAssignees", "notifyWatchers", "excludeInternalComments"],
+    audienceFields: ["notifyAssignees", "notifyWatchers", "excludeInternalComments"],
     defaultEnabled: false,
     defaultEmail: false,
     defaultInApp: false,
@@ -205,37 +205,12 @@ const SYSTEM_NOTIFICATION_DEFS = [
     ],
   },
   {
-    key: "tickets.mentioned",
-    group: "tickets",
-    channels: ["inapp"],
-    recipients: "mentioned",
-    inAppKey: "ticket_mentioned",
-    inAppFields: ["excludeInternalComments"],
-    defaultEnabled: true,
-    defaultEmail: false,
-    defaultInApp: true,
-    defaultSubject: "Mention sur le ticket #{{ticket.ticket_number}}",
-    defaultTitle: "Mention ticket",
-    defaultBody:
-      "<p>Bonjour {{user.username}},</p><p>{{comment.author}} vous a mentionné sur le ticket <strong>#{{ticket.ticket_number}} — {{ticket.title}}</strong></p><p>{{comment.preview}}</p>",
-    defaultInAppTitle: "Mention · #{{ticket.ticket_number}}",
-    defaultInAppBody: "{{comment.author}} vous a mentionné : {{comment.preview}}",
-    variables: [
-      "ticket.ticket_number",
-      "ticket.title",
-      "comment.author",
-      "comment.preview",
-      "entreprise.nom",
-      "user.username",
-    ],
-  },
-  {
     key: "tickets.resolved",
     group: "tickets",
-    channels: ["email", "inapp"],
+    channels: ["email"],
     recipients: "assignees",
     inAppKey: "ticket_resolved",
-    inAppFields: ["notifyAssignees", "notifyWatchers"],
+    audienceFields: ["notifyAssignees", "notifyWatchers"],
     defaultEnabled: false,
     defaultEmail: false,
     defaultInApp: false,
@@ -256,10 +231,10 @@ const SYSTEM_NOTIFICATION_DEFS = [
   {
     key: "tickets.satisfaction",
     group: "tickets",
-    channels: ["email", "inapp"],
+    channels: ["email"],
     recipients: "assignees",
     inAppKey: "ticket_satisfaction",
-    inAppFields: ["notifyAssignees", "notifyWatchers"],
+    audienceFields: ["notifyAssignees", "notifyWatchers"],
     defaultEnabled: false,
     defaultEmail: false,
     defaultInApp: false,
@@ -281,7 +256,7 @@ const SYSTEM_NOTIFICATION_DEFS = [
   {
     key: "tickets.validation_requested",
     group: "tickets",
-    channels: ["email", "inapp"],
+    channels: ["email"],
     recipients: "validator",
     inAppKey: "ticket_validation_requested",
     defaultEnabled: false,
@@ -304,7 +279,7 @@ const SYSTEM_NOTIFICATION_DEFS = [
   {
     key: "tickets.validation_responded",
     group: "tickets",
-    channels: ["email", "inapp"],
+    channels: ["email"],
     recipients: "requester_agent",
     inAppKey: "ticket_validation_responded",
     defaultEnabled: false,
@@ -328,7 +303,7 @@ const SYSTEM_NOTIFICATION_DEFS = [
   {
     key: "planning.event_created",
     group: "planning",
-    channels: ["email", "inapp"],
+    channels: ["email"],
     recipients: "assignees",
     defaultEnabled: false,
     defaultEmail: false,
@@ -354,7 +329,7 @@ const SYSTEM_NOTIFICATION_DEFS = [
   {
     key: "planning.tour_published",
     group: "planning",
-    channels: ["email", "inapp"],
+    channels: ["email"],
     recipients: "assignees",
     defaultEnabled: true,
     defaultEmail: false,
@@ -517,7 +492,7 @@ export function getSystemNotificationCatalogPayload() {
       recipients: def.recipients,
       essential: Boolean(def.essential),
       inAppKey: def.inAppKey || null,
-      inAppFields: def.inAppFields || [],
+      audienceFields: def.audienceFields || [],
       variables: def.variables || [],
       defaults: {
         enabled: def.essential ? true : def.defaultEnabled === true,
@@ -601,6 +576,14 @@ function normalizeSystemNotification(def, raw = {}) {
     body: String(item.body || item.content || "").trim() || def.defaultBody,
     inAppTitle: String(item.inAppTitle || "").trim() || def.defaultInAppTitle || def.defaultTitle,
     inAppBody: String(item.inAppBody || "").trim() || def.defaultInAppBody || "",
+    // Destinataires de l'e-mail (assignés, observateurs…). `null` : pas encore choisi ici, on
+    // suit alors l'ancien réglage commun avec la cloche (voir systemNotificationService).
+    ...Object.fromEntries(
+      (def.audienceFields || []).map((field) => [
+        field,
+        typeof item[field] === "boolean" ? item[field] : null,
+      ]),
+    ),
   };
 }
 

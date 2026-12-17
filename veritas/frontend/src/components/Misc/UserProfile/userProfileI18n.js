@@ -1,9 +1,5 @@
-import { createLocaleGetter, interpolate } from "../../../i18n/translate";
+import { createLocaleGetter } from "../../../i18n/translate";
 import { getLocaleTag } from "../../../i18n/locales";
-import {
-  IN_APP_EVENT_GROUPS,
-  IN_APP_EVENT_OPTIONS,
-} from "../../../utils/notifications/inAppNotificationSettings";
 const USER_PROFILE_COPY = {
   fr: {
     loading: "Chargement de votre compte…",
@@ -27,8 +23,8 @@ const USER_PROFILE_COPY = {
         desc: "Pseudo helpdesk et chat",
       },
       notifications: {
-        label: "Alertes",
-        desc: "Préférences in-app",
+        label: "Notifications",
+        desc: "Cloche, fenêtres et son",
       },
       subscriptions: {
         label: "Abonnements",
@@ -361,8 +357,8 @@ const USER_PROFILE_COPY = {
         desc: "Helpdesk nickname and chat",
       },
       notifications: {
-        label: "Alerts",
-        desc: "In-app preferences",
+        label: "Notifications",
+        desc: "Bell, pop-ups and sound",
       },
       subscriptions: {
         label: "Subscriptions",
@@ -689,8 +685,8 @@ const USER_PROFILE_COPY = {
         desc: "Helpdesk-Name und Chat",
       },
       notifications: {
-        label: "Meldungen",
-        desc: "In-App-Einstellungen",
+        label: "Benachrichtigungen",
+        desc: "Glocke, Fenster und Ton",
       },
       subscriptions: {
         label: "Abonnements",
@@ -1019,8 +1015,8 @@ const USER_PROFILE_COPY = {
         desc: "Nickname helpdesk e chat",
       },
       notifications: {
-        label: "Avvisi",
-        desc: "Preferenze in-app",
+        label: "Notifiche",
+        desc: "Campanella, finestre e suono",
       },
       subscriptions: {
         label: "Abbonamenti",
@@ -1348,8 +1344,8 @@ const USER_PROFILE_COPY = {
         desc: "Apodo helpdesk y chat",
       },
       notifications: {
-        label: "Alertas",
-        desc: "Preferencias in-app",
+        label: "Notificaciones",
+        desc: "Campana, ventanas y sonido",
       },
       subscriptions: {
         label: "Suscripciones",
@@ -1694,33 +1690,4 @@ export function getMfaStatus(user, locale) {
     icon: "mdi:shield-off-outline",
     className: "mfaBanner_off",
   };
-}
-export function getLocalizedNotifEventOptions(locale) {
-  const events = getUserProfileCopy(locale).notifications.events;
-  return IN_APP_EVENT_OPTIONS.map((option) => ({
-    ...option,
-    label: events[option.key]?.label || option.label,
-    description: events[option.key]?.description || option.description,
-  }));
-}
-export function getLocalizedNotifEventGroups(locale) {
-  const groups = getUserProfileCopy(locale).notifications.groups || {};
-  return IN_APP_EVENT_GROUPS.map((group) => ({
-    ...group,
-    title: groups[group.id]?.title || group.title,
-    description: groups[group.id]?.description || group.description,
-  }));
-}
-export function getNotificationsSectionDescription(
-  t,
-  { notifGloballyDisabled, notifUserEnabled, activeCount, total },
-) {
-  if (notifGloballyDisabled) return t.sections.notifications.globallyDisabled;
-  if (notifUserEnabled) {
-    return interpolate(t.sections.notifications.activeCount, {
-      count: String(activeCount),
-      total: String(total),
-    });
-  }
-  return t.sections.notifications.allDisabled;
 }

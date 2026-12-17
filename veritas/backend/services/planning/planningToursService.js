@@ -5,6 +5,7 @@ import {
 } from "../schema/ensurePlanningToursSchema.js";
 import { userHasAnyPermission } from "../auth/permissionService.ts";
 import { sendSystemNotification } from "../notifications/systemNotificationService.js";
+import { notifyInAppPlanningTourPublished } from "../notifications/userNotificationService.js";
 import { geocodeAddress } from "../platform/geocodingService.js";
 import { getSettingsMap } from "../../utils/platform/settingsHelper.js";
 import { listPlanningEventTypes } from "../../utils/planningEventTypes.js";
@@ -1130,6 +1131,15 @@ async function notifyTourPublished({ day, actor }) {
     .filter(Boolean)
     .join(" · ");
   const last = day.stops[day.stops.length - 1];
+  // Cloche : indépendante du modèle d'e-mail (Administration › Notifications).
+  await notifyInAppPlanningTourPublished({
+    technicianId: day.technician?.id,
+    actor,
+    tourId: day.tour?.id || null,
+    tourDate: day.tour?.date || null,
+    tourDateLabel: formatTourDateLabel(day.tour?.date),
+    stopsCount: visits.length,
+  }).catch((err) => console.warn("[planning-tours] in-app notice:", err?.message || err));
   return sendSystemNotification("planning.tour_published", {
     userIds: [day.technician.id],
     excludeUserId: actor?.id,
