@@ -2584,9 +2584,13 @@ export default function PlanningPage({ onNavigate, planningParams }) {
             <div
               className={`${layout.shell} ${layout.shellWide} ${layout.shellFull} ${styles.planningShell}`}
             >
-              <div className={`${finderKit.finderLayout} ${styles.planningFinderLayout}`}>
+              <div
+                className={`${finderKit.finderLayout} ${styles.planningFinderLayout} ${view === "tour" ? styles.planningFinderLayoutTour : ""}`}
+              >
+                {/* Tournée : le technicien se choisit dans son en-tête, la carte prend la place. */}
                 <aside
                   className={`${finderKit.finderSidebar} ${styles.planningFinderSidebar}`}
+                  hidden={view === "tour"}
                   aria-label={planningCopy.filters.aria}
                 >
                   <nav
@@ -2990,6 +2994,7 @@ export default function PlanningPage({ onNavigate, planningParams }) {
                             locale={locale}
                             onPlanningChanged={refreshPlanningEvents}
                             registerLeaveGuard={registerTourLeaveGuard}
+                            onNavigate={onNavigate}
                           />
                         ) : loading ? (
                           <div

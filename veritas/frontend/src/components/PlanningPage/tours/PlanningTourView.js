@@ -36,6 +36,32 @@ import { fetchActiveUsers } from "../../../api/platform/users";
 import { askConfirm } from "../../Misc/PromptDialog/askText";
 
 const DAY_MINUTES = 24 * 60;
+const GUIDE_HIDDEN_KEY = "veritas_tour_guide_hidden";
+const BACKLOG_COLLAPSED_KEY = "veritas_tour_backlog_collapsed";
+
+function readFlag(key) {
+  try {
+    return window.localStorage.getItem(key) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeFlag(key, on) {
+  try {
+    if (on) window.localStorage.setItem(key, "1");
+    else window.localStorage.removeItem(key);
+  } catch {
+    /* storage unavailable: the choice lasts for the session */
+  }
+}
+
+/** Steps 1-3 of the guide: 4 once the round is published and nothing is pending. */
+export function tourGuideStep({ stopCount, status, dirty }) {
+  if (!stopCount) return 1;
+  if (status === "published" && !dirty) return 4;
+  return 2;
+}
 /** Warnings worth a confirmation before publishing (a missing position is not one). */
 const PUBLISH_WARNINGS = new Set([
   "late",
@@ -225,8 +251,19 @@ export default function PlanningTourView({
   locale,
   onPlanningChanged,
   registerLeaveGuard,
+  onNavigate,
 }) {
   const copy = useMemo(() => getPlanningTourCopy(locale), [locale]);
+  const [guideHidden, setGuideHidden] = useState(() => readFlag(GUIDE_HIDDEN_KEY));
+  const [backlogCollapsed, setBacklogCollapsed] = useState(() => readFlag(BACKLOG_COLLAPSED_KEY));
+  const toggleGuide = (hidden) => {
+    setGuideHidden(hidden);
+    writeFlag(GUIDE_HIDDEN_KEY, hidden);
+  };
+  const toggleBacklog = (collapsed) => {
+    setBacklogCollapsed(collapsed);
+    writeFlag(BACKLOG_COLLAPSED_KEY, collapsed);
+  };
   const [technicians, setTechnicians] = useState([]);
   const [day, setDay] = useState(null);
   const [draft, setDraft] = useState(null);
@@ -975,6 +1012,29 @@ export default function PlanningTourView({
     }
   };
 
+  /**
+   * A stop's ticket in a Veritas tab. With unsaved changes it opens behind, so the round
+   * stays on screen with its changes.
+   */
+  const openTicket = onNavigate
+    ? (stop, { background = false } = {}) => {
+        if (!stop?.ticketId) return;
+        const isSales = Boolean(stop.ticket?.isSales);
+        const behind = background || dirtyRef.current;
+        onNavigate(
+          isSales ? "TicketSalesDetail" : "TicketDetail",
+          {
+            ticketId: stop.ticketId,
+            ticketNumber: stop.ticket?.number,
+            title: stop.ticket?.title || stop.label || "",
+            fromPage: isSales ? "TicketSales" : "Ticket",
+          },
+          { background: behind },
+        );
+        if (behind && !background) toast.info(copy.layout.openedInBackground);
+      }
+    : null;
+
   const chooseTechnician = async (nextId) => {
     if (!nextId || String(nextId) === String(technicianId)) return;
     if (dirtyRef.current && !(await askConfirm(copy.confirm.discard))) return;
@@ -1084,6 +1144,7 @@ export default function PlanningTourView({
   const movableCount = (draft?.stops || []).filter(
     (stop) => stop.status !== "done" && stop.status !== "skipped",
   ).length;
+  const guideStep = tourGuideStep({ stopCount, status: draft?.status, dirty });
 
   return (
     <div className={styles.root}>
@@ -1128,7 +1189,17 @@ export default function PlanningTourView({
             />
             {copy.status[status]}
           </span>
-          {draft && schedule ? (
+          {editing && guideHidden ? (
+            <button
+              type="button"
+              className={`${styles.btn} ${styles.btnSmall} ${styles.btnGhost}`}
+              onClick={() => toggleGuide(false)}
+            >
+              <Icon icon="mdi:help-circle-outline" aria-hidden />
+              {copy.layout.showGuide}
+            </button>
+          ) : null}
+          {draft && schedule && stopCount > 0 ? (
             <span className={styles.summary}>
               <span className={styles.summaryChip}>
                 {copy.format(copy.summary.departure, { time: minutesToClock(schedule.dayStart) })}
@@ -1339,6 +1410,43 @@ export default function PlanningTourView({
         ) : null}
       </div>
 
+      {editing && draft && !guideHidden ? (
+        <div className={styles.guide}>
+          <ol className={styles.guideSteps} aria-label={copy.layout.guideAria}>
+            {copy.layout.steps.map((step, index) => {
+              const n = index + 1;
+              const state = guideStep > n ? "done" : guideStep === n ? "current" : "todo";
+              return (
+                <li
+                  key={step.title}
+                  className={`${styles.guideStep} ${styles[`guideStep_${state}`] || ""}`}
+                  aria-current={state === "current" ? "step" : undefined}
+                >
+                  <span className={styles.guideNumber} aria-hidden>
+                    {state === "done" ? <Icon icon="mdi:check" /> : n}
+                  </span>
+                  <span className={styles.guideText}>
+                    <span className={styles.guideTitle}>{step.title}</span>
+                    <span className={styles.guideHint}>
+                      {n === 3 && guideStep === 4 ? copy.layout.published : step.hint}
+                    </span>
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+          <button
+            type="button"
+            className={styles.iconBtn}
+            onClick={() => toggleGuide(true)}
+            aria-label={copy.layout.hideGuide}
+            title={copy.layout.hideGuide}
+          >
+            <Icon icon="mdi:close" aria-hidden />
+          </button>
+        </div>
+      ) : null}
+
       {conflict ? (
         <div className={`${styles.banner} ${styles.bannerWarn}`} role="alert">
           <Icon icon="mdi:account-alert-outline" aria-hidden />
@@ -1374,8 +1482,24 @@ export default function PlanningTourView({
           </button>
         </div>
       ) : (
-        <div className={`${styles.grid} ${editing ? "" : styles.gridReadOnly}`} aria-busy={loading}>
-          {editing ? (
+        <div
+          className={`${styles.grid} ${editing ? "" : styles.gridReadOnly} ${editing && backlogCollapsed ? styles.gridBacklogCollapsed : ""}`}
+          aria-busy={loading}
+        >
+          {editing && backlogCollapsed ? (
+            <button
+              type="button"
+              className={styles.backlogRail}
+              onClick={() => toggleBacklog(false)}
+              aria-label={copy.layout.expandBacklog}
+              title={copy.layout.expandBacklog}
+            >
+              <Icon icon="mdi:chevron-right" aria-hidden />
+              <span className={styles.columnCount}>{candidates.length}</span>
+              <span className={styles.backlogRailLabel}>{copy.backlog.title}</span>
+            </button>
+          ) : null}
+          {editing && !backlogCollapsed ? (
             <section
               className={`${styles.column} ${styles.backlogColumn}`}
               aria-label={copy.backlog.title}
@@ -1384,8 +1508,17 @@ export default function PlanningTourView({
                 <span className={styles.columnTitle}>
                   <Icon icon="mdi:inbox-arrow-down-outline" aria-hidden />
                   {copy.backlog.title}
+                  <span className={styles.columnCount}>{candidates.length}</span>
                 </span>
-                <span className={styles.columnCount}>{candidates.length}</span>
+                <button
+                  type="button"
+                  className={styles.iconBtn}
+                  onClick={() => toggleBacklog(true)}
+                  aria-label={copy.layout.collapseBacklog}
+                  title={copy.layout.collapseBacklog}
+                >
+                  <Icon icon="mdi:chevron-left" aria-hidden />
+                </button>
               </header>
               <div className={styles.columnBody}>
                 <TourBacklog
@@ -1452,6 +1585,8 @@ export default function PlanningTourView({
                 sitesByClient={sitesByClient}
                 onPickClient={pickClient}
                 onPickSite={pickSite}
+                onOpenTicket={openTicket}
+                onShowBacklog={backlogCollapsed ? () => toggleBacklog(false) : null}
               />
               <p className={styles.notice}>{copy.estimateNotice}</p>
             </div>

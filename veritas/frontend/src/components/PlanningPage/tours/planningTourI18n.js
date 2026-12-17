@@ -186,6 +186,42 @@ const TOUR = {
       back: "Retour prévu à {time}",
       printedAt: "Imprimée le {date}",
     },
+    layout: {
+      guideAria: "Étapes de la tournée",
+      steps: [
+        {
+          title: "Ajouter les arrêts",
+          hint: "« Ajouter » sur un ticket à planifier, un point gris de la carte, un rendez-vous du jour ou une adresse libre.",
+        },
+        {
+          title: "Ordonner et ajuster",
+          hint: "Glissez les arrêts ou cliquez « Optimiser » ; cliquez un arrêt pour sa durée, son heure fixe et ses consignes.",
+        },
+        {
+          title: "Publier",
+          hint: "Crée les interventions dans le planning du technicien, qui coche ses arrêts sur place.",
+        },
+      ],
+      published: "Tournée publiée : le technicien la suit et coche ses arrêts.",
+      hideGuide: "Masquer l'aide",
+      showGuide: "Comment ça marche ?",
+      collapseBacklog: "Replier « À planifier »",
+      expandBacklog: "Afficher les tickets à planifier",
+      editDeparture: "Modifier le départ",
+      editReturn: "Modifier la fin de journée",
+      closeEditor: "Fermer",
+      dayEndChip: "Fin de journée {time}",
+      noDepartureAddress: "Adresse de départ à renseigner",
+      emptyTitle: "La tournée est vide",
+      emptyWays: [
+        "« Ajouter » sur un ticket de la colonne À planifier",
+        "un point gris sur la carte, puis « Ajouter à la tournée »",
+        "« Intégrer » un rendez-vous du jour",
+        "« Adresse libre » ci-dessous pour un fournisseur, une livraison…",
+      ],
+      openedInBackground:
+        "Ticket ouvert dans un onglet Veritas en arrière-plan : la tournée a des modifications non enregistrées.",
+    },
     redacted: "Planning privé : détails masqués.",
     estimateNotice:
       "Trajets estimés à partir de la distance à vol d'oiseau (détours, vitesse moyenne), hors trafic.",
@@ -374,6 +410,42 @@ const TOUR = {
       departure: "Departure: {place} at {time}",
       back: "Expected back at {time}",
       printedAt: "Printed on {date}",
+    },
+    layout: {
+      guideAria: "Round steps",
+      steps: [
+        {
+          title: "Add stops",
+          hint: "“Add” on a ticket to schedule, a grey dot on the map, an appointment of the day or a free address.",
+        },
+        {
+          title: "Order and adjust",
+          hint: "Drag the stops or click “Optimise”; click a stop for its duration, fixed time and instructions.",
+        },
+        {
+          title: "Publish",
+          hint: "Creates the interventions in the technician's planning; they tick the stops off on site.",
+        },
+      ],
+      published: "Round published: the technician follows it and ticks the stops off.",
+      hideGuide: "Hide help",
+      showGuide: "How does it work?",
+      collapseBacklog: "Collapse “To schedule”",
+      expandBacklog: "Show the tickets to schedule",
+      editDeparture: "Edit departure",
+      editReturn: "Edit end of day",
+      closeEditor: "Close",
+      dayEndChip: "End of day {time}",
+      noDepartureAddress: "Departure address missing",
+      emptyTitle: "The round is empty",
+      emptyWays: [
+        "“Add” on a ticket of the To schedule column",
+        "a grey dot on the map, then “Add to the round”",
+        "“Include” an appointment of the day",
+        "“Free address” below for a supplier, a delivery…",
+      ],
+      openedInBackground:
+        "Ticket opened in a Veritas tab in the background: the round has unsaved changes.",
     },
     redacted: "Private planning: details hidden.",
     estimateNotice:
@@ -566,6 +638,42 @@ const TOUR = {
       back: "Rückkehr gegen {time}",
       printedAt: "Gedruckt am {date}",
     },
+    layout: {
+      guideAria: "Schritte der Tour",
+      steps: [
+        {
+          title: "Stopps hinzufügen",
+          hint: "„Hinzufügen“ bei einem zu planenden Ticket, ein grauer Punkt auf der Karte, ein Termin des Tages oder eine freie Adresse.",
+        },
+        {
+          title: "Ordnen und anpassen",
+          hint: "Stopps ziehen oder „Optimieren“ klicken; einen Stopp anklicken für Dauer, feste Uhrzeit und Hinweise.",
+        },
+        {
+          title: "Veröffentlichen",
+          hint: "Legt die Einsätze im Planer des Technikers an, der seine Stopps vor Ort abhakt.",
+        },
+      ],
+      published: "Tour veröffentlicht: Der Techniker folgt ihr und hakt seine Stopps ab.",
+      hideGuide: "Hilfe ausblenden",
+      showGuide: "Wie funktioniert das?",
+      collapseBacklog: "„Zu planen“ einklappen",
+      expandBacklog: "Zu planende Tickets anzeigen",
+      editDeparture: "Abfahrt bearbeiten",
+      editReturn: "Feierabend bearbeiten",
+      closeEditor: "Schließen",
+      dayEndChip: "Feierabend {time}",
+      noDepartureAddress: "Abfahrtsadresse fehlt",
+      emptyTitle: "Die Tour ist leer",
+      emptyWays: [
+        "„Hinzufügen“ bei einem Ticket der Spalte Zu planen",
+        "ein grauer Punkt auf der Karte, dann „Zur Tour hinzufügen“",
+        "einen Termin des Tages „Einbinden“",
+        "„Freie Adresse“ unten für einen Lieferanten, eine Lieferung…",
+      ],
+      openedInBackground:
+        "Ticket in einem Veritas-Tab im Hintergrund geöffnet: Die Tour hat ungespeicherte Änderungen.",
+    },
     redacted: "Privater Planer: Details ausgeblendet.",
     estimateNotice:
       "Fahrten aus der Luftlinie geschätzt (Umwege, Durchschnittsgeschwindigkeit), ohne Verkehr.",
@@ -755,6 +863,42 @@ const TOUR = {
       departure: "Partenza: {place} alle {time}",
       back: "Rientro previsto alle {time}",
       printedAt: "Stampato il {date}",
+    },
+    layout: {
+      guideAria: "Fasi del giro",
+      steps: [
+        {
+          title: "Aggiungere le tappe",
+          hint: "«Aggiungi» su un ticket da pianificare, un punto grigio sulla mappa, un appuntamento del giorno o un indirizzo libero.",
+        },
+        {
+          title: "Ordinare e regolare",
+          hint: "Trascina le tappe o clicca «Ottimizza»; clicca una tappa per durata, orario fisso e istruzioni.",
+        },
+        {
+          title: "Pubblicare",
+          hint: "Crea gli interventi nel planning del tecnico, che spunta le tappe sul posto.",
+        },
+      ],
+      published: "Giro pubblicato: il tecnico lo segue e spunta le tappe.",
+      hideGuide: "Nascondi l'aiuto",
+      showGuide: "Come funziona?",
+      collapseBacklog: "Comprimi «Da pianificare»",
+      expandBacklog: "Mostra i ticket da pianificare",
+      editDeparture: "Modifica la partenza",
+      editReturn: "Modifica la fine giornata",
+      closeEditor: "Chiudi",
+      dayEndChip: "Fine giornata {time}",
+      noDepartureAddress: "Indirizzo di partenza da indicare",
+      emptyTitle: "Il giro è vuoto",
+      emptyWays: [
+        "«Aggiungi» su un ticket della colonna Da pianificare",
+        "un punto grigio sulla mappa, poi «Aggiungi al giro»",
+        "«Includi» un appuntamento del giorno",
+        "«Indirizzo libero» qui sotto per un fornitore, una consegna…",
+      ],
+      openedInBackground:
+        "Ticket aperto in una scheda Veritas in secondo piano: il giro ha modifiche non salvate.",
     },
     redacted: "Planning privato: dettagli nascosti.",
     estimateNotice:
@@ -946,6 +1090,42 @@ const TOUR = {
       departure: "Salida: {place} a las {time}",
       back: "Vuelta prevista a las {time}",
       printedAt: "Impresa el {date}",
+    },
+    layout: {
+      guideAria: "Pasos de la ruta",
+      steps: [
+        {
+          title: "Añadir paradas",
+          hint: "«Añadir» en un ticket por planificar, un punto gris del mapa, una cita del día o una dirección libre.",
+        },
+        {
+          title: "Ordenar y ajustar",
+          hint: "Arrastre las paradas o pulse «Optimizar»; pulse una parada para su duración, hora fija e instrucciones.",
+        },
+        {
+          title: "Publicar",
+          hint: "Crea las intervenciones en la planificación del técnico, que marca las paradas in situ.",
+        },
+      ],
+      published: "Ruta publicada: el técnico la sigue y marca sus paradas.",
+      hideGuide: "Ocultar la ayuda",
+      showGuide: "¿Cómo funciona?",
+      collapseBacklog: "Plegar «Por planificar»",
+      expandBacklog: "Mostrar los tickets por planificar",
+      editDeparture: "Editar la salida",
+      editReturn: "Editar el fin de jornada",
+      closeEditor: "Cerrar",
+      dayEndChip: "Fin de jornada {time}",
+      noDepartureAddress: "Falta la dirección de salida",
+      emptyTitle: "La ruta está vacía",
+      emptyWays: [
+        "«Añadir» en un ticket de la columna Por planificar",
+        "un punto gris del mapa y luego «Añadir a la ruta»",
+        "«Incluir» una cita del día",
+        "«Dirección libre» abajo para un proveedor, una entrega…",
+      ],
+      openedInBackground:
+        "Ticket abierto en una pestaña de Veritas en segundo plano: la ruta tiene cambios sin guardar.",
     },
     redacted: "Planificación privada: detalles ocultos.",
     estimateNotice:

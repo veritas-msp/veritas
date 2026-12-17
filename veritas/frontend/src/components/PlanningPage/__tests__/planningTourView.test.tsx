@@ -4,6 +4,7 @@ import moment from "moment";
 import "moment/dist/locale/fr";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ComponentType } from "react";
+import { toast } from "react-toastify";
 import * as toursApi from "../../../api/planning/tours";
 import PlanningTourViewJs from "../tours/PlanningTourView";
 
@@ -125,6 +126,8 @@ beforeEach(() => {
   vi.mocked(toursApi.fetchTourCandidates).mockReset();
   vi.mocked(toursApi.saveTourDay).mockReset();
   vi.mocked(toursApi.updateTourStopStatus).mockReset();
+  vi.mocked(toast.info).mockClear();
+  window.localStorage.clear();
 });
 afterEach(cleanup);
 
@@ -350,12 +353,61 @@ describe("tournée d'un technicien", () => {
       end: new Date(2026, 11, 16, 9, 42),
       assignedUserIds: [TECH],
     };
-    renderView({ events: [busy], canOpenPlanningTicket: true });
+    const onNavigate = vi.fn();
+    renderView({ events: [busy], canOpenPlanningTicket: true, onNavigate });
     const timeline = await screen.findByRole("region", { name: "Tournée" });
     await within(timeline).findByText(/#102/);
     expect(screen.queryByText(/Chevauche/)).toBeNull();
     expect(screen.queryByText("Rendez-vous privé")).toBeNull();
     // Publiée, elle ouvre le ticket comme le planning le permet.
-    expect(within(timeline).getByRole("link", { name: /Ouvrir le ticket/ })).toBeTruthy();
+    // … dans un onglet Veritas, au premier plan : rien n'est en cours de modification.
+    fireEvent.click(within(timeline).getByRole("link", { name: /Ouvrir le ticket/ }));
+    expect(onNavigate).toHaveBeenCalledWith(
+      "TicketDetail",
+      expect.objectContaining({ ticketId: NEAR.ticketId, ticketNumber: "102" }),
+      { background: false },
+    );
+    expect(toast.info).not.toHaveBeenCalled();
+  });
+
+  it("guide les trois étapes, replie « À planifier » et ouvre un ticket derrière la tournée modifiée", async () => {
+    vi.mocked(toursApi.fetchTourDay).mockResolvedValue(emptyDay());
+    vi.mocked(toursApi.fetchTourCandidates).mockResolvedValue([NEAR]);
+    const onNavigate = vi.fn();
+    renderView({ onNavigate });
+    await screen.findByText("Poste à installer");
+
+    // Tournée vide : étape 1 en cours, et la colonne dit comment ajouter un arrêt.
+    const guideSteps = () =>
+      within(screen.getByRole("list", { name: "Étapes de la tournée" })).getAllByRole("listitem");
+    expect(guideSteps()[0]?.getAttribute("aria-current")).toBe("step");
+    expect(screen.getByText("La tournée est vide")).toBeTruthy();
+
+    // « À planifier » se replie pour laisser la place à la carte ; le choix est retenu.
+    fireEvent.click(screen.getByRole("button", { name: "Replier « À planifier »" }));
+    expect(screen.queryByRole("region", { name: "À planifier" })).toBeNull();
+    expect(window.localStorage.getItem("veritas_tour_backlog_collapsed")).toBe("1");
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Afficher les tickets à planifier" })[0] as HTMLElement,
+    );
+    const backlog = screen.getByRole("region", { name: "À planifier" });
+    fireEvent.click(within(backlog).getAllByRole("button", { name: /Ajouter/ })[0] as HTMLElement);
+    expect(guideSteps()[1]?.getAttribute("aria-current")).toBe("step");
+
+    // Tournée non enregistrée : le ticket s'ouvre dans un onglet Veritas en arrière-plan.
+    const timeline = screen.getByRole("region", { name: "Tournée" });
+    fireEvent.click(within(timeline).getByRole("link", { name: /Ouvrir le ticket/ }));
+    expect(onNavigate).toHaveBeenCalledWith(
+      "TicketDetail",
+      expect.objectContaining({ ticketId: NEAR.ticketId, ticketNumber: "102" }),
+      { background: true },
+    );
+    expect(toast.info).toHaveBeenCalledTimes(1);
+
+    // L'aide se masque et revient par « Comment ça marche ? ».
+    fireEvent.click(screen.getByRole("button", { name: "Masquer l'aide" }));
+    expect(screen.queryByRole("list", { name: "Étapes de la tournée" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Comment ça marche/ }));
+    expect(screen.getByRole("list", { name: "Étapes de la tournée" })).toBeTruthy();
   });
 });

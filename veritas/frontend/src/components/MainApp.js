@@ -13,6 +13,7 @@ import {
   generateTenantDetailTabId,
   isListTabDocType,
 } from "../navigation/tabTypes";
+import { isNewTabLinkClick, resolveInAppLink } from "../navigation/inAppLinks";
 import { abortInFlightPageLoads } from "../utils/pageLoadAbort";
 import { persistTabs, persistActiveTabId } from "../utils/persistTabsStorage";
 import { EphemeralMonitoringProvider } from "../contexts/MonitoringContext";
@@ -116,6 +117,7 @@ export default function MainApp() {
   const navigate = useNavigate();
   const location = useLocation();
   const urlSyncRef = useRef(false);
+  const handleDocSelectRef = useRef(null);
   const [profile, setProfile] = useState(null);
   const [assignedProfiles, setAssignedProfiles] = useState([]);
 
@@ -1127,6 +1129,32 @@ export default function MainApp() {
                                                         : data;
     pushAgentUrl(type, urlData, options);
   };
+  handleDocSelectRef.current = handleDocSelect;
+  // A link to a Veritas page that would open a browser tab (target="_blank") opens a
+  // Veritas tab instead: in front on a click, behind on a middle click. Ctrl, Cmd and
+  // Shift+click keep the browser's own new tab or window.
+  useEffect(() => {
+    const onLinkClick = (event) => {
+      const anchor = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      if (!isNewTabLinkClick(event, anchor)) return;
+      const link = resolveInAppLink(anchor.getAttribute("href"), window.location.href);
+      if (!link) return;
+      const background = event.button === 1;
+      if (link.opensTab) {
+        event.preventDefault();
+        handleDocSelectRef.current?.(link.docType, link.data, { background });
+      } else if (!background) {
+        event.preventDefault();
+        navigate(link.path);
+      }
+    };
+    document.addEventListener("click", onLinkClick);
+    document.addEventListener("auxclick", onLinkClick);
+    return () => {
+      document.removeEventListener("click", onLinkClick);
+      document.removeEventListener("auxclick", onLinkClick);
+    };
+  }, [navigate]);
   const handleTabClick = (tab) => {
     if (injectionNavLocked) {
       warnInjectionNavLocked();

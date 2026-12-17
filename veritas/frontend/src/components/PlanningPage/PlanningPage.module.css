@@ -1344,3 +1344,13 @@
   background: #0f0f23;
   border-color: #2a2a4a;
 }
+
+/* Tournée : pas de colonne Agents / Clients, le contenu prend toute la largeur. */
+.planningFinderLayout.planningFinderLayoutTour {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.planningFinderLayoutTour > aside[hidden] {
+  display: none;
+}

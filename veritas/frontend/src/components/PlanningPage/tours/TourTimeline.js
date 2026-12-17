@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Icon } from "@iconify/react";
 import {
   DndContext,
@@ -365,6 +366,7 @@ function StopCard({
   onRemoveStop,
   onStatus,
   statusBusy,
+  onOpenTicket,
   editorProps,
 }) {
   const sortable = useSortable({ id: stop.key, disabled: !canEdit });
@@ -500,8 +502,16 @@ function StopCard({
               <a
                 className={styles.iconBtn}
                 href={ticketHref}
-                target="_blank"
-                rel="noopener noreferrer"
+                onClick={(event) => {
+                  if (!onOpenTicket || event.ctrlKey || event.metaKey || event.shiftKey) return;
+                  event.preventDefault();
+                  onOpenTicket(stop);
+                }}
+                onAuxClick={(event) => {
+                  if (!onOpenTicket || event.button !== 1) return;
+                  event.preventDefault();
+                  onOpenTicket(stop, { background: true });
+                }}
               >
                 <Icon icon="mdi:ticket-outline" aria-hidden />
                 {copy.timeline.openTicket}
@@ -573,11 +583,30 @@ function StopCard({
   );
 }
 
+/** The pencil of a departure / return row: opens or closes its settings. */
+function EndpointToggle({ open, label, copy, onToggle }) {
+  return (
+    <button
+      type="button"
+      className={`${styles.iconBtn} ${open ? styles.iconBtnOn : ""}`}
+      onClick={onToggle}
+      aria-expanded={open}
+      aria-label={open ? copy.layout.closeEditor : label}
+      title={open ? copy.layout.closeEditor : label}
+    >
+      <Icon icon={open ? "mdi:chevron-up" : "mdi:pencil-outline"} aria-hidden />
+    </button>
+  );
+}
+
 function Departure({ draft, copy, canEdit, onChangeTour, onLocateDeparture, locating, time }) {
   const located = hasCoordinates({
     latitude: draft.startLatitude,
     longitude: draft.startLongitude,
   });
+  const hasAddress = Boolean(String(draft.startAddress || "").trim());
+  // Open from the start only while the address is missing: the trips depend on it.
+  const [open, setOpen] = useState(() => !hasAddress);
   if (!canEdit) {
     return (
       <div className={styles.endpoint}>
@@ -590,12 +619,64 @@ function Departure({ draft, copy, canEdit, onChangeTour, onLocateDeparture, loca
       </div>
     );
   }
+  if (!open) {
+    return (
+      <div className={`${styles.endpoint} ${styles.endpointCompact}`}>
+        <span className={styles.endpointHead}>
+          <Icon icon="mdi:home-variant-outline" aria-hidden />
+          {copy.departure.title}
+          <span className={styles.endpointTime}>{time}</span>
+          <EndpointToggle
+            open={false}
+            label={copy.layout.editDeparture}
+            copy={copy}
+            onToggle={() => setOpen(true)}
+          />
+        </span>
+        {hasAddress ? (
+          <span className={styles.cardSub}>
+            {[draft.startLabel, draft.startAddress].filter(Boolean).join(" — ")}
+          </span>
+        ) : (
+          <button
+            type="button"
+            className={`${styles.linkBtn} ${styles.notLocated}`}
+            onClick={() => setOpen(true)}
+          >
+            <Icon icon="mdi:map-marker-alert-outline" aria-hidden />
+            {copy.layout.noDepartureAddress}
+          </button>
+        )}
+        {hasAddress && !located ? (
+          <span className={`${styles.located} ${styles.notLocated}`}>
+            <Icon icon="mdi:map-marker-alert-outline" aria-hidden />
+            {copy.departure.notLocated}
+            <button
+              type="button"
+              className={`${styles.btn} ${styles.btnSmall}`}
+              disabled={locating}
+              onClick={onLocateDeparture}
+            >
+              <Icon icon={locating ? "mdi:loading" : "mdi:crosshairs-gps"} aria-hidden />
+              {locating ? copy.departure.locating : copy.departure.locate}
+            </button>
+          </span>
+        ) : null}
+      </div>
+    );
+  }
   return (
     <div className={styles.endpoint}>
       <span className={styles.endpointHead}>
         <Icon icon="mdi:home-variant-outline" aria-hidden />
         {copy.departure.title}
         <span className={styles.endpointTime}>{time}</span>
+        <EndpointToggle
+          open
+          label={copy.layout.editDeparture}
+          copy={copy}
+          onToggle={() => setOpen(false)}
+        />
       </span>
       <div className={styles.fieldRow}>
         <label className={styles.field}>
@@ -666,26 +747,42 @@ function Departure({ draft, copy, canEdit, onChangeTour, onLocateDeparture, loca
 function ReturnRow({ draft, schedule, copy, canEdit, onChangeTour, locale }) {
   const returning = draft.returnToStart;
   const finishLabel = minutesToClock(schedule.finish);
+  const [open, setOpen] = useState(false);
+  // No stop yet: no trip back to show.
+  const hasStops = draft.stops.length > 0;
   return (
     <>
-      {returning && schedule.returnLeg ? (
+      {returning && hasStops && schedule.returnLeg ? (
         <Leg
           row={{ leg: schedule.returnLeg, legUnknown: false, wait: 0 }}
           copy={copy}
           locale={locale}
         />
-      ) : returning && schedule.returnUnknown ? (
+      ) : returning && hasStops && schedule.returnUnknown ? (
         <Leg row={{ leg: null, legUnknown: true, wait: 0 }} copy={copy} locale={locale} />
       ) : (
         <div className={styles.leg} aria-hidden />
       )}
-      <div className={styles.endpoint}>
+      <div className={`${styles.endpoint} ${open ? "" : styles.endpointCompact}`}>
         <span className={styles.endpointHead}>
           <Icon icon={returning ? "mdi:home-import-outline" : "mdi:flag-checkered"} aria-hidden />
           {returning ? copy.departure.back : copy.departure.end}
           <span className={styles.endpointTime}>{finishLabel}</span>
+          {canEdit ? (
+            <EndpointToggle
+              open={open}
+              label={copy.layout.editReturn}
+              copy={copy}
+              onToggle={() => setOpen((value) => !value)}
+            />
+          ) : null}
         </span>
-        {canEdit ? (
+        {!open ? (
+          <span className={styles.cardSub}>
+            {copy.format(copy.layout.dayEndChip, { time: draft.dayEndTime })}
+          </span>
+        ) : null}
+        {canEdit && open ? (
           <div className={styles.fieldRow}>
             <label className={styles.checkRow}>
               <input
@@ -744,6 +841,8 @@ export default function TourTimeline({
   sitesByClient,
   onPickClient,
   onPickSite,
+  onOpenTicket,
+  onShowBacklog,
 }) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -766,9 +865,31 @@ export default function TourTimeline({
         time={startClock}
       />
       {draft.stops.length === 0 ? (
-        <p className={styles.empty}>
-          {canEdit ? copy.timeline.empty : copy.timeline.emptyReadOnly}
-        </p>
+        canEdit ? (
+          <div className={styles.emptyGuide}>
+            <span className={styles.emptyGuideTitle}>
+              <Icon icon="mdi:map-marker-plus-outline" aria-hidden />
+              {copy.layout.emptyTitle}
+            </span>
+            <ul className={styles.emptyGuideList}>
+              {copy.layout.emptyWays.map((way) => (
+                <li key={way}>{way}</li>
+              ))}
+            </ul>
+            {onShowBacklog ? (
+              <button
+                type="button"
+                className={`${styles.btn} ${styles.btnSmall}`}
+                onClick={onShowBacklog}
+              >
+                <Icon icon="mdi:inbox-arrow-down-outline" aria-hidden />
+                {copy.layout.expandBacklog}
+              </button>
+            ) : null}
+          </div>
+        ) : (
+          <p className={styles.empty}>{copy.timeline.emptyReadOnly}</p>
+        )
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext
@@ -798,6 +919,7 @@ export default function TourTimeline({
                     onRemoveStop={onRemoveStop}
                     onStatus={onStatus}
                     statusBusy={statusBusyKey === stop.key}
+                    onOpenTicket={onOpenTicket}
                     editorProps={{
                       clients,
                       sites: stop.clientId ? sitesByClient[String(stop.clientId)] : null,

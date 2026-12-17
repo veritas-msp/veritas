@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.72",
+    date: "2026-12-17",
+    highlights: [
+      "Planning › Tournée plus simple à prendre en main : une aide en trois étapes (ajouter les arrêts, les ordonner et ajuster, publier) qu'on peut masquer, une tournée vide qui liste les façons d'ajouter un arrêt, la colonne « À planifier » repliable, le départ et la fin de journée modifiables directement sur la frise, et un message clair une fois la tournée publiée.",
+      "Un lien vers une page Veritas prévu pour s'ouvrir dans un nouvel onglet du navigateur ouvre désormais un onglet Veritas : au premier plan sur un clic, en arrière-plan sur un clic molette. Ctrl, Cmd ou Maj+clic gardent l'onglet ou la fenêtre du navigateur. Depuis une tournée non enregistrée, un ticket s'ouvre en arrière-plan pour ne pas perdre les modifications.",
+    ],
+  },
+  {
     version: "2.1.71",
     date: "2026-12-17",
     highlights: [
