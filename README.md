@@ -63,7 +63,9 @@ Delivered for **Windows** 10/11 and Server 2016+ (MSI). The **Linux** (x64/ARM64
 - Inventory: hardware, software, services, pending OS updates, Defender, firewall, BitLocker
 - CPU, RAM, disk and temperature metrics with a health score, configurable retention
 - Remote actions: scripts (PowerShell, cmd) and a shared script library, reboot, services, processes
-- Windows updates (security only or all) and software installs with winget
+- Windows updates (security only, all, or the exact updates picked) and software installs with winget
+- Windows vulnerabilities (Cybersecurity › Patches): each endpoint's build and revision compared with Microsoft's monthly security bulletins and the CISA Known Exploited Vulnerabilities catalog, synced daily; missing, critical and exploited CVEs per endpoint, builds no longer supported
+- Patch deployments: security, all or specific KBs, now or scheduled, pilot group that stops on failure, wait for offline machines, reboot policy
 - Every action is logged with its author on the equipment record
 - Deployed with an MSI (GPO, Intune); remote updates are SHA-256 verified
 - Community: 25 endpoints; Pro: unlimited endpoints
@@ -112,12 +114,13 @@ Details: [veritas/RMM/Agents/README.md](./veritas/RMM/Agents/README.md).
 - Updates from the web UI, scheduled database backups with restore
 - UI in English, French, German, Italian and Spanish; 9 themes in light and dark
 - TOTP MFA, account lockout, CSRF protection, rate limiting
+- Audit log: every create, change and delete with its author, origin and changed fields (secrets masked); search, filters, CSV export, retention set by the admin (1 year by default)
 - Profiles with a permission matrix per page and action, teams **(Pro)**; Community ships fixed profiles
 - Notifications to Microsoft Teams or any HTTP webhook; WhatsApp Business messages turned into tickets **(Pro)**
 
 ### Not available yet
 
-SSO (SAML / OIDC), remote desktop in the RMM agent, and a global audit log (history is kept per ticket, equipment and provider). Mobile devices (iOS, Android, ChromeOS) are not covered by the agent: they need an MDM.
+SSO (SAML / OIDC) and remote desktop in the RMM agent. Mobile devices (iOS, Android, ChromeOS) are not covered by the agent: they need an MDM.
 
 ### Repository layout
 

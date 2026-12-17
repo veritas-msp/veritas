@@ -44,7 +44,7 @@ The application only knows two editions, **Community** and **Pro**: Advanced is 
 | Support (ticketing) | `Ticket` | ✅ (§2.2) | ✅ |
 | Supervision center & assets (equipment, RMM endpoints, alerts) | `Hardware` | ✅ (no data from Pro integrations) | ✅ |
 | Inventory | `EquipmentInventory` | ✅ | ✅ |
-| Cybersecurity (antivirus, antispam, backups) | `Cybersecurite` | ✅ (no Pro integration sync) | ✅ |
+| Cybersecurity (antivirus, antispam, backups, Windows patches and CVEs) | `Cybersecurite` | ✅ (no Pro integration sync) | ✅ |
 | Cloud & services (domains, SSL, licences) | `Service` | ✅ except the Microsoft 365 tab | ✅ |
 | Knowledge base | `KnowledgeBase` | ✅ | ✅ |
 | Professional services & deployments | `TicketSales` | ❌ | ✅ |
@@ -87,7 +87,7 @@ Source: `COMMUNITY_SIDEBAR_KEYS` and `PRO_ONLY_DOC_TYPES` in `veritas/frontend/s
 | Supervision alert rules, notification sounds | ❌ | ✅ |
 | Integrations | ✅ catalog; only the free integrations of §2.7 can be set up | ✅ |
 | Login page branding, report templates & branding, home news feeds | ❌ | ✅ |
-| Data import, equipment purge, server, maintenance mode, Pro license | ✅ | ✅ |
+| Data import, equipment purge, server, maintenance mode, audit log, Pro license | ✅ | ✅ |
 | Updates (Administration menu entry) | ❌ menu entry locked; `/api/updater` itself is not edition-gated | ✅ |
 
 Source: `COMMUNITY_ADMIN_KEYS` in `veritas/frontend/src/config/edition.js`.
@@ -210,6 +210,8 @@ Legend: ✅ accessible · ⚠️ partial · ❌ blocked (`403 PRO_FEATURE_REQUIR
 | `/api/client-portal`, `/api/client-portal-users` | ⚠️ Client portal (3 accounts max, no projects) |
 | `/api/rmm` (and legacy `/rmm`) | ⚠️ RMM (25 endpoints max, custom collectors dropped) |
 | `/api/supervision/*`, `/api/equipment-monitoring-alerts` | ⚠️ Supervision center (no Checkmk refresh, §5.2) |
+| `/api/patches` | Windows vulnerabilities and patch deployments (RMM endpoints only, so 25 max) |
+| `/api/audit-log` | Audit log |
 | `/api/knowledge*`, `/api/public/knowledge` | Knowledge base |
 | `/api/inbound`, `/api/mail-filter` | Mail collection, inbound webhooks, quarantine and sender lists |
 | `/api/ai`, `/api/bitdefender`, `/api/client-bitdefender`, `/api/mailinblack`, `/api/client-mailinblack`, `/api/ovh` | Free integrations (§2.7) |
@@ -278,6 +280,8 @@ Started in `server.js` in both editions; each Pro job checks the edition on ever
 | Integration alerts: Bitdefender, Mailinblack, OVHcloud | Runs | `services/supervision/integrationAlertsPoller.js` |
 | Mail collectors | Runs (professional services action ignored) | `services/mail/mailCollectorPoller.js` |
 | Due-soon notifications, database backups | Runs | `services/notifications/notificationSoonPoller.js`, `services/platform/backupScheduler.ts` |
+| Patch deployments (every minute) and Windows CVE catalog sync (daily) | Runs | `services/patches/patchManagementPoller.js` |
+| Audit log upkeep (purge past the retention, triggers on new tables, every 6 h) | Runs | `services/platform/auditLog.ts` |
 | Pro license check | Runs (every 15 min, `LICENSE_REFRESH_MS`; a minute after a check the license server did not answer) | `server.js`, `utils/platform/proLicense.js` |
 
 ---
