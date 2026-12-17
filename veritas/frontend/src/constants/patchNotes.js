@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.60",
+    date: "2026-12-17",
+    highlights: [
+      "Campagnes MFA › Communication : les messages envoyés s'affichent à droite en cartes, du plus ancien au plus récent (date, canal, objet, début du texte, destinataires). Un clic ouvre le message entier avec ses destinataires, son auteur et son modèle ; « Copier » reprend l'objet et le texte.",
+      "« Ajouter » garde la trace d'une communication faite hors de Veritas — e-mail envoyé depuis la messagerie du client, message Teams, réunion, appel, courrier ou affichage — avec sa date, ses destinataires, son objet et son texte ; « Reprendre le message en cours de rédaction » y copie le brouillon de gauche. Elle se place à sa date dans les cartes, le journal et le rapport de la campagne, et peut être modifiée ou supprimée. Les messages envoyés par Veritas, eux, ne se modifient ni ne se suppriment.",
+      "Les messages envoyés depuis Veritas conservent désormais leur texte (pas les adresses des destinataires). Pour les messages plus anciens, seul l'objet avait été gardé, ce que leur fenêtre indique.",
+    ],
+  },
+  {
     version: "2.1.59",
     date: "2026-12-16",
     highlights: [

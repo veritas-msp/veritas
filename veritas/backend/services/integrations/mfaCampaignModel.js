@@ -219,6 +219,39 @@ export function normalizeConfig(raw = {}, { legacyObjective = null } = {}) {
   };
 }
 
+/** Canaux d'une communication faite hors de Veritas. */
+export const COMMUNICATION_CHANNELS = ["email", "teams", "meeting", "phone", "letter", "other"];
+const DAY_MS = 86400000;
+
+/**
+ * Communication faite hors de Veritas (messagerie du client, Teams, réunion…), consignée
+ * pour l'historique de la campagne. Renvoie `{ payload }` à enregistrer, ou `{ error }`.
+ * La date est un jour (AAAA-MM-JJ) : au plus le lendemain, pour tolérer les fuseaux.
+ */
+export function normalizeExternalCommunication(raw, now = new Date()) {
+  const input = raw && typeof raw === "object" ? raw : {};
+  const date = String(input.occurredAt || "").trim();
+  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T00:00:00Z`) : null;
+  if (!parsed || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
+    return { error: "date_required" };
+  }
+  if (date > new Date(now.getTime() + DAY_MS).toISOString().slice(0, 10)) {
+    return { error: "date_in_future" };
+  }
+  const subject = cleanText(input.subject, 200).trim();
+  if (!subject) return { error: "subject_required" };
+  return {
+    payload: {
+      external: true,
+      occurredAt: date,
+      channel: COMMUNICATION_CHANNELS.includes(input.channel) ? input.channel : "other",
+      recipientsText: cleanText(input.recipientsText, 300).trim(),
+      subject,
+      body: cleanText(input.body, 20000),
+    },
+  };
+}
+
 /** Fusionne un cadrage partiel envoyé par l'interface dans le cadrage existant. */
 export function mergeConfig(current, patch) {
   const base = normalizeConfig(current);

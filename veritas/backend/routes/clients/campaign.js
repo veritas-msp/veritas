@@ -23,6 +23,7 @@ import {
   normalizeClosing,
   normalizeConfig,
   normalizeDurationHours,
+  normalizeExternalCommunication,
   parseSnapshotData,
   summarizePosture,
   summarizeSnapshotRow,
@@ -793,12 +794,102 @@ router.post("/campaigns/:campaignId/communications", CAN_MANAGE, withCampaign, a
     template: String(body.template || "custom").slice(0, 40),
     audience: String(body.audience || "").slice(0, 40),
     subject,
+    // Texte gardé pour le relire depuis l'historique (les adresses, elles, ne sont pas gardées).
+    body: text,
     sent: Math.max(0, sent),
     failed: failed.length,
   });
   if (!sent) return sendError(res, 502, "send_failed", failed[0]?.error || "Send failed");
   res.json({ sent, failed, events: await loadEvents(req.campaign.id) });
 });
+
+// Communication faite hors de Veritas (messagerie du client, Teams, réunion…), datée par
+// l'intervenant. Seules celles-ci se modifient ou se suppriment : un envoi fait depuis
+// Veritas reste tel qu'il a été envoyé.
+const EXTERNAL_COMMUNICATION = `type = 'communication' AND payload->>'external' = 'true'`;
+
+function eventIdParam(req) {
+  const id = Number(req.params.eventId);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+router.post(
+  "/campaigns/:campaignId/communications/external",
+  CAN_MANAGE,
+  withCampaign,
+  async (req, res) => {
+    const { payload, error } = normalizeExternalCommunication(req.body);
+    if (error) return sendError(res, 400, error);
+    const actor = actorFromRequest(req);
+    try {
+      await pool.query(
+        `INSERT INTO v_b_clients_c_campaign_events (campaign_id, type, actor_id, actor_name, payload)
+         VALUES ($1, 'communication', $2, $3, $4::jsonb)`,
+        [req.campaign.id, actor.id ? String(actor.id) : null, actor.name, JSON.stringify(payload)],
+      );
+      res.status(201).json({ events: await loadEvents(req.campaign.id) });
+    } catch (err) {
+      console.error("[mfa-campaign] external communication failed:", err);
+      sendError(res, 500, "communication_failed");
+    }
+  },
+);
+
+router.put(
+  "/campaigns/:campaignId/communications/:eventId",
+  CAN_MANAGE,
+  withCampaign,
+  async (req, res) => {
+    const eventId = eventIdParam(req);
+    if (!eventId) return sendError(res, 404, "communication_not_found");
+    const { payload, error } = normalizeExternalCommunication(req.body);
+    if (error) return sendError(res, 400, error);
+    const actor = actorFromRequest(req);
+    try {
+      const result = await pool.query(
+        `UPDATE v_b_clients_c_campaign_events
+            SET payload = $3::jsonb
+          WHERE id = $1 AND campaign_id = $2 AND ${EXTERNAL_COMMUNICATION}`,
+        [
+          eventId,
+          req.campaign.id,
+          JSON.stringify({
+            ...payload,
+            updatedAt: new Date().toISOString(),
+            updatedBy: actor.name,
+          }),
+        ],
+      );
+      if (!result.rowCount) return sendError(res, 404, "communication_not_found");
+      res.json({ events: await loadEvents(req.campaign.id) });
+    } catch (err) {
+      console.error("[mfa-campaign] external communication update failed:", err);
+      sendError(res, 500, "communication_failed");
+    }
+  },
+);
+
+router.delete(
+  "/campaigns/:campaignId/communications/:eventId",
+  CAN_MANAGE,
+  withCampaign,
+  async (req, res) => {
+    const eventId = eventIdParam(req);
+    if (!eventId) return sendError(res, 404, "communication_not_found");
+    try {
+      const result = await pool.query(
+        `DELETE FROM v_b_clients_c_campaign_events
+          WHERE id = $1 AND campaign_id = $2 AND ${EXTERNAL_COMMUNICATION}`,
+        [eventId, req.campaign.id],
+      );
+      if (!result.rowCount) return sendError(res, 404, "communication_not_found");
+      res.json({ events: await loadEvents(req.campaign.id) });
+    } catch (err) {
+      console.error("[mfa-campaign] external communication delete failed:", err);
+      sendError(res, 500, "communication_failed");
+    }
+  },
+);
 
 // ---------------------------------------------------------------------------
 // Étapes du plan d'action

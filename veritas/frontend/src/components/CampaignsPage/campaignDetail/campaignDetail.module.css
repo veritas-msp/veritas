@@ -602,6 +602,241 @@
   color: var(--msp-muted);
 }
 
+/* Historique des messages : cartes du plus ancien au plus récent. */
+.commHistoryHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.commHistoryHint {
+  margin: 0;
+  min-width: 0;
+  font-size: 0.76rem;
+  color: var(--msp-muted);
+}
+
+.commEmpty {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--msp-muted);
+}
+
+.commList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.commCard {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--msp-border);
+  border-left: 3px solid var(--msp-accent);
+  border-radius: var(--msp-radius-md);
+  background: var(--msp-surface);
+  color: var(--msp-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s var(--msp-ease, ease),
+    box-shadow 0.15s var(--msp-ease, ease);
+}
+
+.commCard:hover {
+  border-color: var(--msp-accent);
+  box-shadow: var(--msp-shadow-sm);
+}
+
+.commCard:focus-visible {
+  outline: 2px solid var(--msp-accent);
+  outline-offset: 1px;
+}
+
+.commCardOutside {
+  border-left-color: var(--msp-muted);
+}
+
+.commCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.74rem;
+  color: var(--msp-muted);
+}
+
+.commCardDate {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+.commCardBadge {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--msp-radius-pill);
+  background: var(--msp-accent-soft);
+  color: var(--msp-accent);
+  font-weight: 600;
+}
+
+.commCardOutside .commCardBadge {
+  background: var(--msp-surface-2);
+  color: var(--msp-muted);
+}
+
+.commCardSubject {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.86rem;
+}
+
+.commCardPreview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--msp-muted);
+}
+
+.commCardMuted {
+  font-style: italic;
+}
+
+.commCardMeta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  color: var(--msp-muted);
+}
+
+/* Fenêtres : lecture d'un message, ajout d'une communication hors Veritas. */
+/* Sélecteur doublé : passe devant la hauteur fixe de .shell (autre feuille de style). */
+.commDialog.commDialog {
+  width: min(720px, 100%);
+  height: auto;
+  max-height: min(90vh, 820px);
+}
+
+.commDialogTitle {
+  overflow-wrap: anywhere;
+}
+
+.commViewerBody {
+  gap: 0.85rem;
+}
+
+.commViewerMeta {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.6rem 1rem;
+}
+
+.commViewerMeta dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--msp-muted);
+}
+
+.commViewerMeta dd {
+  margin: 0.1rem 0 0;
+  font-size: 0.85rem;
+  color: var(--msp-text);
+  overflow-wrap: anywhere;
+}
+
+.commViewerText {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--msp-border-light, var(--msp-border));
+  border-radius: var(--msp-radius-md);
+  background: var(--msp-surface-2);
+  color: var(--msp-text);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.commViewerEmpty,
+.commViewerEdited {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--msp-muted);
+}
+
+.commViewerEmpty {
+  font-style: italic;
+}
+
+.commExternalForm {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.commExternalBody {
+  gap: 0.85rem;
+}
+
+/* Espacement régulier : la marge que la fiche entreprise met sous une grille de champs est en trop ici. */
+.commExternalBody > * {
+  margin-top: 0 !important;
+}
+
+.commExternalBodyHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.commDraftLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--msp-accent);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.commDraftLink:hover {
+  text-decoration: underline;
+}
+
+.commExternalText {
+  min-height: 10rem;
+  resize: vertical;
+  line-height: 1.5;
+}
+
 /* ---------- Journal ---------- */
 
 .noteComposer {

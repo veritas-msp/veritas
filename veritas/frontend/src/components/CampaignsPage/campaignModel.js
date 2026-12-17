@@ -118,6 +118,42 @@ export const EVENT_META = {
   report_sent: { icon: "mdi:email-check-outline", tone: "good" },
 };
 
+/** Canaux d'une communication faite hors de Veritas (même liste que le serveur). */
+export const COMMUNICATION_CHANNELS = ["email", "teams", "meeting", "phone", "letter", "other"];
+
+/** Communication consignée à la main : faite hors de Veritas, datée par l'intervenant. */
+export function isExternalCommunication(event) {
+  return event?.type === "communication" && event.payload?.external === true;
+}
+
+/**
+ * Date d'un événement sur les frises : le jour indiqué pour une communication hors Veritas
+ * (à midi UTC : le même jour affiché quel que soit le fuseau de l'application), sinon
+ * l'enregistrement.
+ */
+export function eventDate(event) {
+  if (isExternalCommunication(event)) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(event.payload.occurredAt || ""));
+    if (match) {
+      const [, year, month, day] = match.map(Number);
+      return new Date(Date.UTC(year, month - 1, day, 12)).toISOString();
+    }
+  }
+  return event?.created_at || null;
+}
+
+/** Du plus ancien au plus récent, selon `eventDate`. */
+export function byEventDate(a, b) {
+  const diff = new Date(eventDate(a) || 0).getTime() - new Date(eventDate(b) || 0).getTime();
+  return diff || (Number(a?.id) || 0) - (Number(b?.id) || 0);
+}
+
+/** Jour local au format AAAA-MM-JJ (valeur d'un champ date). */
+export function localDayKey(date = new Date()) {
+  const pad = (value) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 export const STEP_KIND_ICONS = {
   diagnostic: "mdi:stethoscope",
   breakGlass: "mdi:key-alert-outline",

@@ -5,9 +5,9 @@ import ConfirmModal from "../../Misc/ConfirmModal/ConfirmModal";
 import { useAppFormatters, useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { showError, showSuccess } from "../../../utils/toast";
 import { sendCampaignCommunication } from "../../../api/campaigns";
-import { Section, Timeline, integrationDetailStyles as kit } from "../../IntegrationDetail";
+import { Section, integrationDetailStyles as kit } from "../../IntegrationDetail";
 import { campaignErrorMessage, interpolate } from "../campaignI18n";
-import { EVENT_META } from "../campaignModel";
+import CampaignCommsHistory from "./CampaignCommsHistory";
 import { getCampaignTemplates, TEMPLATE_AUDIENCE, TEMPLATE_KEYS } from "./campaignDetailI18n";
 import styles from "./campaignDetail.module.css";
 
@@ -153,25 +153,6 @@ export default function CampaignCommsTab({
     }
   };
 
-  const history = (events || [])
-    .filter((event) => event.type === "communication")
-    .map((event) => ({
-      id: event.id,
-      at: event.created_at,
-      tone: "info",
-      icon: EVENT_META.communication.icon,
-      title: event.payload?.subject || shared.events.communication,
-      detail: [
-        interpolate(shared.eventDetails.recipients, { sent: event.payload?.sent ?? 0 }),
-        event.payload?.failed
-          ? interpolate(shared.eventDetails.failed, { failed: event.payload.failed })
-          : null,
-        event.actor_name,
-      ]
-        .filter(Boolean)
-        .join(" · "),
-    }));
-
   return (
     <div className={styles.commsLayout}>
       <Section
@@ -267,7 +248,15 @@ export default function CampaignCommsTab({
         </div>
       </Section>
       <Section title={c.historyTitle} icon="mdi:email-check-outline" className={styles.commsPanel}>
-        <Timeline items={history} emptyLabel={c.historyEmpty} />
+        <CampaignCommsHistory
+          c={c}
+          shared={shared}
+          campaignId={campaign.id}
+          events={events}
+          canManage={canManage}
+          draft={{ subject: state.subject, body: state.body }}
+          onEventsChange={onEventsChange}
+        />
       </Section>
       <ConfirmModal
         open={confirming}

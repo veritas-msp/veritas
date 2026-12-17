@@ -24,6 +24,7 @@ vi.mock("../../../../utils/toast", () => ({ showSuccess: vi.fn(), showError: vi.
 
 const { default: CampaignReportDocument } = await import("../CampaignReportDocument");
 const { default: CampaignReportTab } = await import("../CampaignReportTab");
+const { clientTimeline } = await import("../campaignReportModel");
 
 function summary(overrides = {}) {
   return {
@@ -304,6 +305,8 @@ const usersData = {
 };
 
 describe("CampaignReportDocument", () => {
+  // Rapport complet (graphiques compris) : environ 1 s seul, plus de 5 s quand toute la suite
+  // tourne en parallèle sur un poste chargé.
   it("renders the full client report of a closed campaign", async () => {
     render(<CampaignReportDocument detail={makeDetail()} usersData={usersData} />);
     await waitFor(() => expect(screen.getByText("MFA ACME 2026")).toBeTruthy());
@@ -351,7 +354,7 @@ describe("CampaignReportDocument", () => {
     expect(screen.getByText("Retirer le SMS au premier trimestre")).toBeTruthy();
     expect(screen.getByText(/rapport d'enregistrement Microsoft/)).toBeTruthy();
     expect(screen.queryByText(/Document provisoire/)).toBeNull();
-  });
+  }, 20000);
 
   it("describes the current state when the campaign has not started", async () => {
     const detail = makeDetail({
@@ -418,5 +421,24 @@ describe("CampaignReportTab", () => {
       />,
     );
     expect(screen.getByText("Pas encore de relevé exploitable")).toBeTruthy();
+  });
+});
+
+describe("clientTimeline", () => {
+  it("places a communication made outside Veritas at its own date", () => {
+    const timeline = clientTimeline([
+      { id: 5, created_at: "2026-12-12T09:00:00Z", type: "note", payload: { text: "Interne" } },
+      {
+        // Consignée le 12/12, faite le 04/11.
+        id: 4,
+        created_at: "2026-12-12T08:00:00Z",
+        type: "communication",
+        payload: { external: true, occurredAt: "2026-11-04", channel: "teams", subject: "Teams" },
+      },
+      { id: 3, created_at: "2026-12-10T08:00:00Z", type: "finished", payload: {} },
+      { id: 2, created_at: "2026-11-03T08:00:00Z", type: "communication", payload: {} },
+      { id: 1, created_at: "2026-11-02T08:00:00Z", type: "launched", payload: {} },
+    ]);
+    expect(timeline.map((event) => event.id)).toEqual([1, 2, 4, 3]);
   });
 });

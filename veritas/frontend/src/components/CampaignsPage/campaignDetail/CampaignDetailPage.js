@@ -48,8 +48,10 @@ import {
   STATUS_META,
   buildProgressSeries,
   daysUntilEnd,
+  eventDate,
   formatDelta,
   formatRate,
+  isExternalCommunication,
   latestSummary,
   rateDelta,
   rateToneForTarget,
@@ -97,7 +99,7 @@ function Lifecycle({ copy, index }) {
   );
 }
 
-function eventItem(event, shared) {
+function eventItem(event, shared, formatDate) {
   const meta = EVENT_META[event.type] || { icon: "mdi:circle-small", tone: null };
   const p = event.payload || {};
   const parts = [];
@@ -110,7 +112,13 @@ function eventItem(event, shared) {
       }),
     );
   }
-  if (event.type === "communication") {
+  const external = isExternalCommunication(event);
+  if (external) {
+    if (p.subject) parts.push(`« ${p.subject} »`);
+    parts.push(shared.channels[p.channel] || shared.channels.other);
+    parts.push(interpolate(shared.eventDetails.occurredOn, { date: formatDate(eventDate(event)) }));
+    if (p.recipientsText) parts.push(p.recipientsText);
+  } else if (event.type === "communication") {
     if (p.subject) parts.push(`« ${p.subject} »`);
     parts.push(interpolate(shared.eventDetails.recipients, { sent: p.sent ?? 0 }));
     if (p.failed) parts.push(interpolate(shared.eventDetails.failed, { failed: p.failed }));
@@ -137,7 +145,7 @@ function eventItem(event, shared) {
     at: event.created_at,
     tone: TIMELINE_TONE[meta.tone],
     icon: meta.icon,
-    title: shared.events[event.type] || event.type,
+    title: external ? shared.events.communicationExternal : shared.events[event.type] || event.type,
     detail: parts.filter(Boolean).join(" · "),
   };
 }
@@ -674,9 +682,13 @@ function OverviewTab({ copy, shared, detail, canManage, busy, actions, goTo, onC
 /* ------------------------------------------------------------------ */
 
 function JournalTab({ copy, shared, campaign, events, canManage, onEventsChange }) {
+  const { formatDate } = useAppFormatters();
   const [text, setText] = useState("");
   const [saving, setSaving] = useState(false);
-  const items = useMemo(() => events.map((event) => eventItem(event, shared)), [events, shared]);
+  const items = useMemo(
+    () => events.map((event) => eventItem(event, shared, formatDate)),
+    [events, shared, formatDate],
+  );
   const add = async (event) => {
     event.preventDefault();
     if (!text.trim()) return;

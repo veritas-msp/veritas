@@ -38,6 +38,7 @@ let currentDetail = null;
 let currentUsers = null;
 const launchCampaign = vi.fn();
 const finishCampaign = vi.fn();
+const addExternalCampaignCommunication = vi.fn();
 vi.mock("../../../../api/campaigns", () => ({
   getCampaign: vi.fn(() => Promise.resolve(currentDetail)),
   getCampaignUsers: vi.fn(() => Promise.resolve(currentUsers)),
@@ -53,6 +54,9 @@ vi.mock("../../../../api/campaigns", () => ({
   updateCampaign: vi.fn(),
   updateCampaignExclusions: vi.fn(),
   sendCampaignCommunication: vi.fn(),
+  addExternalCampaignCommunication: (...args) => addExternalCampaignCommunication(...args),
+  updateExternalCampaignCommunication: vi.fn(),
+  deleteExternalCampaignCommunication: vi.fn(),
   createCampaignStep: vi.fn(),
   updateCampaignStep: vi.fn(),
   deleteCampaignStep: vi.fn(),
@@ -64,6 +68,7 @@ const { default: CampaignDetailPage } = await import("../CampaignDetailPage");
 const DAY = 86400000;
 const now = Date.now();
 const iso = (offsetDays) => new Date(now + offsetDays * DAY).toISOString();
+const day = (offsetDays) => iso(offsetDays).slice(0, 10);
 
 const config = {
   objectives: { usersRate: 95, adminsRate: 100, phishingResistantAdmins: true },
@@ -252,7 +257,29 @@ const events = [
     type: "communication",
     created_at: iso(-19),
     actor_name: "Test",
-    payload: { subject: "Annonce", sent: 38, failed: 1, template: "announcement" },
+    payload: {
+      subject: "Annonce",
+      body: "Bonjour à tous,\nla campagne commence.",
+      sent: 38,
+      failed: 1,
+      template: "announcement",
+      audience: "allInScope",
+    },
+  },
+  {
+    // Consignée aujourd'hui, faite avant l'annonce : rangée à sa date.
+    id: 4,
+    type: "communication",
+    created_at: iso(0),
+    actor_name: "Test",
+    payload: {
+      external: true,
+      occurredAt: day(-25),
+      channel: "meeting",
+      recipientsText: "Direction",
+      subject: "Réunion de lancement",
+      body: "",
+    },
   },
   {
     id: 1,
@@ -487,6 +514,89 @@ describe("CampaignDetailPage", () => {
     fireEvent.change(subject(), { target: { value: "Point MFA" } });
     fireEvent.change(screen.getByLabelText("Message"), { target: { value: "Bonjour" } });
     expect(send.disabled).toBe(false);
+  });
+
+  it("lists messages oldest first as cards that open the whole message", async () => {
+    locale = "fr";
+    await renderFor("active");
+    await act(async () => {
+      fireEvent.click(screen.getByRole("tab", { name: /Communication/ }));
+    });
+    const cards = screen
+      .getAllByRole("listitem")
+      .map((item) => item.querySelector("button"))
+      .filter((button) => button && /Veritas/.test(button.textContent));
+    expect(cards.map((card) => card.querySelector("strong").textContent)).toEqual([
+      "Réunion de lancement",
+      "Annonce",
+    ]);
+    expect(cards[0].textContent).toMatch(/Réunion · hors Veritas/);
+    expect(cards[0].textContent).toContain(day(-25));
+    expect(cards[1].textContent).toMatch(/38 destinataire\(s\)/);
+
+    fireEvent.click(cards[1]);
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.textContent).toContain("Bonjour à tous,\nla campagne commence.");
+    expect(dialog.textContent).toMatch(/Tous les comptes du périmètre/);
+    // Un envoi fait depuis Veritas ne se modifie pas.
+    expect(screen.queryByRole("button", { name: /Modifier/ })).toBe(null);
+    fireEvent.click(screen.getAllByRole("button", { name: "Fermer" }).at(-1));
+    expect(screen.queryByRole("dialog")).toBe(null);
+
+    fireEvent.click(cards[0]);
+    expect((await screen.findByRole("dialog")).textContent).toMatch(/Aucun texte n'a été saisi/);
+    expect(screen.getByRole("button", { name: /Modifier/ })).toBeTruthy();
+    assertClean("message viewer");
+  });
+
+  it("adds a communication made outside Veritas, with its date", async () => {
+    locale = "fr";
+    addExternalCampaignCommunication.mockImplementationOnce((id, entry) =>
+      Promise.resolve({
+        events: [
+          ...events,
+          {
+            id: 9,
+            type: "communication",
+            created_at: iso(0),
+            actor_name: "Test",
+            payload: { external: true, ...entry },
+          },
+        ],
+      }),
+    );
+    await renderFor("active");
+    await act(async () => {
+      fireEvent.click(screen.getByRole("tab", { name: /Communication/ }));
+    });
+    // Le message en cours de rédaction peut être repris tel quel.
+    fireEvent.click(screen.getByRole("button", { name: /Message libre/ }));
+    fireEvent.change(screen.getByLabelText("Objet"), { target: { value: "Point MFA" } });
+    fireEvent.change(screen.getByLabelText("Message"), { target: { value: "Texte complet" } });
+    fireEvent.click(screen.getByRole("button", { name: /hors de Veritas/ }));
+    const dialog = await screen.findByRole("dialog");
+    const save = () => screen.getByRole("button", { name: "Enregistrer" });
+    expect(save().disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: /Reprendre le message/ }));
+    expect(save().disabled).toBe(false);
+    fireEvent.change(dialog.querySelector("input[type=date]"), { target: { value: day(-3) } });
+    fireEvent.change(dialog.querySelector("select"), { target: { value: "teams" } });
+    await act(async () => {
+      fireEvent.click(save());
+    });
+    expect(addExternalCampaignCommunication).toHaveBeenCalledWith(42, {
+      occurredAt: day(-3),
+      channel: "teams",
+      recipientsText: "",
+      subject: "Point MFA",
+      body: "Texte complet",
+    });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBe(null));
+    const subjects = screen
+      .getAllByRole("listitem")
+      .map((item) => item.querySelector("button strong")?.textContent)
+      .filter(Boolean);
+    expect(subjects).toEqual(["Réunion de lancement", "Annonce", "Point MFA"]);
   });
 
   it("offers to close on the latest reading when the tenant does not answer", async () => {

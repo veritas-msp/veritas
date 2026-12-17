@@ -123,6 +123,25 @@ export function sendCampaignCommunication(campaignId, message) {
   return request(`/campaigns/${campaignId}/communications`, { method: "POST", body: message });
 }
 
+/** Communication faite hors de Veritas : { occurredAt (AAAA-MM-JJ), channel, recipientsText, subject, body }. */
+export function addExternalCampaignCommunication(campaignId, entry) {
+  return request(`/campaigns/${campaignId}/communications/external`, {
+    method: "POST",
+    body: entry,
+  });
+}
+
+export function updateExternalCampaignCommunication(campaignId, eventId, entry) {
+  return request(`/campaigns/${campaignId}/communications/${eventId}`, {
+    method: "PUT",
+    body: entry,
+  });
+}
+
+export function deleteExternalCampaignCommunication(campaignId, eventId) {
+  return request(`/campaigns/${campaignId}/communications/${eventId}`, { method: "DELETE" });
+}
+
 export function createCampaignStep(campaignId, step) {
   return request(`/campaigns/${campaignId}/steps`, { method: "POST", body: step });
 }

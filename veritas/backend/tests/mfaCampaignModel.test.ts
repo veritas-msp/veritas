@@ -8,6 +8,7 @@ import {
   mergeConfig,
   normalizeConfig,
   normalizeDurationHours,
+  normalizeExternalCommunication,
   normalizeMethods,
   scopeReason,
   summarizeLegacySnapshot,
@@ -265,5 +266,62 @@ describe("configuration", () => {
     expect(normalizeDurationHours(0.2)).toBe(0);
     expect(normalizeDurationHours("")).toBeNull();
     expect(normalizeDurationHours(undefined)).toBeUndefined();
+  });
+});
+
+describe("normalizeExternalCommunication", () => {
+  const now = new Date("2026-12-17T10:00:00Z");
+
+  it("keeps a dated communication made outside Veritas", () => {
+    const { payload, error } = normalizeExternalCommunication(
+      {
+        occurredAt: "2026-09-02",
+        channel: "teams",
+        recipientsText: "  Direction  ",
+        subject: "  Lancement MFA ",
+        body: "Bonjour,\nvoici le calendrier.",
+        sent: 999,
+      },
+      now,
+    );
+    expect(error).toBeUndefined();
+    expect(payload).toEqual({
+      external: true,
+      occurredAt: "2026-09-02",
+      channel: "teams",
+      recipientsText: "Direction",
+      subject: "Lancement MFA",
+      body: "Bonjour,\nvoici le calendrier.",
+    });
+  });
+
+  it("requires a real date that is not in the future", () => {
+    const base = { subject: "Annonce" };
+    expect(normalizeExternalCommunication(base, now).error).toBe("date_required");
+    expect(normalizeExternalCommunication({ ...base, occurredAt: "2026-02-30" }, now).error).toBe(
+      "date_required",
+    );
+    expect(normalizeExternalCommunication({ ...base, occurredAt: "02/09/2026" }, now).error).toBe(
+      "date_required",
+    );
+    expect(normalizeExternalCommunication({ ...base, occurredAt: "2026-12-20" }, now).error).toBe(
+      "date_in_future",
+    );
+    // Le lendemain passe : l'intervenant peut être en avance sur le fuseau du serveur.
+    expect(normalizeExternalCommunication({ ...base, occurredAt: "2026-12-18" }, now).error).toBe(
+      undefined,
+    );
+  });
+
+  it("requires a subject and falls back to the other channel", () => {
+    expect(
+      normalizeExternalCommunication({ occurredAt: "2026-12-01", subject: " " }, now).error,
+    ).toBe("subject_required");
+    const { payload } = normalizeExternalCommunication(
+      { occurredAt: "2026-12-01", subject: "Affiche", channel: "pigeon" },
+      now,
+    );
+    expect(payload?.channel).toBe("other");
+    expect(payload?.body).toBe("");
   });
 });

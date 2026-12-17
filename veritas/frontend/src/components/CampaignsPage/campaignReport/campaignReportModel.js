@@ -1,7 +1,13 @@
 /**
  * Rapport de campagne MFA : calculs de présentation (aucun appel réseau).
  */
-import { EXCLUSION_REASONS, formatDelta, formatRate, rateDelta } from "../campaignModel";
+import {
+  EXCLUSION_REASONS,
+  byEventDate,
+  formatDelta,
+  formatRate,
+  rateDelta,
+} from "../campaignModel";
 import { interpolate } from "./campaignReportI18n";
 
 export const REPORT_PAGE_WIDTH_PX = 794;
@@ -239,7 +245,7 @@ export function clientTimeline(events) {
   return (Array.isArray(events) ? events : [])
     .filter((event) => CLIENT_EVENT_TYPES.has(event.type))
     .slice()
-    .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+    .sort(byEventDate);
 }
 
 export function chunk(list, size) {

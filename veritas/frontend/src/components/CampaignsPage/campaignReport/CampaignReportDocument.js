@@ -17,8 +17,10 @@ import {
   METHOD_ORDER,
   OUTCOME_META,
   buildProgressSeries,
+  eventDate,
   formatDelta,
   formatRate,
+  isExternalCommunication,
   rateDelta,
   stepKind,
 } from "../campaignModel";
@@ -312,6 +314,10 @@ function eventDetail(event, shared, formatNumber) {
       covered: formatNumber(payload.covered),
       population: formatNumber(payload.population),
     });
+  }
+  if (isExternalCommunication(event)) {
+    const channel = shared.channels[payload.channel] || shared.channels.other;
+    return [payload.subject, channel, payload.recipientsText].filter(Boolean).join(" · ");
   }
   if (event.type === "communication") {
     const parts = [payload.subject, interpolate(details.recipients, { sent: payload.sent || 0 })];
@@ -1260,14 +1266,18 @@ const CampaignReportDocument = forwardRef(function CampaignReportDocument(
                     const extra = eventDetail(event, shared, formatNumber);
                     return (
                       <li key={event.id} className={styles.timelineItem}>
-                        <span className={styles.timelineDate}>{formatDate(event.created_at)}</span>
+                        <span className={styles.timelineDate}>{formatDate(eventDate(event))}</span>
                         <Icon
                           icon={meta.icon}
                           className={`${styles.timelineIcon} ${meta.tone ? styles[meta.tone] || "" : ""}`}
                           aria-hidden
                         />
                         <span className={styles.timelineBody}>
-                          <strong>{shared.events[event.type] || event.type}</strong>
+                          <strong>
+                            {isExternalCommunication(event)
+                              ? shared.events.communicationExternal
+                              : shared.events[event.type] || event.type}
+                          </strong>
                           {extra ? <small>{extra}</small> : null}
                         </span>
                       </li>
