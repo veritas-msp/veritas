@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PageGuideTour from "../../PageGuide/PageGuideTour";
 import { getEquipmentInventoryGuide } from "../../PageGuide/equipmentInventoryGuideSteps";
 import { useRegisterPageGuide } from "../../../hooks/useRegisterPageGuide";
@@ -27,6 +27,12 @@ import { getTagChipStyle } from "../../EnterprisesPage/clientTagColors";
 import { getEquipmentInventoryPageCopy } from "./equipmentInventoryPageI18n";
 import InventoryEquipmentActions from "./InventoryEquipmentActions";
 import InventoryBulkEditModal from "./InventoryBulkEditModal";
+import InventoryFilterMenu from "./InventoryFilterMenu";
+import { HARDWARE_TYPE_ORDER } from "../../EnterprisesPage/impactMap/infraHoneycombLayout";
+import {
+  EnterpriseFamilyTypeIcon,
+  useFamilyIconHover,
+} from "../../EnterprisesPage/EnterpriseFinderTabIcon";
 import { usePermissions } from "../../../contexts/PermissionsContext";
 import styles from "./EquipmentInventoryPage.module.css";
 import {
@@ -88,6 +94,67 @@ const INVENTORY_SKELETON_CELL_WIDTHS = Object.freeze({
   status: "2.4rem",
   agentVersion: "3.6rem",
 });
+
+const FAMILY_NAV_ICONS = {
+  all: "mdi:devices",
+  Internet: "mdi:web",
+  Firewalls: "mdi:shield-outline",
+  Routeur: "mdi:router-wireless",
+  Servers: "mdi:server",
+  Serveurs: "mdi:server",
+  Storage: "mdi:harddisk",
+  NAS: "mdi:harddisk",
+  Ordinateurs: "mdi:laptop",
+  Switch: "mdi:lan",
+  BorneWifi: "mdi:wifi",
+  TOIP: "mdi:phone-voip",
+  Alimentation: "mdi:power-plug",
+  Backup: "mdi:backup-restore",
+  "Security camera": "mdi:cctv",
+};
+
+// L’inventaire renvoie les clés françaises de certaines familles ; l’ordre et les icônes animées
+// sont indexés sur les clés de la fiche entreprise.
+const FAMILY_KEY_ALIASES = { Serveurs: "Servers", NAS: "Storage" };
+
+function canonicalFamilyKey(typeId) {
+  return FAMILY_KEY_ALIASES[typeId] || typeId;
+}
+
+function familyNavOrder(typeId) {
+  const index = HARDWARE_TYPE_ORDER.indexOf(canonicalFamilyKey(typeId));
+  return index === -1 ? HARDWARE_TYPE_ORDER.length : index;
+}
+
+/** Entrée de la colonne Familles : même bouton Finder que les modules de Cybersécurité. */
+function FamilyNavButton({ typeId, icon, label, count, active, dimmed, onSelect }) {
+  const { animRef, onMouseEnter, onMouseLeave } = useFamilyIconHover(typeId);
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active}
+      aria-current={active ? "page" : undefined}
+      className={`${kit.finderItem} ${active ? kit.finderItemActive : ""} ${
+        dimmed ? styles.familyNavItemDimmed : ""
+      }`}
+      onClick={() => onSelect(typeId)}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+      title={label}
+    >
+      <EnterpriseFamilyTypeIcon
+        typeId={canonicalFamilyKey(typeId)}
+        iconify={icon}
+        className={kit.finderItemIcon}
+        size={18}
+        animRef={animRef}
+      />
+      <span className={kit.finderItemLabel}>{label}</span>
+      {count == null ? null : <span className={styles.familyNavCount}>{count}</span>}
+    </button>
+  );
+}
 
 function InventoryDeviceIcon({ item, className }) {
   if (item?.isCustom && item.familyIcon) {
@@ -573,75 +640,21 @@ export default function EquipmentInventoryPage({ onNavigate }) {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState(() => savedUi.search);
   const [selectedClients, setSelectedClients] = useState(() => new Set(savedUi.selectedClients));
-  const [selectedTypes, setSelectedTypes] = useState(() => new Set(savedUi.selectedTypes));
+  // La colonne de gauche montre une famille à la fois (ou toutes), comme les modules de
+  // Cybersécurité. Une ancienne sélection de plusieurs familles repart sur « toutes ».
+  const [selectedTypes, setSelectedTypes] = useState(
+    () => new Set(savedUi.selectedTypes.length === 1 ? savedUi.selectedTypes : []),
+  );
   const [selectedTags, setSelectedTags] = useState(() => new Set(savedUi.selectedTags));
   const [statusFilter, setStatusFilter] = useState(() => savedUi.statusFilter);
-  const [openFilterSection, setOpenFilterSection] = useState(() => savedUi.openFilterSection);
-  // Écrans compacts (≤ 1100px) : facettes repliées par défaut pour laisser la place au tableau.
-  const [compactFiltersOpen, setCompactFiltersOpen] = useState(false);
-  const [facetQuery, setFacetQuery] = useState(() => savedUi.facetQuery);
   const [sort, setSort] = useState(() => ({ key: savedUi.sortKey, dir: savedUi.sortDir }));
   const [openMenuKey, setOpenMenuKey] = useState(null);
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [bulkModalOpen, setBulkModalOpen] = useState(false);
   const loadAbortRef = useRef(null);
   const tableScrollRef = useRef(null);
-  const facetListRef = useRef(null);
   const scrollRestoredRef = useRef(false);
-  const [statusToggleMotion, setStatusToggleMotion] = useState(false);
-  const [facetToggleMotion, setFacetToggleMotion] = useState(false);
-  const [facetContentEnter, setFacetContentEnter] = useState(true);
-
-  const { trackRef: statusTrackRef, indicator: statusIndicator } = useFinderNavIndicator([
-    statusFilter,
-    copy.statusFilterItems?.length,
-  ]);
-  const { trackRef: facetTrackRef, indicator: facetIndicator } = useFinderNavIndicator([
-    openFilterSection,
-  ]);
-
-  const statusIndicatorReady =
-    statusIndicator.ready && statusIndicator.width >= 24 && statusIndicator.height >= 16;
-  const facetIndicatorReady =
-    facetIndicator.ready && facetIndicator.width >= 24 && facetIndicator.height >= 16;
-
-  useEffect(() => {
-    if (!statusIndicatorReady) {
-      setStatusToggleMotion(false);
-      return undefined;
-    }
-    const id = requestAnimationFrame(() => setStatusToggleMotion(true));
-    return () => cancelAnimationFrame(id);
-  }, [statusIndicatorReady]);
-
-  useEffect(() => {
-    if (!facetIndicatorReady) {
-      setFacetToggleMotion(false);
-      return undefined;
-    }
-    const id = requestAnimationFrame(() => setFacetToggleMotion(true));
-    return () => cancelAnimationFrame(id);
-  }, [facetIndicatorReady]);
-
-  useLayoutEffect(() => {
-    setFacetContentEnter(false);
-  }, [openFilterSection]);
-
-  useEffect(() => {
-    let cancelled = false;
-    let innerId = 0;
-    const outerId = requestAnimationFrame(() => {
-      innerId = requestAnimationFrame(() => {
-        if (cancelled) return;
-        setFacetContentEnter(true);
-      });
-    });
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(outerId);
-      cancelAnimationFrame(innerId);
-    };
-  }, [openFilterSection]);
+  const activeFamily = selectedTypes.size === 1 ? [...selectedTypes][0] : "all";
 
   const load = useCallback(
     async ({ force = false } = {}) => {
@@ -765,58 +778,67 @@ export default function EquipmentInventoryPage({ onNavigate }) {
     );
   }, [items, filterState, selectedClients, locale]);
 
-  const filteredClientsForPane = useMemo(() => {
-    if (openFilterSection !== "clients") return clientOptions;
-    const q = facetQuery.trim().toLowerCase();
-    if (!q) return clientOptions;
-    return clientOptions.filter((opt) => opt.name.toLowerCase().includes(q));
-  }, [clientOptions, facetQuery, openFilterSection]);
-
-  const typeOptions = useMemo(() => {
+  // Toutes les familles du parc restent dans la colonne (une famille vidée par un filtre est
+  // grisée plutôt que retirée, pour que la colonne ne saute pas) ; les nombres suivent les
+  // autres filtres.
+  const familyNav = useMemo(() => {
     const map = new Map();
+    let total = 0;
     items.forEach((item) => {
       const key = item?.type;
       if (!key) return;
-      if (!itemMatchesInventoryFilters(item, filterState, "types")) return;
+      const matches = itemMatchesInventoryFilters(item, filterState, "types");
+      if (matches) total += 1;
       const existing = map.get(key);
       if (existing) {
-        existing.count += 1;
+        if (matches) existing.count += 1;
         return;
       }
       map.set(key, {
         id: key,
-        name: typeLabel(item, locale),
-        count: 1,
-        familyIcon: item.isCustom ? item.familyIcon : null,
+        label: typeLabel(item, locale),
+        count: matches ? 1 : 0,
+        icon: (item.isCustom && item.familyIcon) || FAMILY_NAV_ICONS[key] || "mdi:devices",
       });
     });
     selectedTypes.forEach((key) => {
       if (map.has(key)) return;
-      const sample = items.find((item) => item.type === key);
-      map.set(key, {
-        id: key,
-        name: sample ? typeLabel(sample, locale) : key,
-        count: 0,
-        familyIcon: sample?.isCustom ? sample.familyIcon : null,
-      });
+      map.set(key, { id: key, label: key, count: 0, icon: FAMILY_NAV_ICONS[key] || "mdi:devices" });
     });
-    return [...map.values()].sort((a, b) =>
-      a.name.localeCompare(b.name, locale, {
-        sensitivity: "base",
-      }),
+    const families = [...map.values()].sort(
+      (a, b) =>
+        familyNavOrder(a.id) - familyNavOrder(b.id) ||
+        a.label.localeCompare(b.label, locale, { sensitivity: "base" }),
     );
+    return { total, families };
   }, [items, filterState, selectedTypes, locale]);
 
-  const filteredTypesForPane = useMemo(() => {
-    if (openFilterSection !== "types") return typeOptions;
-    const q = facetQuery.trim().toLowerCase();
-    if (!q) return typeOptions;
-    return typeOptions.filter((opt) => {
-      const name = String(opt.name || "").toLowerCase();
-      const id = String(opt.id || "").toLowerCase();
-      return name.includes(q) || id.includes(q);
-    });
-  }, [typeOptions, facetQuery, openFilterSection]);
+  const { trackRef: familyTrackRef, indicator: familyIndicator } = useFinderNavIndicator([
+    activeFamily,
+    familyNav.families.length,
+  ]);
+  const familyNavElRef = useRef(null);
+  const setFamilyNavEl = useCallback(
+    (node) => {
+      familyNavElRef.current = node;
+      familyTrackRef(node);
+    },
+    [familyTrackRef],
+  );
+
+  // La famille active reste visible : longue colonne, ou rangée défilante sous 900px.
+  useEffect(() => {
+    const nav = familyNavElRef.current;
+    const active = nav?.querySelector('[aria-current="page"]');
+    if (!nav || !active) return;
+    const navRect = nav.getBoundingClientRect();
+    const rect = active.getBoundingClientRect();
+    const margin = 8;
+    if (rect.left < navRect.left) nav.scrollLeft -= navRect.left - rect.left + margin;
+    else if (rect.right > navRect.right) nav.scrollLeft += rect.right - navRect.right + margin;
+    if (rect.top < navRect.top) nav.scrollTop -= navRect.top - rect.top + margin;
+    else if (rect.bottom > navRect.bottom) nav.scrollTop += rect.bottom - navRect.bottom + margin;
+  }, [activeFamily, loading]);
 
   const tagOptions = useMemo(() => {
     const map = new Map();
@@ -857,13 +879,6 @@ export default function EquipmentInventoryPage({ onNavigate }) {
       }),
     );
   }, [items, filterState, selectedTags, locale]);
-
-  const filteredTagsForPane = useMemo(() => {
-    if (openFilterSection !== "tags") return tagOptions;
-    const q = facetQuery.trim().toLowerCase();
-    if (!q) return tagOptions;
-    return tagOptions.filter((opt) => opt.label.toLowerCase().includes(q));
-  }, [tagOptions, facetQuery, openFilterSection]);
 
   const filtered = useMemo(() => {
     let list = items.filter((item) => itemMatchesInventoryFilters(item, filterState));
@@ -1027,12 +1042,10 @@ export default function EquipmentInventoryPage({ onNavigate }) {
   useEffect(() => {
     writeEquipmentInventoryUi({
       search,
-      facetQuery,
       selectedClients: [...selectedClients],
       selectedTypes: [...selectedTypes],
       selectedTags: [...selectedTags],
       statusFilter,
-      openFilterSection,
       sortKey: sort.key,
       sortDir: sort.dir,
       page,
@@ -1040,12 +1053,10 @@ export default function EquipmentInventoryPage({ onNavigate }) {
     });
   }, [
     search,
-    facetQuery,
     selectedClients,
     selectedTypes,
     selectedTags,
     statusFilter,
-    openFilterSection,
     sort.key,
     sort.dir,
     page,
@@ -1071,34 +1082,14 @@ export default function EquipmentInventoryPage({ onNavigate }) {
   }, [loading, filtered.length, page, pageSize]);
 
   useEffect(() => {
-    const el = facetListRef.current;
-    if (!el) return undefined;
-    let frame = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        writeEquipmentInventoryUi({ facetScrollY: el.scrollTop });
-      });
-    };
-    el.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      el.removeEventListener("scroll", onScroll);
-      writeEquipmentInventoryUi({ facetScrollY: el.scrollTop });
-    };
-  }, [openFilterSection]);
-
-  useEffect(() => {
     if (loading || scrollRestoredRef.current) return undefined;
     const tableY = savedUi.tableScrollY;
-    const facetY = savedUi.facetScrollY;
-    if ((!tableY || tableY <= 0) && (!facetY || facetY <= 0)) {
+    if (!tableY || tableY <= 0) {
       scrollRestoredRef.current = true;
       return undefined;
     }
     const restore = () => {
-      if (tableScrollRef.current && tableY > 0) tableScrollRef.current.scrollTop = tableY;
-      if (facetListRef.current && facetY > 0) facetListRef.current.scrollTop = facetY;
+      if (tableScrollRef.current) tableScrollRef.current.scrollTop = tableY;
     };
     const raf = requestAnimationFrame(() => {
       restore();
@@ -1112,7 +1103,7 @@ export default function EquipmentInventoryPage({ onNavigate }) {
       cancelAnimationFrame(raf);
       window.clearTimeout(timeout);
     };
-  }, [loading, filtered.length, page, pageSize, savedUi.tableScrollY, savedUi.facetScrollY]);
+  }, [loading, filtered.length, page, pageSize, savedUi.tableScrollY]);
 
   useEffect(() => {
     setOpenMenuKey(null);
@@ -1177,13 +1168,13 @@ export default function EquipmentInventoryPage({ onNavigate }) {
     });
   };
 
-  const toggleType = (typeId) => {
-    setSelectedTypes((prev) => {
-      const next = new Set(prev);
-      if (next.has(typeId)) next.delete(typeId);
-      else next.add(typeId);
-      return next;
-    });
+  const selectFamily = (typeId) => {
+    if (typeId === activeFamily) return;
+    setSelectedTypes(typeId === "all" ? new Set() : new Set([typeId]));
+  };
+
+  const toggleStatus = (key) => {
+    setStatusFilter((prev) => (prev === key ? "all" : key));
   };
 
   const toggleTag = (tagId) => {
@@ -1195,26 +1186,11 @@ export default function EquipmentInventoryPage({ onNavigate }) {
     });
   };
 
-  const clearFilters = () => {
-    setSearch("");
-    setFacetQuery("");
+  // La famille choisie à gauche reste : on ne remet à zéro que les filtres de la barre.
+  const clearToolbarFilters = () => {
     setSelectedClients(new Set());
-    setSelectedTypes(new Set());
     setSelectedTags(new Set());
     setStatusFilter("all");
-  };
-
-  const openFacetSection = (sectionKey) => {
-    if (sectionKey === openFilterSection) return;
-    setFacetQuery("");
-    setOpenFilterSection(sectionKey);
-  };
-
-  const clearFacetSection = (sectionKey) => {
-    if (sectionKey === "clients") setSelectedClients(new Set());
-    else if (sectionKey === "types") setSelectedTypes(new Set());
-    else if (sectionKey === "tags") setSelectedTags(new Set());
-    setFacetQuery("");
   };
 
   const toggleSort = (key) => {
@@ -1251,6 +1227,8 @@ export default function EquipmentInventoryPage({ onNavigate }) {
     selectedTags.size > 0 ||
     statusFilter !== "all",
   );
+  const hasToolbarFilters =
+    selectedClients.size > 0 || selectedTags.size > 0 || statusFilter !== "all";
 
   const getColumnLabel = (key) => {
     if (isCustomColumnKey(key)) {
@@ -1493,70 +1471,22 @@ export default function EquipmentInventoryPage({ onNavigate }) {
     );
   };
 
-  const facetSections = [
-    {
-      key: "clients",
-      title: copy.filters?.companies || "Companies",
-      selectedCount: selectedClients.size,
-      searchPlaceholder: copy.filters?.searchCompany || copy.filterClientAll,
-      emptyLabel: copy.filters?.noCompanyFound || "—",
-      options: filteredClientsForPane,
-      renderOption: (opt) => ({
-        id: opt.id,
-        label: opt.name,
-        count: opt.count,
-        active: selectedClients.has(opt.id),
-        onToggle: () => toggleClient(opt.id),
-        leading: null,
-      }),
-    },
-    {
-      key: "types",
-      title: copy.filters?.types || "Types",
-      selectedCount: selectedTypes.size,
-      searchPlaceholder: copy.filters?.searchType || copy.filterTypeAll,
-      emptyLabel: copy.filters?.noTypeFound || "—",
-      options: filteredTypesForPane,
-      renderOption: (opt) => ({
-        id: opt.id,
-        label: opt.name,
-        count: opt.count,
-        active: selectedTypes.has(opt.id),
-        onToggle: () => toggleType(opt.id),
-        leading: (
-          <span className={styles.facetOptionIcon} aria-hidden>
-            <InventoryDeviceIcon
-              item={
-                opt.familyIcon ? { isCustom: true, familyIcon: opt.familyIcon } : { type: opt.id }
-              }
-              className={styles.chipIcon}
-            />
-          </span>
-        ),
-      }),
-    },
-    {
-      key: "tags",
-      title: copy.filters?.tags || "Tags",
-      selectedCount: selectedTags.size,
-      searchPlaceholder: copy.filters?.searchTag || "Tag…",
-      emptyLabel: copy.filters?.noTagFound || "—",
-      options: filteredTagsForPane,
-      renderOption: (opt) => ({
-        id: opt.id,
-        label: opt.label,
-        count: opt.count,
-        active: selectedTags.has(opt.id),
-        onToggle: () => toggleTag(opt.id),
-        leading: (
-          <span className={styles.facetTagDot} style={getTagChipStyle(opt.color)} aria-hidden />
-        ),
-      }),
-    },
-  ];
+  const clientMenuOptions = clientOptions.map((opt) => ({
+    id: opt.id,
+    label: opt.name,
+    count: opt.count,
+    active: selectedClients.has(opt.id),
+  }));
 
-  const openFacet =
-    facetSections.find((section) => section.key === openFilterSection) || facetSections[0];
+  const tagMenuOptions = tagOptions.map((opt) => ({
+    id: opt.id,
+    label: opt.label,
+    count: opt.count,
+    active: selectedTags.has(opt.id),
+    leading: <span className={styles.facetTagDot} style={getTagChipStyle(opt.color)} aria-hidden />,
+  }));
+
+  const statusChipItems = (copy.statusFilterItems || []).filter((item) => item.key !== "all");
 
   return (
     <div className={`${cyberStyles.mspPage} ${layout.page} msp-page-grid`}>
@@ -1566,224 +1496,143 @@ export default function EquipmentInventoryPage({ onNavigate }) {
             className={`${cyberStyles.mspContent} ${cyberStyles.mspContentList} ${layout.contentNoHero}`}
           >
             <h1 className={layout.srOnly}>{copy.pageTitle}</h1>
-            <div
-              className={`${layout.shell} ${layout.shellWide} ${layout.shellFull} ${styles.inventoryShell}`}
-            >
-              <div className={styles.viewsLayout}>
+            <div className={`${layout.shell} ${layout.shellWide} ${layout.shellFull}`}>
+              <div className={`${kit.finderLayout} ${cyberStyles.mspFinderLayout}`}>
                 <aside
-                  className={`${styles.filtersPane}${compactFiltersOpen ? "" : ` ${styles.filtersPaneFolded}`}`}
-                  aria-label={copy.filters?.aria || "Filters"}
+                  className={kit.finderSidebar}
+                  aria-label={copy.filterTypeAria}
                   data-guide="inventory-filters"
                 >
-                  <div className={styles.filtersTop}>
-                    <div className={styles.filtersTopRow}>
-                      <div className={styles.filtersTitleBlock}>
-                        <span className={styles.filtersTitle}>
-                          {copy.filters?.title || copy.filters?.aria || "Filters"}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        className={`${styles.filtersResetBtn}${hasFilters ? "" : ` ${styles.filtersResetBtnHidden}`}`}
-                        onClick={clearFilters}
-                        disabled={!hasFilters}
-                        tabIndex={hasFilters ? undefined : -1}
-                        aria-hidden={!hasFilters}
-                      >
-                        {copy.filters?.clearAll || "Reset"}
-                      </button>
-                      <button
-                        type="button"
-                        className={`${styles.filtersFoldBtn}${hasFilters ? ` ${styles.filtersFoldBtnActive}` : ""}`}
-                        onClick={() => setCompactFiltersOpen((open) => !open)}
-                        aria-expanded={compactFiltersOpen}
-                      >
-                        <Icon icon="mdi:tune-variant" width={16} height={16} aria-hidden />
-                        {compactFiltersOpen
-                          ? copy.filters?.hideFilters || "Hide filters"
-                          : copy.filters?.showFilters || "Show filters"}
-                        <Icon
-                          icon={compactFiltersOpen ? "mdi:chevron-up" : "mdi:chevron-down"}
-                          width={16}
-                          height={16}
-                          aria-hidden
-                        />
-                      </button>
-                    </div>
-
-                    <div
-                      ref={statusTrackRef}
-                      className={`${styles.statusSegment}${statusToggleMotion ? ` ${styles.statusSegmentAnimated}` : ""}`}
-                      role="group"
-                      aria-label={copy.filters?.status || "Status"}
-                    >
-                      {statusIndicatorReady ? (
-                        <span
-                          className={styles.statusSegmentIndicator}
-                          style={{
-                            transform: `translate3d(${statusIndicator.left}px, ${statusIndicator.top}px, 0)`,
-                            width: statusIndicator.width || undefined,
-                            height: statusIndicator.height || undefined,
-                          }}
-                          aria-hidden
-                        />
-                      ) : null}
-                      {copy.statusFilterItems.map((item) => {
-                        const active = statusFilter === item.key;
-                        const count = statusCounts[item.key] || 0;
-                        return (
-                          <button
-                            key={item.key}
-                            type="button"
-                            className={`${styles.statusSegmentBtn} ${active ? styles.statusSegmentBtnActive : ""}`}
-                            onClick={() => setStatusFilter(item.key)}
-                            aria-pressed={active}
-                            aria-current={active ? "true" : undefined}
-                          >
-                            <span className={styles.statusSegmentLabel}>{item.label}</span>
-                            <span className={styles.statusSegmentCount}>{count}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div
-                    ref={facetTrackRef}
-                    className={`${styles.facetNav}${facetToggleMotion ? ` ${styles.facetNavAnimated}` : ""}`}
+                  <nav
+                    ref={setFamilyNavEl}
+                    className={`${kit.finderPrimary} ${kit.finderPrimaryAnimated} ${styles.familyNav}`}
                     role="tablist"
-                    aria-label={copy.filters?.facetsAria || copy.filters?.aria}
+                    aria-orientation="vertical"
+                    aria-label={copy.filterTypeAria}
                   >
-                    {facetIndicatorReady ? (
-                      <span
-                        className={styles.facetNavIndicator}
+                    {familyIndicator.ready ? (
+                      <div
+                        className={kit.finderNavIndicator}
                         style={{
-                          transform: `translate3d(${facetIndicator.left}px, ${facetIndicator.top}px, 0)`,
-                          width: facetIndicator.width || undefined,
-                          height: facetIndicator.height || undefined,
+                          transform: `translate3d(${familyIndicator.left}px, ${familyIndicator.top}px, 0)`,
+                          width: familyIndicator.width,
+                          height: familyIndicator.height,
                         }}
                         aria-hidden
                       />
                     ) : null}
-                    {facetSections.map((section) => {
-                      const isOpen = openFilterSection === section.key;
-                      return (
-                        <button
-                          key={section.key}
-                          type="button"
-                          role="tab"
-                          aria-selected={isOpen}
-                          aria-current={isOpen ? "true" : undefined}
-                          className={`${styles.facetNavBtn} ${isOpen ? styles.facetNavBtnActive : ""}`}
-                          onClick={() => openFacetSection(section.key)}
-                        >
-                          <span className={styles.facetNavLabel}>{section.title}</span>
-                          {section.selectedCount > 0 ? (
-                            <span className={styles.facetNavBadge}>{section.selectedCount}</span>
-                          ) : null}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div
-                    className={`${styles.facetBody} ${
-                      facetContentEnter ? styles.facetBodyFadeIn : styles.facetBodyFadePending
-                    }`}
-                    role="tabpanel"
-                  >
-                    <div className={styles.facetBodyHeader}>
-                      <span className={styles.facetBodyTitle}>{openFacet.title}</span>
-                      <button
-                        type="button"
-                        className={`${styles.filtersResetBtn}${
-                          openFacet.selectedCount > 0 ? "" : ` ${styles.filtersResetBtnHidden}`
-                        }`}
-                        onClick={() => clearFacetSection(openFacet.key)}
-                        disabled={openFacet.selectedCount <= 0}
-                        tabIndex={openFacet.selectedCount > 0 ? undefined : -1}
-                        aria-hidden={openFacet.selectedCount <= 0}
-                      >
-                        {copy.filters?.clear || "Clear"}
-                      </button>
-                    </div>
-
-                    <div
-                      className={`${kit.searchBox} ${kit.searchBoxFluid} ${styles.facetToolbarSearch}`}
-                    >
-                      <Icon icon="mdi:magnify" className={kit.searchIcon} aria-hidden />
-                      <input
-                        type="text"
-                        inputMode="search"
-                        enterKeyHint="search"
-                        className={kit.searchInput}
-                        value={facetQuery}
-                        onChange={(e) => setFacetQuery(e.target.value)}
-                        placeholder={copy.searchPlaceholder}
-                        autoComplete="off"
-                        aria-label={copy.searchPlaceholder}
+                    <div className={kit.finderNavGroup}>
+                      <FamilyNavButton
+                        typeId="all"
+                        icon={FAMILY_NAV_ICONS.all}
+                        label={copy.filterTypeAll}
+                        count={loading ? null : familyNav.total}
+                        active={activeFamily === "all"}
+                        onSelect={selectFamily}
                       />
-                      {facetQuery ? (
-                        <button
-                          type="button"
-                          className={kit.searchClear}
-                          onClick={() => setFacetQuery("")}
-                          aria-label={copy.clearSearch}
-                        >
-                          <Icon icon="mdi:close" aria-hidden />
-                        </button>
-                      ) : null}
                     </div>
-
-                    <div className={styles.facetList} ref={facetListRef}>
-                      {openFacet.options.length === 0 ? (
-                        <p className={styles.facetEmpty}>{openFacet.emptyLabel}</p>
-                      ) : (
-                        openFacet.options.map((opt) => {
-                          const row = openFacet.renderOption(opt);
-                          return (
-                            <button
-                              key={row.id}
-                              type="button"
-                              className={`${styles.facetOption} ${row.active ? styles.facetOptionActive : ""} ${
-                                row.count === 0 && !row.active ? styles.facetOptionDisabled : ""
-                              }`}
-                              onClick={row.onToggle}
-                              disabled={row.count === 0 && !row.active}
-                              aria-pressed={row.active}
-                            >
-                              <span
-                                className={`${styles.facetCheck} ${row.active ? styles.facetCheckOn : ""}`}
-                                aria-hidden
-                              >
-                                {row.active ? (
-                                  <Icon icon="mdi:check" width={12} height={12} />
-                                ) : null}
-                              </span>
-                              {row.leading}
-                              <span className={styles.facetOptionLabel}>{row.label}</span>
-                              <span className={styles.facetOptionCount}>{row.count}</span>
-                            </button>
-                          );
-                        })
-                      )}
-                    </div>
-                  </div>
+                    {familyNav.families.length ? (
+                      <div className={kit.finderNavGroup}>
+                        {familyNav.families.map((family) => (
+                          <FamilyNavButton
+                            key={family.id}
+                            typeId={family.id}
+                            icon={family.icon}
+                            label={family.label}
+                            count={family.count}
+                            active={activeFamily === family.id}
+                            dimmed={family.count === 0 && activeFamily !== family.id}
+                            onSelect={selectFamily}
+                          />
+                        ))}
+                      </div>
+                    ) : null}
+                  </nav>
                 </aside>
 
-                <div className={styles.mainColumn}>
-                  {
+                <div className={cyberStyles.mspFinderContent}>
+                  <div className={styles.mainColumn}>
                     <div className={layout.listBody}>
                       <div className={layout.listArea}>
                         <div className={layout.panelCard}>
-                          <div data-guide="inventory-search">
+                          <div className={styles.toolbarSlot} data-guide="inventory-search">
                             <UiKitCrmListToolbar
+                              className={styles.inventoryToolbar}
+                              searchVariant="embedded"
                               searchValue={search}
                               onSearchChange={setSearch}
                               onSearchClear={() => setSearch("")}
                               searchPlaceholder={copy.searchPlaceholder}
                               searchAriaLabel={copy.searchAria}
                               clearSearchLabel={copy.clearSearch}
+                              filtersAriaLabel={copy.filters?.aria}
+                              filters={
+                                <>
+                                  {statusChipItems.map((item) => {
+                                    const count = statusCounts[item.key] || 0;
+                                    const active = statusFilter === item.key;
+                                    const blocked = count === 0 && !active;
+                                    return (
+                                      <button
+                                        key={item.key}
+                                        type="button"
+                                        className={`${layout.statusChip} ${active ? layout.statusChipActive : ""} ${
+                                          blocked ? layout.statusChipDisabled : ""
+                                        }`}
+                                        onClick={() => toggleStatus(item.key)}
+                                        disabled={blocked}
+                                        aria-pressed={active}
+                                      >
+                                        <span
+                                          className={`${layout.statusChipIcon} ${layout[`kpiIcon_${item.kpiTone}`] || ""}`}
+                                        >
+                                          <Icon icon={item.icon} />
+                                        </span>
+                                        <span className={layout.statusChipLabel}>{item.label}</span>
+                                        <span className={layout.statusChipCount}>{count}</span>
+                                      </button>
+                                    );
+                                  })}
+                                  <span className={layout.statusChipSeparator} aria-hidden />
+                                  <InventoryFilterMenu
+                                    icon="mdi:domain"
+                                    label={copy.filters?.companies || "Companies"}
+                                    selectedCount={selectedClients.size}
+                                    options={clientMenuOptions}
+                                    onToggle={toggleClient}
+                                    onClear={() => setSelectedClients(new Set())}
+                                    searchPlaceholder={
+                                      copy.filters?.searchCompany || copy.searchPlaceholder
+                                    }
+                                    clearSearchLabel={copy.clearSearch}
+                                    clearLabel={copy.filters?.clear || "Clear"}
+                                    emptyLabel={copy.filters?.noCompanyFound || "—"}
+                                  />
+                                  <InventoryFilterMenu
+                                    icon="mdi:tag-outline"
+                                    label={copy.filters?.tags || "Tags"}
+                                    selectedCount={selectedTags.size}
+                                    options={tagMenuOptions}
+                                    onToggle={toggleTag}
+                                    onClear={() => setSelectedTags(new Set())}
+                                    searchPlaceholder={
+                                      copy.filters?.searchTag || copy.searchPlaceholder
+                                    }
+                                    clearSearchLabel={copy.clearSearch}
+                                    clearLabel={copy.filters?.clear || "Clear"}
+                                    emptyLabel={copy.filters?.noTagFound || "—"}
+                                  />
+                                  {hasToolbarFilters ? (
+                                    <button
+                                      type="button"
+                                      className={styles.toolbarResetBtn}
+                                      onClick={clearToolbarFilters}
+                                    >
+                                      {copy.filters?.clearAll || "Reset"}
+                                    </button>
+                                  ) : null}
+                                </>
+                              }
                               extraActions={
                                 <>
                                   <SmartTooltip content={copy.exportCsv}>
@@ -1802,9 +1651,13 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                                       type="button"
                                       className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
                                       aria-label={copy.refresh}
-                                      onClick={load}
+                                      onClick={() => load({ force: true })}
                                     >
-                                      <Icon icon="mdi:refresh" aria-hidden />
+                                      <Icon
+                                        icon={loading ? "mdi:loading" : "mdi:refresh"}
+                                        className={loading ? styles.spin : undefined}
+                                        aria-hidden
+                                      />
                                     </button>
                                   </SmartTooltip>
                                 </>
@@ -2065,7 +1918,7 @@ export default function EquipmentInventoryPage({ onNavigate }) {
                         </div>
                       ) : null}
                     </div>
-                  }
+                  </div>
                 </div>
               </div>
             </div>

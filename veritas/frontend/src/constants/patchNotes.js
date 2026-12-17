@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.68",
+    date: "2026-12-17",
+    highlights: [
+      "Page Matériel remise au style de la page Cybersécurité : un seul cadre, avec à gauche la liste des familles de matériel (Internet, Firewall, Serveurs, Ordinateurs…) et le nombre de périphériques de chacune. Un clic affiche une famille ; « Toutes les familles » revient à la liste complète. Une famille vidée par les filtres en cours reste dans la colonne, grisée.",
+      "Au-dessus du tableau, la recherche puis des pastilles comme sur Cybersécurité : Actifs et Inactifs avec leur nombre, Entreprises et Tags qui ouvrent une liste à cocher avec recherche, et « Réinitialiser » dès qu'un de ces filtres est actif. Le tableau prend le même rendu que celui de Cybersécurité. Sur petit écran, les familles passent en rangée d'onglets et les pastilles sous la recherche.",
+      "Le bouton Actualiser de la page Matériel recharge désormais vraiment l'inventaire (il relisait la copie gardée moins de 5 minutes).",
+    ],
+  },
+  {
     version: "2.1.67",
     date: "2026-12-17",
     highlights: [

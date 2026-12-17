@@ -1,313 +1,211 @@
-.inventoryShell {
-  display: flex;
-  flex-direction: column;
+/* —— Colonne Familles (finderPrimary de Cybersécurité, en liste défilante) —— */
+.familyNav {
+  flex: 1 1 auto;
   min-height: 0;
-  height: 100%;
-  max-height: none;
-  overflow: hidden;
-  gap: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
 }
 
-.viewsLayout {
-  display: grid;
-  grid-template-columns: 272px minmax(0, 1fr);
-  gap: 0.75rem;
-  flex: 1;
-  min-height: 0;
-  align-items: stretch;
+.familyNavCount {
+  font-size: 0.72rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--msp-muted-light, #7a8aa3);
 }
 
-.filtersPane {
-  border: 1px solid var(--msp-border, #e2e8f0);
-  border-radius: 16px;
-  background: var(--msp-surface, #fff);
-  box-shadow: var(--msp-shadow-panel, 0 8px 22px -12px rgba(15, 28, 46, 0.2));
-  padding: 0.85rem 0.8rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-  align-self: stretch;
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
+[aria-current="page"] > .familyNavCount {
+  color: var(--msp-accent, #2b5fab);
 }
 
-.filtersTop {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
+.familyNavItemDimmed {
+  opacity: 0.5;
+}
+
+/* L’indicateur suit la position et la largeur mesurées (pas seulement la hauteur) :
+   sous 900px la colonne passe en rangée d’onglets et il doit glisser à l’horizontale. */
+.familyNav.familyNav > [class*="finderNavIndicator"] {
+  left: 0;
+  right: auto;
+  transition:
+    transform var(--msp-duration) var(--msp-ease-spring),
+    width var(--msp-duration) var(--msp-ease),
+    height var(--msp-duration) var(--msp-ease);
+}
+
+@media (max-width: 900px) {
+  .familyNav.familyNav > [class*="finderNavGroup"] {
+    flex-shrink: 0;
+  }
+
+  .familyNav.familyNav > [class*="finderNavGroup"] + [class*="finderNavGroup"] {
+    margin: 0 0 0 0.15rem;
+    padding: 0 0 0 0.4rem;
+    border-top: none;
+    border-left: 1px solid var(--msp-border-light);
+  }
+}
+
+/* Le kit masque les pastilles des listes sous 1024px ; ici elles portent les filtres
+   Entreprises / Tags : on les garde, sur une seconde ligne sous la recherche. */
+@media (max-width: 1023px) {
+  .inventoryToolbar.inventoryToolbar {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
+  .inventoryToolbar.inventoryToolbar [class*="embeddedSearchBox"] {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .inventoryToolbar.inventoryToolbar > [class*="toolbarActions"] {
+    flex: 1 1 100%;
+  }
+
+  .inventoryToolbar.inventoryToolbar [class*="statusChips"] {
+    display: flex;
+  }
+}
+
+/* —— Barre d’outils : pastilles Entreprises / Tags + réinitialiser —— */
+.toolbarSlot {
   flex-shrink: 0;
-}
-
-.filtersTopRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.filtersTitleBlock {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
   min-width: 0;
 }
 
-.filtersTitle {
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  color: var(--msp-text, #0f1c2e);
+.menuChip {
+  padding-right: 0.55rem;
 }
 
-.filtersResetBtn {
+.menuChipChevron {
+  font-size: 1rem;
+  margin-left: -0.1rem;
+  opacity: 0.7;
+  transition: transform var(--msp-duration-fast, 160ms) var(--msp-ease, ease);
+}
+
+.menuChipOpen .menuChipChevron {
+  transform: rotate(180deg);
+}
+
+.toolbarResetBtn {
+  flex-shrink: 0;
   border: none;
   background: transparent;
   color: var(--msp-accent, #2b5fab);
-  font-size: 0.72rem;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 0.15rem 0.2rem;
-  flex-shrink: 0;
-  line-height: 1.2;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
   white-space: nowrap;
+  cursor: pointer;
+  padding: 0.2rem 0.35rem;
 }
 
-.filtersResetBtn:hover:not(:disabled) {
+.toolbarResetBtn:hover {
   text-decoration: underline;
 }
 
-/* Toujours présent pour éviter le reflow de la colonne au filtrage. */
-.filtersResetBtnHidden {
-  visibility: hidden;
-  pointer-events: none;
+.spin {
+  animation: inventorySpin 0.9s linear infinite;
 }
 
-.statusSegment {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.25rem;
-  padding: 0.2rem;
-  border-radius: 10px;
-  background: var(--msp-surface-2, #f4f7fb);
+@keyframes inventorySpin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-.statusSegmentIndicator {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 0;
-  border-radius: 8px;
-  background: var(--msp-surface, #fff);
-  border: 1px solid color-mix(in srgb, var(--msp-accent) 22%, transparent);
-  box-shadow: 0 1px 2px rgba(15, 28, 46, 0.06);
-  pointer-events: none;
-  will-change: transform, width, height;
-}
-
-.statusSegmentAnimated .statusSegmentIndicator {
-  transition:
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.statusSegmentBtn {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.1rem;
-  min-width: 0;
-  padding: 0.35rem 0.2rem;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--msp-muted, #5c6b82);
-  cursor: pointer;
-  transition: color 0.18s ease;
-}
-
-.statusSegmentBtn:hover {
-  color: var(--msp-text, #0f1c2e);
-}
-
-.statusSegmentBtnActive {
-  background: transparent;
-  border-color: transparent;
-  color: var(--msp-accent, #2b5fab);
-  box-shadow: none;
-}
-
-.statusSegmentLabel {
-  font-size: 0.68rem;
-  font-weight: 700;
-  line-height: 1.15;
-  white-space: nowrap;
-}
-
-.statusSegmentCount {
-  font-size: 0.62rem;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.8;
-}
-
-.facetNav {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.25rem;
-  padding: 0.2rem;
-  border-radius: 10px;
-  background: var(--msp-surface-2, #f4f7fb);
-  flex-shrink: 0;
-}
-
-.facetNavIndicator {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 0;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--msp-accent) 30%, transparent);
-  pointer-events: none;
-  will-change: transform, width, height;
-}
-
-.facetNavAnimated .facetNavIndicator {
-  transition:
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.facetNavBtn {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3rem;
-  min-width: 0;
-  padding: 0.42rem 0.3rem;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--msp-muted, #5c6b82);
-  cursor: pointer;
-  transition: color 0.18s ease;
-}
-
-.facetNavBtn:hover {
-  color: var(--msp-text, #0f1c2e);
-}
-
-.facetNavBtnActive {
-  background: transparent;
-  border-color: transparent;
-  color: var(--msp-accent, #2b5fab);
-}
-
-.facetNavLabel {
-  font-size: 0.68rem;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.facetNavBadge {
-  min-width: 1rem;
-  height: 1rem;
-  padding: 0 0.28rem;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: color-mix(in srgb, var(--msp-accent) 14%, transparent);
-  color: var(--msp-accent, #2b5fab);
-  font-size: 0.6rem;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-
-.facetBody {
-  flex: 1;
-  min-height: 0;
+/* —— Menu déroulant (rendu dans <body>) —— */
+.filterMenu {
+  position: fixed;
+  z-index: 1200;
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  overflow: hidden;
+  box-sizing: border-box;
+  padding: 0.6rem 0.55rem 0.5rem;
+  border: 1px solid var(--msp-border, #d0dae8);
+  border-radius: 12px;
+  background: var(--msp-surface, #fff);
+  color: var(--msp-text, #0f172a);
+  box-shadow: 0 12px 32px -12px rgba(15, 28, 46, 0.35);
+  font-family: var(--msp-font, inherit);
+  animation: inventoryMenuIn 140ms var(--msp-ease, ease) both;
 }
 
-/* Même barre UiKit que la table, sans scale focus (overflow du panneau). */
-.facetToolbarSearch:focus-within {
-  transform: none;
-  animation: none;
-}
-
-.facetBodyFadePending {
-  opacity: 0;
-}
-
-.facetBodyFadeIn {
-  animation: inventoryFacetFadeIn var(--msp-duration, 240ms)
-    var(--msp-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
-}
-
-@keyframes inventoryFacetFadeIn {
+@keyframes inventoryMenuIn {
   from {
     opacity: 0;
+    transform: translateY(-4px);
   }
   to {
     opacity: 1;
+    transform: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .statusSegmentAnimated .statusSegmentIndicator,
-  .facetNavAnimated .facetNavIndicator {
-    transition: none;
-  }
-
-  .facetBodyFadePending {
-    opacity: 1;
-  }
-
-  .facetBodyFadeIn {
+  .filterMenu {
     animation: none;
   }
 }
 
-.facetBodyHeader {
+.filterMenuHead {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.4rem;
+  padding: 0 0.2rem;
+}
+
+.filterMenuTitle {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.filterMenuClear {
+  border: none;
+  background: transparent;
+  color: var(--msp-accent, #2b5fab);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.1rem 0.2rem;
+}
+
+.filterMenuClear:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+/* Toujours présent pour que l’en-tête ne bouge pas au premier choix. */
+.filterMenuClearHidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.filterMenuSearch {
   flex-shrink: 0;
 }
 
-.facetBodyTitle {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--msp-muted-light, #6e8098);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+.filterMenuSearch:focus-within {
+  transform: none;
+  animation: none;
 }
 
-.facetList {
-  flex: 1;
+.filterMenuList {
+  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
   padding-right: 2px;
+  scrollbar-width: thin;
 }
 
 .facetEmpty {
@@ -362,15 +260,6 @@
 .facetCheckOn {
   border-color: var(--msp-accent, #2b5fab);
   background: var(--msp-accent-fill, var(--msp-accent));
-}
-
-.facetOptionIcon {
-  display: inline-flex;
-  width: 0.95rem;
-  height: 0.95rem;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
 }
 
 .facetTagDot {
@@ -439,43 +328,66 @@
   font-size: 0.8125rem;
 }
 
-.table thead {
+/* En-têtes et lignes calqués sur les tableaux de Cybersécurité (AntivirusMspDashboard). */
+.table thead th {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--msp-surface-2, #f7f9fc);
-}
-
-.table th {
-  padding: 0.45rem 0.6rem;
+  height: 2.85rem;
+  box-sizing: border-box;
+  padding: 0.65rem 0.6rem;
   text-align: left;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  text-transform: none;
   color: var(--msp-muted, #5c6b82);
-  border-bottom: 1px solid var(--msp-border, #e2e8f0);
+  background: var(--msp-surface-2, #f4f7fb);
+  border-bottom: 1px solid color-mix(in srgb, var(--msp-border-light, #e8edf5) 85%, transparent);
   white-space: nowrap;
+  vertical-align: middle;
 }
 
-.table td {
-  padding: 0.45rem 0.6rem;
-  border-bottom: 1px solid var(--msp-border-light, #eef2f7);
+.table tbody td {
+  height: 2.85rem;
+  box-sizing: border-box;
+  padding: 0.65rem 0.6rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--msp-border-light, #eef2f7) 70%, transparent);
   color: var(--msp-text, #0f1c2e);
+  background: var(--msp-surface, #fff);
   vertical-align: middle;
+  transition: background 0.12s;
+}
+
+.table tbody tr:nth-child(even) td {
+  background: var(--msp-surface-2, #f7f9fc);
 }
 
 .table tbody tr {
   cursor: pointer;
-  transition: background 0.1s;
 }
 
-.table tbody tr:hover {
-  background: color-mix(in srgb, var(--msp-accent) 4%, transparent);
+.table tbody tr:hover td,
+.table tbody tr:nth-child(even):hover td {
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
 }
 
-.selectedRow {
-  background: color-mix(in srgb, var(--msp-accent) 8%, transparent) !important;
+.table tbody tr.selectedRow td,
+.table tbody tr.selectedRow:nth-child(even) td {
+  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
+}
+
+.table tbody tr.selectedRow:hover td,
+.table tbody tr.selectedRow:nth-child(even):hover td {
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.14));
+}
+
+.table tbody tr:focus-visible {
+  outline: none;
+}
+
+.table tbody tr:focus-visible td {
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
 }
 
 .sortableTh {
@@ -500,20 +412,16 @@
 
 .sortIcon {
   font-size: 0.85rem;
-  opacity: 0.7;
+  opacity: 0;
+  transition: opacity 0.12s;
 }
 
-.chipIcon {
-  width: 14px;
-  height: 14px;
-  font-size: 0.85rem;
+.sortableThActive .sortIcon {
+  opacity: 0.85;
 }
 
-.chipIcon img {
-  width: 14px;
-  height: 14px;
-  object-fit: contain;
-  display: block;
+.sortableTh:hover .sortIcon {
+  opacity: 0.6;
 }
 
 .checkboxCell {
@@ -706,102 +614,33 @@
   color: light-dark(#b42318, color-mix(in srgb, #b42318 30%, var(--msp-text)));
 }
 
-:global(html.dark) .table thead {
-  background: var(--msp-surface-2, #152035);
+:global(html.dark) .table thead th {
+  background: var(--msp-surface-2, #162338);
+  color: var(--msp-muted, #9bb0c9);
+  border-bottom-color: color-mix(in srgb, var(--msp-border, #3d5478) 55%, transparent);
 }
 
-:global(html.dark) .table th {
-  color: var(--msp-muted, #8fa8c4);
-  border-bottom-color: var(--msp-border, #2a3a55);
+:global(html.dark) .table tbody td,
+:global(html.dark) .table tbody tr:nth-child(even) td {
+  background: var(--msp-surface-2, #162338);
+  color: var(--msp-text, #f0f4fa);
+  border-bottom-color: color-mix(in srgb, var(--msp-border, #3d5478) 55%, transparent);
 }
 
-:global(html.dark) .table td {
-  color: var(--msp-text, #e8edf5);
-  border-bottom-color: var(--msp-border, #2a3a55);
+:global(html.dark) .table tbody tr:hover td,
+:global(html.dark) .table tbody tr:nth-child(even):hover td,
+:global(html.dark) .table tbody tr:focus-visible td {
+  background: var(--msp-surface-3, #283858);
 }
 
-:global(html.dark) .table tbody tr:hover {
-  background: color-mix(in srgb, var(--msp-accent) 10%, transparent);
+:global(html.dark) .table tbody tr.selectedRow td,
+:global(html.dark) .table tbody tr.selectedRow:nth-child(even) td {
+  background: color-mix(in srgb, var(--msp-accent, #5a9de0) 18%, var(--msp-surface-2, #162338));
 }
 
-:global(html.dark) .selectedRow {
-  background: rgba(90, 157, 224, 0.16) !important;
-}
-
-.filtersFoldBtn {
-  display: none;
-}
-
-@media (max-width: 1100px) {
-  .viewsLayout {
-    grid-template-columns: 1fr;
-  }
-
-  .filtersFoldBtn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    min-height: 2.25rem;
-    margin-left: auto;
-    padding: 0.3rem 0.7rem;
-    border: 1px solid var(--msp-border-light, #e8edf5);
-    border-radius: 999px;
-    background: var(--msp-surface, #fff);
-    color: var(--msp-text, #1e2d42);
-    font: inherit;
-    font-size: 0.8rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .filtersFoldBtnActive {
-    border-color: color-mix(in srgb, var(--msp-accent, #2b5fab) 45%, transparent);
-    color: var(--msp-accent, #2b5fab);
-  }
-
-  .filtersPaneFolded > :not(.filtersTop) {
-    display: none;
-  }
-
-  .filtersTopRow {
-    align-items: center;
-  }
-
-  .filtersPane {
-    height: auto;
-    max-height: none;
-    overflow: visible;
-  }
-
-  .facetBody {
-    min-height: 220px;
-  }
-
-  .facetList {
-    max-height: 220px;
-  }
-}
-
-:global(html.dark) .statusSegment,
-:global(html.dark) .facetNav {
-  background: var(--msp-surface-2, #152035);
-}
-
-:global(html.dark) .statusSegmentIndicator {
-  background: var(--msp-surface, #1f2d4a);
-  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
-  box-shadow: none;
-}
-
-:global(html.dark) .facetNavIndicator {
-  background: color-mix(in srgb, var(--msp-accent) 14%, transparent);
-  border-color: color-mix(in srgb, var(--msp-accent) 35%, transparent);
-}
-
-:global(html.dark) .statusSegmentBtnActive,
-:global(html.dark) .facetNavBtnActive {
-  background: transparent;
-  border-color: transparent;
+:global(html.dark) .table tbody tr.selectedRow:hover td,
+:global(html.dark) .table tbody tr.selectedRow:nth-child(even):hover td {
+  background: color-mix(in srgb, var(--msp-accent, #5a9de0) 28%, var(--msp-surface-2, #162338));
 }
 
 :global(html.dark) .facetCheck {

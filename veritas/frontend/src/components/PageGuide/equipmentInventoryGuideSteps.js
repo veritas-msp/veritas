@@ -30,9 +30,9 @@ const COPY = {
           "Cette page liste tous les périphériques de vos clients. Exportez la vue filtrée ou actualisez l’inventaire depuis les actions de la barre d’outils.",
       },
       filters: {
-        title: "Filtres latéraux",
+        title: "Familles de matériel",
         content:
-          "Choisissez le statut, puis basculez entre Entreprises, Familles et Tags. Les sélections se combinent ; Réinitialiser efface tout.",
+          "La colonne de gauche liste chaque famille avec son nombre de périphériques : choisissez-en une, ou Toutes les familles. Le statut, les Entreprises et les Tags se filtrent depuis les pastilles de la barre ; Réinitialiser les efface.",
       },
       search: {
         title: "Recherche rapide",
@@ -55,9 +55,9 @@ const COPY = {
           "This page lists every device across your clients. Export the filtered view or refresh the inventory from the toolbar actions.",
       },
       filters: {
-        title: "Side filters",
+        title: "Hardware families",
         content:
-          "Pick a status, then switch between Companies, Families and Tags. Selections combine; Reset clears everything.",
+          "The left column lists each family with its device count: pick one, or All families. Status, Companies and Tags are filtered from the chips in the toolbar; Reset clears them.",
       },
       search: {
         title: "Quick search",
@@ -79,9 +79,9 @@ const COPY = {
           "Diese Seite listet alle Geräte Ihrer Kunden. Exportieren Sie die gefilterte Ansicht oder aktualisieren Sie das Inventar über die Kopfaktionen.",
       },
       filters: {
-        title: "Seitenfilter",
+        title: "Hardware-Familien",
         content:
-          "Status wählen, dann zwischen Unternehmen, Familien und Tags wechseln. Filter kombinieren sich; Zurücksetzen löscht alles.",
+          "Die linke Spalte listet jede Familie mit der Anzahl ihrer Geräte: Wählen Sie eine aus oder Alle Familien. Status, Unternehmen und Tags filtern Sie über die Chips in der Leiste; Zurücksetzen löscht sie.",
       },
       search: {
         title: "Schnellsuche",
@@ -104,9 +104,9 @@ const COPY = {
           "Questa pagina elenca tutti i dispositivi dei clienti. Esportate la vista filtrata o aggiornate l’inventario dalle azioni in intestazione.",
       },
       filters: {
-        title: "Filtri laterali",
+        title: "Famiglie di hardware",
         content:
-          "Scegliete lo stato, poi passate tra Aziende, Famiglie e Tag. Le selezioni si combinano; Reimposta cancella tutto.",
+          "La colonna di sinistra elenca ogni famiglia con il numero di dispositivi: sceglietene una, oppure Tutte le famiglie. Stato, Aziende e Tag si filtrano dai chip della barra; Reimposta li cancella.",
       },
       search: {
         title: "Ricerca rapida",
@@ -128,9 +128,9 @@ const COPY = {
           "Esta página lista todos los periféricos de sus clientes. Exporte la vista filtrada o actualice el inventario desde las acciones del encabezado.",
       },
       filters: {
-        title: "Filtros laterales",
+        title: "Familias de hardware",
         content:
-          "Elija el estado y cambie entre Empresas, Familias y Etiquetas. Las selecciones se combinan; Restablecer borra todo.",
+          "La columna izquierda muestra cada familia con su número de periféricos: elija una, o Todas las familias. El estado, las Empresas y las Etiquetas se filtran desde los chips de la barra; Restablecer los borra.",
       },
       search: {
         title: "Búsqueda rápida",
