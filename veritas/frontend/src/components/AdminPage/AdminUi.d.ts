@@ -100,3 +100,17 @@ export function Table<Row extends { id: string | number }>(props: {
   emptyMessage?: ReactNode;
   onRowClick?: (row: Row) => void;
 }): ReactElement;
+
+export function Modal(props: {
+  open: boolean;
+  onClose: () => void;
+  title: ReactNode;
+  icon?: string;
+  eyebrow?: ReactNode;
+  subtitle?: ReactNode;
+  children?: ReactNode;
+  footer?: ReactNode;
+  width?: string;
+  footerBar?: boolean;
+  stacked?: boolean;
+}): ReactElement | null;

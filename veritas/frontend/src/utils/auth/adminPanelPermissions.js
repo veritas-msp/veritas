@@ -29,6 +29,7 @@ const ADMIN_NAV_PERMISSION_BY_KEY = {
   rmm: "admin_panel.rmm",
   integrations: "admin_panel.integrations",
   license: "admin_panel.license",
+  "audit-log": "admin_panel.audit_log",
   updates: "admin_panel.maintenance",
   server: "admin_panel.general",
   smtp: "admin_panel.general",

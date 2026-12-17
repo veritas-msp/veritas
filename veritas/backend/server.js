@@ -1,6 +1,7 @@
 import "./utils/installLogger.ts";
 import { moduleGuard } from "./middleware/moduleGuards.ts";
 import { requestLogger } from "./middleware/requestLogger.ts";
+import { auditContextMiddleware, runAsAuditTask } from "./utils/platform/auditContext.ts";
 import { bodyParser } from "./middleware/bodyParser.ts";
 import express from "express";
 import cors from "cors";
@@ -61,6 +62,8 @@ import updaterRoutes from "./routes/config/updater.js";
 import setupRoutes from "./routes/config/setup.js";
 import editionRoutes from "./routes/config/edition.js";
 import licenseRoutes from "./routes/config/license.js";
+import auditLogRoutes from "./routes/config/auditLog.ts";
+import { startAuditLogMaintenance, stopAuditLogMaintenance } from "./services/platform/auditLog.ts";
 import { requireProAuth } from "./middleware/edition.js";
 import { getEditionPayload } from "./utils/platform/edition.js";
 import { ensureFreshLicense, refreshProLicenseState } from "./utils/platform/proLicense.js";
@@ -225,6 +228,8 @@ const corsOptions = {
   exposedHeaders: ["Content-Disposition", "X-Veritas-Installer-Version"],
 };
 app.use(requestLogger);
+// Write requests carry who makes them down to the database (audit log triggers).
+app.use(auditContextMiddleware);
 app.use(cors(corsOptions));
 app.use(securityHeaders);
 app.use(cookieParser());
@@ -318,6 +323,7 @@ app.use("/api/client-errors", clientErrorsRouter);
 app.use("/api/setup", setupRoutes);
 app.use("/api/edition", editionRoutes);
 app.use("/api/license", licenseRoutes);
+app.use("/api/audit-log", auditLogRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/profiles", profilesRouter);
@@ -557,8 +563,10 @@ const server = app.listen(PORT, "0.0.0.0", () => {
         ? " (Community limits active)"
         : "";
   console.log(`   Veritas edition: ${editionInfo.edition}${licenseNote}`);
+  // Named in the audit log (tickets and replies created from e-mails, from alerts): their
+  // timers keep the context they were started in.
   try {
-    startMailCollectorPoller();
+    runAsAuditTask("mail_collector", startMailCollectorPoller);
   } catch (err) {
     console.error("[mail-collector-poller] Failed to start:", err?.message || err);
   }
@@ -578,7 +586,7 @@ const server = app.listen(PORT, "0.0.0.0", () => {
     .then((n) => n && console.log(`[checkmk-fleet-sync] ${n} synchro(s) interrompue(s) fermée(s)`))
     .catch((err) => console.warn("[checkmk-fleet-sync] cleanup:", err?.message || err));
   try {
-    startMonitoringAlertPoller();
+    runAsAuditTask("supervision", startMonitoringAlertPoller);
   } catch (err) {
     console.error("[monitoring-alert-poller] Failed to start:", err?.message || err);
   }
@@ -599,6 +607,7 @@ const server = app.listen(PORT, "0.0.0.0", () => {
     console.error("[mfa-campaign-poller] Failed to start:", err?.message || err);
   }
   startBackupScheduler();
+  startAuditLogMaintenance();
 });
 // Last resort: unhandled errors answer JSON without leaking the stack trace.
 app.use((err, req, res, _next) => {
@@ -629,6 +638,7 @@ async function shutdown(signal) {
     stopVirtSyncPoller,
     stopMfaCampaignPoller,
     stopBackupScheduler,
+    stopAuditLogMaintenance,
   ]) {
     try {
       stop();

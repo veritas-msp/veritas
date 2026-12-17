@@ -5,6 +5,24 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.64",
+    date: "2026-12-17",
+    highlights: [
+      "Administration › Journal des modifications : chaque création, modification et suppression faite dans Veritas est notée — par qui (et qui agissait à sa place s'il était connecté en tant qu'un autre utilisateur), quand, d'où (agent, portail client, webhook, collecte mail, supervision) et sur quelle entreprise, avec les valeurs avant / après des seuls champs changés. Les mots de passe, clés et jetons n'y apparaissent jamais.",
+      "Journal des modifications : recherche et filtres (période, utilisateur, type d'élément, action, origine), détail d'une entrée avec les autres changements de la même action, historique complet d'un élément ou d'une entreprise en un clic, export CSV et durée de conservation réglable (1 an par défaut). Accès par le nouveau droit « Journal des modifications » des profils, en Community comme en Pro.",
+    ],
+  },
+  {
+    version: "2.1.64",
+    date: "2026-12-17",
+    highlights: [
+      "Agent RMM 1.3.0 : les mises à jour Windows remontées sont fiables. L'agent les cherche lui-même toutes les 12 h (réglable dans Administration › RMM › Paramètres), après un redémarrage et après une installation, sans attendre une synchronisation complète. Pour chaque mise à jour en attente, il donne le KB, le type (sécurité, critique, cumulative, pilote…), la gravité Microsoft, les CVE corrigées et la date de publication. Les pilotes, mises à jour facultatives, mises à niveau et définitions antivirus sont comptés à part.",
+      "Un poste n'est plus déclaré « À jour » quand on ne le sait pas. Sans scan Windows Update réussi depuis 72 h, il apparaît « Statut inconnu, dernier scan il y a N j » sur sa fiche, dans le parc et sur le portail client. Une ancienne erreur de scan ne reste plus affichée après un scan réussi, et l'alerte « Mises à jour en attente » compte enfin les mises à jour (elle valait toujours 1).",
+      "Fiche › RMM › Actions › Mises à jour : liste détaillée à cocher avec « Installer la sélection » (agent 1.3.0 ou plus), état de Windows Update sur le poste (WSUS, Microsoft Update, pause, services désactivés, code d'erreur expliqué), pilotes et facultatives, et historique Windows Update avec les échecs.",
+      "Supervision : quatre nouvelles alertes pour les postes et les serveurs suivis par l'agent : correctif de sécurité non installé 30 jours après sa publication, scan Windows Update en échec, redémarrage en attente, installation échouée (les deux dernières sont désactivées par défaut). « Agent hors ligne » et « Mises à jour en attente » s'appliquent aussi aux serveurs ; un serveur déjà suivi par Checkmk n'est pas signalé hors ligne par l'agent.",
+    ],
+  },
+  {
     version: "2.1.63",
     date: "2026-12-17",
     highlights: [

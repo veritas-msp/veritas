@@ -1,6 +1,7 @@
 import pkg from "pg";
 import dotenv from "dotenv";
 import { decrypt } from "../utils/auth/encryption.js";
+import { instrumentAuditPool } from "./auditConnection.ts";
 dotenv.config({ quiet: true });
 const { Pool } = pkg;
 /** @type {import("pg").Pool} */
@@ -28,7 +29,8 @@ function withErrorHandler(p) {
   p.on("error", (err) => {
     console.error("[db] Idle connection lost:", err.message);
   });
-  return p;
+  // Connections carry who is writing, for the audit log triggers.
+  return instrumentAuditPool(p);
 }
 function createBootstrapPool(connectionString) {
   if (!connectionString || !String(connectionString).trim()) return null;

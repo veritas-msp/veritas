@@ -75,6 +75,8 @@ const ADMIN_NAV_STRUCTURE = [
     icon: "mdi:server-outline",
     items: [
       { key: "server", icon: "mdi:server-outline" },
+      // Qui a changé quoi, et quand : toutes les créations, modifications et suppressions.
+      { key: "audit-log", icon: "mdi:clipboard-text-clock-outline" },
       { key: "updates", icon: "mdi:arrow-up-bold-circle-outline" },
       // À côté de « Mise à jour » : c'est le bandeau qui prévient les utilisateurs avant.
       { key: "maintenance", icon: "mdi:bullhorn-outline" },
@@ -219,6 +221,10 @@ const ADMIN_PANEL_COPY = {
       license: {
         label: "Licence Pro",
         description: "Activation et abonnement Veritas",
+      },
+      "audit-log": {
+        label: "Journal des modifications",
+        description: "Qui a créé, modifié ou supprimé quoi, et quand",
       },
       server: {
         label: "Serveur & sauvegardes",
@@ -372,6 +378,10 @@ const ADMIN_PANEL_COPY = {
       license: {
         label: "Pro license",
         description: "Veritas activation and subscription",
+      },
+      "audit-log": {
+        label: "Audit log",
+        description: "Who created, changed or deleted what, and when",
       },
       server: {
         label: "Server & backups",
@@ -531,6 +541,10 @@ const ADMIN_PANEL_COPY = {
         label: "Pro-Lizenz",
         description: "Veritas-Aktivierung und Abonnement",
       },
+      "audit-log": {
+        label: "Änderungsprotokoll",
+        description: "Wer wann was erstellt, geändert oder gelöscht hat",
+      },
       server: {
         label: "Server & Sicherungen",
         description: "Datenbank und Sicherungen",
@@ -688,6 +702,10 @@ const ADMIN_PANEL_COPY = {
         label: "Licenza Pro",
         description: "Attivazione e abbonamento Veritas",
       },
+      "audit-log": {
+        label: "Registro delle modifiche",
+        description: "Chi ha creato, modificato o eliminato cosa, e quando",
+      },
       server: {
         label: "Server e backup",
         description: "Database e backup",
@@ -844,6 +862,10 @@ const ADMIN_PANEL_COPY = {
       license: {
         label: "Licencia Pro",
         description: "Activación y suscripción Veritas",
+      },
+      "audit-log": {
+        label: "Registro de cambios",
+        description: "Quién creó, modificó o eliminó qué, y cuándo",
       },
       server: {
         label: "Servidor y copias",

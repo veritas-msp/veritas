@@ -32,6 +32,7 @@ export const COMMUNITY_ADMIN_KEYS = new Set([
   "equipment-purge",
   "client-portal",
   "license",
+  "audit-log",
   "integrations",
   "server",
   "smtp",

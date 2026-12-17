@@ -619,6 +619,10 @@ export const PERMISSION_CATALOG = [
         action: "license",
         label: "Pro license",
       },
+      {
+        action: "audit_log",
+        label: "Audit log",
+      },
     ],
   },
   {

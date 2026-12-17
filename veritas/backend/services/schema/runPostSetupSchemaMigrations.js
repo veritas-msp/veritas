@@ -39,8 +39,17 @@ import { ensureRmmJobsSchema } from "./ensureRmmJobsSchema.js";
 import { ensureReportTemplatesSchema } from "./ensureReportTemplatesSchema.js";
 import { ensureProjectsSchema } from "./ensureProjectsSchema.js";
 import { ensurePlanningToursSchema } from "./ensurePlanningToursSchema.js";
+import { ensureAuditLogSchema } from "./ensureAuditLogSchema.ts";
 import { runIncrementalAvrilMigrations } from "../../utils/schema/incrementalAvrilMigrations.js";
+import { runWithoutAudit } from "../../utils/platform/auditContext.ts";
+/**
+ * Schema upgrades rewrite reference rows (profiles, permissions, default settings…): these
+ * are not changes made by someone and stay out of the audit log.
+ */
 export async function runPostSetupSchemaMigrations() {
+  await runWithoutAudit(runSchemaMigrations);
+}
+async function runSchemaMigrations() {
   await ensureProfilesSchema();
   await ensureUserProfilesSchema();
   await ensureSessionRevocationSchema();
@@ -103,4 +112,6 @@ export async function runPostSetupSchemaMigrations() {
   await ensureReportTemplatesSchema();
   await ensureProjectsSchema();
   await ensurePlanningToursSchema();
+  // Last: puts the audit trigger on every table, the ones created above included.
+  await ensureAuditLogSchema();
 }

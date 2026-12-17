@@ -26,6 +26,7 @@ import AdminServerSettings from "./platform/AdminServerSettings";
 import AdminSmtpSettings from "./notifications/AdminSmtpSettings";
 import AdminClientPortal from "./clients/AdminClientPortal";
 import AdminLicense from "./platform/AdminLicense";
+import AdminAuditLog from "./platform/AdminAuditLog";
 import UpdatePage from "../UpdatePage/UpdatePage";
 import AdminEmailsHub from "./notifications/AdminEmailsHub";
 import { useUpdateAvailable } from "../../hooks/useUpdateAvailable";
@@ -79,6 +80,7 @@ const TAB_COMPONENTS = {
   "supervision-alerts": AdminSupervisionAlertRules,
   "notification-sounds": AdminNotificationSounds,
   license: AdminLicense,
+  "audit-log": AdminAuditLog,
   updates: UpdatePage,
 };
 const ADMIN_PANEL_PRO_PROMO = {
