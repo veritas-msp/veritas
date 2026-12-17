@@ -84,6 +84,7 @@ import {
   getMaintenanceLicenseExpiration,
 } from "./constants/firewallLicenceUtils";
 import EmbeddedEquipmentActionsMenu from "./detail/EmbeddedEquipmentActionsMenu";
+import { ActionButton } from "../shared/DetailActionBar/DetailActionBar";
 import SupervisionCenterPage from "./supervision/SupervisionCenterPage";
 import {
   serializeAssignedSsidsForPersistence,
@@ -3687,18 +3688,15 @@ const EquipmentPage = forwardRef(function EquipmentPage(
     if (!canShowRemoteAccessButton(equipment) || !hasServerRemoteAccessConfigured(equipment))
       return null;
     return (
-      <button
-        type="button"
-        className={`${styles.embeddedQuickActionButton} ${styles.embeddedQuickActionButtonRemoteActive}`}
+      <ActionButton
+        variant="compact"
+        animId="remote"
+        icon={getServerRemoteAccessIcon(equipment)}
+        label={actions.serverRemote}
         title={formatServerRemoteTitle(equipment)}
-        aria-label={actions.serverRemote}
-        onClick={(e) => {
-          e.stopPropagation();
-          openServerRemoteAccess(equipment);
-        }}
-      >
-        <Icon icon={getServerRemoteAccessIcon(equipment)} width={16} height={16} />
-      </button>
+        tone="primary"
+        onClick={() => openServerRemoteAccess(equipment)}
+      />
     );
   };
   const renderEmbeddedRemoteAccessButton = (equipment) => {
@@ -3707,21 +3705,18 @@ const EquipmentPage = forwardRef(function EquipmentPage(
     const accessUrl = getRemoteAccessUrl(equipment);
     const accessLabel = getEquipmentRemoteAccessLabel(locale, true);
     return (
-      <button
-        type="button"
-        className={`${styles.embeddedQuickActionButton} ${styles.embeddedQuickActionButtonRemoteActive}`}
+      <ActionButton
+        variant="compact"
+        animId="remote"
+        icon={EQUIPMENT_REMOTE_ACTION_ICON}
+        label={accessLabel}
         title={interpolate(actions.remoteAccessWithUrl, {
           label: accessLabel,
           url: accessUrl,
         })}
-        aria-label={accessLabel}
-        onClick={(e) => {
-          e.stopPropagation();
-          openRemoteAccess(equipment);
-        }}
-      >
-        <Icon icon={EQUIPMENT_REMOTE_ACTION_ICON} width={16} height={16} />
-      </button>
+        tone="primary"
+        onClick={() => openRemoteAccess(equipment)}
+      />
     );
   };
   const renderEmbeddedQuickConnectButton = (equipment, displayType) => {
@@ -3729,23 +3724,20 @@ const EquipmentPage = forwardRef(function EquipmentPage(
     const configured = hasSynologyQuickConnectConfigured(equipment);
     const quickConnectValue = getSynologyQuickConnectValue(equipment);
     return (
-      <button
-        type="button"
-        className={`${styles.embeddedQuickActionButton} ${configured ? styles.embeddedQuickActionButtonRemoteActive : ""}`}
+      <ActionButton
+        variant="compact"
+        animId="remote"
+        icon={EQUIPMENT_REMOTE_ACTION_ICON}
+        label="QuickConnect"
         title={
           configured
             ? `Open QuickConnect (${quickConnectValue})`
             : "No QuickConnect address specified"
         }
-        aria-label="QuickConnect"
+        tone={configured ? "primary" : undefined}
         disabled={!configured}
-        onClick={(e) => {
-          e.stopPropagation();
-          openQuickConnectUrl(equipment);
-        }}
-      >
-        <Icon icon={EQUIPMENT_REMOTE_ACTION_ICON} width={16} height={16} />
-      </button>
+        onClick={() => openQuickConnectUrl(equipment)}
+      />
     );
   };
   const applyUnifiApiConfigToEquipment = (equipment, config) => {

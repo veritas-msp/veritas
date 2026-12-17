@@ -22,7 +22,7 @@ import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import { toDateInputValue } from "../../utils/dateInputValue";
 import ActionPlanSteps from "../shared/ActionPlan/ActionPlanSteps";
 import EnterpriseVaultPanel from "../EnterprisesPage/vault/EnterpriseVaultPanel";
-import { EnterpriseQuickActionButton } from "../EnterprisesPage/EnterpriseFinderTabIcon";
+import DetailActionBar from "../shared/DetailActionBar/DetailActionBar";
 import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
 import StatusDot from "../shared/StatusDot/StatusDot";
@@ -72,6 +72,7 @@ export default function ProjectDetailPage({ onNavigate, projectData }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getProjectsCopy(locale), [locale]);
   const t = copy.detail;
+  const actionBarCopy = t.actionBar || {};
   const { formatDate, formatLongDate } = useAppFormatters();
   const { isCommunity, loaded: editionLoaded } = useVeritasEdition();
   const { can } = usePermissions();
@@ -949,53 +950,60 @@ export default function ProjectDetailPage({ onNavigate, projectData }) {
             aria-label={t.actions.quick}
           >
             <div className={enterpriseStyles.rightSidebarContent}>
-              <section
-                className={`${enterpriseStyles.sidebarSection} ${enterpriseStyles.sidebarActionToolbarSection}`.trim()}
-                aria-label={t.actions.quick}
-              >
-                <div className={enterpriseStyles.sidebarActionToolbar}>
-                  {canEdit ? (
-                    <EnterpriseQuickActionButton
-                      actionId="edit"
-                      iconify="mdi:pencil-outline"
-                      className={enterpriseStyles.sidebarActionIconBtn}
-                      onClick={() => setEditOpen(true)}
-                      aria-label={t.actions.edit}
-                    />
-                  ) : null}
-                  <EnterpriseQuickActionButton
-                    actionId="projectReport"
-                    iconify="mdi:file-download-outline"
-                    className={enterpriseStyles.sidebarActionIconBtn}
-                    onClick={handleDownload}
-                    disabled={downloading}
-                    loading={downloading}
-                    loadingClassName={campaignStyles.spinner}
-                    aria-label={t.actions.download}
-                  />
-                  {canPublish ? (
-                    <EnterpriseQuickActionButton
-                      actionId="export"
-                      iconify="mdi:folder-upload-outline"
-                      className={enterpriseStyles.sidebarActionIconBtn}
-                      onClick={() => {
-                        setPublishVisible(false);
-                        setPublishOpen(true);
-                      }}
-                      aria-label={t.actions.publish}
-                    />
-                  ) : null}
-                  {canEdit ? (
-                    <EnterpriseQuickActionButton
-                      actionId="projectDelete"
-                      iconify="mdi:trash-can-outline"
-                      className={enterpriseStyles.sidebarActionIconBtn}
-                      onClick={() => setDeleteOpen(true)}
-                      aria-label={t.actions.delete}
-                    />
-                  ) : null}
-                </div>
-              </section>
+              <DetailActionBar
+                className={enterpriseStyles.sidebarSection}
+                ariaLabel={t.actions.quick}
+                actions={[
+                  canEdit && {
+                    key: "edit",
+                    animId: "edit",
+                    icon: "mdi:pencil-outline",
+                    label: actionBarCopy.edit || t.actions.edit,
+                    title: actionBarCopy.editTitle || t.actions.edit,
+                    onClick: () => setEditOpen(true),
+                  },
+                  {
+                    key: "report",
+                    icon: "mdi:file-download-outline",
+                    label: actionBarCopy.report || "Rapport",
+                    title: actionBarCopy.reportTitle || t.actions.download,
+                    onClick: handleDownload,
+                    loading: downloading,
+                  },
+                  canPublish && {
+                    key: "publish",
+                    animId: "export",
+                    icon: "mdi:folder-upload-outline",
+                    label: actionBarCopy.publish || "Publier",
+                    title: actionBarCopy.publishTitle || t.actions.publish,
+                    onClick: () => {
+                      setPublishVisible(false);
+                      setPublishOpen(true);
+                    },
+                  },
+                ]}
+                more={{
+                  label: actionBarCopy.more || "Plus",
+                  title: actionBarCopy.moreTitle || "Plus d'actions",
+                  menuAria: actionBarCopy.menuAria,
+                }}
+                groups={[
+                  {
+                    key: "manage",
+                    title: actionBarCopy.groupManage || "Gestion",
+                    items: [
+                      canEdit && {
+                        key: "delete",
+                        icon: "mdi:trash-can-outline",
+                        label: actionBarCopy.delete || t.actions.delete,
+                        hint: actionBarCopy.deleteHint,
+                        tone: "danger",
+                        onClick: () => setDeleteOpen(true),
+                      },
+                    ],
+                  },
+                ]}
+              />
               <section className={enterpriseStyles.sidebarSection}>
                 <div className={enterpriseStyles.sidebarInfoHeader}>
                   <span className={enterpriseStyles.sidebarInfoTitle}>

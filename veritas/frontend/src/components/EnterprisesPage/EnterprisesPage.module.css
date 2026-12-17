@@ -955,9 +955,9 @@
   flex-shrink: 0;
 }
 
-/* … / + : circulaire comme sync Accueil (flux CVE) */
+/* … / + / synchronisation : carrés arrondis, comme les tuiles des barres d'actions. */
 .toolbarGroupedActions :global([class*="btnSquare"]) {
-  border-radius: 999px;
+  border-radius: 8px;
 }
 
 .exportMenuWrap {
@@ -975,34 +975,31 @@
   min-width: 28px;
   min-height: 28px;
   padding: 0;
-  border: 1px solid var(--msp-border);
-  border-radius: 999px;
-  background: var(--msp-surface);
+  border: 0;
+  border-radius: 8px;
+  background: rgba(15, 28, 46, 0.06);
   color: var(--msp-muted);
   cursor: pointer;
   font-size: 0.85rem;
   line-height: 0;
   flex-shrink: 0;
   transition:
-    border-color 0.15s,
     color 0.15s,
     background-color 0.15s;
 }
 
-.exportHeaderButton:hover,
-.addEquipmentButton:hover {
-  border-color: var(--msp-accent);
+.exportHeaderButton:hover {
+  background: var(--msp-accent-soft);
   color: var(--msp-accent);
 }
 
 .addEquipmentButton {
-  background: var(--msp-accent-fill, var(--msp-accent));
-  border: none;
-  color: var(--msp-on-accent, #fff);
+  background: var(--msp-accent-soft);
+  color: var(--msp-accent);
 }
 
 .addEquipmentButton:hover {
-  background: var(--msp-accent-dark, #1f4a8c);
+  background: var(--msp-accent-fill, var(--msp-accent));
   color: var(--msp-on-accent, #fff);
 }
 

@@ -70,8 +70,8 @@ import { isFileField, isLayoutField } from "../../../utils/tickets/salesFormFiel
 import td from "../detail/TicketDetailPage.module.css";
 import fs from "../create/TicketCreatePage.module.css";
 import heroStyles from "../../EnterprisesPage/EnterpriseDetailPage.module.css";
+import DetailActionBar from "../../shared/DetailActionBar/DetailActionBar";
 import styles from "./TicketSalesDetailPage.module.css";
-import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
 import TicketDetailPageSkeleton from "../detail/TicketDetailPageSkeleton";
 import SalesTaskReportCapture from "./SalesTaskReportCapture";
 import { normalizeTaskBreaks } from "../../../utils/tickets/salesTaskBreaks";
@@ -502,7 +502,8 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
   const [tagAddOpen, setTagAddOpen] = useState(false);
   const [tagBusy, setTagBusy] = useState(false);
   const [rightPaneView, setRightPaneView] = useState("context");
-  const [centerTab, setCenterTab] = useState("chat");
+  // null = automatique : la demande est dépliée tant que la discussion est vide.
+  const [requestOpen, setRequestOpen] = useState(null);
   const [refreshingHistory, setRefreshingHistory] = useState(false);
   const [ticketDeleteConfirm, setTicketDeleteConfirm] = useState(null);
   const [deletingTicket, setDeletingTicket] = useState(false);
@@ -553,10 +554,8 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
   const taskPlanningBackfillRef = useRef(null);
 
   useEffect(() => {
-    if (!canTasks && centerTab === "tasks") {
-      setCenterTab("chat");
-    }
-  }, [canTasks, centerTab]);
+    setRequestOpen(null);
+  }, [ticketId]);
 
   useEffect(() => {
     if (!titleEditing) return;
@@ -1040,6 +1039,24 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [resolveCategorySearchDisplay, clientDisplayName, ticketEquipmentDisplayName]);
 
+  const requestFilledCount =
+    formEntries.length +
+    [
+      formData?.purchaseOrder || formData?.purchase_order,
+      formData?.commercialLabel || formData?.commercial,
+      formData?.projectManagerLabel || formData?.projectManager,
+    ].filter(Boolean).length;
+  // Dépliée d'office seulement pour une demande renseignée et une discussion encore vide.
+  const requestExpanded =
+    formEditing || (requestOpen ?? (comments.length === 0 && requestFilledCount > 0));
+  const requestSummary = [
+    requestFilledCount > 0
+      ? interpolate(copy.request.summary, { count: String(requestFilledCount) })
+      : copy.request.summaryEmpty,
+    creatorDisplayName,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const tasksDone = pmTasks.filter((t) => t.done).length;
   const tasksTotal = pmTasks.length;
   const progressValue = tasksTotal === 0 ? 0 : clampProgress((tasksDone / tasksTotal) * 100);
@@ -3198,262 +3215,167 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
             <section className={`${td.centerPane} ${styles.centerPane}`.trim()}>
               <div className={styles.centerStack}>
                 <div
-                  className={`${styles.centerTabs} ${!canTasks ? styles.centerTabsTwo : ""}`.trim()}
-                  role="tablist"
-                  aria-label={copy.centerTabs.aria}
+                  className={`${styles.requestCard} ${requestExpanded ? styles.requestCardOpen : ""}`.trim()}
                 >
-                  <UiKitSlidingIndicator variant="none" className={styles.centerTabIndicator} />
-                  <button
-                    type="button"
-                    role="tab"
-                    id="sales-center-tab-form"
-                    aria-selected={centerTab === "form"}
-                    aria-controls="sales-center-panel-form"
-                    className={`${styles.centerTab} ${centerTab === "form" ? styles.centerTabActive : ""}`.trim()}
-                    onClick={() => setCenterTab("form")}
-                  >
-                    <Icon icon="mdi:form-select" aria-hidden />
-                    <span className={styles.centerTabLabel}>{copy.centerTabs.form}</span>
-                    {formEntries.length > 0 ? (
-                      <span className={styles.centerTabBadge}>{formEntries.length}</span>
-                    ) : null}
-                  </button>
-                  {canTasks ? (
+                  <div className={styles.requestHead}>
                     <button
                       type="button"
-                      role="tab"
-                      id="sales-center-tab-tasks"
-                      aria-selected={centerTab === "tasks"}
-                      aria-controls="sales-center-panel-tasks"
-                      className={`${styles.centerTab} ${centerTab === "tasks" ? styles.centerTabActive : ""}`.trim()}
-                      onClick={() => setCenterTab("tasks")}
+                      className={styles.requestToggle}
+                      onClick={() => setRequestOpen(!requestExpanded)}
+                      aria-expanded={requestExpanded}
+                      aria-controls="sales-request-body"
+                      disabled={formEditing}
+                      title={requestExpanded ? copy.request.hide : copy.request.show}
                     >
-                      <Icon icon="mdi:checkbox-marked-outline" aria-hidden />
-                      <span className={styles.centerTabLabel}>{copy.centerTabs.tasks}</span>
-                      <span className={styles.centerTabBadge}>
-                        {tasksDone}/{tasksTotal}
-                      </span>
+                      <Icon
+                        icon="mdi:clipboard-text-outline"
+                        className={styles.requestIcon}
+                        aria-hidden
+                      />
+                      <span className={styles.requestTitle}>{copy.request.title}</span>
+                      <span className={styles.requestMeta}>{requestSummary}</span>
+                      <Icon
+                        icon={requestExpanded ? "mdi:chevron-up" : "mdi:chevron-down"}
+                        className={styles.requestChevron}
+                        aria-hidden
+                      />
                     </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    role="tab"
-                    id="sales-center-tab-chat"
-                    aria-selected={centerTab === "chat"}
-                    aria-controls="sales-center-panel-chat"
-                    className={`${styles.centerTab} ${centerTab === "chat" ? styles.centerTabActive : ""}`.trim()}
-                    onClick={() => setCenterTab("chat")}
-                  >
-                    <Icon icon="mdi:message-text-outline" aria-hidden />
-                    <span className={styles.centerTabLabel}>{copy.centerTabs.chat}</span>
-                    {comments.length > 0 ? (
-                      <span className={styles.centerTabBadge}>{comments.length}</span>
+                    {canEditForm && hasEditableFormFields && !formEditing ? (
+                      <SmartTooltip content={copy.form.edit}>
+                        <button
+                          type="button"
+                          className={td.commentEditBtn}
+                          onClick={startFormEdit}
+                          disabled={savingForm || savingMeta || loading}
+                          aria-label={copy.form.editAria}
+                        >
+                          <Icon icon="mdi:pencil-outline" aria-hidden />
+                        </button>
+                      </SmartTooltip>
                     ) : null}
-                  </button>
-                </div>
-
-                <div className={styles.centerTabPanels}>
-                  {centerTab === "chat" ? (
-                    <div
-                      className={`${styles.centerTabPanel} ${styles.centerTabPanelChat}`}
-                      role="tabpanel"
-                      id="sales-center-panel-chat"
-                      aria-labelledby="sales-center-tab-chat"
-                    >
-                      <TicketChatPanel
-                        ticketId={ticketId}
-                        ticket={ticket}
-                        comments={comments}
-                        users={users}
-                        teams={teams}
-                        validationRequests={
-                          Array.isArray(ticket?.validationRequests) ? ticket.validationRequests : []
-                        }
-                        formatDateTime={copy.formatDateTime}
-                        emptyLabel={copy.comments.empty}
-                        onCommentAdded={applyCommentChange}
-                        clientId={clientId}
-                        clientName={ticket?.client_name || ticket?.client_nom || ""}
-                        permissionPrefix="sales_detail"
-                        canEditMessages={canEditMessages}
-                        canDeleteAttachments={canDeleteAttachments}
-                        canPublicReply={canPublicReply}
-                        canRequestValidation={canRequestValidation}
-                      />
-                    </div>
-                  ) : null}
-
-                  {centerTab === "tasks" && canTasks ? (
-                    <div
-                      className={`${styles.centerTabPanel} ${styles.centerTabPanelTasks}`}
-                      role="tabpanel"
-                      id="sales-center-panel-tasks"
-                      aria-labelledby="sales-center-tab-tasks"
-                    >
-                      <SalesTasksPanel
-                        tasks={pmTasks}
-                        users={users}
-                        equipments={clientEquipments}
-                        defaultEquipmentId={ticketEquipmentId}
-                        copy={copy.tasks}
-                        formatDateTime={copy.formatDateTime}
-                        formatTime={copy.formatTime}
-                        formatDurationMs={copy.formatDurationMs}
-                        formatDate={copy.formatDate}
-                        formatWeekdayShort={copy.formatWeekdayShort}
-                        formatWorkDays={copy.formatWorkDays}
-                        workTime={workTime}
-                        saving={savingTasks || savingCredits}
-                        variant="pane"
-                        canManageTasks={canTasks}
-                        supportCredit={canDebitCredits ? supportCredit : null}
-                        creditCopy={copy.credits.modal}
-                        creditDebitedSources={creditDebitedSources}
-                        creditAlreadyLabel={copy.credits.alreadyTask}
-                        clientId={clientId}
-                        clientName={
-                          ticket?.client_name || ticket?.client_nom || ticket?.clientName || ""
-                        }
-                        isPro={isPro}
-                        onAddTask={handleAddTask}
-                        onUpdateTask={handleUpdateTask}
-                        onToggleTask={handleToggleTask}
-                        onRemoveTask={handleRemoveTask}
-                        onReorderTasks={handleReorderTasks}
-                        onBulkAction={handleBulkTaskAction}
-                        onConsumeTaskCredits={handleConsumeTaskCreditsFromForm}
-                        onRefundTaskCredits={handleRefundTaskCreditsFromForm}
-                        onUploadDocuments={handleUploadTaskDocuments}
-                        onDeleteDocument={handleDeleteTaskDocument}
-                      />
-                    </div>
-                  ) : null}
-
-                  {centerTab === "form" ? (
-                    <div
-                      className={`${styles.centerTabPanel} ${styles.centerTabPanelScroll}`}
-                      role="tabpanel"
-                      id="sales-center-panel-form"
-                      aria-labelledby="sales-center-tab-form"
-                    >
-                      <div className={`${styles.formInChat} ${styles.formInPane}`}>
-                        <div className={styles.formInChatHead}>
-                          <div className={styles.formInChatTitle}>
-                            <Icon icon="mdi:form-select" aria-hidden />
-                            <span>{copy.form.title}</span>
-                          </div>
-                          {canEditForm && hasEditableFormFields && !formEditing ? (
-                            <SmartTooltip content={copy.form.edit}>
-                              <button
-                                type="button"
-                                className={td.commentEditBtn}
-                                onClick={startFormEdit}
-                                disabled={savingForm || savingMeta || loading}
-                                aria-label={copy.form.editAria}
-                              >
-                                <Icon icon="mdi:pencil-outline" aria-hidden />
-                              </button>
-                            </SmartTooltip>
+                    {formEditing ? (
+                      <div className={styles.formEditActions}>
+                        <button
+                          type="button"
+                          className={td.commentEditCancelBtn}
+                          onClick={cancelFormEdit}
+                          disabled={savingForm}
+                        >
+                          {copy.form.cancel}
+                        </button>
+                        <button
+                          type="button"
+                          className={td.commentEditSaveBtn}
+                          onClick={() => void saveFormEdit()}
+                          disabled={savingForm}
+                        >
+                          {savingForm ? copy.form.saving : copy.form.save}
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+                  {requestExpanded ? (
+                    <div id="sales-request-body" className={styles.requestBody}>
+                      {formEditing ? (
+                        <div className={styles.formEditBody}>
+                          {formData?.values &&
+                          Object.keys(formData.values).some((key) => {
+                            const field = (salesFormDefinition?.fields || []).find(
+                              (f) => f.fieldKey === key,
+                            );
+                            return field && isFileField(field);
+                          }) ? (
+                            <p className={styles.formFilesHint}>{copy.form.filesReadOnly}</p>
                           ) : null}
-                          {formEditing ? (
-                            <div className={styles.formEditActions}>
-                              <button
-                                type="button"
-                                className={td.commentEditCancelBtn}
-                                onClick={cancelFormEdit}
-                                disabled={savingForm}
-                              >
-                                {copy.form.cancel}
-                              </button>
-                              <button
-                                type="button"
-                                className={td.commentEditSaveBtn}
-                                onClick={() => void saveFormEdit()}
-                                disabled={savingForm}
-                              >
-                                {savingForm ? copy.form.saving : copy.form.save}
-                              </button>
+                          <SalesFormFieldsRenderer
+                            fields={editableFormFields}
+                            values={formDraftValues}
+                            users={users}
+                            contacts={contacts}
+                            clients={clients}
+                            equipments={clientEquipments}
+                            clientId={clientId}
+                            audience="agent"
+                            onChange={(next) => {
+                              setFormDraftValues(next);
+                              if (formFieldErrors) setFormFieldErrors(false);
+                            }}
+                            fieldErrors={formFieldErrors}
+                            className={styles.formEditFields}
+                          />
+                        </div>
+                      ) : formEntries.length === 0 &&
+                        !(formData?.purchaseOrder || formData?.purchase_order) &&
+                        !creatorDisplayName ? (
+                        <p className={td.emptyText}>{copy.form.empty}</p>
+                      ) : (
+                        <dl className={styles.formFacts}>
+                          {creatorDisplayName ? (
+                            <div>
+                              <dt>{copy.form.creator}</dt>
+                              <dd>{creatorDisplayName}</dd>
                             </div>
                           ) : null}
-                        </div>
-                        {formEditing ? (
-                          <div className={styles.formEditBody}>
-                            {formData?.values &&
-                            Object.keys(formData.values).some((key) => {
-                              const field = (salesFormDefinition?.fields || []).find(
-                                (f) => f.fieldKey === key,
-                              );
-                              return field && isFileField(field);
-                            }) ? (
-                              <p className={styles.formFilesHint}>{copy.form.filesReadOnly}</p>
-                            ) : null}
-                            <SalesFormFieldsRenderer
-                              fields={editableFormFields}
-                              values={formDraftValues}
-                              users={users}
-                              contacts={contacts}
-                              clients={clients}
-                              equipments={clientEquipments}
-                              clientId={clientId}
-                              audience="agent"
-                              onChange={(next) => {
-                                setFormDraftValues(next);
-                                if (formFieldErrors) setFormFieldErrors(false);
-                              }}
-                              fieldErrors={formFieldErrors}
-                              className={styles.formEditFields}
-                            />
-                          </div>
-                        ) : formEntries.length === 0 &&
-                          !(formData?.purchaseOrder || formData?.purchase_order) &&
-                          !creatorDisplayName ? (
-                          <p className={td.emptyText}>{copy.form.empty}</p>
-                        ) : (
-                          <dl className={styles.formFacts}>
-                            {creatorDisplayName ? (
-                              <div>
-                                <dt>{copy.form.creator}</dt>
-                                <dd>{creatorDisplayName}</dd>
-                              </div>
-                            ) : null}
-                            {(formData?.purchaseOrder || formData?.purchase_order) && (
-                              <div>
-                                <dt>{copy.form.purchaseOrder}</dt>
-                                <dd>{formData.purchaseOrder || formData.purchase_order}</dd>
-                              </div>
-                            )}
-                            {(formData?.commercialLabel || formData?.commercial) && (
-                              <div>
-                                <dt>{copy.form.commercial}</dt>
-                                <dd>{formData.commercialLabel || formData.commercial}</dd>
-                              </div>
-                            )}
-                            {(formData?.projectManagerLabel || formData?.projectManager) && (
-                              <div>
-                                <dt>{copy.form.projectManager}</dt>
-                                <dd>{formData.projectManagerLabel || formData.projectManager}</dd>
-                              </div>
-                            )}
-                            {formEntries.map((row) => (
-                              <div key={row.key}>
-                                <dt>{row.label}</dt>
-                                <dd>
-                                  <SalesFormFieldValue
-                                    row={row}
-                                    onNavigate={onNavigate}
-                                    linkClassName={td.contextLink}
-                                    linkButtonClassName={td.linkLikeBtn}
-                                    stackClassName={styles.formLinkedStack}
-                                    metaClassName={styles.formLinkedMeta}
-                                  />
-                                </dd>
-                              </div>
-                            ))}
-                          </dl>
-                        )}
-                      </div>
+                          {(formData?.purchaseOrder || formData?.purchase_order) && (
+                            <div>
+                              <dt>{copy.form.purchaseOrder}</dt>
+                              <dd>{formData.purchaseOrder || formData.purchase_order}</dd>
+                            </div>
+                          )}
+                          {(formData?.commercialLabel || formData?.commercial) && (
+                            <div>
+                              <dt>{copy.form.commercial}</dt>
+                              <dd>{formData.commercialLabel || formData.commercial}</dd>
+                            </div>
+                          )}
+                          {(formData?.projectManagerLabel || formData?.projectManager) && (
+                            <div>
+                              <dt>{copy.form.projectManager}</dt>
+                              <dd>{formData.projectManagerLabel || formData.projectManager}</dd>
+                            </div>
+                          )}
+                          {formEntries.map((row) => (
+                            <div key={row.key}>
+                              <dt>{row.label}</dt>
+                              <dd>
+                                <SalesFormFieldValue
+                                  row={row}
+                                  onNavigate={onNavigate}
+                                  linkClassName={td.contextLink}
+                                  linkButtonClassName={td.linkLikeBtn}
+                                  stackClassName={styles.formLinkedStack}
+                                  metaClassName={styles.formLinkedMeta}
+                                />
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      )}
                     </div>
                   ) : null}
+                </div>
+
+                <div className={styles.chatCard}>
+                  <TicketChatPanel
+                    ticketId={ticketId}
+                    ticket={ticket}
+                    comments={comments}
+                    users={users}
+                    teams={teams}
+                    validationRequests={
+                      Array.isArray(ticket?.validationRequests) ? ticket.validationRequests : []
+                    }
+                    formatDateTime={copy.formatDateTime}
+                    emptyLabel={copy.comments.empty}
+                    onCommentAdded={applyCommentChange}
+                    clientId={clientId}
+                    clientName={ticket?.client_name || ticket?.client_nom || ""}
+                    permissionPrefix="sales_detail"
+                    canEditMessages={canEditMessages}
+                    canDeleteAttachments={canDeleteAttachments}
+                    canPublicReply={canPublicReply}
+                    canRequestValidation={canRequestValidation}
+                  />
                 </div>
               </div>
             </section>
@@ -3461,47 +3383,58 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
             <aside
               className={`${td.rightPane} ${heroStyles.rightSidebarContent} ${styles.rightPane}`.trim()}
             >
-              <section
-                className={styles.sidebarActionToolbarSection}
-                aria-label={detailCopy.sidebar.classicViewTitle}
-              >
-                <div className={styles.sidebarActionToolbar}>
-                  <button
-                    type="button"
-                    className={`${styles.sidebarActionIconBtn} ${rightPaneView === "context" ? styles.sidebarActionIconBtnActive : ""}`.trim()}
-                    title={detailCopy.sidebar.classicViewTitle}
-                    aria-label={detailCopy.sidebar.classicViewAria}
-                    aria-pressed={rightPaneView === "context"}
-                    onClick={() => setRightPaneView("context")}
-                  >
-                    <Icon icon="mdi:chart-timeline-variant" />
-                  </button>
-                  <button
-                    type="button"
-                    className={`${styles.sidebarActionIconBtn} ${rightPaneView === "history" ? styles.sidebarActionIconBtnActive : ""}`.trim()}
-                    title={detailCopy.rightPane.historyToggleTitle}
-                    aria-label={detailCopy.rightPane.historyToggleAria}
-                    aria-pressed={rightPaneView === "history"}
-                    onClick={() => {
+              <DetailActionBar
+                className={`${heroStyles.sidebarSection} ${td.rightPaneActionBar}`}
+                ariaLabel={detailCopy.actionBar?.menuAria || "Actions"}
+                actions={[
+                  {
+                    key: "context",
+                    icon: canTasks ? "mdi:checkbox-marked-outline" : "mdi:chart-timeline-variant",
+                    label: canTasks
+                      ? copy.request.tasksTab
+                      : detailCopy.actionBar?.context || "Contexte",
+                    title: canTasks
+                      ? copy.request.tasksTabTitle
+                      : detailCopy.actionBar?.contextTitle || detailCopy.sidebar.classicViewTitle,
+                    pressed: rightPaneView === "context",
+                    primary: false,
+                    onClick: () => setRightPaneView("context"),
+                  },
+                  {
+                    key: "history",
+                    icon: "mdi:history",
+                    label: detailCopy.actionBar?.history || "Historique",
+                    title:
+                      detailCopy.actionBar?.historyTitle || detailCopy.rightPane.historyToggleTitle,
+                    pressed: rightPaneView === "history",
+                    onClick: () => {
                       setRightPaneView("history");
                       void refreshTicketHistory({ showSpinner: true });
-                    }}
-                  >
-                    <Icon icon="mdi:history" />
-                  </button>
-                  {canDeleteTicket ? (
-                    <button
-                      type="button"
-                      className={styles.sidebarActionIconBtn}
-                      title={detailCopy.sidebar.deleteTitle}
-                      aria-label={detailCopy.sidebar.deleteTitle}
-                      onClick={softDeleteCurrentTicket}
-                    >
-                      <Icon icon="mdi:trash-can-outline" />
-                    </button>
-                  ) : null}
-                </div>
-              </section>
+                    },
+                  },
+                ]}
+                more={{
+                  label: detailCopy.actionBar?.more || "Plus",
+                  title: detailCopy.actionBar?.moreTitle || "Plus d'actions",
+                  menuAria: detailCopy.actionBar?.menuAria,
+                }}
+                groups={[
+                  {
+                    key: "manage",
+                    title: detailCopy.actionBar?.groupManage || "Gestion",
+                    items: [
+                      canDeleteTicket && {
+                        key: "delete",
+                        icon: "mdi:trash-can-outline",
+                        label: detailCopy.actionBar?.delete || detailCopy.sidebar.deleteTitle,
+                        hint: detailCopy.actionBar?.deleteHint,
+                        tone: "danger",
+                        onClick: softDeleteCurrentTicket,
+                      },
+                    ],
+                  },
+                ]}
+              />
 
               {rightPaneView === "history" ? (
                 <RightPaneStaticSection
@@ -3560,6 +3493,47 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                 </RightPaneStaticSection>
               ) : (
                 <>
+                  {canTasks ? (
+                    <section className={`${heroStyles.sidebarSection} ${styles.sideTasksSection}`}>
+                      <SalesTasksPanel
+                        tasks={pmTasks}
+                        users={users}
+                        equipments={clientEquipments}
+                        defaultEquipmentId={ticketEquipmentId}
+                        copy={copy.tasks}
+                        formatDateTime={copy.formatDateTime}
+                        formatTime={copy.formatTime}
+                        formatDurationMs={copy.formatDurationMs}
+                        formatDate={copy.formatDate}
+                        formatWeekdayShort={copy.formatWeekdayShort}
+                        formatWorkDays={copy.formatWorkDays}
+                        workTime={workTime}
+                        saving={savingTasks || savingCredits}
+                        variant="side"
+                        canManageTasks={canTasks}
+                        supportCredit={canDebitCredits ? supportCredit : null}
+                        creditCopy={copy.credits.modal}
+                        creditDebitedSources={creditDebitedSources}
+                        creditAlreadyLabel={copy.credits.alreadyTask}
+                        clientId={clientId}
+                        clientName={
+                          ticket?.client_name || ticket?.client_nom || ticket?.clientName || ""
+                        }
+                        isPro={isPro}
+                        onAddTask={handleAddTask}
+                        onUpdateTask={handleUpdateTask}
+                        onToggleTask={handleToggleTask}
+                        onRemoveTask={handleRemoveTask}
+                        onReorderTasks={handleReorderTasks}
+                        onBulkAction={handleBulkTaskAction}
+                        onConsumeTaskCredits={handleConsumeTaskCreditsFromForm}
+                        onRefundTaskCredits={handleRefundTaskCreditsFromForm}
+                        onUploadDocuments={handleUploadTaskDocuments}
+                        onDeleteDocument={handleDeleteTaskDocument}
+                      />
+                    </section>
+                  ) : null}
+
                   {canTasks ? (
                     <RightPaneStaticSection
                       title={copy.taskStats.title}

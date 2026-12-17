@@ -28,10 +28,8 @@ import ContactFormModal from "./ContactFormModal";
 import ContactCompanyModal from "./ContactCompanyModal";
 import ContactDeleteModal from "./ContactDeleteModal";
 import ClientTagModal from "../EnterprisesPage/ClientTagModal";
-import {
-  EnterpriseOverviewTabButton,
-  EnterpriseQuickActionButton,
-} from "../EnterprisesPage/EnterpriseFinderTabIcon";
+import { EnterpriseOverviewTabButton } from "../EnterprisesPage/EnterpriseFinderTabIcon";
+import DetailActionBar from "../shared/DetailActionBar/DetailActionBar";
 import {
   UiKitEmptyState,
   UiKitScrollFadeShell,
@@ -310,6 +308,7 @@ export default function ContactDetailPage({ onNavigate, contactData }) {
   const { contactId: urlContactId } = useParams();
   const locale = useAppLocale();
   const copy = useMemo(() => getContactDetailCopy(locale), [locale]);
+  const actionBarCopy = copy.actionBar || {};
   const { isCommunity } = useVeritasEdition();
   const { can } = usePermissions();
   const canEditContact = can("contacts_detail.edit");
@@ -1518,7 +1517,7 @@ export default function ContactDetailPage({ onNavigate, contactData }) {
         asideSections={3}
         asideTitleCount
         asideHeaderActions={[true, true, true]}
-        asideActionCount={6}
+        asideActionCount={4}
       />
     );
   }
@@ -2328,73 +2327,92 @@ export default function ContactDetailPage({ onNavigate, contactData }) {
             hidden={infoAside.hidden}
           >
             <div className={styles.rightSidebarContent}>
-              <section
-                className={`${styles.sidebarSection} ${styles.sidebarActionToolbarSection}`}
+              <DetailActionBar
+                className={styles.sidebarSection}
                 data-guide="contact-quick-actions"
-                aria-label={copy.quickActions?.title || "Actions rapides"}
-              >
-                <div className={styles.sidebarActionToolbar}>
-                  {canEditContact ? (
-                    <EnterpriseQuickActionButton
-                      actionId="edit"
-                      iconify="mdi:square-edit-outline"
-                      className={styles.sidebarActionIconBtn}
-                      onClick={handleOpenEditModal}
-                      aria-label={copy.quickActions?.editContact || copy.editContact}
-                    />
-                  ) : null}
-                  {canCreateTicket ? (
-                    <EnterpriseQuickActionButton
-                      actionId="ticket"
-                      iconify="mdi:ticket-outline"
-                      className={styles.sidebarActionIconBtn}
-                      onClick={handleQuickCreateTicket}
-                      aria-label={copy.quickActions?.createTicket || "Créer un ticket"}
-                    />
-                  ) : null}
-                  <EnterpriseQuickActionButton
-                    actionId="copy"
-                    iconify="mdi:content-copy"
-                    className={styles.sidebarActionIconBtn}
-                    onClick={handleCopyContact}
-                    aria-label={copy.quickActions?.copyCard || copy.copyCard}
-                  />
-                  <EnterpriseQuickActionButton
-                    actionId="share"
-                    iconify="mdi:share-variant"
-                    className={styles.sidebarActionIconBtn}
-                    onClick={handleShareContact}
-                    aria-label={copy.quickActions?.shareCard || copy.shareCard}
-                  />
-                  <EnterpriseQuickActionButton
-                    actionId="subscribe"
-                    iconify={contactSubscribed ? "mdi:bell-ring-outline" : "mdi:bell-outline"}
-                    className={`${styles.sidebarActionIconBtn} ${contactSubscribed ? styles.sidebarActionIconBtnActive : ""}`}
-                    onClick={toggleContactSubscribe}
-                    disabled={!contact?.id || contactSubscribeLoading || contactSubscribeSaving}
-                    aria-pressed={contactSubscribed}
-                    aria-label={
-                      contactSubscribed
-                        ? copy.subscribe?.unsubscribe || "Se désabonner"
-                        : copy.subscribe?.subscribe || "S’abonner aux notifications"
-                    }
-                  />
-                  {canDeleteContact ? (
-                    <EnterpriseQuickActionButton
-                      actionId="delete"
-                      iconify="mdi:trash-can-outline"
-                      className={styles.sidebarActionIconBtn}
-                      onClick={openDeleteContactModal}
-                      disabled={deletingContact}
-                      aria-label={
-                        deletingContact
+                ariaLabel={copy.quickActions?.title || "Actions"}
+                actions={[
+                  canCreateTicket && {
+                    key: "ticket",
+                    animId: "ticket",
+                    icon: "mdi:ticket-outline",
+                    label: actionBarCopy.ticket || "Ticket",
+                    title: actionBarCopy.ticketTitle || copy.quickActions?.createTicket,
+                    onClick: handleQuickCreateTicket,
+                  },
+                  canEditContact && {
+                    key: "edit",
+                    animId: "edit",
+                    icon: "mdi:square-edit-outline",
+                    label: actionBarCopy.edit || "Modifier",
+                    title: actionBarCopy.editTitle || copy.quickActions?.editContact,
+                    onClick: handleOpenEditModal,
+                  },
+                  {
+                    key: "copy",
+                    icon: "mdi:content-copy",
+                    label: actionBarCopy.copy || "Copier",
+                    title: actionBarCopy.copyTitle || copy.quickActions?.copyCard,
+                    onClick: handleCopyContact,
+                  },
+                ]}
+                more={{
+                  label: actionBarCopy.more || "Plus",
+                  title: actionBarCopy.moreTitle || "Plus d'actions",
+                  menuAria: actionBarCopy.menuAria,
+                }}
+                groups={[
+                  {
+                    key: "follow",
+                    title: actionBarCopy.groupFollow || "Suivi",
+                    items: [
+                      {
+                        key: "subscribe",
+                        animId: "subscribe",
+                        icon: contactSubscribed ? "mdi:bell-ring-outline" : "mdi:bell-outline",
+                        label: actionBarCopy.follow || copy.subscribe?.subscribe,
+                        hint: contactSubscribed
+                          ? actionBarCopy.followingHint
+                          : actionBarCopy.followHint,
+                        checked: Boolean(contactSubscribed),
+                        status: contactSubscribed ? actionBarCopy.following : null,
+                        onClick: toggleContactSubscribe,
+                        disabled: !contact?.id || contactSubscribeLoading || contactSubscribeSaving,
+                      },
+                    ],
+                  },
+                  {
+                    key: "share",
+                    title: actionBarCopy.groupShare || "Partager",
+                    items: [
+                      {
+                        key: "share",
+                        icon: "mdi:share-variant",
+                        label: actionBarCopy.share || copy.quickActions?.shareCard,
+                        hint: actionBarCopy.shareHint,
+                        onClick: handleShareContact,
+                      },
+                    ],
+                  },
+                  {
+                    key: "manage",
+                    title: actionBarCopy.groupManage || "Gestion",
+                    items: [
+                      canDeleteContact && {
+                        key: "delete",
+                        icon: "mdi:trash-can-outline",
+                        label: deletingContact
                           ? copy.deleting
-                          : copy.quickActions?.deleteContact || copy.deleteContact
-                      }
-                    />
-                  ) : null}
-                </div>
-              </section>
+                          : actionBarCopy.delete || copy.quickActions?.deleteContact,
+                        hint: actionBarCopy.deleteHint,
+                        tone: "danger",
+                        loading: deletingContact,
+                        onClick: openDeleteContactModal,
+                      },
+                    ],
+                  },
+                ]}
+              />
 
               <section
                 className={`${styles.sidebarSection} ${contactStyles.sidebarCommSection}`}

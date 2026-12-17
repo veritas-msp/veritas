@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
 import equipStyles from "../../EquipmentPage/EquipmentPage.module.css";
 import EmbeddedEquipmentActionsMenu from "../../EquipmentPage/detail/EmbeddedEquipmentActionsMenu";
+import { ActionButton } from "../../shared/DetailActionBar/DetailActionBar";
 import SortIcon from "../../Misc/SortableHeader/SortIcon";
 import { cycleSortState } from "../../Misc/SortableHeader/cycleSortState";
 import { getLicenseDisplayName } from "../../ServicePage/TenantDetailTabs/utils";
@@ -715,15 +716,13 @@ export default function CyberBrickItemsTable({
               className={equipStyles.embeddedRowActions}
               onClick={(event) => event.stopPropagation()}
             >
-              <button
-                type="button"
-                className={equipStyles.embeddedQuickActionButton}
+              <ActionButton
+                variant="compact"
+                animId="edit"
+                icon="mdi:pencil-outline"
+                label={editLabel}
                 onClick={() => onEditItem(item)}
-                title={editLabel}
-                aria-label={editLabel}
-              >
-                <Icon icon="mdi:pencil-outline" aria-hidden />
-              </button>
+              />
             </div>
           );
         },

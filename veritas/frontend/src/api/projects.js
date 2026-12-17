@@ -140,6 +140,28 @@ export function sendProjectCommunication(projectId, payload) {
   });
 }
 
+/** An exchange that happened outside Veritas (call, meeting…), written into the history. */
+export function logProjectCommunication(projectId, payload) {
+  return request(`/${encodeURIComponent(projectId)}/communications/logged`, {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function updateProjectCommunication(projectId, messageId, payload) {
+  return request(
+    `/${encodeURIComponent(projectId)}/communications/${encodeURIComponent(messageId)}`,
+    { method: "PUT", body: payload },
+  );
+}
+
+export function deleteProjectCommunication(projectId, messageId) {
+  return request(
+    `/${encodeURIComponent(projectId)}/communications/${encodeURIComponent(messageId)}`,
+    { method: "DELETE" },
+  );
+}
+
 // PDF report -----------------------------------------------------------------
 export function getProjectReportUrl(projectId, { includeTime = false } = {}) {
   return `${BASE_URL}/${encodeURIComponent(projectId)}/report.pdf${includeTime ? "?includeTime=1" : ""}`;

@@ -9,6 +9,7 @@ import {
   normalizeProjectManagement,
   normalizeProjectStatus,
   parseProjectId,
+  parseLoggedCommunicationPayload,
   parseProjectPayload,
   parseStepOrders,
   parseStepPayload,
@@ -199,5 +200,60 @@ describe("projets : communication et coffre", () => {
     expect(projectFolderName("Migration / serveur\\AD", 3)).toBe("Migration - serveur-AD");
     expect(projectFolderName("   ", 7)).toBe("Projet 7");
     expect(projectFolderName("x".repeat(300), 1)).toHaveLength(150);
+  });
+});
+
+describe("projets : échanges consignés hors Veritas", () => {
+  const now = new Date("2026-12-17T10:00:00.000Z");
+
+  it("accepte un appel avec ses détails et nettoie les champs", () => {
+    const { values, errors } = parseLoggedCommunicationPayload(
+      {
+        channel: "phone",
+        direction: "incoming",
+        subject: "  Appel du DSI  ",
+        notes: "Valide le planning",
+        participants: "  Claire   Vasseur ",
+        occurred_at: "2026-12-16T15:30:00.000Z",
+        step_id: UUID_A,
+      },
+      { now },
+    );
+    expect(errors).toEqual([]);
+    expect(values).toEqual({
+      channel: "phone",
+      direction: "incoming",
+      subject: "Appel du DSI",
+      notes: "Valide le planning",
+      participants: "Claire Vasseur",
+      occurred_at: "2026-12-16T15:30:00.000Z",
+      step_id: UUID_A,
+    });
+  });
+
+  it("date l'échange à maintenant et laisse le sens facultatif", () => {
+    const { values, errors } = parseLoggedCommunicationPayload(
+      { channel: "meeting", subject: "Point mensuel" },
+      { now },
+    );
+    expect(errors).toEqual([]);
+    expect(values.occurred_at).toBe(now.toISOString());
+    expect(values.direction).toBeNull();
+    expect(values.step_id).toBeNull();
+  });
+
+  it("refuse un type inconnu, un objet vide, une date invalide ou trop lointaine", () => {
+    expect(
+      parseLoggedCommunicationPayload(
+        { channel: "fax", direction: "up", subject: " ", occurred_at: "pas une date" },
+        { now },
+      ).errors,
+    ).toEqual(["channel", "direction", "subject", "occurred_at"]);
+    expect(
+      parseLoggedCommunicationPayload(
+        { channel: "phone", subject: "x", occurred_at: "2026-12-20T10:00:00.000Z", step_id: "x" },
+        { now },
+      ).errors,
+    ).toEqual(["occurred_at", "step_id"]);
   });
 });

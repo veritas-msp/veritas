@@ -1819,7 +1819,15 @@ export default function SalesTasksPanel({
   const nowMs = Date.now();
 
   return (
-    <div className={variant === "pane" ? styles.tasksInPane : styles.tasksInChat}>
+    <div
+      className={
+        variant === "pane"
+          ? styles.tasksInPane
+          : variant === "side"
+            ? styles.tasksInSide
+            : styles.tasksInChat
+      }
+    >
       <div className={styles.tasksInChatHead}>
         <div className={styles.tasksInChatTitle}>
           <Icon icon="mdi:checkbox-marked-outline" aria-hidden />

@@ -5,8 +5,8 @@
 }
 
 .layout {
-  /* Left | Center | Right */
-  grid-template-columns: minmax(230px, 280px) minmax(0, 1fr) minmax(240px, 300px) !important;
+  /* Propriétés | Demande + discussion | Tâches */
+  grid-template-columns: minmax(230px, 280px) minmax(0, 1fr) minmax(300px, 380px) !important;
 }
 
 .centerPane {
@@ -18,103 +18,94 @@
   overflow-y: auto;
 }
 
-.sidebarActionToolbarSection {
-  flex: 0 0 auto;
-  border-bottom: 1px solid var(--msp-border-light, #eef2f7);
-}
-
-.sidebarActionToolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-evenly;
-  gap: 0.15rem;
-  padding: 0.55rem 0.45rem;
-  box-sizing: border-box;
-}
-
-.sidebarActionIconBtn {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  min-width: 2.1rem;
-  min-height: 2.1rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #808890;
-  font-size: 1.15rem;
-  line-height: 0;
-  box-sizing: border-box;
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.sidebarActionIconBtn > svg,
-.sidebarActionIconBtn :global(svg) {
-  width: 1.15rem !important;
-  height: 1.15rem !important;
-  min-width: 1.15rem;
-  min-height: 1.15rem;
-  display: block;
+/* Demande (formulaire) : carte repliable au-dessus de la discussion. */
+.requestCard {
   flex-shrink: 0;
-  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 40%;
+  border: 1px solid var(--msp-border-light, #e8edf4);
+  border-radius: 14px;
+  background: var(--msp-surface, #fff);
+  box-shadow: 0 1px 2px rgba(15, 28, 46, 0.03);
 }
 
-.sidebarActionIconBtn:hover:not(:disabled) {
-  background: var(--msp-surface-2, #f1f4f8);
-  color: var(--msp-text, #1e293b);
+.requestHead {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.6rem 0.35rem 0.35rem;
 }
 
-.sidebarActionIconBtn:focus-visible {
+.requestToggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.5rem;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--msp-text, #0f1c2e);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.requestToggle:hover:not(:disabled) {
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.06));
+}
+
+.requestToggle:disabled {
+  cursor: default;
+}
+
+.requestToggle:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--msp-accent, #2b5fab) 55%, transparent);
   outline-offset: 1px;
 }
 
-.sidebarActionIconBtnActive {
+.requestIcon {
+  flex-shrink: 0;
+  width: 1.1rem;
+  height: 1.1rem;
   color: var(--msp-accent, #2b5fab);
 }
 
-:global(html.dark) .sidebarActionToolbarSection {
-  border-bottom-color: var(--msp-border, #2a3a55);
-}
-
-:global(html.dark) .sidebarActionIconBtn {
-  color: var(--msp-muted, #94a3b8);
-}
-
-:global(html.dark) .sidebarActionIconBtn:hover:not(:disabled) {
-  background: rgba(148, 163, 184, 0.12);
-  color: var(--msp-text, #e8edf5);
-}
-
-:global(html.dark) .sidebarActionIconBtnActive {
-  color: var(--msp-accent, #7aa2e3);
-}
-
-.formInChat {
+.requestTitle {
   flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  padding: 0.7rem 0.75rem;
-  border: 1px solid var(--msp-border-light, #eef2f7);
-  border-radius: 10px;
-  background: var(--msp-surface-2, #f7f9fc);
+  font-size: 0.86rem;
+  font-weight: 700;
 }
 
-.formInChatHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
+.requestMeta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.76rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.requestChevron {
+  flex-shrink: 0;
+  margin-left: auto;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.requestBody {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.55rem 0.9rem 0.85rem;
+  border-top: 1px solid var(--msp-border-light, #e8edf4);
+}
+
+.requestCardOpen:has(.formEditBody) {
+  max-height: 70%;
 }
 
 .formEditActions {
@@ -140,24 +131,6 @@
   margin: 0;
 }
 
-.formInChatTitle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--msp-text, #0f1c2e);
-}
-
-:global(html.dark) .formInChat {
-  background: var(--msp-surface-2, #152035);
-  border-color: var(--msp-border, #2a3a55);
-}
-
-:global(html.dark) .formInChatTitle {
-  color: var(--msp-text, #e8edf5);
-}
-
 .centerStack {
   display: flex;
   flex-direction: column;
@@ -167,150 +140,20 @@
   gap: 0.7rem;
 }
 
-.centerTabs {
-  flex-shrink: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.35rem;
-  padding: 0.35rem;
-  border: 1px solid var(--msp-border, #c5d0de);
-  border-radius: 14px;
-  background: var(--msp-surface-2, #f4f6fa);
-  box-shadow: 0 1px 2px rgba(15, 28, 46, 0.04);
-}
-
-.centerTabsTwo {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.centerTab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  min-width: 0;
-  padding: 0.52rem 0.6rem;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--msp-muted, #5c6b82);
-  font-size: 0.8rem;
-  font-weight: 650;
-  font-family: inherit;
-  cursor: pointer;
-  border-radius: 10px;
-  transition:
-    background 0.15s,
-    color 0.15s,
-    border-color 0.15s,
-    box-shadow 0.15s;
-}
-
-.centerTab svg {
-  width: 1rem;
-  height: 1rem;
-  flex-shrink: 0;
-  opacity: 0.85;
-}
-
-.centerTabLabel {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.centerTab:hover {
-  color: var(--msp-text, #0f1c2e);
-  background: rgba(255, 255, 255, 0.72);
-}
-
-.centerTabActive {
-  color: var(--msp-accent, #2b5fab);
-  background: var(--msp-surface, #fff);
-  border-color: color-mix(in srgb, var(--msp-accent) 18%, transparent);
-  box-shadow: 0 1px 3px rgba(15, 28, 46, 0.08);
-}
-
-.centerTabActive svg {
-  opacity: 1;
-}
-
-/* Pastille de l'onglet actif (UiKitSlidingIndicator) : glisse d'un onglet à l'autre. */
-.centerTabIndicator {
-  background: var(--msp-surface, #fff);
-  border: 1px solid color-mix(in srgb, var(--msp-accent) 18%, transparent);
-  box-shadow: 0 1px 3px rgba(15, 28, 46, 0.08);
-}
-
-.centerTabActive:hover {
-  color: var(--msp-accent, #2b5fab);
-  background: var(--msp-surface, #fff);
-}
-
-.centerTabBadge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.3rem;
-  height: 1.2rem;
-  padding: 0 0.35rem;
-  border-radius: 999px;
-  font-size: 0.66rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  background: rgba(15, 28, 46, 0.06);
-  color: var(--msp-muted, #5c6b82);
-  flex-shrink: 0;
-}
-
-.centerTabActive .centerTabBadge {
-  background: color-mix(in srgb, var(--msp-accent) 12%, transparent);
-  color: var(--msp-accent, #2b5fab);
-}
-
-.centerTabPanels {
+.chatCard {
   display: flex;
   flex-direction: column;
   min-height: 0;
   flex: 1;
   overflow: hidden;
+  padding: 0.7rem 0.75rem 0.8rem;
   border: 1px solid var(--msp-border-light, #e8edf4);
   border-radius: 14px;
   background: var(--msp-surface, #fff);
   box-shadow: 0 1px 2px rgba(15, 28, 46, 0.03);
 }
 
-.centerTabPanel {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  flex: 1;
-  overflow: hidden;
-}
-
-.centerTabPanelChat {
-  padding: 0.7rem 0.75rem 0.8rem;
-}
-
-.centerTabPanelChat > :first-child {
-  min-height: 0;
-  flex: 1;
-}
-
-.centerTabPanelScroll {
-  overflow: auto;
-  padding: 0.75rem 0.8rem 0.9rem;
-}
-
-.centerTabPanelTasks {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  flex: 1;
-  overflow: hidden;
-  padding: 0.75rem 0.65rem 0.9rem 0.8rem;
-}
-
-.centerTabPanelTasks > :first-child {
+.chatCard > :first-child {
   min-height: 0;
   flex: 1;
 }
@@ -340,13 +183,6 @@
   padding-bottom: 0.15rem;
 }
 
-.formInPane {
-  border: none;
-  background: transparent;
-  padding: 0;
-  border-radius: 0;
-}
-
 .chatPane {
   display: flex;
   flex-direction: column;
@@ -363,57 +199,37 @@
   flex: 1;
 }
 
-:global(html.dark) .centerTabs {
-  border-color: var(--msp-border, #2a3a55);
-  background: var(--msp-surface-2, #152035);
-  box-shadow: none;
-}
-
-:global(html.dark) .centerTabPanels,
+:global(html.dark) .chatCard,
+:global(html.dark) .requestCard,
 :global(html.dark) .chatPane {
   border-color: var(--msp-border, #2a3a55);
   background: var(--msp-surface, #1a2540);
   box-shadow: none;
 }
 
-:global(html.dark) .centerTab {
-  color: var(--msp-muted, #8fa8c4);
+:global(html.dark) .requestBody {
+  border-color: var(--msp-border, #2a3a55);
 }
 
-:global(html.dark) .centerTab:hover {
-  color: var(--msp-text, #e8edf5);
-  background: rgba(255, 255, 255, 0.04);
+/* Liste des tâches dans le volet droit : hauteur naturelle, le volet défile. */
+.sideTasksSection {
+  padding: 0.75rem 0.8rem 0.85rem;
 }
 
-:global(html.dark) .centerTabActive {
-  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
-  background: var(--msp-surface, #1a2540);
-  border-color: color-mix(in srgb, var(--msp-accent) 28%, transparent);
+.tasksInSide {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  container-type: inline-size;
 }
 
-:global(html.dark) .centerTabIndicator {
-  background: var(--msp-surface, #1a2540);
-  border-color: color-mix(in srgb, var(--msp-accent) 28%, transparent);
+.tasksInSide .taskChatList {
+  max-height: none;
+  overflow: visible;
 }
 
-:global(html.dark) .centerTabActive:hover {
-  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
-  background: var(--msp-surface, #1a2540);
-}
-
-:global(html.dark) .centerTabBadge {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--msp-muted, #8fa8c4);
-}
-
-:global(html.dark) .centerTabActive .centerTabBadge {
-  background: color-mix(in srgb, var(--msp-accent) 20%, transparent);
-  color: color-mix(in srgb, var(--msp-accent) 55%, var(--msp-text));
-}
-
-:global(html.dark) .formInPane {
-  background: transparent;
-  border: none;
+.tasksInSide .tasksInChatHead {
+  flex-wrap: wrap;
 }
 
 .tasksInChat {
@@ -1758,7 +1574,7 @@
 
 @media (max-width: 1280px) {
   .layout {
-    grid-template-columns: minmax(210px, 250px) minmax(0, 1fr) minmax(220px, 270px) !important;
+    grid-template-columns: minmax(190px, 220px) minmax(0, 1fr) minmax(260px, 290px) !important;
   }
 }
 

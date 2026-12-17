@@ -27,7 +27,6 @@ import {
   buildDefaultTicketView,
   normalizeTicketViewRules,
 } from "../../utils/tickets/ticketViewConstants";
-import { getTicketViewConstantsCopy } from "../../i18n/ticketViewConstantsI18n";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
 import { getTicketViewModalCopy } from "./ticketViewModalI18n";
@@ -38,8 +37,6 @@ import {
   buildDefaultRule,
   buildEmptyFilterRoot,
   countRulesInTree,
-  findFirstRuleId,
-  findNodeWithParent,
   findParentIdOfNode,
   moveNodeInGroup,
   normalizeFilterRoot,
@@ -50,7 +47,6 @@ import {
 import TicketViewFilterBuilder from "./TicketViewFilterBuilder";
 import IconPicker from "../AdminPage/IconPicker";
 import { ENTERPRISE_ICON_CHOICES } from "../EnterprisesPage/enterpriseIconChoices";
-import macroModalStyles from "../AdminPage/tickets/MacroFormModal.module.css";
 import {
   UiKitButton,
   UiKitModalNavSectionButton,
@@ -81,36 +77,6 @@ const TICKET_VIEW_ICON_CHOICES = Array.from(
     ...ENTERPRISE_ICON_CHOICES,
   ]),
 );
-const CRITERION_FIELD_ICONS = {
-  title: "mdi:text-short",
-  description: "mdi:text-long",
-  type: "mdi:shape-outline",
-  section: "mdi:file-tree-outline",
-  category: "mdi:folder-outline",
-  status: "mdi:traffic-light",
-  priority: "mdi:flag-outline",
-  channel: "mdi:message-outline",
-  ticket_number: "mdi:pound",
-  client_id: "mdi:office-building-outline",
-  assigned: "mdi:account-outline",
-  assigned_user_id: "mdi:account-key-outline",
-  requester_contact_id: "mdi:card-account-details-outline",
-  tags: "mdi:tag-outline",
-  is_major_incident: "mdi:alert-decagram-outline",
-  sla_breached: "mdi:timer-alert-outline",
-  needs_planning: "mdi:calendar-clock",
-};
-
-function describeCriterionBrief(criterion, locale) {
-  const copy = getTicketViewConstantsCopy(locale);
-  const field = copy.getFieldLabel(criterion.field);
-  const operator = copy.getOperatorLabel(criterion.operator);
-  if (criterion.operator === "is_empty" || criterion.operator === "is_not_empty") {
-    return `${field} ${operator}`;
-  }
-  const value = String(criterion.value || "").trim();
-  return value ? `${field} ${operator} « ${value} »` : `${field} ${operator}…`;
-}
 function normalizeVisibility(value) {
   return value === "profile" ? "assigned" : value;
 }
@@ -153,10 +119,6 @@ export default function TicketViewModal({
   const fieldOptions = useMemo(() => getTicketViewFieldOptions(locale), [locale]);
   const statusOptions = useMemo(() => getTicketViewStatusOptions(locale), [locale]);
   const operatorOptions = useMemo(() => getTicketViewOperatorOptions(locale), [locale]);
-  const describeRuleBrief = useCallback(
-    (criterion) => describeCriterionBrief(criterion, locale),
-    [locale],
-  );
   const resolvedPageScope = pageScope === "ticket_sales" ? "ticket_sales" : "ticket";
   const isBuiltin = Boolean(initialView?.isBuiltin);
   const forcedVisibility = isBuiltin
@@ -185,7 +147,6 @@ export default function TicketViewModal({
   const [saving, setSaving] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [error, setError] = useState("");
-  const [selectedFilterNodeId, setSelectedFilterNodeId] = useState(null);
 
   const isEdit = Boolean(initialView?.id);
   const profiles = allProfiles.length > 0 ? allProfiles : profilesLocal;
@@ -249,7 +210,6 @@ export default function TicketViewModal({
     setProfileSearch("");
     setTeamSearch("");
     setError("");
-    setSelectedFilterNodeId(null);
   }, [
     initialView,
     forcedVisibility,
@@ -324,21 +284,6 @@ export default function TicketViewModal({
   const filterRoot = form.rules?.filterRoot || buildEmptyFilterRoot();
   const ruleCount = countRulesInTree(filterRoot);
 
-  useEffect(() => {
-    if (ruleCount === 0) {
-      setSelectedFilterNodeId(null);
-      return;
-    }
-    if (!selectedFilterNodeId) {
-      setSelectedFilterNodeId(findFirstRuleId(filterRoot) || filterRoot.children?.[0]?.id || null);
-      return;
-    }
-    const located = findNodeWithParent(filterRoot, selectedFilterNodeId);
-    if (!located) {
-      setSelectedFilterNodeId(findFirstRuleId(filterRoot) || filterRoot.children?.[0]?.id || null);
-    }
-  }, [filterRoot, ruleCount, selectedFilterNodeId]);
-
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
@@ -349,10 +294,6 @@ export default function TicketViewModal({
       coordinateGetter: sortableKeyboardCoordinates,
     }),
   );
-
-  const selectedFilterNode = findNodeWithParent(filterRoot, selectedFilterNodeId)?.node || null;
-  const selectedRule = selectedFilterNode?.type === "rule" ? selectedFilterNode : null;
-  const selectedGroup = selectedFilterNode?.type === "group" ? selectedFilterNode : null;
 
   const sectionMeta = useMemo(
     () => ({
@@ -454,14 +395,12 @@ export default function TicketViewModal({
       includeConnector: true,
     });
     patchFilterRoot(addRuleToGroup(filterRoot, groupId, rule));
-    setSelectedFilterNodeId(rule.id);
   };
   const addGroup = (groupId = filterRoot.id) => {
     const group = buildDefaultGroup({
       includeConnector: true,
     });
     patchFilterRoot(addGroupToGroup(filterRoot, groupId, group));
-    setSelectedFilterNodeId(group.children?.[0]?.id || group.id);
   };
   const removeFilterNode = (nodeId) => {
     if (nodeId === filterRoot.id) return;
@@ -486,61 +425,98 @@ export default function TicketViewModal({
       !["in", "not_in"].includes(criterion.operator);
     if (criterion.field === "status" && !["in", "not_in"].includes(criterion.operator)) {
       return (
-        <div className={`${styles.field} ${styles.fieldFull}`}>
-          <label className={styles.label}>{modalCopy.valueLabel}</label>
-          <select
-            className={styles.input}
-            value={criterion.value || ""}
-            onChange={(e) => updateFilterRule(criterion.id, { value: e.target.value })}
-          >
-            <option value="">{modalCopy.chooseStatus}</option>
-            {statusOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        <select
+          className={styles.input}
+          aria-label={modalCopy.valueLabel}
+          value={criterion.value || ""}
+          onChange={(e) => updateFilterRule(criterion.id, { value: e.target.value })}
+        >
+          <option value="">{modalCopy.chooseStatus}</option>
+          {statusOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
       );
     }
     if (useAgentPicker) {
       return (
-        <div className={`${styles.field} ${styles.fieldFull}`}>
-          <label className={styles.label}>{modalCopy.valueLabel}</label>
-          <select
-            className={styles.input}
-            value={criterion.value || ""}
-            onChange={(e) =>
-              updateFilterRule(criterion.id, { field: "assigned_user_id", value: e.target.value })
-            }
-            disabled={loadingRefs && agentFilterOptions.length === 0}
-          >
-            <option value="">
-              {loadingRefs ? modalCopy.loadingAgents : modalCopy.chooseAgent}
-            </option>
-            {agentFilterOptions.map((agent) => {
-              const label = getAgentFilterLabel(agent);
-              return (
-                <option key={agent.id} value={String(agent.id)}>
-                  {label}
-                  {agent.email && label !== agent.email ? ` (${agent.email})` : ""}
-                </option>
-              );
-            })}
-          </select>
-        </div>
+        <select
+          className={styles.input}
+          aria-label={modalCopy.valueLabel}
+          value={criterion.value || ""}
+          onChange={(e) =>
+            updateFilterRule(criterion.id, { field: "assigned_user_id", value: e.target.value })
+          }
+          disabled={loadingRefs && agentFilterOptions.length === 0}
+        >
+          <option value="">{loadingRefs ? modalCopy.loadingAgents : modalCopy.chooseAgent}</option>
+          {agentFilterOptions.map((agent) => {
+            const label = getAgentFilterLabel(agent);
+            return (
+              <option key={agent.id} value={String(agent.id)}>
+                {label}
+                {agent.email && label !== agent.email ? ` (${agent.email})` : ""}
+              </option>
+            );
+          })}
+        </select>
       );
     }
     return (
-      <div className={`${styles.field} ${styles.fieldFull}`}>
-        <label className={styles.label}>{modalCopy.valueLabel}</label>
-        <input
-          className={styles.input}
-          value={criterion.value || ""}
-          onChange={(e) => updateFilterRule(criterion.id, { value: e.target.value })}
-          placeholder={getValuePlaceholder(criterion)}
-        />
-      </div>
+      <input
+        className={styles.input}
+        aria-label={modalCopy.valueLabel}
+        value={criterion.value || ""}
+        onChange={(e) => updateFilterRule(criterion.id, { value: e.target.value })}
+        placeholder={getValuePlaceholder(criterion)}
+      />
+    );
+  };
+
+  /** Champ, opérateur et valeur d'une règle, sur une ligne (deux si la place manque). */
+  const renderRuleFields = (rule) => {
+    const valueField = renderCriterionValueField(rule);
+    return (
+      <>
+        <div className={styles.rbField}>
+          <span className={styles.rbFieldLabel}>{modalCopy.fieldLabel}</span>
+          <select
+            className={styles.input}
+            aria-label={modalCopy.fieldLabel}
+            value={rule.field}
+            onChange={(e) => updateFilterRule(rule.id, { field: e.target.value, value: "" })}
+          >
+            {fieldOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className={styles.rbField}>
+          <span className={styles.rbFieldLabel}>{modalCopy.operatorLabel}</span>
+          <select
+            className={styles.input}
+            aria-label={modalCopy.operatorLabel}
+            value={rule.operator}
+            onChange={(e) => updateFilterRule(rule.id, { operator: e.target.value })}
+          >
+            {operatorOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        {valueField ? (
+          <div className={styles.rbField}>
+            <span className={styles.rbFieldLabel}>{modalCopy.valueLabel}</span>
+            {valueField}
+          </div>
+        ) : null}
+      </>
     );
   };
 
@@ -894,105 +870,25 @@ export default function TicketViewModal({
           collisionDetection={closestCenter}
           onDragEnd={handleFilterDragEnd}
         >
-          <div className={`${macroModalStyles.actionsLayout} ${styles.filtersBlock}`}>
+          <div className={styles.filtersBlock}>
             <TicketViewFilterBuilder
               filterRoot={filterRoot}
-              selectedNodeId={selectedFilterNodeId}
-              onSelectNode={setSelectedFilterNodeId}
+              ruleCount={ruleCount}
+              renderRuleFields={renderRuleFields}
               onConnectorChange={handleFilterConnectorChange}
               onDeleteNode={removeFilterNode}
-              describeRuleBrief={describeRuleBrief}
-              ruleIcons={CRITERION_FIELD_ICONS}
-              ruleCount={ruleCount}
+              onAddRule={addRule}
+              onAddGroup={addGroup}
             />
-            <div className={macroModalStyles.actionDetail}>
-              {selectedRule ? (
-                <>
-                  <div className={macroModalStyles.actionDetailHead}>
-                    <span className={macroModalStyles.actionDetailStep}>{modalCopy.ruleLabel}</span>
-                    <span className={macroModalStyles.actionDetailSummary}>
-                      {describeCriterionBrief(selectedRule, locale)}
-                    </span>
-                  </div>
-                  <div className={styles.criterionEditorGrid}>
-                    <div className={styles.field}>
-                      <label className={styles.label}>{modalCopy.fieldLabel}</label>
-                      <select
-                        className={styles.input}
-                        value={selectedRule.field}
-                        onChange={(e) =>
-                          updateFilterRule(selectedRule.id, { field: e.target.value, value: "" })
-                        }
-                      >
-                        {fieldOptions.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className={styles.field}>
-                      <label className={styles.label}>{modalCopy.operatorLabel}</label>
-                      <select
-                        className={styles.input}
-                        value={selectedRule.operator}
-                        onChange={(e) =>
-                          updateFilterRule(selectedRule.id, { operator: e.target.value })
-                        }
-                      >
-                        {operatorOptions.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    {renderCriterionValueField(selectedRule)}
-                  </div>
-                </>
-              ) : selectedGroup ? (
-                <>
-                  <div className={macroModalStyles.actionDetailHead}>
-                    <span className={macroModalStyles.actionDetailStep}>
-                      {modalCopy.groupLabel}
-                    </span>
-                    <span className={macroModalStyles.actionDetailSummary}>
-                      {modalCopy.formatGroupSummary((selectedGroup.children || []).length)}
-                    </span>
-                  </div>
-                  <p className={styles.groupEditorHint}>{modalCopy.groupEditorHint}</p>
-                  <div className={styles.groupEditorActions}>
-                    <button
-                      type="button"
-                      className={styles.addRuleBtnSecondary}
-                      onClick={() => addRule(selectedGroup.id)}
-                    >
-                      <Icon icon="mdi:plus" aria-hidden />
-                      {modalCopy.addRuleInGroup}
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.addRuleBtnSecondary}
-                      onClick={() => addGroup(selectedGroup.id)}
-                    >
-                      <Icon icon="mdi:folder-plus-outline" aria-hidden />
-                      {modalCopy.addSubGroup}
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <p className={macroModalStyles.emptyActions}>{modalCopy.selectRuleOrGroup}</p>
-              )}
-            </div>
           </div>
         </DndContext>
       )}
       <div className={styles.filterActionsRow}>
-        <button type="button" className={macroModalStyles.addActionBtn} onClick={() => addRule()}>
+        <button type="button" className={styles.rbAddBtn} onClick={() => addRule()}>
           <Icon icon="mdi:plus" aria-hidden />
           {modalCopy.addRule}
         </button>
-        <button type="button" className={macroModalStyles.addActionBtn} onClick={() => addGroup()}>
+        <button type="button" className={styles.rbAddBtn} onClick={() => addGroup()}>
           <Icon icon="mdi:folder-plus-outline" aria-hidden />
           {modalCopy.addGroup}
         </button>

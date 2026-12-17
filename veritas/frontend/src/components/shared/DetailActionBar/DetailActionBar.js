@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
-import EquipmentHoverIcon, { QUICK_ACTION_ANIMATED } from "../EquipmentPage/EquipmentHoverIcon";
-import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
-import styles from "./EnterpriseActionBar.module.css";
+import EquipmentHoverIcon, { QUICK_ACTION_ANIMATED } from "../../EquipmentPage/EquipmentHoverIcon";
+import ProFeatureBadge from "../../Misc/ProFeature/ProFeatureBadge";
+import styles from "./DetailActionBar.module.css";
 
 const MENU_GAP = 6;
 const VIEWPORT_PAD = 8;
@@ -40,22 +40,54 @@ function useHoverAnimation(animId, disabled) {
   };
 }
 
-function ActionTile({ action, tone = "default", buttonRef, ...rest }) {
+const TONE_CLASS = {
+  primary: styles.tilePrimary,
+  warning: styles.tileWarning,
+  danger: styles.tileDanger,
+};
+
+// tiles : icône au-dessus du libellé (fiches) ; inline : icône et libellé côte à côte
+// (barres d'outils, synchronisation) ; compact : icône seule, libellé en infobulle (tableaux).
+const VARIANT_TILE_CLASS = {
+  tiles: "",
+  inline: styles.tileInline,
+  compact: styles.tileCompact,
+};
+
+const VARIANT_BAR_CLASS = {
+  tiles: styles.bar,
+  inline: styles.barInline,
+  compact: styles.barCompact,
+};
+
+function ActionTile({ action, tone = "default", variant = "tiles", buttonRef, ...rest }) {
   const disabled = Boolean(action.disabled || action.loading);
   const { animRef, Animated, onMouseEnter, onMouseLeave } = useHoverAnimation(
     action.animId,
     disabled,
   );
   const fullLabel = action.title || action.label;
+  const isToggle = typeof action.pressed === "boolean";
   return (
     <button
       ref={buttonRef}
       type="button"
-      className={`${styles.tile} ${tone === "primary" ? styles.tilePrimary : ""}`.trim()}
+      className={[
+        styles.tile,
+        VARIANT_TILE_CLASS[variant] || "",
+        TONE_CLASS[action.tone || tone] || "",
+        action.pressed ? styles.tilePressed : "",
+        action.className || "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       onClick={action.onClick}
       disabled={disabled}
       aria-label={fullLabel}
+      aria-pressed={isToggle ? action.pressed : undefined}
+      aria-busy={action.loading || action.busy ? true : undefined}
       title={fullLabel}
+      data-guide={action.guide}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       {...rest}
@@ -67,16 +99,26 @@ function ActionTile({ action, tone = "default", buttonRef, ...rest }) {
           <EquipmentHoverIcon
             Animated={Animated}
             iconify={action.icon}
-            size={18}
+            size={variant === "compact" ? 16 : 18}
             animRef={animRef}
           />
         )}
       </span>
-      <span className={styles.tileLabel} aria-hidden>
-        {action.label}
-      </span>
+      {variant === "compact" ? null : (
+        <span className={styles.tileLabel} aria-hidden>
+          {action.label}
+        </span>
+      )}
     </button>
   );
+}
+
+/**
+ * Bouton d'action seul, au style des barres d'actions (ex. « Synchroniser » d'une page).
+ * Mêmes champs qu'une entrée de `actions` ; variant "inline" (défaut), "tiles" ou "compact".
+ */
+export function ActionButton({ variant = "inline", tone, ...action }) {
+  return <ActionTile action={action} variant={variant} tone={tone || "default"} />;
 }
 
 function MenuItem({ item, onSelect }) {
@@ -91,14 +133,14 @@ function MenuItem({ item, onSelect }) {
       type="button"
       role={isToggle ? "menuitemcheckbox" : "menuitem"}
       aria-checked={isToggle ? item.checked : undefined}
-      className={styles.menuItem}
+      className={`${styles.menuItem} ${item.tone === "danger" ? styles.menuItemDanger : ""}`.trim()}
       disabled={disabled}
       onClick={onSelect}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >
       <span
-        className={`${styles.menuItemIcon} ${item.status ? styles.menuItemIconOn : ""}`.trim()}
+        className={`${styles.menuItemIcon} ${item.status || item.active ? styles.menuItemIconOn : ""}`.trim()}
         aria-hidden
       >
         {item.loading ? (
@@ -126,35 +168,110 @@ function MenuItem({ item, onSelect }) {
 }
 
 /**
- * Barre d'actions de la fiche entreprise : quelques actions courantes avec libellé,
- * le reste dans un menu « Plus » rangé par thème, chaque entrée expliquée en une ligne.
- *
- * actions: [{ key, animId, icon, label, title?, onClick, disabled?, loading? }]
- * groups:  [{ key, title, items: [{ key, animId, icon, label, hint?, status?, statusTone?,
- *            checked?, pro?, onClick, disabled?, loading? }] }]
+ * Liste plate d'entrées de menu → groupes de DetailActionBar. Un séparateur
+ * (`{ type: "divider", title? }`) ouvre une nouvelle section ; `hidden` masque une entrée.
+ * Champs acceptés : { id | key, icon, animId, label, hint?, status?, statusTone?, checked?,
+ * active?, danger? | tone, proOnly?, disabled?, loading?, onClick }.
  */
-export default function EnterpriseActionBar({
-  actions = [],
+export function menuGroupsFromItems(items = [], { isPro = true } = {}) {
+  const result = [];
+  let current = { key: "group-0", title: null, items: [] };
+  (Array.isArray(items) ? items : []).forEach((item, index) => {
+    if (!item || item.hidden) return;
+    if (item.type === "divider") {
+      if (current.items.length) result.push(current);
+      current = { key: `group-${index + 1}`, title: item.title || null, items: [] };
+      return;
+    }
+    current.items.push({
+      key: item.id || item.key || `item-${index}`,
+      animId: item.animId,
+      icon: item.icon,
+      label: item.label,
+      hint: item.hint,
+      status: item.status,
+      statusTone: item.statusTone,
+      checked: item.checked,
+      active: Boolean(item.active),
+      disabled: Boolean(item.disabled),
+      loading: Boolean(item.loading),
+      tone: item.danger ? "danger" : item.tone,
+      pro: Boolean(item.proOnly && !isPro),
+      onClick: item.onClick,
+    });
+  });
+  if (current.items.length) result.push(current);
+  return result;
+}
+
+/**
+ * Barre d'actions des fiches (entreprise, contact, prestataire, projet, matériel, tickets) :
+ * quelques actions courantes avec libellé, le reste dans un menu « Plus » rangé par thème,
+ * chaque entrée expliquée en une ligne.
+ *
+ * actions: [{ key, animId, icon, label, title?, onClick, disabled?, loading?,
+ *            pressed? (bascule : vue affichée), tone? ("primary" | "warning" | "danger"),
+ *            primary? (sinon la première action est l'action principale), guide? }]
+ * groups:  [{ key, title?, items: [{ key, animId, icon, label, hint?, status?, statusTone?,
+ *            checked?, active? (icône mise en avant), pro?, tone? ("danger"), onClick,
+ *            disabled?, loading? }] }]
+ * menuOpen / onMenuOpenChange : ouverture du menu pilotée par le parent (un seul menu
+ * ouvert par tableau, par exemple) ; sans eux le composant la gère seul.
+ * Les entrées vides (false, null) sont ignorées : on peut écrire `canEdit && { … }`.
+ *
+ * variant : "tiles" (défaut, en tête de panneau, la première action est principale),
+ * "inline" (barre d'outils de page) ou "compact" (ligne de tableau). En inline et compact,
+ * aucune action n'est principale sauf `primary: true`, et les clics ne remontent pas au
+ * parent (une ligne de tableau cliquable n'est pas ouverte par un clic sur ses actions).
+ */
+export default function DetailActionBar({
+  actions: rawActions = [],
   groups = [],
   more = {},
   ariaLabel,
   className = "",
+  variant = "tiles",
+  menuOpen,
+  onMenuOpenChange,
   "data-guide": dataGuide,
 }) {
+  const actions = rawActions.filter(Boolean);
+  const isTiles = variant === "tiles";
+  const hasExplicitPrimary =
+    !isTiles || actions.some((action) => typeof action.primary === "boolean");
   const visibleGroups = groups
+    .filter(Boolean)
     .map((group) => ({ ...group, items: (group.items || []).filter(Boolean) }))
     .filter((group) => group.items.length > 0);
   const hasMenu = visibleGroups.length > 0;
-  const [open, setOpen] = useState(false);
+  const [localOpen, setLocalOpen] = useState(false);
+  const controlled = typeof menuOpen === "boolean";
+  const open = controlled ? menuOpen : localOpen;
+  const onMenuOpenChangeRef = useRef(onMenuOpenChange);
+  onMenuOpenChangeRef.current = onMenuOpenChange;
+  const setOpen = useCallback(
+    (next) => {
+      if (!controlled) {
+        setLocalOpen(next);
+        return;
+      }
+      const value = typeof next === "function" ? next(menuOpen) : next;
+      onMenuOpenChangeRef.current?.(Boolean(value));
+    },
+    [controlled, menuOpen],
+  );
   const [menuStyle, setMenuStyle] = useState(null);
   const triggerRef = useRef(null);
   const menuRef = useRef(null);
   const tileCount = actions.length + (hasMenu ? 1 : 0);
 
-  const close = useCallback((restoreFocus = false) => {
-    setOpen(false);
-    if (restoreFocus) triggerRef.current?.focus?.();
-  }, []);
+  const close = useCallback(
+    (restoreFocus = false) => {
+      setOpen(false);
+      if (restoreFocus) triggerRef.current?.focus?.();
+    },
+    [setOpen],
+  );
 
   useLayoutEffect(() => {
     if (!open) {
@@ -185,9 +302,25 @@ export default function EnterpriseActionBar({
       if (triggerRef.current?.contains(target) || menuRef.current?.contains(target)) return;
       close(false);
     };
+    // Un défilement ne ferme le menu que si le bouton sort de l'écran ; sinon le menu le
+    // suit. (Au premier clic, le focus du bouton fait parfois défiler la page de quelques
+    // pixels : fermer à ce moment-là donnait un menu qui disparaissait aussitôt ouvert.)
     const onScroll = (event) => {
       if (menuRef.current?.contains(event.target)) return;
-      close(false);
+      const trigger = triggerRef.current;
+      const rect = trigger?.getBoundingClientRect();
+      if (
+        !rect ||
+        rect.bottom < 0 ||
+        rect.top > window.innerHeight ||
+        rect.right < 0 ||
+        rect.left > window.innerWidth
+      ) {
+        close(false);
+        return;
+      }
+      const next = getMenuPosition(trigger, menuRef.current);
+      if (next) setMenuStyle(next);
     };
     const onResize = () => close(false);
     document.addEventListener("mousedown", onPointerDown);
@@ -228,19 +361,33 @@ export default function EnterpriseActionBar({
 
   if (tileCount === 0) return null;
 
+  const Root = isTiles ? "section" : "div";
   return (
-    <section
-      className={`${styles.actionBarSection} ${className}`.trim()}
+    <Root
+      className={`${isTiles ? styles.actionBarSection : styles.actionBarInlineRoot} ${className}`.trim()}
       data-guide={dataGuide}
       aria-label={ariaLabel}
+      role={isTiles ? undefined : "group"}
+      onClick={isTiles ? undefined : (event) => event.stopPropagation()}
     >
-      <div className={styles.bar} style={{ "--action-count": tileCount }}>
+      <div
+        className={VARIANT_BAR_CLASS[variant] || styles.bar}
+        style={isTiles ? { "--action-count": tileCount } : undefined}
+      >
         {actions.map((action, index) => (
-          <ActionTile key={action.key} action={action} tone={index === 0 ? "primary" : "default"} />
+          <ActionTile
+            key={action.key}
+            action={action}
+            variant={variant}
+            tone={
+              (hasExplicitPrimary ? action.primary === true : index === 0) ? "primary" : "default"
+            }
+          />
         ))}
         {hasMenu ? (
           <ActionTile
             buttonRef={triggerRef}
+            variant={variant === "inline" && !more.label ? "compact" : variant}
             action={{
               key: "more",
               animId: "more",
@@ -288,6 +435,6 @@ export default function EnterpriseActionBar({
             document.body,
           )
         : null}
-    </section>
+    </Root>
   );
 }

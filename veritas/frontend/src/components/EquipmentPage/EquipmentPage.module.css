@@ -2397,64 +2397,6 @@
   gap: 0.3rem;
 }
 
-.embeddedQuickActionButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  min-height: 28px;
-  padding: 0;
-  border: 1px solid var(--eq-border, var(--msp-border, #e2e8f0));
-  border-radius: 7px;
-  background: var(--eq-surface, var(--msp-surface, #ffffff));
-  color: var(--eq-muted, var(--msp-muted, #5c6b82));
-  cursor: pointer;
-  flex-shrink: 0;
-  font-size: 0.85rem;
-  line-height: 0;
-  transition:
-    border-color 0.15s,
-    color 0.15s,
-    background 0.15s;
-}
-
-.embeddedQuickActionButton:hover:not(:disabled) {
-  border-color: var(--eq-accent, var(--msp-accent, #2b5fab));
-  color: var(--eq-accent, var(--msp-accent, #2b5fab));
-  background: var(--eq-accent-soft, var(--msp-accent-soft, rgba(43, 95, 171, 0.1)));
-}
-
-.embeddedQuickActionButton:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.embeddedQuickActionButtonActive {
-  border-color: rgba(19, 186, 142, 0.45);
-  color: #13ba8e;
-}
-
-.embeddedQuickActionButtonActive:hover:not(:disabled) {
-  border-color: #13ba8e;
-  color: #13ba8e;
-  background: rgba(19, 186, 142, 0.1);
-}
-
-.embeddedQuickActionButtonRemoteActive {
-  border-color: var(--eq-border, var(--msp-border, #e2e8f0));
-  color: var(--eq-muted, var(--msp-muted, #5c6b82));
-  background: var(--eq-surface, var(--msp-surface, #ffffff));
-}
-
-.embeddedQuickActionButtonRemoteActive:hover:not(:disabled) {
-  border-color: var(--eq-border, var(--msp-border, #cfd8e6));
-  color: var(--eq-text, var(--msp-text, #1e2d42));
-  background: var(--eq-surface-2, var(--msp-surface-2, #f7f9fc));
-}
-
 .hardwarePageEmbedded .equipmentTableEmbedded th.embeddedColActions {
   position: sticky;
   top: 0;
@@ -2500,13 +2442,11 @@
 
 .hardwarePageEmbedded .equipmentTableEmbedded td.embeddedColActions .embeddedRowActions,
 .hardwarePageEmbedded .equipmentTableEmbedded td.embeddedColActions .mappingActions,
-.hardwarePageEmbedded .equipmentTableEmbedded td.embeddedColActions .embeddedQuickActionButton,
 .hardwarePageEmbedded .equipmentTableEmbedded td.embeddedColActions .mappingActionButton {
   position: relative;
   z-index: 0;
 }
 
-.hardwarePageEmbedded .equipmentTableEmbedded td.embeddedColActions .embeddedQuickActionButton,
 .hardwarePageEmbedded .equipmentTableEmbedded td.embeddedColActions .mappingActionButton,
 .hardwarePageEmbedded .equipmentTableEmbedded td.embeddedColActions button {
   box-sizing: border-box;
@@ -2591,17 +2531,6 @@
 
 .hardwarePageEmbedded .typeIconSmall {
   color: var(--eq-muted-light, var(--msp-muted-light, #8b9bb5));
-}
-
-.hardwarePageEmbedded .mappingActionButton {
-  border-color: var(--eq-border, var(--msp-border, #e2e8f0));
-  color: var(--eq-muted, var(--msp-muted, #5c6b82));
-}
-
-.hardwarePageEmbedded .mappingActionButton:hover {
-  color: var(--eq-accent, var(--msp-accent, #2b5fab));
-  border-color: var(--eq-accent, var(--msp-accent, #2b5fab));
-  background: var(--eq-accent-soft, var(--msp-accent-soft, rgba(43, 95, 171, 0.1)));
 }
 
 .hardwarePageEmbedded .mappingActionsSeparator {
@@ -3103,6 +3032,8 @@
   flex-shrink: 0;
 }
 
+/* Boutons d'action des lignes de tableau : même rendu que les tuiles compactes des barres
+   d'actions (DetailActionBar, variante « compact ») — carré d'icône teinté, sans bordure. */
 .mappingActionButton {
   display: inline-flex;
   align-items: center;
@@ -3113,53 +3044,80 @@
   min-width: 28px;
   min-height: 28px;
   padding: 0;
-  border: 1px solid var(--eq-border, var(--msp-border, #e2e8f0));
-  border-radius: 7px;
-  background: var(--eq-surface, var(--msp-surface, #ffffff));
-  color: var(--eq-muted, var(--msp-muted, #5c6b82));
+  border: 0;
+  border-radius: 8px;
+  background: rgba(15, 28, 46, 0.06);
+  color: var(--msp-muted, #5c6b82);
   cursor: pointer;
   flex-shrink: 0;
   font-size: 0.85rem;
   line-height: 0;
   transition:
-    border-color 0.15s,
-    color 0.15s,
-    background 0.15s;
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
-.mappingActionButton:hover {
-  color: var(--text-primary, #f9fafb);
-  border-color: var(--border-secondary, #3a3a5a);
-  background-color: var(--bg-tertiary, #1e1e3f);
+.mappingActionButton:hover:not(:disabled) {
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
+  color: var(--msp-accent, #2b5fab);
 }
 
-.mappingActionButtonActive {
-  color: #13ba8e;
-  border-color: #13ba8e;
-  background-color: rgba(19, 186, 142, 0.1);
+.mappingActionButton:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--msp-accent, #2b5fab) 55%, transparent);
+  outline-offset: 1px;
 }
 
-.mappingActionButtonActive:hover {
-  color: #ffffff;
-  border-color: #13ba8e;
-  background-color: #13ba8e;
-}
-
+/* Accès à distance configuré : action prête, mise en avant comme une action principale. */
 .mappingActionButtonRemoteActive {
-  color: var(--eq-muted, var(--msp-muted, #5c6b82));
-  border-color: var(--eq-border, var(--msp-border, #e2e8f0));
-  background-color: var(--eq-surface, var(--msp-surface, #ffffff));
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
+  color: var(--msp-accent, #2b5fab);
 }
 
-.mappingActionButtonRemoteActive:hover {
-  color: var(--eq-text, var(--msp-text, #1e2d42));
-  border-color: var(--eq-border, var(--msp-border, #cfd8e6));
-  background-color: var(--eq-surface-2, var(--msp-surface-2, #f7f9fc));
+.mappingActionButtonRemoteActive:hover:not(:disabled) {
+  background: var(--msp-accent, #2b5fab);
+  color: var(--msp-on-accent, #fff);
+}
+
+/* Mappé dans la supervision : vert, l'état reste lisible d'un coup d'œil. */
+.mappingActionButtonActive {
+  background: rgba(19, 186, 142, 0.12);
+  color: #0f9b76;
+}
+
+.mappingActionButtonActive:hover:not(:disabled) {
+  background: #13ba8e;
+  color: #fff;
 }
 
 .mappingActionButton:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
+}
+
+:global(html.dark) .mappingActionButton {
+  background: rgba(255, 255, 255, 0.07);
+  color: #9aa3b2;
+}
+
+:global(html.dark) .mappingActionButton:hover:not(:disabled),
+:global(html.dark) .mappingActionButtonRemoteActive {
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
+  color: var(--msp-accent);
+}
+
+:global(html.dark) .mappingActionButtonRemoteActive:hover:not(:disabled) {
+  background: var(--msp-accent);
+  color: var(--msp-on-accent, #0b1220);
+}
+
+:global(html.dark) .mappingActionButtonActive {
+  background: rgba(52, 211, 153, 0.14);
+  color: #34d399;
+}
+
+:global(html.dark) .mappingActionButtonActive:hover:not(:disabled) {
+  background: #34d399;
+  color: #0b1220;
 }
 
 .cardFooterActions {

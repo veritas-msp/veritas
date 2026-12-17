@@ -397,8 +397,9 @@ export async function addProjectNoteToTicket(ticketId, userId, content, db = poo
 
 export async function listProjectMessages(projectId, db = pool) {
   const { rows } = await db.query(
-    `SELECT id, project_id, step_id, to_emails, cc_emails, subject, body_html, status, error,
-            sent_by, sent_by_name, sent_at
+    `SELECT id, project_id, step_id, kind, channel, direction, participants, to_emails,
+            cc_emails, subject, body_html, status, error, sent_by, sent_by_name, sent_at,
+            updated_at
        FROM v_b_clients_c_project_messages
       WHERE project_id = $1
       ORDER BY sent_at DESC

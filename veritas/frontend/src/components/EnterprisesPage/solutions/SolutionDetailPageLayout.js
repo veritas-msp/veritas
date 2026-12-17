@@ -6,6 +6,7 @@ import enterpriseStyles from "../EnterpriseDetailPage.module.css";
 import { uiKitLayoutsStyles as finderKit, useFinderNavIndicator } from "../../UiKit";
 import styles from "./SolutionDetailPageLayout.module.css";
 import { ArrowLeftIcon } from "../../Misc/Icons/AppIcons";
+import { ActionButton } from "../../shared/DetailActionBar/DetailActionBar";
 
 const BRAND_MARK = {
   gravityzone: styles.brandMarkGravityZone,
@@ -161,31 +162,24 @@ export default function SolutionDetailPageLayout({
               </div>
             ) : null}
             {onRefresh ? (
-              <button
-                type="button"
-                className={`${finderKit.btnSquare} ${finderKit.btnSquareSecondary}`}
+              <ActionButton
+                variant="compact"
+                animId="rmm"
+                icon="mdi:refresh"
+                label={refreshLabel}
                 onClick={onRefresh}
-                disabled={busy}
-                aria-label={refreshLabel}
-                title={refreshLabel}
-              >
-                <Icon
-                  icon={busy ? "mdi:loading" : "mdi:refresh"}
-                  className={busy ? styles.spin : ""}
-                  aria-hidden
-                />
-              </button>
+                loading={busy}
+              />
             ) : null}
             {onRefreshSave ? (
-              <button
-                type="button"
-                className={layout.primaryBtn}
+              <ActionButton
+                tone="primary"
+                animId="rmm"
+                icon="mdi:cloud-sync-outline"
+                label={refreshSaveLabel}
                 onClick={onRefreshSave}
-                disabled={busy}
-              >
-                <Icon icon="mdi:cloud-sync-outline" aria-hidden />
-                {refreshSaveLabel}
-              </button>
+                loading={busy}
+              />
             ) : null}
             {extraActions}
           </div>
@@ -255,31 +249,24 @@ export default function SolutionDetailPageLayout({
                   </div>
                 ) : null}
                 {onRefresh ? (
-                  <button
-                    type="button"
-                    className={`${finderKit.btnSquare} ${finderKit.btnSquareSecondary}`}
+                  <ActionButton
+                    variant="compact"
+                    animId="rmm"
+                    icon="mdi:refresh"
+                    label={refreshLabel}
                     onClick={onRefresh}
-                    disabled={busy}
-                    aria-label={refreshLabel}
-                    title={refreshLabel}
-                  >
-                    <Icon
-                      icon={busy ? "mdi:loading" : "mdi:refresh"}
-                      className={busy ? styles.spin : ""}
-                      aria-hidden
-                    />
-                  </button>
+                    loading={busy}
+                  />
                 ) : null}
                 {onRefreshSave ? (
-                  <button
-                    type="button"
-                    className={layout.primaryBtn}
+                  <ActionButton
+                    tone="primary"
+                    animId="rmm"
+                    icon="mdi:cloud-sync-outline"
+                    label={refreshSaveLabel}
                     onClick={onRefreshSave}
-                    disabled={busy}
-                  >
-                    <Icon icon="mdi:cloud-sync-outline" aria-hidden />
-                    {refreshSaveLabel}
-                  </button>
+                    loading={busy}
+                  />
                 ) : null}
                 {extraActions}
               </div>

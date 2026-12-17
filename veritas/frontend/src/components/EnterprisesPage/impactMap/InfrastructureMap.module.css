@@ -759,9 +759,13 @@
 }
 
 :global(html.dark) .detailSecondaryBtn {
-  background: var(--msp-surface-2, #152035);
-  border-color: var(--msp-border, #2a3a55);
-  color: var(--msp-text, #e8edf5);
+  background: rgba(255, 255, 255, 0.07);
+  color: #9aa3b2;
+}
+
+:global(html.dark) .detailSecondaryBtn:hover {
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
+  color: var(--msp-accent);
 }
 
 :global(html.dark) .detailDangerBtn {
@@ -851,7 +855,7 @@
   line-height: 1.25;
 }
 
-/* Même chrome rond (pill) que btnSquare / addEquipmentButton */
+/* Même carré arrondi teinté que btnSquare / les tuiles des barres d'actions */
 .detailPrimaryBtn,
 .detailSecondaryBtn {
   display: inline-flex;
@@ -863,7 +867,7 @@
   min-width: var(--msp-btn-square, 28px);
   min-height: var(--msp-btn-square, 28px);
   padding: 0;
-  border-radius: 999px;
+  border-radius: 8px;
   border: 1px solid transparent;
   font-size: 0.95rem;
   line-height: 0;
@@ -882,14 +886,23 @@
 }
 
 .detailPrimaryBtn {
-  background: var(--msp-accent-fill, var(--msp-accent));
-  border-color: var(--msp-accent, #2b5fab);
-  color: var(--msp-on-accent, #fff);
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
+  color: var(--msp-accent, #2b5fab);
 }
 
 .detailPrimaryBtn:hover:not(:disabled) {
-  background: var(--msp-accent-dark, #1a3d75);
-  border-color: var(--msp-accent-dark, #1a3d75);
+  background: var(--msp-accent-fill, var(--msp-accent, #2b5fab));
+  color: var(--msp-on-accent, #fff);
+}
+
+:global(html.dark) .detailPrimaryBtn {
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
+  color: var(--msp-accent);
+}
+
+:global(html.dark) .detailPrimaryBtn:hover:not(:disabled) {
+  background: var(--msp-accent);
+  color: var(--msp-on-accent, #0b1220);
 }
 
 .detailPrimaryBtn:disabled,
@@ -899,13 +912,12 @@
 }
 
 .detailSecondaryBtn {
-  background: var(--msp-surface, #fff);
-  border-color: var(--msp-border, #d0dae8);
+  background: rgba(15, 28, 46, 0.06);
   color: var(--msp-muted, #5c6b82);
 }
 
 .detailSecondaryBtn:hover {
-  border-color: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
   color: var(--msp-accent, #2b5fab);
 }
 

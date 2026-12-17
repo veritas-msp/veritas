@@ -9,6 +9,7 @@ import EquipmentLogDetailModal from "../detail/EquipmentLogDetailModal";
 import { parseLogDetails } from "../detail/equipmentLogUtils";
 import { getActivityJournalCopy } from "../../shared/ActivityJournalPanel/activityJournalI18n";
 import { UiKitEmptyState } from "../../UiKit";
+import { ActionButton } from "../../shared/DetailActionBar/DetailActionBar";
 import rmmStyles from "./RmmMonitoringPanel.module.css";
 import styles from "./RmmAgentHistoryPanel.module.css";
 
@@ -195,20 +196,13 @@ export default function RmmAgentHistoryPanel({
               ? hist.metaCount.replace("{count}", String(total))
               : `${total} événement${total > 1 ? "s" : ""}`}
           </span>
-          <button
-            type="button"
-            className={styles.refreshBtn}
+          <ActionButton
+            animId="rmm"
+            icon="mdi:refresh"
+            label={hist.refresh || "Actualiser"}
             onClick={() => fetchPage(1)}
-            disabled={loading}
-            title={hist.refresh || "Actualiser"}
-          >
-            <Icon
-              icon={loading ? "mdi:loading" : "mdi:refresh"}
-              className={loading ? styles.spin : undefined}
-              aria-hidden
-            />
-            {hist.refresh || "Actualiser"}
-          </button>
+            loading={loading}
+          />
         </div>
       </header>
 

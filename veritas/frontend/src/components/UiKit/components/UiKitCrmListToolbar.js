@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
 import { Icon } from "@iconify/react";
 import SmartTooltip from "../../SmartTooltip";
+import DetailActionBar, { menuGroupsFromItems } from "../../shared/DetailActionBar/DetailActionBar";
 import kit from "../uiKitLayouts.module.css";
 import layout from "../../EnterprisesPage/EnterprisesPage.module.css";
 import equipStyles from "../../EquipmentPage/EquipmentPage.module.css";
@@ -8,6 +8,9 @@ import equipStyles from "../../EquipmentPage/EquipmentPage.module.css";
 /**
  * Barre d’outils liste CRM — même structure que Entreprises / Contacts / Prestataires.
  * Titre optionnel + recherche UiKit (ou style embedded EnterpriseDetail) + filtres + menu ⋯ + création.
+ * Le menu ⋯ est celui des barres d'actions des fiches (DetailActionBar) : entrées
+ * { key, icon, animId?, label, hint?, status?, danger?, disabled?, hidden?, onClick },
+ * sections séparées par { type: "divider", title? }.
  */
 export default function UiKitCrmListToolbar({
   title,
@@ -34,32 +37,12 @@ export default function UiKitCrmListToolbar({
   /** Désactive les SmartTooltip (ex. Support / Prestations) */
   disableTooltips = false,
 }) {
-  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
-  const moreMenuRef = useRef(null);
   const TitleTag = titleAs === "h2" ? "h2" : "h1";
-  const visibleMenuItems = (Array.isArray(moreMenuItems) ? moreMenuItems : []).filter(
-    (item) => item && !item.hidden,
-  );
-  const showMoreMenu = visibleMenuItems.length > 0;
+  const moreMenuGroups = menuGroupsFromItems(moreMenuItems);
+  const showMoreMenu = moreMenuGroups.length > 0;
   const showCreate =
     createAction && !createAction.hidden && typeof createAction.onClick === "function";
   const useEmbeddedSearch = searchVariant === "embedded";
-
-  useEffect(() => {
-    if (!moreMenuOpen) return undefined;
-    const onPointerDown = (event) => {
-      if (!moreMenuRef.current?.contains(event.target)) setMoreMenuOpen(false);
-    };
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") setMoreMenuOpen(false);
-    };
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [moreMenuOpen]);
 
   const searchBox =
     typeof onSearchChange === "function" ? (
@@ -156,49 +139,11 @@ export default function UiKitCrmListToolbar({
           {extraActions}
 
           {showMoreMenu ? (
-            <div className={layout.exportMenuWrap} ref={moreMenuRef}>
-              {(() => {
-                const moreBtn = (
-                  <button
-                    type="button"
-                    className={`${kit.btnSquare} ${kit.btnSquareSecondary}`}
-                    onClick={() => setMoreMenuOpen((open) => !open)}
-                    aria-expanded={moreMenuOpen}
-                    aria-haspopup="menu"
-                    aria-label={moreActionsLabel}
-                  >
-                    <Icon icon="mdi:dots-horizontal" width={16} height={16} aria-hidden />
-                  </button>
-                );
-                return disableTooltips ? (
-                  moreBtn
-                ) : (
-                  <SmartTooltip content={moreActionsLabel}>{moreBtn}</SmartTooltip>
-                );
-              })()}
-              {moreMenuOpen ? (
-                <div className={layout.exportMenu} role="menu">
-                  {visibleMenuItems.map((item) => (
-                    <button
-                      key={item.key || item.label}
-                      type="button"
-                      role="menuitem"
-                      className={layout.exportMenuItem}
-                      disabled={item.disabled}
-                      onClick={() => {
-                        setMoreMenuOpen(false);
-                        item.onClick?.();
-                      }}
-                    >
-                      {item.icon ? (
-                        <Icon icon={item.icon} className={layout.exportMenuItemIcon} aria-hidden />
-                      ) : null}
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-            </div>
+            <DetailActionBar
+              variant="compact"
+              groups={moreMenuGroups}
+              more={{ title: moreActionsLabel, menuAria: moreActionsLabel }}
+            />
           ) : null}
 
           {showCreate

@@ -41,7 +41,6 @@
   font-weight: 650;
 }
 
-.refreshBtn,
 .loadMoreBtn {
   appearance: none;
   display: inline-flex;
@@ -60,13 +59,11 @@
     background 0.15s;
 }
 
-.refreshBtn:hover:not(:disabled),
 .loadMoreBtn:hover:not(:disabled) {
   border-color: var(--msp-accent, #2b5fab);
   background: var(--msp-accent-soft, rgba(43, 95, 171, 0.08));
 }
 
-.refreshBtn:disabled,
 .loadMoreBtn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
@@ -296,8 +293,6 @@
 
 :global(html.dark) .card,
 :global(body.dark) .card,
-:global(html.dark) .refreshBtn,
-:global(body.dark) .refreshBtn,
 :global(html.dark) .loadMoreBtn,
 :global(body.dark) .loadMoreBtn,
 :global(html.dark) .dot,

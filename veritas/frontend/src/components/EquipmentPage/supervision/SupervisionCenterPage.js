@@ -1131,23 +1131,23 @@ export default function MonitoringCenterPage({
     // L'adresse porte aussi la page (/admin/<page>) : c'est elle qui fait foi à l'arrivée.
     onNavigate?.("Admin", { tab });
   };
+  // Menu ⋯ de la barre (même menu que le « Plus » des fiches) : sections et une ligne
+  // d'explication par action.
   const toolbarMenuItems = [
-    {
-      key: "hard-reload",
-      icon: "mdi:refresh",
-      label: tb.hardReload || "Recharger la page",
-      onClick: hardReloadPage,
-    },
+    { type: "divider", title: tb.groupAlerts },
     {
       key: "test-alert",
+      animId: "alerts",
       icon: "mdi:bell-ring-outline",
       label: tb.testAlert || "Lancer une alerte test",
+      hint: tb.testAlertHint,
       onClick: launchTestAlert,
     },
     {
       key: "rules",
       icon: "mdi:bell-cog-outline",
       label: n2.rulesLink,
+      hint: tb.rulesHint,
       hidden: !canManageAlertRules,
       onClick: () => setRulesOpen(true),
     },
@@ -1155,8 +1155,18 @@ export default function MonitoringCenterPage({
       key: "sounds",
       icon: "mdi:music-note-outline",
       label: tb.sounds || "Paramètres des alertes",
+      hint: tb.soundsHint,
       hidden: !canManageAlertRules,
       onClick: () => goToAdmin("notification-sounds"),
+    },
+    { type: "divider", title: tb.groupPage },
+    {
+      key: "hard-reload",
+      animId: "rmm",
+      icon: "mdi:refresh",
+      label: tb.hardReload || "Recharger la page",
+      hint: tb.hardReloadHint,
+      onClick: hardReloadPage,
     },
   ];
 

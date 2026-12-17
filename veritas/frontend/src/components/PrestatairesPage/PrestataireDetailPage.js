@@ -18,10 +18,8 @@ import { InfoAsideToggle, useInfoAside } from "../EnterprisesPage/InfoAside";
 import StatusDot from "../shared/StatusDot/StatusDot";
 import { getClientNumber, getClientNameWithoutCode } from "../../utils/clients/clientDisplay";
 import PrestataireFormModal from "./PrestataireFormModal";
-import {
-  EnterpriseOverviewTabButton,
-  EnterpriseQuickActionButton,
-} from "../EnterprisesPage/EnterpriseFinderTabIcon";
+import { EnterpriseOverviewTabButton } from "../EnterprisesPage/EnterpriseFinderTabIcon";
+import DetailActionBar from "../shared/DetailActionBar/DetailActionBar";
 import {
   UiKitEmptyState,
   UiKitScrollFadeShell,
@@ -143,6 +141,7 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
   const { prestataireId: urlPrestataireId } = useParams();
   const locale = useAppLocale();
   const copy = useMemo(() => getPrestataireDetailCopy(locale), [locale]);
+  const actionBarCopy = copy.actionBar || {};
   const { can } = usePermissions();
   const canEdit = can("prestataires_detail.edit");
   const canDelete = can("prestataires_detail.delete");
@@ -1024,57 +1023,61 @@ export default function PrestataireDetailPage({ onNavigate, prestataireData }) {
             hidden={infoAside.hidden}
           >
             <div className={styles.rightSidebarContent}>
-              <section
-                className={`${styles.sidebarSection} ${styles.sidebarActionToolbarSection}`}
+              <DetailActionBar
+                className={styles.sidebarSection}
                 data-guide="prestataire-quick-actions"
-                aria-label={copy.quickActions?.title || "Actions rapides"}
-              >
-                <div className={styles.sidebarActionToolbar}>
-                  {canEdit ? (
-                    <EnterpriseQuickActionButton
-                      actionId="edit"
-                      iconify="mdi:square-edit-outline"
-                      className={styles.sidebarActionIconBtn}
-                      onClick={handleOpenEdit}
-                      aria-label={copy.quickActions?.editPrestataire || copy.editPrestataire}
-                    />
-                  ) : null}
-                  {emailHref ? (
-                    <EnterpriseQuickActionButton
-                      actionId="email"
-                      iconify="mdi:email-outline"
-                      className={styles.sidebarActionIconBtn}
-                      onClick={() => {
-                        window.location.href = emailHref;
-                      }}
-                      aria-label={copy.quickActions?.sendEmail || "Envoyer un email"}
-                    />
-                  ) : null}
-                  {websiteHref ? (
-                    <EnterpriseQuickActionButton
-                      actionId="website"
-                      iconify="mdi:web"
-                      className={styles.sidebarActionIconBtn}
-                      onClick={() => window.open(websiteHref, "_blank", "noopener,noreferrer")}
-                      aria-label={copy.quickActions?.openWebsite || "Ouvrir le site web"}
-                    />
-                  ) : null}
-                  {canDelete ? (
-                    <EnterpriseQuickActionButton
-                      actionId="delete"
-                      iconify="mdi:trash-can-outline"
-                      className={styles.sidebarActionIconBtn}
-                      onClick={handleDelete}
-                      disabled={deleting}
-                      aria-label={
-                        deleting
+                ariaLabel={copy.quickActions?.title || "Actions"}
+                actions={[
+                  canEdit && {
+                    key: "edit",
+                    animId: "edit",
+                    icon: "mdi:square-edit-outline",
+                    label: actionBarCopy.edit || "Modifier",
+                    title: actionBarCopy.editTitle || copy.quickActions?.editPrestataire,
+                    onClick: handleOpenEdit,
+                  },
+                  emailHref && {
+                    key: "email",
+                    icon: "mdi:email-outline",
+                    label: actionBarCopy.email || "E-mail",
+                    title: actionBarCopy.emailTitle || copy.quickActions?.sendEmail,
+                    onClick: () => {
+                      window.location.href = emailHref;
+                    },
+                  },
+                  websiteHref && {
+                    key: "website",
+                    icon: "mdi:web",
+                    label: actionBarCopy.website || "Site web",
+                    title: actionBarCopy.websiteTitle || copy.quickActions?.openWebsite,
+                    onClick: () => window.open(websiteHref, "_blank", "noopener,noreferrer"),
+                  },
+                ]}
+                more={{
+                  label: actionBarCopy.more || "Plus",
+                  title: actionBarCopy.moreTitle || "Plus d'actions",
+                  menuAria: actionBarCopy.menuAria,
+                }}
+                groups={[
+                  {
+                    key: "manage",
+                    title: actionBarCopy.groupManage || "Gestion",
+                    items: [
+                      canDelete && {
+                        key: "delete",
+                        icon: "mdi:trash-can-outline",
+                        label: deleting
                           ? copy.deleting
-                          : copy.quickActions?.deletePrestataire || copy.deletePrestataire
-                      }
-                    />
-                  ) : null}
-                </div>
-              </section>
+                          : actionBarCopy.delete || copy.quickActions?.deletePrestataire,
+                        hint: actionBarCopy.deleteHint,
+                        tone: "danger",
+                        loading: deleting,
+                        onClick: handleDelete,
+                      },
+                    ],
+                  },
+                ]}
+              />
 
               <section className={`${styles.sidebarSection} ${localStyles.sidebarCommSection}`}>
                 <SidebarSectionHeader

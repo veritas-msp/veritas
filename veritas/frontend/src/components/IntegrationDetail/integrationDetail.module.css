@@ -1349,16 +1349,6 @@ button.kpi:hover {
   }
 }
 
-.spin {
-  animation: idSpin 0.9s linear infinite;
-}
-
-@keyframes idSpin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .emptyPage {
   display: flex;
   flex: 1 1 auto;
@@ -1407,7 +1397,6 @@ button.kpi:hover {
   .drawer,
   .drawerOverlay,
   .skeletonBlock,
-  .spin,
   .gaugeArc,
   .meterFill {
     animation: none;

@@ -415,6 +415,20 @@ const DETAIL_COPY = {
       runbookBackTitle: "Revenir au contexte",
       runbookBackAria: "Revenir au contexte",
     },
+    actionBar: {
+      context: "Contexte",
+      contextTitle: "Afficher le contexte du ticket",
+      runbook: "Aide IA",
+      runbookTitle: "Aide technicien IA",
+      history: "Historique",
+      historyTitle: "Historique des modifications du ticket",
+      more: "Plus",
+      moreTitle: "Plus d'actions",
+      menuAria: "Autres actions sur le ticket",
+      groupManage: "Gestion",
+      delete: "Supprimer le ticket",
+      deleteHint: "Le ticket passe en corbeille",
+    },
     sidebar: {
       classicViewTitle: "Vue classique",
       classicViewAria: "Afficher la vue classique",
@@ -1078,6 +1092,20 @@ const DETAIL_COPY = {
       runbookBackTitle: "Back to context",
       runbookBackAria: "Back to context",
     },
+    actionBar: {
+      context: "Context",
+      contextTitle: "Show the ticket context",
+      runbook: "AI assist",
+      runbookTitle: "AI technician assist",
+      history: "History",
+      historyTitle: "Ticket change history",
+      more: "More",
+      moreTitle: "More actions",
+      menuAria: "Other ticket actions",
+      groupManage: "Management",
+      delete: "Delete ticket",
+      deleteHint: "The ticket is moved to the trash",
+    },
     sidebar: {
       classicViewTitle: "Classic view",
       classicViewAria: "Show classic view",
@@ -1345,6 +1373,48 @@ const DETAIL_COPY = {
     DETAIL_COPY[code] = JSON.parse(JSON.stringify(DETAIL_COPY.en));
   }
 });
+DETAIL_COPY.de.actionBar = {
+  context: "Kontext",
+  contextTitle: "Ticketkontext anzeigen",
+  runbook: "KI-Hilfe",
+  runbookTitle: "KI-Technikerhilfe",
+  history: "Verlauf",
+  historyTitle: "Änderungsverlauf des Tickets",
+  more: "Mehr",
+  moreTitle: "Weitere Aktionen",
+  menuAria: "Weitere Aktionen zum Ticket",
+  groupManage: "Verwaltung",
+  delete: "Ticket löschen",
+  deleteHint: "Das Ticket wird in den Papierkorb verschoben",
+};
+DETAIL_COPY.it.actionBar = {
+  context: "Contesto",
+  contextTitle: "Mostra il contesto del ticket",
+  runbook: "Aiuto IA",
+  runbookTitle: "Assistenza IA per il tecnico",
+  history: "Cronologia",
+  historyTitle: "Cronologia delle modifiche del ticket",
+  more: "Altro",
+  moreTitle: "Altre azioni",
+  menuAria: "Altre azioni sul ticket",
+  groupManage: "Gestione",
+  delete: "Elimina ticket",
+  deleteHint: "Il ticket viene spostato nel cestino",
+};
+DETAIL_COPY.es.actionBar = {
+  context: "Contexto",
+  contextTitle: "Mostrar el contexto del ticket",
+  runbook: "Ayuda IA",
+  runbookTitle: "Asistencia IA para el técnico",
+  history: "Historial",
+  historyTitle: "Historial de cambios del ticket",
+  more: "Más",
+  moreTitle: "Más acciones",
+  menuAria: "Otras acciones del ticket",
+  groupManage: "Gestión",
+  delete: "Eliminar ticket",
+  deleteHint: "El ticket pasa a la papelera",
+};
 DETAIL_COPY.de.whatsappFilesSkipped = "Nicht über WhatsApp gesendet: {files}";
 DETAIL_COPY.it.whatsappFilesSkipped = "Non inviato su WhatsApp: {files}";
 DETAIL_COPY.es.whatsappFilesSkipped = "No enviado por WhatsApp: {files}";

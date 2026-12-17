@@ -1,7 +1,8 @@
 import { useMemo, useRef } from "react";
 import { Icon } from "@iconify/react";
-import { UiKitAlert, UiKitButton } from "../UiKit";
+import { UiKitAlert } from "../UiKit";
 import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
+import { ActionButton } from "../shared/DetailActionBar/DetailActionBar";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getIntegrationDetailCopy } from "./integrationDetailI18n";
 import styles from "./integrationDetail.module.css";
@@ -62,23 +63,23 @@ function Tabs({ tabs, activeTab, onTabChange, ariaLabel }) {
   );
 }
 
-/** Bouton d'action principal « Actualiser » avec état de chargement. */
+/**
+ * Bouton d'action principal « Actualiser » avec état de chargement, au style des barres
+ * d'actions des fiches (tuile icône + libellé, teintée d'accent).
+ */
 export function SyncButton({ busy = false, onClick, label, busyLabel, disabled = false, icon }) {
   const copy = useIntegrationCopy();
   return (
-    <UiKitButton
-      variant="primary"
+    <ActionButton
+      variant="inline"
+      tone="primary"
+      animId={icon ? undefined : "rmm"}
+      icon={icon || "mdi:cloud-sync-outline"}
+      label={busy ? busyLabel || copy.refreshing : label || copy.refresh}
       onClick={onClick}
-      disabled={busy || disabled}
-      aria-busy={busy || undefined}
-    >
-      <Icon
-        icon={busy ? "mdi:loading" : icon || "mdi:cloud-sync-outline"}
-        className={busy ? styles.spin : undefined}
-        aria-hidden
-      />
-      {busy ? busyLabel || copy.refreshing : label || copy.refresh}
-    </UiKitButton>
+      disabled={disabled}
+      loading={busy}
+    />
   );
 }
 

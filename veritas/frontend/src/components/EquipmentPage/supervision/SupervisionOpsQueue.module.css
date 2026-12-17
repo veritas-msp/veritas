@@ -2151,35 +2151,59 @@
   cursor: progress;
 }
 
+/* Boutons de ligne : tuiles compactes des barres d'actions (carré arrondi teinté, sans
+   bordure) ; « Créer un suivi » teinté d'accent, plein au survol. */
 .iconAction {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   padding: 0;
-  border: 1px solid var(--msp-border, #c5d0de);
+  border: 0;
   border-radius: 8px;
-  background: var(--msp-surface, #fff);
+  background: rgba(15, 28, 46, 0.06);
   color: var(--msp-muted, #5c6b82);
-  font-size: 1rem;
+  font-size: 0.95rem;
   cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .iconAction:hover:not(:disabled) {
-  color: var(--msp-text, #0f1c2e);
-  border-color: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
+  color: var(--msp-accent, #2b5fab);
+}
+
+.iconAction:focus-visible {
+  outline: 2px solid var(--msp-accent, #2b5fab);
+  outline-offset: 2px;
 }
 
 .iconActionTake {
-  border-color: transparent;
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
+  color: var(--msp-accent, #2b5fab);
+}
+
+.iconActionTake:hover:not(:disabled) {
   background: var(--msp-accent-fill, var(--msp-accent, #2b5fab));
   color: var(--msp-on-accent, #fff);
 }
 
-.iconActionTake:hover:not(:disabled) {
-  color: var(--msp-on-accent, #fff);
-  border-color: transparent;
-  filter: brightness(1.07);
+:global(html.dark) .iconAction {
+  background: rgba(255, 255, 255, 0.07);
+  color: #9aa3b2;
+}
+
+:global(html.dark) .iconAction:hover:not(:disabled),
+:global(html.dark) .iconActionTake {
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
+  color: var(--msp-accent);
+}
+
+:global(html.dark) .iconActionTake:hover:not(:disabled) {
+  background: var(--msp-accent);
+  color: var(--msp-on-accent, #0b1220);
 }
 
 .iconAction:disabled {
@@ -2298,19 +2322,19 @@
   position: relative;
   display: inline-grid;
   place-items: center;
-  width: 32px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   padding: 0;
-  border: 1px solid var(--msp-border, #c5d0de);
+  border: 0;
   border-radius: 8px;
-  background: var(--msp-surface, #fff);
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
   color: var(--msp-accent-strong, var(--msp-accent, #2b5fab));
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   cursor: pointer;
 }
 
 .followBadgeBtn:hover {
-  border-color: var(--msp-accent, #2b5fab);
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 18%, transparent);
 }
 
 .followBadge {
@@ -2331,7 +2355,13 @@
 }
 
 .followWaiting {
+  background: color-mix(in srgb, var(--sev-warning) 14%, transparent);
   color: var(--sev-warning);
+}
+
+:global(html.dark) .followBadgeBtn:not(.followWaiting) {
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
+  color: var(--msp-accent);
 }
 
 /* ---- Mode TV : lisible à quelques mètres ---- */

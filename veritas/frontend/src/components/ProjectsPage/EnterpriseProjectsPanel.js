@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Icon } from "@iconify/react";
 import { getProjects } from "../../api/projects";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { UiKitEmptyState } from "../UiKit";
+import { ActionButton } from "../shared/DetailActionBar/DetailActionBar";
 import ProjectFormModal from "./ProjectFormModal";
 import ProjectsTable from "./ProjectsTable";
 import styles from "./Projects.module.css";
@@ -78,10 +78,12 @@ export default function EnterpriseProjectsPanel({
       <div className={styles.enterpriseTabHead}>
         <p className={styles.sectionHint}>{t.hint}</p>
         {canEdit && !isCommunity ? (
-          <button type="button" className={styles.primaryBtn} onClick={() => setFormOpen(true)}>
-            <Icon icon="mdi:plus" aria-hidden />
-            {t.newProject}
-          </button>
+          <ActionButton
+            tone="primary"
+            icon="mdi:plus"
+            label={t.newProject}
+            onClick={() => setFormOpen(true)}
+          />
         ) : null}
       </div>
 

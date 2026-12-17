@@ -10,6 +10,7 @@ import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import PageSkeleton from "../Misc/Skeleton/PageSkeleton";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
 import { UiKitCrmListToolbar, UiKitEmptyState } from "../UiKit";
+import { ActionButton } from "../shared/DetailActionBar/DetailActionBar";
 import cyberStyles from "../CybersecurityPage/CybersecuritePage.module.css";
 import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import ProjectFormModal from "./ProjectFormModal";
@@ -299,14 +300,12 @@ export default function ProjectsPage({ onNavigate, pageParams }) {
                                 text={projects.length === 0 ? t.emptyText : t.noResultsText}
                               />
                               {projects.length === 0 && canEdit ? (
-                                <button
-                                  type="button"
-                                  className={layout.primaryBtn}
+                                <ActionButton
+                                  tone="primary"
+                                  icon="mdi:plus"
+                                  label={t.newProject}
                                   onClick={openCreate}
-                                >
-                                  <Icon icon="mdi:plus" aria-hidden />
-                                  {t.newProject}
-                                </button>
+                                />
                               ) : null}
                             </div>
                           ) : (

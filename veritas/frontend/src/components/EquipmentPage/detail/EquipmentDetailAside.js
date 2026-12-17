@@ -1,67 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useState } from "react";
 import { Icon } from "@iconify/react";
 import enterpriseDetailStyles from "../../EnterprisesPage/EnterpriseDetailPage.module.css";
-import { EnterpriseQuickActionButton } from "../../EnterprisesPage/EnterpriseFinderTabIcon";
+import DetailActionBar from "../../shared/DetailActionBar/DetailActionBar";
 import { isRmmManagedEquipment } from "../rmm/rmmMonitoringUtils";
-import EquipmentHoverIcon, { QUICK_ACTION_ANIMATED } from "../EquipmentHoverIcon";
 import EquipmentNotesPanel from "./EquipmentNotesPanel";
 import styles from "./EquipmentDetailAside.module.css";
-
-function isBrandIconify(icon) {
-  return String(icon || "").startsWith("simple-icons:");
-}
-
-function ContextMenuActionItem({ action, actionId, itemClassName, iconClassName, onSelect }) {
-  const animRef = useRef(null);
-  const brandIcon = isBrandIconify(action.icon);
-  const Animated = brandIcon ? null : QUICK_ACTION_ANIMATED[actionId] || null;
-  return (
-    <button
-      type="button"
-      role="menuitem"
-      className={itemClassName}
-      disabled={action.disabled}
-      onClick={onSelect}
-      onMouseEnter={() => !action.disabled && animRef.current?.startAnimation?.()}
-      onMouseLeave={() => animRef.current?.stopAnimation?.()}
-    >
-      <EquipmentHoverIcon
-        Animated={Animated}
-        iconify={action.icon}
-        size={18}
-        className={iconClassName}
-        animRef={animRef}
-      />
-      {action.label}
-    </button>
-  );
-}
-
-const MORE_MENU_GAP = 6;
-const MORE_MENU_VIEWPORT_PAD = 8;
-
-function getMoreMenuPosition(triggerEl, menuEl) {
-  if (!triggerEl) return null;
-  const triggerRect = triggerEl.getBoundingClientRect();
-  const menuWidth = menuEl?.offsetWidth || 220;
-  const menuHeight = menuEl?.offsetHeight || 120;
-  let top = triggerRect.bottom + MORE_MENU_GAP;
-  let left = triggerRect.right - menuWidth;
-  if (left < MORE_MENU_VIEWPORT_PAD) left = MORE_MENU_VIEWPORT_PAD;
-  if (left + menuWidth > window.innerWidth - MORE_MENU_VIEWPORT_PAD) {
-    left = window.innerWidth - menuWidth - MORE_MENU_VIEWPORT_PAD;
-  }
-  if (top + menuHeight > window.innerHeight - MORE_MENU_VIEWPORT_PAD) {
-    top = triggerRect.top - menuHeight - MORE_MENU_GAP;
-  }
-  return {
-    position: "fixed",
-    top: Math.max(MORE_MENU_VIEWPORT_PAD, top),
-    left: Math.max(MORE_MENU_VIEWPORT_PAD, left),
-    zIndex: 10050,
-  };
-}
 
 function SidebarSectionHeader({
   title,
@@ -106,22 +49,6 @@ function SidebarSectionHeader({
     </div>
   );
 }
-
-const ACTION_ANIM_IDS = {
-  ticket: "ticket",
-  event: "schedule",
-  subscribe: "subscribe",
-  edit: "edit",
-  remote: "remote",
-  qc: "qc",
-  alerts: "alerts",
-  rmm: "rmm",
-  rmmUpdate: "rmmUpdate",
-  maintenance: "maintenance",
-  supervision: "supervision",
-  checkmkMap: "checkmkMap",
-  more: "more",
-};
 
 export default function EquipmentDetailAside({
   equipment,
@@ -180,163 +107,169 @@ export default function EquipmentDetailAside({
   const aside = copy.aside || {};
   const hero = copy.hero || {};
   const subscribeCopy = copy.subscribe || {};
-  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
-  const [moreMenuStyle, setMoreMenuStyle] = useState(null);
+  const bar = copy.actionBar || {};
   const [assocExpanded, setAssocExpanded] = useState(true);
-  const moreMenuRef = useRef(null);
-  const morePortalMenuRef = useRef(null);
   const rmmManaged = isRmmManagedEquipment(equipment);
+  const hasRemote = Boolean(remoteAccessAction && onRemoteAccess);
 
-  const toolbarActions = [
-    onEdit
-      ? {
-          key: "edit",
-          icon: "mdi:square-edit-outline",
-          label: aside.actionEdit || "Modifier la fiche",
-          onClick: onEdit,
-        }
-      : null,
-    remoteAccessAction && onRemoteAccess
-      ? {
-          key: "remote",
-          icon: remoteAccessAction.icon || "mdi:remote-desktop",
-          label: remoteAccessAction.label || aside.actionRemote || "Accéder à distance",
-          onClick: onRemoteAccess,
-        }
-      : null,
-    showQuickConnect && onQuickConnect
-      ? {
-          key: "qc",
-          icon: "mdi:link-variant",
-          label: aside.actionQuickConnect || "Ouvrir QuickConnect",
-          onClick: onQuickConnect,
-        }
-      : null,
-    onSubscribe
-      ? {
+  // Tuiles : accès à distance quand il existe (action principale), ticket, sinon
+  // planifier, puis modifier. Le reste va dans « Plus », rangé par thème.
+  const tileActions = [
+    hasRemote && {
+      key: "remote",
+      animId: "remote",
+      icon: remoteAccessAction.icon || "mdi:remote-desktop",
+      label: bar.remote || "À distance",
+      title: remoteAccessAction.label || aside.actionRemote || "Accéder à distance",
+      onClick: onRemoteAccess,
+    },
+    onCreateTicket && {
+      key: "ticket",
+      animId: "ticket",
+      icon: "mdi:ticket-outline",
+      label: bar.ticket || "Ticket",
+      title: bar.ticketTitle || aside.actionTicket,
+      onClick: onCreateTicket,
+    },
+    !hasRemote &&
+      onCreateEvent && {
+        key: "schedule",
+        animId: "schedule",
+        icon: "mdi:calendar-check-outline",
+        label: bar.schedule || "Planifier",
+        title: bar.scheduleTitle || aside.actionEvent,
+        onClick: onCreateEvent,
+      },
+    onEdit && {
+      key: "edit",
+      animId: "edit",
+      icon: "mdi:square-edit-outline",
+      label: bar.edit || "Modifier",
+      title: bar.editTitle || aside.actionEdit,
+      onClick: onEdit,
+    },
+  ];
+
+  const menuGroups = [
+    {
+      key: "access",
+      title: bar.groupAccess || "Accès",
+      items: [
+        showQuickConnect &&
+          onQuickConnect && {
+            key: "qc",
+            animId: "qc",
+            icon: "mdi:link-variant",
+            label: bar.quickConnect || aside.actionQuickConnect,
+            hint: bar.quickConnectHint,
+            onClick: onQuickConnect,
+          },
+      ],
+    },
+    {
+      key: "planning",
+      title: bar.groupPlanning || "Planning",
+      items: [
+        hasRemote &&
+          onCreateEvent && {
+            key: "schedule",
+            animId: "schedule",
+            icon: "mdi:calendar-check-outline",
+            label: bar.scheduleTitle || aside.actionEvent,
+            hint: bar.scheduleHint,
+            onClick: onCreateEvent,
+          },
+      ],
+    },
+    {
+      key: "follow",
+      title: bar.groupFollow || "Suivi et alertes",
+      items: [
+        onSubscribe && {
           key: "subscribe",
+          animId: "subscribe",
           icon: subscribed ? "mdi:bell-ring-outline" : "mdi:bell-outline",
-          label: subscribed
-            ? subscribeCopy.unsubscribe || "Se désabonner"
-            : subscribeCopy.subscribe || "S’abonner aux notifications",
+          label: bar.follow || subscribeCopy.subscribe,
+          hint: subscribed ? bar.followingHint : bar.followHint,
+          checked: Boolean(subscribed),
+          status: subscribed ? bar.following : null,
           onClick: onSubscribe,
           disabled: subscribeLoading || subscribeSaving,
-          pressed: subscribed,
-        }
-      : null,
-    showAlerts && onAlerts
-      ? {
-          key: "alerts",
-          icon: "mdi:alarm-light",
-          label:
-            alertsSuspended && alertsStatusLabel
-              ? `${aside.actionAlerts || hero.alertsAria || "Alertes"} — ${alertsStatusLabel}`
-              : aside.actionAlerts || hero.alertsAria || "Alertes",
-          onClick: onAlerts,
-          tone: alertsTone,
-          pressed: Boolean(alertsSuspended),
-        }
-      : null,
-    rmmManaged && onRmmSync
-      ? {
-          key: "rmm",
-          icon: rmmSyncPending ? "mdi:sync-off" : "mdi:sync",
-          label: rmmSyncPending
-            ? aside.actionCancelSync || "Annuler sync"
-            : aside.actionSync || "Sync complet RMM",
-          onClick: onRmmSync,
-          disabled: rmmSyncRequesting,
-        }
-      : null,
-    rmmManaged && (rmmUpdateRequested ? onRmmCancelAgentUpdate : onRmmAgentUpdate)
-      ? {
-          key: "rmmUpdate",
-          icon: rmmUpdateRequested ? "mdi:cloud-off-outline" : "mdi:cloud-download-outline",
-          label: rmmUpdateRequested
-            ? aside.actionCancelAgentUpdate || hero.cancelAgentUpdate || "Annuler MAJ agent"
-            : aside.actionUpdateAgent || hero.updateAgent || "Mettre à jour l'agent",
-          onClick: rmmUpdateRequested ? onRmmCancelAgentUpdate : onRmmAgentUpdate,
-          disabled: rmmUpdateRequesting,
-        }
-      : null,
-  ].filter(Boolean);
-
-  const contextMenuActions = [
-    onCreateTicket
-      ? {
-          key: "ticket",
-          icon: "mdi:ticket-outline",
-          label: aside.actionTicket || "Créer un ticket",
-          onClick: onCreateTicket,
-        }
-      : null,
-    onCreateEvent
-      ? {
-          key: "event",
-          icon: "mdi:calendar-check-outline",
-          label: aside.actionEvent || "Créer un événement",
-          onClick: onCreateEvent,
-        }
-      : null,
-    showMaintenance && onMaintenance
-      ? {
-          key: "maintenance",
-          icon: "mdi:traffic-cone",
-          label: inMaintenance
-            ? aside.actionEndMaintenance || hero.maintenanceEnd || "Terminer la maintenance"
-            : aside.actionMaintenance || hero.maintenanceTooltip || "Mettre en maintenance",
-          onClick: onMaintenance,
-          disabled: maintenanceBusy,
-        }
-      : null,
-    onDelete
-      ? {
+        },
+        showAlerts &&
+          onAlerts && {
+            key: "alerts",
+            animId: "alerts",
+            icon: "mdi:alarm-light",
+            label: bar.alerts || aside.actionAlerts,
+            hint: bar.alertsHint,
+            status: alertsSuspended ? alertsStatusLabel || null : null,
+            statusTone: alertsTone ? "warning" : undefined,
+            onClick: onAlerts,
+          },
+        showMaintenance &&
+          onMaintenance && {
+            key: "maintenance",
+            animId: "maintenance",
+            icon: "mdi:traffic-cone",
+            label: inMaintenance
+              ? bar.endMaintenance || aside.actionEndMaintenance
+              : bar.maintenance || aside.actionMaintenance,
+            hint: inMaintenance ? bar.endMaintenanceHint : bar.maintenanceHint,
+            status: inMaintenance ? bar.inMaintenance : null,
+            statusTone: "warning",
+            onClick: onMaintenance,
+            disabled: maintenanceBusy,
+          },
+      ],
+    },
+    {
+      key: "rmm",
+      title: bar.groupRmm || "Agent RMM",
+      items: [
+        rmmManaged &&
+          onRmmSync && {
+            key: "rmm",
+            animId: "rmm",
+            icon: rmmSyncPending ? "mdi:sync-off" : "mdi:sync",
+            label: rmmSyncPending
+              ? bar.cancelSync || aside.actionCancelSync
+              : bar.sync || aside.actionSync,
+            hint: rmmSyncPending ? bar.cancelSyncHint : bar.syncHint,
+            status: rmmSyncPending ? bar.pending : null,
+            onClick: onRmmSync,
+            loading: rmmSyncRequesting,
+          },
+        rmmManaged &&
+          (rmmUpdateRequested ? onRmmCancelAgentUpdate : onRmmAgentUpdate) && {
+            key: "rmmUpdate",
+            animId: "rmmUpdate",
+            icon: rmmUpdateRequested ? "mdi:cloud-off-outline" : "mdi:cloud-download-outline",
+            label: rmmUpdateRequested
+              ? bar.cancelAgentUpdate || aside.actionCancelAgentUpdate
+              : bar.agentUpdate || aside.actionUpdateAgent,
+            hint: rmmUpdateRequested ? bar.cancelAgentUpdateHint : bar.agentUpdateHint,
+            status: rmmUpdateRequested ? bar.requested : null,
+            onClick: rmmUpdateRequested ? onRmmCancelAgentUpdate : onRmmAgentUpdate,
+            loading: rmmUpdateRequesting,
+          },
+      ],
+    },
+    {
+      key: "manage",
+      title: bar.groupManage || "Gestion",
+      items: [
+        onDelete && {
           key: "delete",
           icon: "mdi:trash-can-outline",
-          label: aside.actionDelete || "Supprimer",
+          label: bar.delete || aside.actionDelete,
+          hint: bar.deleteHint,
+          tone: "danger",
           onClick: onDelete,
-          danger: true,
-        }
-      : null,
-  ].filter(Boolean);
-
-  useLayoutEffect(() => {
-    if (!moreMenuOpen) {
-      setMoreMenuStyle(null);
-      return undefined;
-    }
-    const updateMoreMenuPosition = () => {
-      const nextStyle = getMoreMenuPosition(moreMenuRef.current, morePortalMenuRef.current);
-      if (nextStyle) setMoreMenuStyle(nextStyle);
-    };
-    updateMoreMenuPosition();
-    const raf = window.requestAnimationFrame(updateMoreMenuPosition);
-    return () => window.cancelAnimationFrame(raf);
-  }, [moreMenuOpen, contextMenuActions.length]);
-
-  useEffect(() => {
-    if (!moreMenuOpen) return undefined;
-    const onPointerDown = (event) => {
-      const target = event.target;
-      if (moreMenuRef.current?.contains(target) || morePortalMenuRef.current?.contains(target))
-        return;
-      setMoreMenuOpen(false);
-    };
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") setMoreMenuOpen(false);
-    };
-    const onCloseOnMove = () => setMoreMenuOpen(false);
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    window.addEventListener("resize", onCloseOnMove);
-    window.addEventListener("scroll", onCloseOnMove, true);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("resize", onCloseOnMove);
-      window.removeEventListener("scroll", onCloseOnMove, true);
-    };
-  }, [moreMenuOpen]);
+        },
+      ],
+    },
+  ];
 
   const checkmkMapped = Boolean(checkmkMapping?.checkmk_host_name);
   const associatedItems = associated.length
@@ -389,91 +322,19 @@ export default function EquipmentDetailAside({
     </button>
   ) : null;
 
-  const renderActionButton = (action) => {
-    const brandIcon = isBrandIconify(action.icon);
-    return (
-      <EnterpriseQuickActionButton
-        key={action.key}
-        actionId={brandIcon ? null : ACTION_ANIM_IDS[action.key] || action.key}
-        iconify={action.icon}
-        className={[
-          s.sidebarActionIconBtn,
-          action.pressed && action.key !== "alerts" ? s.sidebarActionIconBtnActive : "",
-          action.tone === "warning" ? styles.sidebarActionIconBtnWarning : "",
-          action.tone === "danger" ? styles.sidebarActionIconBtnDanger : "",
-          brandIcon ? styles.sidebarActionIconBtnBrand : "",
-        ]
-          .filter(Boolean)
-          .join(" ")}
-        onClick={action.onClick}
-        disabled={action.disabled}
-        aria-pressed={action.pressed}
-        aria-label={action.label}
-        title={action.label}
-        loading={Boolean(action.loading)}
-        loadingClassName={s.spinning}
-      />
-    );
-  };
-
-  const renderContextMenuItem = (action) => {
-    const actionId = ACTION_ANIM_IDS[action.key] || action.key;
-    return (
-      <ContextMenuActionItem
-        key={action.key}
-        action={action}
-        actionId={actionId}
-        itemClassName={[s.exportMenuItem, action.danger ? styles.exportMenuItemDanger : ""]
-          .filter(Boolean)
-          .join(" ")}
-        iconClassName={[s.exportMenuItemIcon, action.danger ? styles.exportMenuItemDangerIcon : ""]
-          .filter(Boolean)
-          .join(" ")}
-        onSelect={() => {
-          setMoreMenuOpen(false);
-          action.onClick?.();
-        }}
-      />
-    );
-  };
-
   const quickActionsSection = (
-    <section
-      className={`${s.sidebarSection} ${s.sidebarActionToolbarSection}`}
+    <DetailActionBar
+      className={s.sidebarSection}
       data-guide="equipment-quick-actions"
-      aria-label={aside.actionsTitle || "Actions rapides"}
-    >
-      <div className={s.sidebarActionToolbar}>
-        {toolbarActions.map(renderActionButton)}
-        {contextMenuActions.length ? (
-          <div className={`${s.exportMenuWrap} ${styles.moreMenuWrap}`.trim()} ref={moreMenuRef}>
-            <EnterpriseQuickActionButton
-              actionId="more"
-              iconify="mdi:dots-horizontal"
-              className={s.sidebarActionIconBtn}
-              onClick={() => setMoreMenuOpen((open) => !open)}
-              aria-expanded={moreMenuOpen}
-              aria-haspopup="menu"
-              aria-label={aside.moreActions || "Plus d'actions"}
-              title={aside.moreActions || "Plus d'actions"}
-            />
-            {moreMenuOpen && typeof document !== "undefined"
-              ? createPortal(
-                  <div
-                    ref={morePortalMenuRef}
-                    className={`${s.exportMenu} ${styles.moreMenuPortal}`.trim()}
-                    style={moreMenuStyle || undefined}
-                    role="menu"
-                  >
-                    {contextMenuActions.map(renderContextMenuItem)}
-                  </div>,
-                  document.body,
-                )
-              : null}
-          </div>
-        ) : null}
-      </div>
-    </section>
+      ariaLabel={aside.actionsTitle || "Actions"}
+      actions={tileActions}
+      groups={menuGroups}
+      more={{
+        label: bar.more || "Plus",
+        title: bar.moreTitle || aside.moreActions,
+        menuAria: bar.menuAria,
+      }}
+    />
   );
 
   const showNotes = variant !== "associatedOnly" && variant !== "quickActionsOnly";

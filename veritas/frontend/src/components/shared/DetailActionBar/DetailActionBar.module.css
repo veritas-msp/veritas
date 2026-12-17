@@ -1,4 +1,4 @@
-/* Barre d'actions de la fiche entreprise : tuiles icône + libellé, menu « Plus » rangé par thème. */
+/* Barre d'actions des fiches : tuiles icône + libellé, menu « Plus » rangé par thème. */
 
 .actionBarSection {
   flex: 0 0 auto;
@@ -43,7 +43,7 @@
   width: 2.15rem;
   height: 2.15rem;
   border-radius: 10px;
-  background: var(--msp-surface-2, #f4f7fb);
+  background: var(--tile-icon-bg, var(--msp-surface-2, #f4f7fb));
   color: var(--msp-muted, #5c6b82);
   transition:
     background-color 0.15s ease,
@@ -90,6 +90,27 @@
   color: var(--msp-on-accent, #fff);
 }
 
+/* Bascule active (vue affichée, élément suivi…). */
+.tilePressed {
+  color: var(--msp-text, #1e293b);
+}
+
+.tilePressed .tileIcon {
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
+  color: var(--msp-accent, #2b5fab);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--msp-accent, #2b5fab) 35%, transparent);
+}
+
+.tileWarning .tileIcon {
+  background: var(--msp-warn-soft, #fdf1e2);
+  color: var(--msp-warn, #c47a2b);
+}
+
+.tileDanger .tileIcon {
+  background: var(--msp-danger-soft, #fdecec);
+  color: var(--msp-danger, #c0392b);
+}
+
 .tile:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--msp-accent, #2b5fab) 55%, transparent);
   outline-offset: 1px;
@@ -98,6 +119,76 @@
 .tile:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+/* En cours (synchronisation, export…) : la roue reste bien visible. */
+.tile[aria-busy="true"]:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+
+/* Variante inline : icône et libellé côte à côte (barres d'outils, synchronisation). */
+.actionBarInlineRoot {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.barInline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.tileInline {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.2rem 0.6rem 0.2rem 0.2rem;
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.tileInline .tileIcon {
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 9px;
+}
+
+.tileInline .tileIcon :global(svg) {
+  width: 1rem !important;
+  height: 1rem !important;
+}
+
+/* Variante compacte : icône seule (libellé en infobulle), pour les lignes de tableau. */
+.barCompact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+/* Teinte translucide : le carré reste visible sur les lignes paires et au survol de ligne. */
+.tileCompact {
+  --tile-icon-bg: rgba(15, 28, 46, 0.06);
+  flex-direction: row;
+  padding: 0;
+  border-radius: 8px;
+}
+
+:global(html.dark) .tileCompact {
+  --tile-icon-bg: rgba(255, 255, 255, 0.07);
+}
+
+.tileCompact .tileIcon {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 8px;
+}
+
+.tileCompact .tileIcon :global(svg) {
+  width: 0.95rem !important;
+  height: 0.95rem !important;
 }
 
 /* Menu « Plus » (rendu dans body). */
@@ -156,6 +247,21 @@
 .menuItem:focus-visible {
   background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
   outline: none;
+}
+
+.menuItemDanger {
+  color: var(--msp-danger, #c0392b);
+}
+
+.menuItemDanger .menuItemIcon,
+.menuItemDanger:hover:not(:disabled) .menuItemIcon,
+.menuItemDanger:focus-visible .menuItemIcon {
+  color: var(--msp-danger, #c0392b);
+}
+
+.menuItemDanger:hover:not(:disabled),
+.menuItemDanger:focus-visible {
+  background: color-mix(in srgb, var(--msp-danger, #c0392b) 10%, transparent);
 }
 
 .menuItem:disabled {
@@ -242,7 +348,7 @@
 
 :global(html.dark) .tileIcon,
 :global(html.dark) .menuItemIcon {
-  background: var(--msp-surface-2);
+  background: var(--tile-icon-bg, var(--msp-surface-2));
   color: #9aa3b2;
 }
 
@@ -262,6 +368,30 @@
 :global(html.dark) .tilePrimary:hover:not(:disabled) .tileIcon {
   background: var(--msp-accent);
   color: var(--msp-on-accent, #0b1220);
+}
+
+:global(html.dark) .tilePressed {
+  color: var(--msp-text);
+}
+
+:global(html.dark) .tilePressed .tileIcon {
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
+  color: var(--msp-accent);
+}
+
+:global(html.dark) .tileWarning .tileIcon {
+  background: rgba(251, 191, 36, 0.14);
+  color: #fbbf24;
+}
+
+:global(html.dark) .tileDanger .tileIcon {
+  background: rgba(248, 113, 113, 0.14);
+  color: #f87171;
+}
+
+:global(html.dark) .menuItemDanger,
+:global(html.dark) .menuItemDanger .menuItemIcon {
+  color: #f87171;
 }
 
 :global(html.dark) .menu {

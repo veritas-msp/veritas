@@ -19,6 +19,7 @@ import { getAlertSourceCopy } from "./supervisionAlertProvenance";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { useVeritasEdition } from "../../../hooks/useVeritasEdition";
 import { alertLifecycle } from "./SupervisionInterventionSection";
+import DetailActionBar, { menuGroupsFromItems } from "../../shared/DetailActionBar/DetailActionBar";
 import styles from "./SupervisionAlertDetailPanel.module.css";
 
 function formatDate(value, localeTag) {
@@ -129,6 +130,39 @@ export default function SupervisionAlertDetailPanel({
     (entry) => entry.key !== "details" && entry.key !== "followup",
   );
   const actionEntries = entries.filter((entry) => !entry.separator && entry.key !== "follow");
+  // Hors mode TV : barre d'actions des fiches. Ticket / pause / historique en tuiles, le reste
+  // (rafraîchir, périphérique, clore) dans « Plus », chaque entrée expliquée en une ligne.
+  const m = n2.menu || {};
+  const tileLabel = (entry) => {
+    if (entry.key === "openTicket" || entry.key === "createTicket")
+      return isProjectLink(item) ? m.tileProject : m.tileTicket;
+    if (entry.key === "pause") return m.tilePause;
+    if (entry.key === "history") return m.tileHistory;
+    return null;
+  };
+  const barActions = actionEntries
+    .filter((entry) => tileLabel(entry))
+    .map((entry) => ({
+      key: entry.key,
+      icon: entry.icon,
+      label: tileLabel(entry) || entry.label,
+      title: entry.label,
+      disabled: entry.disabled,
+      primary: false,
+      ...(entry.key === "history"
+        ? { pressed: historyOpen, onClick: () => setHistoryOpen((open) => !open) }
+        : { onClick: entry.onClick }),
+    }));
+  const menuEntries = entries.filter(
+    (entry) => entry.key !== "follow" && (entry.separator || !tileLabel(entry)),
+  );
+  const barGroups = menuGroupsFromItems(
+    menuEntries.map((entry) => (entry.separator ? { type: "divider" } : entry)),
+  ).map((group) =>
+    group.items.some((entry) => entry.tone === "danger")
+      ? { ...group, title: m.groupAdmin }
+      : { ...group, title: m.groupCheck },
+  );
   const proxmoxTrend = /^pve:\d+:[^:]+:storage-/.test(String(item.queueItemId || ""));
   const interventionId = item.intervention?.id || item.interventionId || null;
   const life = alertLifecycle({ status: "open", recoveringSince: item.recoveringSince });
@@ -279,7 +313,19 @@ export default function SupervisionAlertDetailPanel({
         </Fact>
       </dl>
 
-      {actionEntries.length ? (
+      {actionEntries.length && !tv ? (
+        <section className={styles.section}>
+          <h3>{d.actions}</h3>
+          <DetailActionBar
+            actions={barActions}
+            groups={barGroups}
+            ariaLabel={m.panelActionsAria}
+            more={{ label: m.panelMore, title: m.panelMoreTitle, menuAria: m.panelMoreTitle }}
+          />
+        </section>
+      ) : null}
+
+      {actionEntries.length && tv ? (
         <section className={styles.section}>
           <h3>{d.actions}</h3>
           <div className={styles.actions}>

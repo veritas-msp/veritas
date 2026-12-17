@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.74",
+    date: "2026-12-17",
+    highlights: [
+      "Tickets prestation plus simples : fini les trois onglets Formulaire / Tâches / Discussion. La fiche se lit comme un ticket support : la discussion au centre, la demande (le formulaire) en carte repliable au-dessus, résumée sur une ligne et dépliée d'office tant que personne n'a encore écrit, et les tâches toujours visibles dans le volet de droite (filtres, actions de masse, ajout), suivies de leurs statistiques et des exports PDF et CSV.",
+      "Projets › Communication : « Consigner un échange » garde la trace de ce qui s'est passé hors Veritas (appel, réunion, visio, e-mail envoyé d'une autre boîte, message…). Type, sens (entrant ou sortant), date et heure, interlocuteurs (contacts de l'entreprise à un clic), tâche concernée, objet et compte rendu : l'échange rejoint l'historique du projet, à côté des e-mails envoyés, marqué « Saisi à la main », et reste modifiable ou supprimable.",
+      "Les boutons d'action ont partout le style de la fiche entreprise : fiches contact, prestataire, projet, matériel, ticket support et ticket prestation affichent quelques actions nommées et un menu « Plus » classé par thème, chaque action expliquée, la suppression en rouge ; sur les tickets, la colonne d'icônes de droite laisse place à cette barre en haut du volet. Le centre de supervision (menu « … » en sections Alertes et Page, synchronisation, mode TV, son, panneau d'alerte avec Ticket, Pause et Historique), les barres d'outils d'une vingtaine de listes et les boutons de synchronisation et d'actualisation suivent le même style.",
+      "Fenêtre de création et de modification des vues (tickets support et prestation) : chaque règle de filtrage affiche son champ, son opérateur et sa valeur sur toute la largeur, sans texte coupé ; les groupes sont des blocs imbriqués avec leurs propres boutons d'ajout, et les règles se réordonnent toujours par glisser-déposer.",
+    ],
+  },
+  {
     version: "2.1.73",
     date: "2026-12-17",
     highlights: [

@@ -3026,13 +3026,8 @@
   flex-shrink: 0;
 }
 
-.exportMenuWrap {
-  position: relative;
-}
-
-.exportHeaderButton,
 .addEquipmentButton {
-  /* Fallback si utilisé hors btnSquare : même chrome rond */
+  /* Fallback si utilisé hors btnSquare : même carré arrondi que les tuiles d'actions */
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3042,55 +3037,10 @@
   min-width: var(--msp-btn-square, 28px);
   min-height: var(--msp-btn-square, 28px);
   padding: 0;
-  border-radius: 999px;
+  border-radius: 8px;
   font-size: 0.85rem;
   line-height: 0;
   flex-shrink: 0;
-}
-
-.exportMenu {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  min-width: 200px;
-  padding: 0.3rem;
-  border: 1px solid var(--msp-border);
-  border-radius: 10px;
-  background: var(--msp-surface);
-  box-shadow: var(--msp-shadow);
-  z-index: 30;
-}
-
-.exportMenuItem {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  padding: 0.42rem 0.55rem;
-  border: none;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--msp-text);
-  font-size: 0.78rem;
-  text-align: left;
-  cursor: pointer;
-}
-
-.exportMenuItemIcon {
-  flex-shrink: 0;
-  width: 0.95rem;
-  height: 0.95rem;
-  font-size: 0.95rem;
-  color: var(--msp-muted);
-}
-
-.exportMenuItem:hover {
-  background: var(--msp-accent-soft);
-  color: var(--msp-accent);
-}
-
-.exportMenuItem:hover .exportMenuItemIcon {
-  color: var(--msp-accent);
 }
 
 .cybersecurityStats {
@@ -5290,92 +5240,6 @@
   flex-direction: column;
   min-height: 0;
   flex: 1 1 auto;
-}
-
-/* Barre d'actions rapides — icônes horizontales épurées */
-.sidebarActionToolbarSection {
-  flex: 0 0 auto;
-}
-
-.sidebarActionToolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-evenly;
-  gap: 0.1rem;
-  padding: 0.65rem 0.45rem;
-  box-sizing: border-box;
-}
-
-/* Boutons compressibles (1,6 → 2,1 rem) : la colonne de 300 px garde ses 10 actions sur une ligne. */
-.sidebarActionToolbar > .sidebarActionIconBtn {
-  flex: 1 1 1.6rem;
-  width: auto;
-  min-width: 1.6rem;
-  max-width: 2.1rem;
-}
-
-.sidebarActionToolbar > .exportMenuWrap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  height: 2.1rem;
-}
-
-.sidebarActionIconBtn {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  min-width: 2.1rem;
-  min-height: 2.1rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #808890;
-  font-size: 1.15rem;
-  line-height: 0;
-  vertical-align: middle;
-  box-sizing: border-box;
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.sidebarActionIconBtn > svg,
-.sidebarActionIconBtn :global(svg) {
-  width: 1.15rem !important;
-  height: 1.15rem !important;
-  min-width: 1.15rem;
-  min-height: 1.15rem;
-  display: block;
-  flex-shrink: 0;
-  margin: 0;
-}
-
-.sidebarActionIconBtn:hover:not(:disabled) {
-  background: var(--msp-surface-2, #f1f4f8);
-  color: var(--msp-text, #1e293b);
-}
-
-.sidebarActionIconBtn:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--msp-accent, #2b5fab) 55%, transparent);
-  outline-offset: 1px;
-}
-
-.sidebarActionIconBtn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.sidebarActionIconBtnActive {
-  color: var(--msp-accent, #2b5fab);
 }
 
 .sidebarSection {
@@ -7783,19 +7647,6 @@ button.sidebarOptionIcon:hover {
     inset 0 -1px 0 rgba(255, 255, 255, 0.04);
 }
 
-:global(html.dark) .sidebarActionIconBtn {
-  color: #9aa3b2;
-}
-
-:global(html.dark) .sidebarActionIconBtn:hover:not(:disabled) {
-  background: var(--msp-surface-2);
-  color: var(--msp-text);
-}
-
-:global(html.dark) .sidebarActionIconBtnActive {
-  color: var(--msp-accent, #6b9ef5);
-}
-
 :global(html.dark) .panel,
 :global(html.dark) .asidePanel {
   background-color: var(--msp-surface);
@@ -8247,7 +8098,6 @@ button.sidebarOptionIcon:hover {
   color: var(--msp-text);
 }
 
-:global(html.dark) .exportHeaderButton,
 :global(html.dark) .heroMenuBtn,
 :global(html.dark) .searchBox {
   background: var(--msp-surface-2);

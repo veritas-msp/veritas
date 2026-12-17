@@ -1,8 +1,8 @@
 import { useMemo } from "react";
-import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import { interpolate } from "../../../i18n/translate";
 import EmbeddedEquipmentActionsMenu from "../detail/EmbeddedEquipmentActionsMenu";
+import { ActionButton } from "../../shared/DetailActionBar/DetailActionBar";
 import { getEquipmentPageCopy, getEquipmentRemoteAccessLabel } from "../equipmentPageI18n";
 import {
   supportsRemoteAccess,
@@ -113,11 +113,9 @@ export default function InventoryEquipmentActions({
       items.push({
         id: "quickconnect",
         icon: EQUIPMENT_REMOTE_ACTION_ICON,
-        label: configured
-          ? interpolate(actions.quickConnectWithValue, {
-              value,
-            })
-          : actions.quickConnectNotConfigured,
+        animId: "remote",
+        label: actions.quickConnect,
+        hint: configured ? value : actions.quickConnectNotConfigured,
         disabled: !configured,
         active: configured,
         onClick: () => openQuickConnectUrl(equipment),
@@ -129,10 +127,9 @@ export default function InventoryEquipmentActions({
       items.push({
         id: "remote-access",
         icon: EQUIPMENT_REMOTE_ACTION_ICON,
-        label: interpolate(actions.remoteAccessWithUrl, {
-          label: accessLabel,
-          url: accessUrl,
-        }),
+        animId: "remote",
+        label: accessLabel,
+        hint: accessUrl,
         active: true,
         onClick: () => openRemoteAccess(equipment),
       });
@@ -143,11 +140,10 @@ export default function InventoryEquipmentActions({
       items.push({
         id: "server-remote",
         icon: EQUIPMENT_REMOTE_ACTION_ICON,
-        label: configured
-          ? interpolate(actions.serverRemoteWithId, {
-              label: actions.serverRemote,
-              id,
-            })
+        animId: "remote",
+        label: actions.serverRemote,
+        hint: configured
+          ? id
           : interpolate(actions.serverRemoteMenuNotConfigured, {
               label: actions.serverRemote,
             }),
@@ -208,9 +204,11 @@ export default function InventoryEquipmentActions({
   return (
     <div className={eq.embeddedRowActions} onClick={(e) => e.stopPropagation()}>
       {showQuickConnect ? (
-        <button
-          type="button"
-          className={`${eq.embeddedQuickActionButton} ${quickConnectReady ? eq.embeddedQuickActionButtonRemoteActive : ""}`}
+        <ActionButton
+          variant="compact"
+          animId="remote"
+          icon={EQUIPMENT_REMOTE_ACTION_ICON}
+          label={actions.quickConnect}
           title={
             quickConnectReady
               ? interpolate(actions.quickConnectOpen, {
@@ -218,47 +216,36 @@ export default function InventoryEquipmentActions({
                 })
               : actions.quickConnectMissing
           }
-          aria-label={actions.quickConnect}
+          tone={quickConnectReady ? "primary" : undefined}
           disabled={!quickConnectReady}
-          onClick={(e) => {
-            e.stopPropagation();
-            openQuickConnectUrl(equipment);
-          }}
-        >
-          <Icon icon={EQUIPMENT_REMOTE_ACTION_ICON} width={16} height={16} />
-        </button>
+          onClick={() => openQuickConnectUrl(equipment)}
+        />
       ) : null}
       {showRemote ? (
-        <button
-          type="button"
-          className={`${eq.embeddedQuickActionButton} ${eq.embeddedQuickActionButtonRemoteActive}`}
+        <ActionButton
+          variant="compact"
+          animId="remote"
+          icon={EQUIPMENT_REMOTE_ACTION_ICON}
+          label={getEquipmentRemoteAccessLabel(locale, true)}
           title={interpolate(actions.remoteAccessWithUrl, {
             label: getEquipmentRemoteAccessLabel(locale, true),
             url: getRemoteAccessUrl(equipment),
           })}
-          aria-label={getEquipmentRemoteAccessLabel(locale, true)}
-          onClick={(e) => {
-            e.stopPropagation();
-            openRemoteAccess(equipment);
-          }}
-        >
-          <Icon icon={EQUIPMENT_REMOTE_ACTION_ICON} width={16} height={16} />
-        </button>
+          tone="primary"
+          onClick={() => openRemoteAccess(equipment)}
+        />
       ) : null}
       {showServerRemote ? (
-        <button
-          type="button"
-          className={`${eq.embeddedQuickActionButton} ${serverRemoteReady ? eq.embeddedQuickActionButtonRemoteActive : ""}`}
+        <ActionButton
+          variant="compact"
+          animId="remote"
+          icon={getServerRemoteAccessActionIcon()}
+          label={actions.serverRemote}
           title={serverRemoteTitle}
-          aria-label={actions.serverRemote}
+          tone={serverRemoteReady ? "primary" : undefined}
           disabled={!serverRemoteReady}
-          onClick={(e) => {
-            e.stopPropagation();
-            openServerRemoteAccess(equipment);
-          }}
-        >
-          <Icon icon={getServerRemoteAccessActionIcon()} width={16} height={16} />
-        </button>
+          onClick={() => openServerRemoteAccess(equipment)}
+        />
       ) : null}
       <EmbeddedEquipmentActionsMenu
         menuKey={menuKey}

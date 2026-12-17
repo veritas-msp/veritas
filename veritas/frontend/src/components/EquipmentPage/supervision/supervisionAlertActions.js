@@ -83,6 +83,7 @@ export function buildAlertMenuEntries(item, n2, handlers, { busy = false } = {})
       key: "refresh",
       icon: busy ? "mdi:loading" : "mdi:refresh",
       label: m.refresh || "Rafraîchir le statut",
+      hint: m.refreshHint,
       disabled: busy,
       onClick: () => handlers.onRefresh(item),
     });
@@ -92,6 +93,7 @@ export function buildAlertMenuEntries(item, n2, handlers, { busy = false } = {})
       key: "device",
       icon: "mdi:devices",
       label: m.device,
+      hint: m.deviceHint,
       onClick: () => handlers.onOpenDevice?.(item),
     });
   }
@@ -109,6 +111,7 @@ export function buildAlertMenuEntries(item, n2, handlers, { busy = false } = {})
       key: "forceClose",
       icon: "mdi:close-circle-outline",
       label: m.forceClose || "Clore l'alerte",
+      hint: m.forceCloseHint,
       danger: true,
       disabled: busy,
       onClick: () => handlers.onForceClose(item),

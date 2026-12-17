@@ -5,6 +5,7 @@ import fs from "../create/TicketCreatePage.module.css";
 import td from "./TicketDetailPage.module.css";
 import sales from "../sales/TicketSalesDetailPage.module.css";
 import sk from "./TicketDetailPageSkeleton.module.css";
+import actionBar from "../../shared/DetailActionBar/DetailActionBar.module.css";
 
 function Bone({ className = "", style }) {
   return <span className={`${sk.bone} ${className}`.trim()} style={style} aria-hidden />;
@@ -52,10 +53,27 @@ function PropertiesSection({ fields = 9 }) {
   );
 }
 
-/** Panneau droit : 1 section ouverte (canal) puis des en-têtes repliés de 36px. */
+/** Barre d'actions en tête du panneau droit (mêmes dimensions que DetailActionBar). */
+function ActionBarBones({ count = 3 }) {
+  return (
+    <section className={`${heroStyles.sidebarSection} ${actionBar.actionBarSection}`}>
+      <div className={actionBar.bar} style={{ "--action-count": count }}>
+        {Array.from({ length: count }, (_, index) => (
+          <span key={index} className={sk.actionTile}>
+            <Bone className={sk.actionTileIcon} />
+            <Bone className={sk.actionTileLabel} />
+          </span>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Panneau droit : barre d'actions, 1 section ouverte (canal) puis des en-têtes repliés. */
 function ContextSections() {
   return (
     <>
+      <ActionBarBones />
       <section className={heroStyles.sidebarSection}>
         <SectionHeader width="3.4rem" />
         <div className={`${heroStyles.sidebarBody} ${td.rightPaneSectionBody}`}>
@@ -77,16 +95,16 @@ function ContextSections() {
   );
 }
 
-/** Panneau droit prestation : barre d'actions, section contexte, boutons de rapport. */
+/** Panneau droit prestation : barre d'actions, tâches, statistiques, boutons de rapport. */
 function SalesContextSections() {
   return (
     <>
-      <section className={sales.sidebarActionToolbarSection}>
-        <div className={sales.sidebarActionToolbar}>
+      <ActionBarBones />
+      <section className={`${heroStyles.sidebarSection} ${sales.sideTasksSection}`}>
+        <div className={sales.tasksInSide}>
+          <TextBone width="6rem" height="0.7rem" />
           {[0, 1, 2].map((index) => (
-            <span key={index} className={sales.sidebarActionIconBtn}>
-              <Bone className={sk.fillBone} />
-            </span>
+            <Bone key={index} className={sk.contextBody} style={{ minHeight: "3.2rem" }} />
           ))}
         </div>
       </section>
@@ -182,47 +200,43 @@ export default function TicketDetailPageSkeleton({
             >
               {isSales ? (
                 <div className={sales.centerStack}>
-                  <div className={sales.centerTabs}>
-                    {["4rem", "2.5rem", "4rem"].map((width, index) => (
-                      <span
-                        key={index}
-                        className={`${sales.centerTab} ${index === 2 ? sales.centerTabActive : ""}`.trim()}
-                      >
+                  <div className={sales.requestCard}>
+                    <div className={sales.requestHead}>
+                      <span className={sales.requestToggle}>
                         <Bone className={sk.centerTabIcon} />
-                        <TextBone className={sales.centerTabLabel} width={width} height="0.6rem" />
+                        <TextBone width="4rem" height="0.65rem" />
+                        <TextBone width="9rem" height="0.55rem" />
                       </span>
-                    ))}
+                    </div>
                   </div>
-                  <div className={sales.centerTabPanels}>
-                    <div className={`${sales.centerTabPanel} ${sales.centerTabPanelChat}`}>
-                      <div className={td.chatPanelRoot}>
-                        <div className={td.timelineWrap}>
-                          <div className={td.timeline} style={{ alignItems: "flex-start" }}>
-                            <div className={sk.chatBubbleRow}>
-                              <Bone className={sk.chatAvatar} />
-                              <Bone className={`${sk.chatBubble} ${sk.chatBubbleTall}`} />
-                            </div>
-                            <div className={`${sk.chatBubbleRow} ${sk.chatBubbleRowOut}`}>
-                              <Bone className={sk.chatAvatar} />
-                              <Bone className={sk.chatBubble} />
-                            </div>
+                  <div className={sales.chatCard}>
+                    <div className={td.chatPanelRoot}>
+                      <div className={td.timelineWrap}>
+                        <div className={td.timeline} style={{ alignItems: "flex-start" }}>
+                          <div className={sk.chatBubbleRow}>
+                            <Bone className={sk.chatAvatar} />
+                            <Bone className={`${sk.chatBubble} ${sk.chatBubbleTall}`} />
+                          </div>
+                          <div className={`${sk.chatBubbleRow} ${sk.chatBubbleRowOut}`}>
+                            <Bone className={sk.chatAvatar} />
+                            <Bone className={sk.chatBubble} />
                           </div>
                         </div>
-                        <div className={td.replyBox}>
-                          <div className={td.replyTopBar}>
-                            <Bone className={sk.replyControls} />
-                            <Bone className={sk.replyModeBtn} />
-                          </div>
-                          <div className={td.editor}>
-                            <Bone className={sk.editorFill} />
-                          </div>
+                      </div>
+                      <div className={td.replyBox}>
+                        <div className={td.replyTopBar}>
+                          <Bone className={sk.replyControls} />
+                          <Bone className={sk.replyModeBtn} />
                         </div>
-                        <div className={td.chatPanelFooter}>
-                          <div className={td.footerSubmitActions}>
-                            <Bone className={`${sk.footerBtn} ${sk.footerBtnValidation}`} />
-                            <Bone className={`${sk.footerBtn} ${sk.footerBtnSend}`} />
-                            <Bone className={`${sk.footerBtn} ${sk.footerBtnSquare}`} />
-                          </div>
+                        <div className={td.editor}>
+                          <Bone className={sk.editorFill} />
+                        </div>
+                      </div>
+                      <div className={td.chatPanelFooter}>
+                        <div className={td.footerSubmitActions}>
+                          <Bone className={`${sk.footerBtn} ${sk.footerBtnValidation}`} />
+                          <Bone className={`${sk.footerBtn} ${sk.footerBtnSend}`} />
+                          <Bone className={`${sk.footerBtn} ${sk.footerBtnSquare}`} />
                         </div>
                       </div>
                     </div>
@@ -266,16 +280,6 @@ export default function TicketDetailPageSkeleton({
             >
               {isSales ? <SalesContextSections /> : <ContextSections />}
             </aside>
-
-            {isSales ? null : (
-              <aside className={td.rightSidebar} aria-hidden>
-                <Bone className={sk.railBtn} />
-                <Bone className={sk.railBtn} />
-                <Bone className={sk.railBtn} />
-                <span className={td.sidebarSeparator} />
-                <Bone className={sk.railBtn} />
-              </aside>
-            )}
           </div>
 
           {!isSales ? (

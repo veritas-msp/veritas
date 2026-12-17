@@ -134,11 +134,25 @@
 }
 
 /* Même taille que .sidebarActionBtn (34px). */
-.railBtn {
-  width: 34px;
-  height: 34px;
+.actionTile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.4rem 0.15rem 0.35rem;
+}
+
+.actionTileIcon {
+  width: 2.15rem;
+  height: 2.15rem;
   border-radius: 10px;
-  flex-shrink: 0;
+}
+
+.actionTileLabel {
+  width: 2.6rem;
+  height: 0.6rem;
+  margin: 0.1rem 0;
+  border-radius: 4px;
 }
 
 .footerMacroIcon {

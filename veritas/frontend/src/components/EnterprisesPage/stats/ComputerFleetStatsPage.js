@@ -10,7 +10,7 @@ import {
 } from "../../../utils/equipment/equipmentFamilyStats";
 import { getEquipmentFamilyStatsCopy } from "../../../utils/equipment/equipmentFamilyStatsI18n";
 import MspPageHero from "../../Misc/MspPageHero/MspPageHero";
-import SmartTooltip from "../../SmartTooltip";
+import { ActionButton } from "../../shared/DetailActionBar/DetailActionBar";
 import ComputerFleetStatsView from "./ComputerFleetStatsView";
 import EquipmentFamilyStatsView from "./EquipmentFamilyStatsView";
 import cyberStyles from "../../CybersecurityPage/CybersecuritePage.module.css";
@@ -116,21 +116,14 @@ export default function ComputerFleetStatsPage({ onNavigate, statsData }) {
                     <span>{copy.back}</span>
                   </button>
                 ) : null}
-                <SmartTooltip content={copy.refresh}>
-                  <button
-                    type="button"
-                    className={layout.iconBtn}
-                    onClick={handleRefresh}
-                    disabled={loading}
-                    aria-label={copy.refresh}
-                  >
-                    <Icon
-                      icon={loading ? "mdi:loading" : "mdi:refresh"}
-                      className={loading ? pageStyles.spin : undefined}
-                      aria-hidden
-                    />
-                  </button>
-                </SmartTooltip>
+                <ActionButton
+                  variant="compact"
+                  animId="rmm"
+                  icon="mdi:refresh"
+                  label={copy.refresh}
+                  onClick={handleRefresh}
+                  loading={loading}
+                />
               </>
             }
           />

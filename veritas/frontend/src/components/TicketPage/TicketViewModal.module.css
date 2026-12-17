@@ -584,3 +584,214 @@
     max-height: 120px;
   }
 }
+
+/* ——— Règles de filtrage modifiables sur place (TicketViewFilterBuilder) ——— */
+.rbPanel {
+  border: 1px solid var(--msp-border, #dde3ed);
+  border-radius: 12px;
+  background: var(--msp-surface-2, #f8fafc);
+  overflow: hidden;
+}
+
+.rbPanelHead {
+  padding: 0.55rem 0.85rem;
+  border-bottom: 1px solid var(--msp-border, #dde3ed);
+  color: var(--msp-muted, #64748b);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rbPanel > .rbList {
+  padding: 0.6rem;
+}
+
+.rbList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rbRule {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.45rem 0.6rem 0.3rem;
+  border: 1px solid var(--msp-border, #dde3ed);
+  border-radius: 10px;
+  background: var(--msp-surface, #fff);
+}
+
+.rbDragging {
+  position: relative;
+  z-index: 2;
+  opacity: 0.9;
+  box-shadow: 0 8px 20px rgba(15, 28, 46, 0.16);
+}
+
+/* Champ, opérateur, valeur sur une ligne ; la valeur passe dessous si la règle est étroite. */
+.rbRuleFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1.25fr);
+  gap: 0.5rem 0.6rem;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+@container (max-width: 420px) {
+  .rbField:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+
+.rbField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.rbFieldLabel {
+  color: var(--msp-muted-light, #8b9bb5);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.rbRuleFields .input {
+  padding: 0.5rem 0.65rem;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.rbDragHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  width: 1.4rem;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--msp-muted, #64748b);
+  cursor: grab;
+  touch-action: none;
+}
+
+.rbDragHandle:hover {
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.08));
+  color: var(--msp-accent, #2b5fab);
+}
+
+.rbDragHandle:active {
+  cursor: grabbing;
+}
+
+.rbDragHandle:focus-visible,
+.rbDelete:focus-visible,
+.rbAddBtn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--msp-accent, #2b5fab) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.rbDelete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.45rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--msp-muted, #64748b);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.rbDelete:hover {
+  border-color: rgba(248, 113, 113, 0.45);
+  background: rgba(248, 113, 113, 0.1);
+  color: #ef4444;
+}
+
+.rbConnector {
+  display: flex;
+  padding-left: 1.7rem;
+}
+
+.rbGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.45rem 0.6rem 0.6rem 0.35rem;
+  border: 1px solid color-mix(in srgb, var(--msp-accent, #2b5fab) 30%, var(--msp-border, #dde3ed));
+  border-left-width: 3px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--msp-accent, #2b5fab) 4%, var(--msp-surface-2, #f8fafc));
+}
+
+.rbGroup > .rbList {
+  padding-left: 1.4rem;
+}
+
+.rbGroupHead {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.2rem;
+}
+
+.rbGroupIcon {
+  color: var(--msp-accent, #2b5fab);
+  font-size: 1.05rem;
+}
+
+.rbGroupTitle {
+  color: var(--msp-text, #0f1c2e);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.rbGroupMeta {
+  flex: 1;
+  color: var(--msp-muted, #64748b);
+  font-size: 0.75rem;
+}
+
+.rbGroupActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding-left: 1.4rem;
+}
+
+.rbAddBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px dashed var(--msp-border, #dde3ed);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--msp-accent, #2b5fab);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.rbAddBtn:hover {
+  border-color: var(--msp-accent, #2b5fab);
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.06));
+}

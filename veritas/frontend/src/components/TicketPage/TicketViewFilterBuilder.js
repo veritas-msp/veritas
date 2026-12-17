@@ -5,9 +5,15 @@ import { CSS } from "@dnd-kit/utilities";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { getTicketViewConstantsCopy } from "../../i18n/ticketViewConstantsI18n";
 import { getTicketViewModalCopy } from "./ticketViewModalI18n";
-import macroModalStyles from "../AdminPage/tickets/MacroFormModal.module.css";
 import styles from "./TicketViewModal.module.css";
 import UiKitSlidingIndicator from "../UiKit/components/UiKitSlidingIndicator";
+
+/**
+ * Règles de filtrage d'une vue, modifiables sur place : chaque règle montre ses champs
+ * (champ, opérateur, valeur) sur toute la largeur, chaque groupe est un bloc avec ses propres
+ * boutons d'ajout. Les connecteurs ET / OU se choisissent entre deux éléments.
+ */
+
 function ConnectorToggle({ value, onChange, connectors, ariaLabel }) {
   return (
     <div className={styles.filterConnectorRow} role="group" aria-label={ariaLabel}>
@@ -30,208 +36,151 @@ function ConnectorToggle({ value, onChange, connectors, ariaLabel }) {
     </div>
   );
 }
-function SortableFilterRow({
-  id,
-  connector,
-  showConnector,
-  onConnectorChange,
-  isSelected,
-  onSelect,
-  onDelete,
-  icon,
-  title,
-  subtitle,
-  isGroup,
-  depth,
-  connectors,
-  reorderAria,
-  deleteTitle,
-  logicalConnectorAria,
-}) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id,
-  });
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    marginLeft: `${depth * 14}px`,
-  };
+
+function DragHandle({ attributes, listeners, label }) {
   return (
-    <Fragment>
-      {showConnector && (
-        <div
-          className={styles.filterConnectorWrap}
-          style={{
-            marginLeft: `${depth * 14 + 24}px`,
-          }}
-        >
-          <ConnectorToggle
-            value={connector || "and"}
-            onChange={onConnectorChange}
-            connectors={connectors}
-            ariaLabel={logicalConnectorAria}
-          />
-        </div>
-      )}
-      <li
-        ref={setNodeRef}
-        style={style}
-        className={`${macroModalStyles.actionsListRow} ${isDragging ? macroModalStyles.actionsListRowDragging : ""} ${isGroup ? styles.filterGroupRow : ""}`}
-      >
-        <button
-          type="button"
-          className={macroModalStyles.actionDragHandle}
-          aria-label={reorderAria}
-          {...attributes}
-          {...listeners}
-        >
-          <Icon icon="mdi:drag-vertical" aria-hidden />
-        </button>
-        <button
-          type="button"
-          className={`${macroModalStyles.actionListItem} ${isSelected ? macroModalStyles.actionListItemActive : ""}`}
-          onClick={onSelect}
-        >
-          <Icon icon={icon} className={macroModalStyles.actionListIcon} aria-hidden />
-          <span className={macroModalStyles.actionListText}>
-            <span className={macroModalStyles.actionListTitle}>{title}</span>
-            <span className={macroModalStyles.actionListSubtitle}>{subtitle}</span>
-          </span>
-        </button>
-        <div className={macroModalStyles.actionListTools}>
-          <button
-            type="button"
-            className={`${macroModalStyles.listToolBtn} ${macroModalStyles.listToolBtnDanger}`}
-            title={deleteTitle}
-            onClick={onDelete}
-          >
-            <Icon icon="mdi:delete-outline" aria-hidden />
-          </button>
-        </div>
-      </li>
-    </Fragment>
+    <button
+      type="button"
+      className={styles.rbDragHandle}
+      aria-label={label}
+      title={label}
+      {...attributes}
+      {...listeners}
+    >
+      <Icon icon="mdi:drag-vertical" aria-hidden />
+    </button>
   );
 }
-function FilterGroupList({
-  group,
-  depth,
-  selectedNodeId,
-  onSelectNode,
-  onConnectorChange,
-  onDeleteNode,
-  describeRuleBrief,
-  ruleIcons,
-  copy,
-  connectors,
-}) {
-  const children = group.children || [];
-  const sortableIds = children.map((child) => child.id);
-  const renderChild = (child, index) => {
-    const showConnector = index > 0;
-    const commonProps = {
-      id: child.id,
-      connector: child.connector,
-      showConnector,
-      onConnectorChange: (value) => onConnectorChange(child.id, value),
-      isSelected: child.id === selectedNodeId,
-      onSelect: () => onSelectNode(child.id),
-      onDelete: () => onDeleteNode(child.id),
-      depth,
-      connectors,
-      reorderAria: copy.reorderAria,
-      deleteTitle: copy.deleteTitle,
-      logicalConnectorAria: copy.logicalConnectorAria,
-    };
-    if (child.type === "group") {
-      const ruleCount = (child.children || []).filter((n) => n.type === "rule").length;
-      return (
-        <Fragment key={child.id}>
-          <SortableFilterRow
-            {...commonProps}
-            isGroup
-            icon="mdi:folder-search-outline"
-            title={copy.filterGroupTitle}
-            subtitle={copy.formatFilterGroupSubtitle(ruleCount)}
-          />
-          <FilterGroupList
-            group={child}
-            depth={depth + 1}
-            selectedNodeId={selectedNodeId}
-            onSelectNode={onSelectNode}
-            onConnectorChange={onConnectorChange}
-            onDeleteNode={onDeleteNode}
-            describeRuleBrief={describeRuleBrief}
-            ruleIcons={ruleIcons}
-            copy={copy}
-            connectors={connectors}
-          />
-        </Fragment>
-      );
-    }
-    return (
-      <SortableFilterRow
-        key={child.id}
-        {...commonProps}
-        icon={ruleIcons[child.field] || "mdi:filter-variant"}
-        title={copy.ruleLabel}
-        subtitle={describeRuleBrief(child)}
-      />
-    );
-  };
+
+function DeleteButton({ onClick, label }) {
   return (
-    <SortableContext items={sortableIds} strategy={verticalListSortingStrategy}>
-      <ol className={macroModalStyles.actionsList}>
-        {children.map((child, index) => renderChild(child, index))}
+    <button
+      type="button"
+      className={styles.rbDelete}
+      title={label}
+      aria-label={label}
+      onClick={onClick}
+    >
+      <Icon icon="mdi:delete-outline" aria-hidden />
+    </button>
+  );
+}
+
+function SortableRule({ rule, ctx }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: rule.id,
+  });
+  return (
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      className={`${styles.rbRule} ${isDragging ? styles.rbDragging : ""}`.trim()}
+    >
+      <DragHandle attributes={attributes} listeners={listeners} label={ctx.copy.reorderAria} />
+      <div className={styles.rbRuleFields}>{ctx.renderRuleFields(rule)}</div>
+      <DeleteButton onClick={() => ctx.onDeleteNode(rule.id)} label={ctx.copy.deleteTitle} />
+    </li>
+  );
+}
+
+function SortableGroup({ group, depth, ctx }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: group.id,
+  });
+  const ruleTotal = (group.children || []).filter((node) => node.type === "rule").length;
+  return (
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      className={`${styles.rbGroup} ${isDragging ? styles.rbDragging : ""}`.trim()}
+    >
+      <div className={styles.rbGroupHead}>
+        <DragHandle attributes={attributes} listeners={listeners} label={ctx.copy.reorderAria} />
+        <Icon icon="mdi:folder-search-outline" className={styles.rbGroupIcon} aria-hidden />
+        <span className={styles.rbGroupTitle}>{ctx.copy.filterGroupTitle}</span>
+        <span className={styles.rbGroupMeta}>{ctx.copy.formatRuleCountLabel(ruleTotal)}</span>
+        <DeleteButton onClick={() => ctx.onDeleteNode(group.id)} label={ctx.copy.deleteTitle} />
+      </div>
+      <NodeList group={group} depth={depth + 1} ctx={ctx} />
+      <div className={styles.rbGroupActions}>
+        <button type="button" className={styles.rbAddBtn} onClick={() => ctx.onAddRule(group.id)}>
+          <Icon icon="mdi:plus" aria-hidden />
+          {ctx.copy.addRuleInGroup}
+        </button>
+        <button type="button" className={styles.rbAddBtn} onClick={() => ctx.onAddGroup(group.id)}>
+          <Icon icon="mdi:folder-plus-outline" aria-hidden />
+          {ctx.copy.addSubGroup}
+        </button>
+      </div>
+    </li>
+  );
+}
+
+function NodeList({ group, depth, ctx }) {
+  const children = group.children || [];
+  return (
+    <SortableContext
+      items={children.map((child) => child.id)}
+      strategy={verticalListSortingStrategy}
+    >
+      <ol className={styles.rbList}>
+        {children.map((child, index) => (
+          <Fragment key={child.id}>
+            {index > 0 ? (
+              <li className={styles.rbConnector}>
+                <ConnectorToggle
+                  value={child.connector || "and"}
+                  onChange={(value) => ctx.onConnectorChange(child.id, value)}
+                  connectors={ctx.connectors}
+                  ariaLabel={ctx.copy.logicalConnectorAria}
+                />
+              </li>
+            ) : null}
+            {child.type === "group" ? (
+              <SortableGroup group={child} depth={depth} ctx={ctx} />
+            ) : (
+              <SortableRule rule={child} ctx={ctx} />
+            )}
+          </Fragment>
+        ))}
       </ol>
     </SortableContext>
   );
 }
+
 export default function TicketViewFilterBuilder({
   filterRoot,
-  selectedNodeId,
-  onSelectNode,
+  ruleCount,
+  renderRuleFields,
   onConnectorChange,
   onDeleteNode,
-  describeRuleBrief,
-  ruleIcons = {},
-  ruleCount,
+  onAddRule,
+  onAddGroup,
 }) {
   const locale = useAppLocale();
   const copy = useMemo(() => getTicketViewModalCopy(locale), [locale]);
   const viewConstants = useMemo(() => getTicketViewConstantsCopy(locale), [locale]);
   const connectors = useMemo(
     () => [
-      {
-        value: "and",
-        label: viewConstants.describe.connectorAnd,
-      },
-      {
-        value: "or",
-        label: viewConstants.describe.connectorOr,
-      },
+      { value: "and", label: viewConstants.describe.connectorAnd },
+      { value: "or", label: viewConstants.describe.connectorOr },
     ],
     [viewConstants],
   );
-  if (!filterRoot?.children?.length) {
-    return null;
-  }
+  if (!filterRoot?.children?.length) return null;
+  const ctx = {
+    copy,
+    connectors,
+    renderRuleFields,
+    onConnectorChange,
+    onDeleteNode,
+    onAddRule,
+    onAddGroup,
+  };
   return (
-    <div className={macroModalStyles.actionsListPanel}>
-      <div className={macroModalStyles.actionsListHeader}>
-        <span>{copy.formatRuleCountLabel(ruleCount)}</span>
-      </div>
-      <FilterGroupList
-        group={filterRoot}
-        depth={0}
-        selectedNodeId={selectedNodeId}
-        onSelectNode={onSelectNode}
-        onConnectorChange={onConnectorChange}
-        onDeleteNode={onDeleteNode}
-        describeRuleBrief={describeRuleBrief}
-        ruleIcons={ruleIcons}
-        copy={copy}
-        connectors={connectors}
-      />
+    <div className={styles.rbPanel}>
+      <div className={styles.rbPanelHead}>{copy.formatRuleCountLabel(ruleCount)}</div>
+      <NodeList group={filterRoot} depth={0} ctx={ctx} />
     </div>
   );
 }

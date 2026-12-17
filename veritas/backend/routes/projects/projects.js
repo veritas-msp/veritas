@@ -23,6 +23,7 @@ import {
   parseProjectId,
   parseProjectPayload,
   parseStepOrders,
+  parseLoggedCommunicationPayload,
   parseStepPayload,
   plainTextToHtml,
 } from "../../utils/projects/projectHelpers.js";
@@ -616,6 +617,103 @@ router.post(
       });
     }
     res.status(201).json(rows[0]);
+  }),
+);
+
+/** An exchange that happened outside Veritas, written down so the history stays complete. */
+async function readLoggedCommunication(req, projectId) {
+  const { values, errors } = parseLoggedCommunicationPayload(req.body);
+  if (errors.length) throw validationError(errors);
+  if (values.step_id) await getStepOr404(projectId, values.step_id);
+  return values;
+}
+
+async function getLoggedMessageOr404(projectId, messageId) {
+  if (!isUuid(messageId)) throw new ProjectError(404, "Message not found.", "MESSAGE_NOT_FOUND");
+  const { rows } = await pool.query(
+    `SELECT id, kind FROM v_b_clients_c_project_messages WHERE id = $1 AND project_id = $2`,
+    [messageId, projectId],
+  );
+  if (!rows[0]) throw new ProjectError(404, "Message not found.", "MESSAGE_NOT_FOUND");
+  if (rows[0].kind !== "logged") {
+    throw new ProjectError(409, "Sent e-mails cannot be changed.", "MESSAGE_NOT_EDITABLE");
+  }
+  return rows[0];
+}
+
+router.post(
+  "/:id/communications/logged",
+  canEdit,
+  handle(async (req, res) => {
+    const projectId = requireProjectId(req);
+    await getProjectOr404(projectId);
+    const values = await readLoggedCommunication(req, projectId);
+    const userId = isUuid(req.user?.id) ? req.user.id : null;
+    const { rows } = await pool.query(
+      `INSERT INTO v_b_clients_c_project_messages
+         (project_id, step_id, kind, channel, direction, participants, subject, body_html,
+          status, sent_by, sent_by_name, sent_at)
+       VALUES ($1, $2, 'logged', $3, $4, $5, $6, $7, 'logged', $8, $9, $10)
+       RETURNING *`,
+      [
+        projectId,
+        values.step_id,
+        values.channel,
+        values.direction,
+        values.participants,
+        values.subject,
+        plainTextToHtml(values.notes),
+        userId,
+        await resolveUserLabel(userId),
+        values.occurred_at,
+      ],
+    );
+    res.status(201).json(rows[0]);
+  }),
+);
+
+router.put(
+  "/:id/communications/:messageId",
+  canEdit,
+  handle(async (req, res) => {
+    const projectId = requireProjectId(req);
+    await getProjectOr404(projectId);
+    await getLoggedMessageOr404(projectId, req.params.messageId);
+    const values = await readLoggedCommunication(req, projectId);
+    const { rows } = await pool.query(
+      `UPDATE v_b_clients_c_project_messages
+          SET step_id = $3, channel = $4, direction = $5, participants = $6, subject = $7,
+              body_html = $8, sent_at = $9, updated_at = NOW()
+        WHERE id = $1 AND project_id = $2
+        RETURNING *`,
+      [
+        req.params.messageId,
+        projectId,
+        values.step_id,
+        values.channel,
+        values.direction,
+        values.participants,
+        values.subject,
+        plainTextToHtml(values.notes),
+        values.occurred_at,
+      ],
+    );
+    res.json(rows[0]);
+  }),
+);
+
+router.delete(
+  "/:id/communications/:messageId",
+  canEdit,
+  handle(async (req, res) => {
+    const projectId = requireProjectId(req);
+    await getProjectOr404(projectId);
+    await getLoggedMessageOr404(projectId, req.params.messageId);
+    await pool.query(
+      `DELETE FROM v_b_clients_c_project_messages WHERE id = $1 AND project_id = $2`,
+      [req.params.messageId, projectId],
+    );
+    res.status(204).end();
   }),
 );
 

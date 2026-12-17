@@ -186,6 +186,55 @@ export function plainTextToHtml(text) {
   return escapeHtml(String(text || "").trim()).replace(/\r?\n/g, "<br>");
 }
 
+/** Ways an exchange that happened outside Veritas can be logged on a project. */
+export const PROJECT_LOGGED_CHANNELS = ["phone", "meeting", "video", "email", "message", "other"];
+export const PROJECT_LOGGED_DIRECTIONS = ["outgoing", "incoming"];
+
+/**
+ * Validate an exchange logged by hand (phone call, meeting, e-mail sent outside Veritas…).
+ * Returns { values, errors }. occurred_at defaults to now and may not be more than a day ahead.
+ */
+export function parseLoggedCommunicationPayload(body = {}, { now = new Date() } = {}) {
+  const src = body && typeof body === "object" ? body : {};
+  const errors = [];
+  const values = {};
+  const channel = String(src.channel || "").trim();
+  if (PROJECT_LOGGED_CHANNELS.includes(channel)) values.channel = channel;
+  else errors.push("channel");
+  const direction = String(src.direction || "").trim();
+  if (!direction) values.direction = null;
+  else if (PROJECT_LOGGED_DIRECTIONS.includes(direction)) values.direction = direction;
+  else errors.push("direction");
+  const subject = String(src.subject ?? "")
+    .trim()
+    .slice(0, 300);
+  if (!subject) errors.push("subject");
+  else values.subject = subject;
+  values.notes = String(src.notes ?? src.message ?? "").slice(0, 50000);
+  values.participants = String(src.participants ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 500);
+  if (src.occurred_at === undefined || src.occurred_at === null || src.occurred_at === "") {
+    values.occurred_at = now.toISOString();
+  } else {
+    const occurred = new Date(src.occurred_at);
+    if (Number.isNaN(occurred.getTime()) || occurred.getTime() > now.getTime() + 86400000) {
+      errors.push("occurred_at");
+    } else {
+      values.occurred_at = occurred.toISOString();
+    }
+  }
+  if (src.step_id === undefined || src.step_id === null || src.step_id === "") {
+    values.step_id = null;
+  } else if (isUuid(src.step_id)) {
+    values.step_id = String(src.step_id);
+  } else {
+    errors.push("step_id");
+  }
+  return { values, errors };
+}
+
 /** Vault folder names are limited to 160 characters and must not be blank. */
 export function projectFolderName(name, projectId) {
   const clean = String(name || "")

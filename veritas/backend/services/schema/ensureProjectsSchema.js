@@ -4,7 +4,8 @@ import { ensureClientFileFoldersSchema } from "./ensureClientFileFoldersSchema.j
 
 let ensured = false;
 
-// Mirrors schema/patches/20261214_projects.sql (idempotent).
+// Mirrors schema/patches/20261214_projects.sql and 20261217_project_logged_communications.sql
+// (idempotent).
 const STATEMENTS = [
   `CREATE EXTENSION IF NOT EXISTS pgcrypto`,
   `CREATE TABLE IF NOT EXISTS v_b_clients_c_project (
@@ -73,6 +74,12 @@ const STATEMENTS = [
   )`,
   `CREATE INDEX IF NOT EXISTS idx_v_b_clients_c_project_messages_project
     ON v_b_clients_c_project_messages (project_id, sent_at DESC)`,
+  `ALTER TABLE v_b_clients_c_project_messages
+    ADD COLUMN IF NOT EXISTS kind VARCHAR(10) NOT NULL DEFAULT 'email',
+    ADD COLUMN IF NOT EXISTS channel VARCHAR(20),
+    ADD COLUMN IF NOT EXISTS direction VARCHAR(10),
+    ADD COLUMN IF NOT EXISTS participants TEXT NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ`,
 ];
 
 const PROJECT_TABLES = [

@@ -13,7 +13,7 @@ import playModeStyles from "../ticketPlayMode.module.css";
 import layout from "../../EnterprisesPage/EnterprisesPage.module.css";
 import heroStyles from "../../EnterprisesPage/EnterpriseDetailPage.module.css";
 import styles from "./TicketDetailPage.module.css";
-import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
+import DetailActionBar from "../../shared/DetailActionBar/DetailActionBar";
 import fs from "../create/TicketCreatePage.module.css";
 import SmartTooltip from "../../SmartTooltip";
 import UserAvatar from "../../shared/UserAvatar/UserAvatar";
@@ -8051,6 +8051,63 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
               </section>
 
               <aside className={`${styles.rightPane} ${heroStyles.rightSidebarContent}`}>
+                <DetailActionBar
+                  className={`${heroStyles.sidebarSection} ${styles.rightPaneActionBar}`}
+                  ariaLabel={copy.actionBar?.menuAria || "Actions"}
+                  actions={[
+                    {
+                      key: "context",
+                      icon: "mdi:view-dashboard-outline",
+                      label: copy.actionBar?.context || "Contexte",
+                      title: copy.actionBar?.contextTitle || copy.sidebar.classicViewTitle,
+                      pressed: rightPaneView === "context",
+                      primary: false,
+                      onClick: () => setRightPaneView("context"),
+                    },
+                    aiFeatures.ticketRunbook &&
+                      canAiRunbook && {
+                        key: "runbook",
+                        icon: "mdi:clipboard-list-outline",
+                        label: copy.actionBar?.runbook || "Aide IA",
+                        title: copy.actionBar?.runbookTitle || copy.sidebar.runbookTitle,
+                        pressed: rightPaneView === "runbook",
+                        onClick: () => setRightPaneView("runbook"),
+                      },
+                    {
+                      key: "history",
+                      icon: "mdi:history",
+                      label: copy.actionBar?.history || "Historique",
+                      title: copy.actionBar?.historyTitle || copy.rightPane.historyToggleTitle,
+                      pressed: rightPaneView === "history",
+                      onClick: () => {
+                        setRightPaneView("history");
+                        void refreshTicketHistory({ showSpinner: true });
+                      },
+                    },
+                  ]}
+                  more={{
+                    label: copy.actionBar?.more || "Plus",
+                    title: copy.actionBar?.moreTitle || "Plus d'actions",
+                    menuAria: copy.actionBar?.menuAria,
+                  }}
+                  groups={[
+                    {
+                      key: "manage",
+                      title: copy.actionBar?.groupManage || "Gestion",
+                      items: [
+                        !isDeleted &&
+                          canDeleteTicket && {
+                            key: "delete",
+                            icon: "mdi:trash-can-outline",
+                            label: copy.actionBar?.delete || copy.sidebar.deleteTitle,
+                            hint: copy.actionBar?.deleteHint,
+                            tone: "danger",
+                            onClick: softDeleteCurrentTicket,
+                          },
+                      ],
+                    },
+                  ]}
+                />
                 {rightPaneView === "runbook" && aiFeatures.ticketRunbook && canAiRunbook ? (
                   <TicketAiRunbookPanel
                     ticketId={ticketId}
@@ -8978,64 +9035,6 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
                     )}
                   </>
                 )}
-              </aside>
-
-              <aside className={styles.rightSidebar}>
-                {/* Vue active du panneau droit : la pastille glisse entre Contexte, Runbook et
-                    Historique (le bouton Supprimer n'a pas d'aria-pressed, il est ignoré). */}
-                <UiKitSlidingIndicator
-                  selector='[aria-pressed="true"]'
-                  variant="none"
-                  className={styles.sidebarActionIndicator}
-                />
-                <button
-                  type="button"
-                  className={`${styles.sidebarActionBtn} ${rightPaneView === "context" ? styles.sidebarActionBtnActive : ""}`.trim()}
-                  title={copy.sidebar.classicViewTitle}
-                  aria-label={copy.sidebar.classicViewAria}
-                  aria-pressed={rightPaneView === "context"}
-                  onClick={() => setRightPaneView("context")}
-                >
-                  <Icon icon="mdi:view-dashboard-outline" />
-                </button>
-                {aiFeatures.ticketRunbook && canAiRunbook ? (
-                  <button
-                    type="button"
-                    className={`${styles.sidebarActionBtn} ${rightPaneView === "runbook" ? styles.sidebarActionBtnActive : ""}`.trim()}
-                    title={copy.sidebar.runbookTitle}
-                    aria-label={copy.rightPane.runbookToggleAria}
-                    aria-pressed={rightPaneView === "runbook"}
-                    onClick={() => setRightPaneView("runbook")}
-                  >
-                    <Icon icon="mdi:clipboard-list-outline" aria-hidden />
-                  </button>
-                ) : null}
-                <button
-                  type="button"
-                  className={`${styles.sidebarActionBtn} ${rightPaneView === "history" ? styles.sidebarActionBtnActive : ""}`.trim()}
-                  title={copy.rightPane.historyToggleTitle}
-                  aria-label={copy.rightPane.historyToggleAria}
-                  aria-pressed={rightPaneView === "history"}
-                  onClick={() => {
-                    setRightPaneView("history");
-                    void refreshTicketHistory({
-                      showSpinner: true,
-                    });
-                  }}
-                >
-                  <Icon icon="mdi:history" />
-                </button>
-                <span className={styles.sidebarSeparator} aria-hidden />
-                {!isDeleted && canDeleteTicket ? (
-                  <button
-                    type="button"
-                    className={styles.sidebarActionBtn}
-                    title={copy.sidebar.deleteTitle}
-                    onClick={softDeleteCurrentTicket}
-                  >
-                    <Icon icon="mdi:trash-can-outline" />
-                  </button>
-                ) : null}
               </aside>
             </div>
 

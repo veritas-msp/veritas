@@ -213,33 +213,40 @@
   flex-shrink: 0;
 }
 
-/* Une seule pastille pour la synchro : dernière synchro, progression, ou fin. */
+/* Une seule pastille pour la synchro : dernière synchro, progression, ou fin.
+   Même gabarit que les boutons d'action de la barre (carré arrondi teinté de 28 px), teinte
+   selon l'état. */
 .syncChip {
   --sync-tone: var(--msp-muted, #64748b);
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  height: 34px;
-  padding: 0 0.7rem;
-  border: 1px solid color-mix(in srgb, var(--sync-tone) 35%, var(--msp-border, #d7e0ec));
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--sync-tone) 8%, var(--msp-surface, #fff));
+  gap: 0.35rem;
+  height: var(--msp-btn-square, 28px);
+  padding: 0 0.6rem 0 0.45rem;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--sync-tone) 11%, transparent);
   color: var(--sync-tone);
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: border-color 0.15s ease;
+  transition: background-color 0.15s ease;
 }
 
 .syncChip :global(svg) {
   flex-shrink: 0;
-  font-size: 1.05rem;
+  font-size: 1rem;
 }
 
 .syncChip:hover {
-  border-color: var(--sync-tone);
+  background: color-mix(in srgb, var(--sync-tone) 18%, transparent);
+}
+
+.syncChip:focus-visible {
+  outline: 2px solid var(--msp-accent);
+  outline-offset: 2px;
 }
 
 .syncChipLabel {
@@ -266,6 +273,17 @@
 /* Son bloqué par le navigateur : point orange qui pulse sur le bouton. */
 .soundBtn {
   position: relative;
+}
+
+/* Son actif : bascule enfoncée, comme les tuiles « Contexte » / « Historique » des fiches. */
+.soundBtn[aria-pressed="true"] {
+  background: var(--msp-accent-soft);
+  color: var(--msp-accent);
+}
+
+:global(html.dark) .soundBtn[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
+  color: var(--msp-accent);
 }
 
 .soundBtnBlocked {

@@ -153,7 +153,7 @@ import ImpactMapPanel from "./impactMap/ImpactMapPanel";
 import { INFRA_BRICK_GROUPS, buildInfraBrickGroups } from "./impactMap/infraHoneycombLayout";
 import { getInfraTypeIcon, INFRA_TYPE_ICONS } from "./impactMap/infraMapUtils";
 import { EnterpriseOverviewTabButton } from "./EnterpriseFinderTabIcon";
-import EnterpriseActionBar from "./EnterpriseActionBar";
+import DetailActionBar from "../shared/DetailActionBar/DetailActionBar";
 import { getInfraMapCopy } from "./impactMap/infraMapI18n";
 import EnterpriseRmmEnrollmentHero from "../Rmm/EnterpriseRmmEnrollmentHero";
 import CrmDetailPageSkeleton from "./CrmDetailPageSkeleton";
@@ -783,7 +783,6 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
     () => initialPeripheralsUi?.searchQuery || "",
   );
   const [, setHardwareEquipmentTotalCount] = useState(0);
-  const [equipmentExportMenuOpen, setEquipmentExportMenuOpen] = useState(false);
   const [activeEquipmentTableType, setActiveEquipmentTableType] = useState(
     () => initialPeripheralsUi?.activeType || null,
   );
@@ -817,7 +816,6 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   const pageRootRef = useRef(null);
   const peripheralsUiClientRef = useRef(resolvedClientId);
   const skipPeripheralsUiPersistRef = useRef(false);
-  const equipmentExportMenuRef = useRef(null);
   const vaultPanelRef = useRef(null);
   /** Lazy secondary loads — avoid storming cyber/backup/activity on every fiche open. */
   const deferredLoadsForClientRef = useRef({
@@ -1868,19 +1866,8 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   useEffect(() => {
     setEquipmentSearchQuery("");
     setHardwareEquipmentTotalCount(0);
-    setEquipmentExportMenuOpen(false);
     setDeleteClientModalOpen(false);
   }, [client?.id]);
-  useEffect(() => {
-    if (!equipmentExportMenuOpen) return;
-    const handleClickOutside = (e) => {
-      if (equipmentExportMenuRef.current && !equipmentExportMenuRef.current.contains(e.target)) {
-        setEquipmentExportMenuOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [equipmentExportMenuOpen]);
   useEffect(() => {
     if (enterpriseEditModalOpen) return;
     setFormData((prev) => ({
@@ -5092,7 +5079,6 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
           body="map"
           asideSections={7}
           asideActionCount={4}
-          asideActionVariant="tiles"
         />
       );
     }
@@ -6000,113 +5986,69 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                                   embeddedToolbarEnd={
                                     <>
                                       <div className={styles.equipmentToolbarActions}>
-                                        <div
-                                          className={styles.exportMenuWrap}
-                                          ref={equipmentExportMenuRef}
-                                        >
-                                          <button
-                                            type="button"
-                                            className={`${finderKit.btnSquare} ${finderKit.btnSquareSecondary} ${styles.exportHeaderButton}`}
-                                            onClick={() =>
-                                              setEquipmentExportMenuOpen((open) => !open)
-                                            }
-                                            aria-expanded={equipmentExportMenuOpen}
-                                            aria-haspopup="menu"
-                                            aria-label={
-                                              copy.peripheralsMoreActions || "Plus d'actions"
-                                            }
-                                          >
-                                            <Icon
-                                              icon="mdi:dots-horizontal"
-                                              width={16}
-                                              height={16}
-                                              aria-hidden
-                                            />
-                                          </button>
-
-                                          {equipmentExportMenuOpen ? (
-                                            <div className={styles.exportMenu} role="menu">
-                                              <button
-                                                type="button"
-                                                className={styles.exportMenuItem}
-                                                role="menuitem"
-                                                onClick={() => {
-                                                  setEquipmentExportMenuOpen(false);
-                                                  equipmentPageRef.current?.handleExportCurrentTable();
-                                                }}
-                                              >
-                                                <Icon
-                                                  icon="mdi:file-export-outline"
-                                                  className={styles.exportMenuItemIcon}
-                                                  aria-hidden
-                                                />
-                                                <span>{copy.exportCurrentTable}</span>
-                                              </button>
-                                              <button
-                                                type="button"
-                                                className={styles.exportMenuItem}
-                                                role="menuitem"
-                                                onClick={() => {
-                                                  setEquipmentExportMenuOpen(false);
-                                                  equipmentPageRef.current?.handleExportAllTables();
-                                                }}
-                                              >
-                                                <Icon
-                                                  icon="mdi:table-arrow-right"
-                                                  className={styles.exportMenuItemIcon}
-                                                  aria-hidden
-                                                />
-                                                <span>{copy.exportAllTables}</span>
-                                              </button>
-                                              {canManageDevices && unifiGlobalConfigured ? (
-                                                <>
-                                                  <button
-                                                    type="button"
-                                                    className={styles.exportMenuItem}
-                                                    role="menuitem"
-                                                    onClick={() => {
-                                                      setEquipmentExportMenuOpen(false);
-                                                      setUnifiLinkModalOpen(true);
-                                                    }}
-                                                  >
-                                                    <Icon
-                                                      icon="simple-icons:ubiquiti"
-                                                      className={styles.exportMenuItemIcon}
-                                                      aria-hidden
-                                                    />
-                                                    <span>
-                                                      {copy.unifiLinkSite || "Lien UniFi"}
-                                                    </span>
-                                                  </button>
-                                                  {unifiLink?.linked &&
-                                                  unifiLink?.mappingMode !== "dedicated" &&
-                                                  unifiLink?.hostId &&
-                                                  unifiLink?.siteId ? (
-                                                    <button
-                                                      type="button"
-                                                      className={styles.exportMenuItem}
-                                                      role="menuitem"
-                                                      onClick={() => {
-                                                        setEquipmentExportMenuOpen(false);
-                                                        setUnifiImportModalOpen(true);
-                                                      }}
-                                                    >
-                                                      <Icon
-                                                        icon="mdi:cloud-download-outline"
-                                                        className={styles.exportMenuItemIcon}
-                                                        aria-hidden
-                                                      />
-                                                      <span>
-                                                        {copy.unifiImport ||
-                                                          "Importer depuis UniFi"}
-                                                      </span>
-                                                    </button>
-                                                  ) : null}
-                                                </>
-                                              ) : null}
-                                            </div>
-                                          ) : null}
-                                        </div>
+                                        <DetailActionBar
+                                          variant="compact"
+                                          more={{
+                                            title: copy.peripheralsMoreActions || "Plus d'actions",
+                                            menuAria: copy.peripheralsMoreActions,
+                                          }}
+                                          groups={[
+                                            {
+                                              key: "export",
+                                              title: copy.peripheralsGroupExport,
+                                              items: [
+                                                {
+                                                  key: "export-current",
+                                                  animId: "export",
+                                                  icon: "mdi:file-export-outline",
+                                                  label: copy.exportCurrentTable,
+                                                  hint: copy.exportCurrentTableHint,
+                                                  onClick: () =>
+                                                    equipmentPageRef.current?.handleExportCurrentTable(),
+                                                },
+                                                {
+                                                  key: "export-all",
+                                                  icon: "mdi:table-arrow-right",
+                                                  label: copy.exportAllTables,
+                                                  hint: copy.exportAllTablesHint,
+                                                  onClick: () =>
+                                                    equipmentPageRef.current?.handleExportAllTables(),
+                                                },
+                                              ],
+                                            },
+                                            canManageDevices && unifiGlobalConfigured
+                                              ? {
+                                                  key: "unifi",
+                                                  title: copy.peripheralsGroupUnifi,
+                                                  items: [
+                                                    {
+                                                      key: "unifi-link",
+                                                      icon: "simple-icons:ubiquiti",
+                                                      label: copy.unifiLinkSite || "Lien UniFi",
+                                                      hint: copy.unifiLinkSiteHint,
+                                                      active: Boolean(unifiLink?.linked),
+                                                      onClick: () => setUnifiLinkModalOpen(true),
+                                                    },
+                                                    unifiLink?.linked &&
+                                                    unifiLink?.mappingMode !== "dedicated" &&
+                                                    unifiLink?.hostId &&
+                                                    unifiLink?.siteId
+                                                      ? {
+                                                          key: "unifi-import",
+                                                          icon: "mdi:cloud-download-outline",
+                                                          label:
+                                                            copy.unifiImport ||
+                                                            "Importer depuis UniFi",
+                                                          hint: copy.unifiImportHint,
+                                                          onClick: () =>
+                                                            setUnifiImportModalOpen(true),
+                                                        }
+                                                      : null,
+                                                  ],
+                                                }
+                                              : null,
+                                          ]}
+                                        />
                                         {canManageDevices ? (
                                           <button
                                             type="button"
@@ -7050,7 +6992,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
             hidden={infoAside.hidden}
           >
             <div className={styles.rightSidebarContent}>
-              <EnterpriseActionBar
+              <DetailActionBar
                 className={styles.sidebarSection}
                 data-guide="enterprise-quick-actions"
                 ariaLabel={quickActionsCopy.title || "Actions"}

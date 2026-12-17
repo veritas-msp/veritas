@@ -9,6 +9,7 @@ import {
 } from "../../../api/cyber/patches";
 import { UiKitCrmListToolbar, UiKitEmptyState, UiKitScrollFadeShell } from "../../UiKit";
 import ConfirmModal from "../../Misc/ConfirmModal/ConfirmModal";
+import { ActionButton } from "../../shared/DetailActionBar/DetailActionBar";
 import layout from "../../EnterprisesPage/EnterprisesPage.module.css";
 import msp from "../AntivirusMspDashboard.module.css";
 import s from "./Patches.module.css";
@@ -327,10 +328,13 @@ function PatchDeploymentDetail({
             </>
           ) : null}
           <div className={s.detailActions}>
-            <button type="button" className={s.btn} onClick={() => load()} disabled={busy}>
-              <Icon icon="mdi:refresh" aria-hidden />
-              {copy.deployments.refresh}
-            </button>
+            <ActionButton
+              animId="rmm"
+              icon="mdi:refresh"
+              label={copy.deployments.refresh}
+              onClick={() => load()}
+              loading={busy}
+            />
             {canAct && deployment?.status === "paused" ? (
               <button
                 type="button"
