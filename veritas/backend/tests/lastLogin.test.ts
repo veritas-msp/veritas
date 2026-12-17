@@ -1,4 +1,3 @@
-import bcrypt from "bcrypt";
 import express from "express";
 import request from "supertest";
 import { generateSecret, generateSync } from "otplib";
@@ -25,6 +24,14 @@ vi.mock("../database/db.js", () => ({
   },
 }));
 
+// Hachage factice : le test porte sur la date de connexion, pas sur bcrypt.
+vi.mock("bcrypt", () => ({
+  default: {
+    hash: async (password: string) => `hash:${password}`,
+    compare: async (password: string, hash: string) => hash === `hash:${password}`,
+  },
+}));
+
 const { default: authRoutes } = await import("../routes/auth/auth.js");
 
 const app = express();
@@ -32,7 +39,7 @@ app.use(express.json());
 app.use("/auth", authRoutes);
 
 const PASSWORD = "Correct-horse-battery-1";
-const HASH = bcrypt.hashSync(PASSWORD, 4);
+const HASH = `hash:${PASSWORD}`;
 const account = (extra: Row): Row => ({
   username: null,
   password: HASH,
