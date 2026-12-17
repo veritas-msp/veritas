@@ -55,14 +55,16 @@ describe("runGlobalSearch by ticket number", () => {
     });
     const { results } = await runGlobalSearch(agent, "#16");
     expect(query).toHaveBeenCalledTimes(1);
-    const [sql, params] = query.mock.calls[0];
+    const [sql, params] = query.mock.calls[0] ?? [];
     expect(sql).toContain("OR t.ticket_number = $3::bigint");
     expect(sql).toMatch(/ORDER BY \(t\.ticket_number = \$3::bigint\) DESC NULLS LAST/);
     expect(params).toEqual(["%#16%", 8, "16"]);
-    expect(results.map((r) => [r.id, Boolean(r.exactMatch)])).toEqual([
-      ["ticket:a", true],
-      ["ticket:b", false],
-    ]);
+    expect(results.map((r) => [r.id, Boolean((r as { exactMatch?: boolean }).exactMatch)])).toEqual(
+      [
+        ["ticket:a", true],
+        ["ticket:b", false],
+      ],
+    );
   });
 
   it("looks up only that ticket for a one-digit query", async () => {
@@ -71,7 +73,7 @@ describe("runGlobalSearch by ticket number", () => {
     });
     const { results } = await runGlobalSearch(agent, "9");
     expect(query).toHaveBeenCalledTimes(1);
-    const [sql, params] = query.mock.calls[0];
+    const [sql, params] = query.mock.calls[0] ?? [];
     expect(sql).toContain("t.ticket_number = $1::bigint");
     expect(sql).not.toContain("LIKE $1");
     expect(params).toEqual(["9", 8]);
@@ -82,7 +84,7 @@ describe("runGlobalSearch by ticket number", () => {
   it("keeps the plain text search for other queries", async () => {
     query.mockResolvedValueOnce({ rows: [] });
     await runGlobalSearch(agent, "NAS");
-    const [sql, params] = query.mock.calls[0];
+    const [sql, params] = query.mock.calls[0] ?? [];
     expect(sql).not.toContain("$3");
     expect(params).toEqual(["%nas%", 8]);
   });
