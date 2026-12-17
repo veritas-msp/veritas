@@ -110,18 +110,6 @@ export async function recordPortalLoginEvent({
   }
 }
 
-export async function touchPortalLastLogin(userId) {
-  if (!userId) return;
-  try {
-    await pool.query(
-      `UPDATE v_b_users SET last_login_at = NOW() WHERE id = $1 AND role = 'client'`,
-      [userId],
-    );
-  } catch (err) {
-    console.warn("[portal-login-events] last_login_at update failed:", err?.message || err);
-  }
-}
-
 export async function listPortalLoginEventsForContact(contactId, { limit = 50 } = {}) {
   await ensurePortalLoginEventsSchema();
   const safeLimit = Math.min(Math.max(Number(limit) || 50, 1), 200);

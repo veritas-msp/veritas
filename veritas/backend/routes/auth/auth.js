@@ -41,8 +41,8 @@ import { isSuperAdminPresetProfile } from "../../config/permissionPresets.js";
 import {
   PORTAL_LOGIN_STATUS,
   recordPortalLoginEvent,
-  touchPortalLastLogin,
 } from "../../utils/portal/portalLoginEvents.js";
+import { touchLastLogin } from "../../utils/auth/lastLogin.js";
 const router = express.Router();
 const PORTAL_PASSWORD_ERROR = `Password too weak: at least ${PORTAL_PASSWORD_MIN_LENGTH} characters, with at least one letter and one digit.`;
 router.use("/mfa", mfaRoutes);
@@ -187,8 +187,8 @@ router.post("/login", loginRateLimit, async (req, res) => {
         mfaToken,
       });
     }
+    await touchLastLogin(user.id);
     if (isClientRole(user.role)) {
-      await touchPortalLastLogin(user.id);
       await logClientPortalAttempt(req, user, PORTAL_LOGIN_STATUS.SUCCESS);
     }
     const token = signSessionToken(buildSessionPayload(user));
@@ -380,7 +380,7 @@ router.post("/activate-portal", resetPasswordRateLimit, async (req, res) => {
       "UPDATE v_b_users SET password_hash = $1, password_pending = false WHERE id = $2",
       [hashed, user.id],
     );
-    await touchPortalLastLogin(user.id);
+    await touchLastLogin(user.id);
     await recordPortalLoginEvent({
       userId: user.id,
       contactId: user.contact_id || null,
@@ -426,7 +426,7 @@ router.post("/portal-signup/check", resetPasswordRateLimit, async (req, res) => 
 router.post("/portal-signup", resetPasswordRateLimit, async (req, res) => {
   try {
     const { portal } = await completePortalSignup(req.body?.token, req.body || {});
-    await touchPortalLastLogin(portal.id);
+    await touchLastLogin(portal.id);
     await recordPortalLoginEvent({
       userId: portal.id,
       contactId: portal.contact_id || null,

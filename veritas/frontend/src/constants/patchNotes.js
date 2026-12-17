@@ -5,6 +5,13 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.62",
+    date: "2026-12-17",
+    highlights: [
+      "Administration › Collaborateurs : la colonne « Dernière connexion » se remplit pour les agents. Jusqu'ici, seule la connexion des contacts du portail client était enregistrée, et les agents restaient à « - ». La date est posée à chaque connexion réussie (après le code MFA quand il est activé) ; ni « se connecter en tant que », ni le renouvellement automatique de la session ne comptent. Les connexions passées n'ayant jamais été gardées, chaque agent garde « - » jusqu'à sa prochaine connexion. La date apparaît aussi dans « Mon compte ».",
+    ],
+  },
+  {
     version: "2.1.61",
     date: "2026-12-17",
     highlights: [

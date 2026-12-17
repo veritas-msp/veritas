@@ -18,8 +18,8 @@ import { mfaLoginRateLimit, mfaAccountFailureLimit } from "../../middleware/rate
 import {
   PORTAL_LOGIN_STATUS,
   recordPortalLoginEvent,
-  touchPortalLastLogin,
 } from "../../utils/portal/portalLoginEvents.js";
+import { touchLastLogin } from "../../utils/auth/lastLogin.js";
 const router = express.Router();
 function tooManyMfaFailures(res, retryAfter) {
   res.setHeader("Retry-After", String(retryAfter));
@@ -104,8 +104,8 @@ router.post("/login", mfaLoginRateLimit, async (req, res) => {
         code: "ACCOUNT_DISABLED",
       });
     }
+    await touchLastLogin(user.id);
     if (isClientRole(user.role)) {
-      await touchPortalLastLogin(user.id);
       await logClientPortalAttempt(req, user, PORTAL_LOGIN_STATUS.SUCCESS);
     }
     const token = signSessionToken(buildSessionPayload(user));
