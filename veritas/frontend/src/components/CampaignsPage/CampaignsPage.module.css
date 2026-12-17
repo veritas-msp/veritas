@@ -1,22 +1,223 @@
 /*
- * Liste des campagnes MFA (complète le kit IntegrationDetail).
+ * Liste des campagnes MFA : même gabarit que Projets (compteurs, puis un cadre
+ * avec barre d'outils, tableau et pagination). Les cartes, pastilles et le
+ * tableau viennent de Projects / EnterprisesPage / AntivirusMspDashboard ; ce
+ * fichier ne garde que ce qui est propre aux campagnes.
  * Uniquement des tokens var(--msp-*) : le thème sombre suit theme.css.
  */
 
+/* Six compteurs au lieu des quatre de Projets (div. passe devant .kpiRow). */
+div.kpiRow {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.kpiButton {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.kpiButton:hover {
+  border-color: color-mix(in srgb, var(--msp-accent) 45%, var(--msp-border));
+}
+
+.kpiButton:focus-visible {
+  outline: 2px solid var(--msp-accent);
+  outline-offset: 2px;
+}
+
+.kpiActive {
+  border-color: var(--msp-accent);
+  box-shadow: inset 0 0 0 1px var(--msp-accent);
+}
+
+/* Tableau -------------------------------------------------------------- */
+.colName {
+  width: 24%;
+}
+
+.colClient {
+  width: 16%;
+}
+
+.colStatus {
+  width: 12%;
+}
+
+.colProgress {
+  width: 20%;
+}
+
+.colDeadline {
+  width: 14%;
+}
+
+.colLast {
+  width: 11%;
+}
+
+.nameStack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nameMain {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progressCell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.progressLine {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.progressTrack {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 3.5rem;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--msp-surface-2);
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--msp-accent-fill, var(--msp-accent));
+}
+
+.progressFill_good {
+  background: light-dark(#16a34a, #4ade80);
+}
+
+.progressFill_warn {
+  background: light-dark(#d97706, #fbbf24);
+}
+
+.progressFill_danger {
+  background: light-dark(#dc2626, #f87171);
+}
+
+/* Repère de l'objectif. */
+.progressTarget {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--msp-text);
+  opacity: 0.55;
+}
+
+.progressValue {
+  flex: 0 0 auto;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--msp-muted);
+  white-space: nowrap;
+}
+
+.deadline {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}
+
+.deadlineSoon {
+  color: light-dark(#b45309, #fbbf24);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.rowOverdue td:first-child {
+  box-shadow: inset 3px 0 0 light-dark(#dc2626, #f87171);
+}
+
+/* Barre d'outils ------------------------------------------------------- */
+.clientChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--msp-accent) 35%, var(--msp-border));
+  border-radius: 999px;
+  background: var(--msp-accent-soft);
+  color: var(--msp-text);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.clientChip:hover {
+  border-color: var(--msp-accent);
+}
+
+.clientChip:focus-visible {
+  outline: 2px solid var(--msp-accent);
+  outline-offset: 2px;
+}
+
+.errorBar {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid color-mix(in srgb, #dc2626 35%, var(--msp-border));
+  border-radius: var(--msp-radius-sm, 10px);
+  background: color-mix(in srgb, #dc2626 8%, var(--msp-surface));
+  color: var(--msp-text);
+  font-size: 0.8rem;
+}
+
+.errorBar svg {
+  flex: 0 0 auto;
+  color: light-dark(#b91c1c, #f87171);
+}
+
+.errorBar span {
+  flex: 1 1 auto;
+}
+
+/* Liste vide : rappel du déroulé d'une campagne ------------------------ */
+.emptyState {
+  padding: 1.5rem 1rem;
+}
+
 .workflow {
+  width: min(100%, 980px);
+  margin-top: 0.75rem;
   padding: 0.85rem 1rem 0.95rem;
-  background: var(--msp-surface);
+  background: var(--msp-surface-2);
   border: 1px solid var(--msp-border-light);
-  border-radius: var(--msp-radius);
-  box-shadow: var(--msp-shadow-sm);
+  border-radius: var(--msp-radius-sm, 10px);
+  text-align: left;
 }
 
 .workflowTitle {
   margin: 0 0 0.65rem;
-  font-size: 0.78rem;
-  font-weight: 680;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
   color: var(--msp-muted);
 }
 
@@ -82,66 +283,10 @@
   color: var(--msp-accent);
 }
 
-.client {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-width: 0;
-  font-size: 0.82rem;
-}
-
-.client svg {
-  flex: 0 0 auto;
-  color: var(--msp-muted);
-}
-
-.progressColumn {
-  min-width: 220px;
-}
-
-.progressCell {
-  min-width: 200px;
-  max-width: 320px;
-}
-
-.deadline {
-  display: inline-flex;
-  flex-direction: column;
-  font-size: 0.8rem;
-}
-
-.deadline small {
-  font-size: 0.7rem;
-  color: var(--msp-muted);
-}
-
-.deadlineSoon {
-  color: var(--msp-warn);
-  font-weight: 650;
-}
-
-.clientChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.3rem 0.6rem;
-  border: 1px solid color-mix(in srgb, var(--msp-accent) 35%, var(--msp-border));
-  border-radius: 999px;
-  background: var(--msp-accent-soft);
-  color: var(--msp-text);
-  font: inherit;
-  font-size: 0.76rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.clientChip:hover {
-  border-color: var(--msp-accent);
-}
-
-.clientChip:focus-visible {
-  outline: 2px solid var(--msp-accent);
-  outline-offset: 2px;
+@media (max-width: 1400px) {
+  div.kpiRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 1100px) {
@@ -154,7 +299,11 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 700px) {
+  div.kpiRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .workflowList {
     grid-template-columns: minmax(0, 1fr);
   }

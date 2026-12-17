@@ -130,7 +130,8 @@ describe("CampaignsPage", () => {
     expect(screen.queryByText("MFA ACME")).toBeNull();
     expect(screen.getByText("MFA Globex")).toBeTruthy();
 
-    fireEvent.click(within(chips).getByRole("button", { name: /^Tous/ }));
+    // Un second clic sur la pastille active revient à toute la liste.
+    fireEvent.click(within(chips).getByRole("button", { name: /En pause/ }));
     fireEvent.click(screen.getByText("MFA ACME"));
     expect(onNavigate).toHaveBeenCalledWith("CampaignDetail", {
       id: 1,

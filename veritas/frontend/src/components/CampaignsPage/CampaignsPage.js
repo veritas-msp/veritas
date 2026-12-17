@@ -4,41 +4,34 @@ import { getAllCampaigns } from "../../api/campaigns";
 import { useCan } from "../../contexts/PermissionsContext";
 import { useAppFormatters, useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
-import {
-  DataView,
-  IntegrationDetailShell,
-  KpiGrid,
-  KpiTile,
-  MainCell,
-  Meter,
-  Pill,
-  Section,
-  formatRelative,
-  integrationDetailStyles as kit,
-  useIntegrationCopy,
-} from "../IntegrationDetail";
+import { useIntegrationCopy } from "../IntegrationDetail";
+import PageSkeleton from "../Misc/Skeleton/PageSkeleton";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
-import { UiKitButton } from "../UiKit";
+import { UiKitButton, UiKitCrmListToolbar, UiKitEmptyState } from "../UiKit";
+import cyberStyles from "../CybersecurityPage/CybersecuritePage.module.css";
+import layout from "../EnterprisesPage/EnterprisesPage.module.css";
+import projectStyles from "../ProjectsPage/Projects.module.css";
 import CampaignWizard from "./CampaignWizard";
+import CampaignsTable, { CAMPAIGN_STATUS_TONE } from "./CampaignsTable";
 import { getCampaignCopy, interpolate } from "./campaignI18n";
-import {
-  ENFORCEMENT_ICONS,
-  STATUS_META,
-  STATUS_ORDER,
-  daysUntilEnd,
-  formatRate,
-  rateToneForTarget,
-} from "./campaignModel";
+import { STATUS_META, STATUS_ORDER, daysUntilEnd } from "./campaignModel";
 import { getCampaignsPageCopy } from "./campaignsPageI18n";
 import styles from "./CampaignsPage.module.css";
 
 const PRO_FEATURE_KEY = "cyberCampaigns";
 const RUNNING = new Set(["active", "suspendue"]);
 
-function toTime(value) {
-  if (!value) return null;
-  const t = new Date(value).getTime();
-  return Number.isNaN(t) ? null : t;
+function normalize(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+function matchesStatus(row, filter) {
+  if (filter === "all") return true;
+  if (filter === "overdue") return row.overdue;
+  return row.status === filter;
 }
 
 /** Ligne de liste enrichie des valeurs dérivées (échéance, taux). */
@@ -80,79 +73,70 @@ export function summarizeCampaigns(rows) {
   };
 }
 
-function ProgressCell({ row, copy }) {
-  const current = row.progress?.current;
-  if (row.currentRate == null) {
-    return <span className={kit.muted}>{copy.progress.notRead}</span>;
-  }
-  const preparing = row.status === "en_preparation";
-  const valueLabel = preparing
-    ? interpolate(copy.progress.diagnostic, { rate: formatRate(row.currentRate) })
-    : row.startRate != null
-      ? interpolate(copy.progress.fromTo, {
-          start: formatRate(row.startRate),
-          current: formatRate(row.currentRate),
-        })
-      : formatRate(row.currentRate);
+function CampaignKpiRow({ items }) {
   return (
-    <div
-      className={styles.progressCell}
-      title={interpolate(copy.progress.target, { target: row.objective })}
-    >
-      <Meter
-        value={row.currentRate}
-        max={100}
-        target={row.objective}
-        tone={
-          preparing ? "neutral" : rateToneForTarget(row.currentRate, row.objective) || "neutral"
-        }
-        label={
-          current?.population != null
-            ? interpolate(copy.progress.accounts, {
-                covered: current.covered ?? 0,
-                population: current.population,
-              })
-            : ""
-        }
-        valueLabel={valueLabel}
-      />
+    <div className={`${projectStyles.kpiRow} ${styles.kpiRow}`}>
+      {items.map((kpi) => {
+        const className = [
+          projectStyles.kpiCard,
+          kpi.warn ? projectStyles.kpiCardWarn : "",
+          kpi.onClick ? styles.kpiButton : "",
+          kpi.active ? styles.kpiActive : "",
+        ]
+          .filter(Boolean)
+          .join(" ");
+        const body = (
+          <>
+            <span className={projectStyles.kpiIcon} aria-hidden>
+              <Icon icon={kpi.icon} />
+            </span>
+            <span className={projectStyles.kpiText}>
+              <strong className={projectStyles.kpiValue}>{kpi.value}</strong>
+              <span className={projectStyles.kpiLabel}>{kpi.label}</span>
+            </span>
+          </>
+        );
+        return kpi.onClick ? (
+          <button
+            key={kpi.key}
+            type="button"
+            className={className}
+            title={kpi.hint || undefined}
+            aria-pressed={kpi.active}
+            onClick={kpi.onClick}
+          >
+            {body}
+          </button>
+        ) : (
+          <div key={kpi.key} className={className} title={kpi.hint || undefined}>
+            {body}
+          </div>
+        );
+      })}
     </div>
   );
 }
 
-function DeadlineCell({ row, copy, campaignCopy, formatDate }) {
-  if (row.status === "inactive") {
-    const date = row.finished_at || row.end_date;
-    return (
-      <span className={kit.muted}>
-        {date ? interpolate(copy.deadline.finishedOn, { date: formatDate(date) }) : "—"}
-      </span>
-    );
-  }
-  if (row.daysLeft == null) {
-    return <span className={kit.muted}>{campaignCopy.common.notScheduled}</span>;
-  }
-  if (row.daysLeft < 0) {
-    return (
-      <Pill tone="danger" icon="mdi:calendar-alert">
-        {interpolate(campaignCopy.common.overdue, { count: Math.abs(row.daysLeft) })}
-      </Pill>
-    );
-  }
-  if (row.daysLeft === 0) {
-    return (
-      <Pill tone="warn" icon="mdi:calendar-today">
-        {campaignCopy.common.dueToday}
-      </Pill>
-    );
-  }
+function WorkflowSteps({ copy }) {
   return (
-    <span className={styles.deadline} title={formatDate(row.end_date)}>
-      <span className={row.daysLeft <= 7 ? styles.deadlineSoon : undefined}>
-        {interpolate(campaignCopy.common.daysLeft, { count: row.daysLeft })}
-      </span>
-      <small>{formatDate(row.end_date)}</small>
-    </span>
+    <section className={styles.workflow} aria-label={copy.workflowTitle}>
+      <h2 className={styles.workflowTitle}>{copy.workflowTitle}</h2>
+      <ol className={styles.workflowList}>
+        {copy.workflow.map((phase, index) => (
+          <li key={phase.title} className={styles.workflowStep}>
+            <span className={styles.workflowIcon} aria-hidden>
+              <Icon icon={phase.icon} />
+            </span>
+            <span className={styles.workflowText}>
+              <strong>
+                <span className={styles.workflowIndex}>{index + 1}.</span> {phase.title}
+              </strong>
+              <span>{phase.text}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -252,122 +236,32 @@ export default function CampaignsPage({ onNavigate, pageParams }) {
     setWizardOpen(true);
   };
 
-  const columns = useMemo(
-    () => [
-      {
-        key: "campaign",
-        label: copy.columns.campaign,
-        sortValue: (row) => String(row.name || "").toLowerCase(),
-        render: (row) => (
-          <MainCell
-            icon={ENFORCEMENT_ICONS[row.enforcementMode] || "mdi:shield-account-outline"}
-            tone={STATUS_META[row.status]?.tone === "good" ? "good" : null}
-            title={row.name}
-            sub={campaignCopy.enforcementModes[row.enforcementMode]?.short}
-          />
-        ),
-      },
-      {
-        key: "client",
-        label: copy.columns.client,
-        sortValue: (row) => String(row.client_name || "").toLowerCase(),
-        render: (row) => (
-          <span className={styles.client}>
-            <Icon icon="mdi:domain" aria-hidden />
-            {row.client_name || `#${row.client_id}`}
-          </span>
-        ),
-      },
-      {
-        key: "status",
-        label: copy.columns.status,
-        className: kit.cellNowrap,
-        sortValue: (row) => STATUS_ORDER.indexOf(row.status),
-        render: (row) => {
-          const meta = STATUS_META[row.status] || {};
-          return (
-            <Pill tone={meta.tone || "neutral"} icon={meta.icon}>
-              {campaignCopy.statuses[row.status] || row.status}
-            </Pill>
-          );
-        },
-      },
-      {
-        key: "progress",
-        label: copy.columns.progress,
-        className: styles.progressColumn,
-        defaultDirection: "desc",
-        sortValue: (row) => row.currentRate ?? -1,
-        render: (row) => <ProgressCell row={row} copy={copy} />,
-      },
-      {
-        key: "deadline",
-        label: copy.columns.deadline,
-        className: kit.cellNowrap,
-        sortValue: (row) =>
-          row.status === "inactive"
-            ? Number.MAX_SAFE_INTEGER
-            : (toTime(row.end_date) ?? Number.MAX_SAFE_INTEGER - 1),
-        render: (row) => (
-          <DeadlineCell row={row} copy={copy} campaignCopy={campaignCopy} formatDate={formatDate} />
-        ),
-      },
-      {
-        key: "lastReading",
-        label: copy.columns.lastReading,
-        className: kit.cellNowrap,
-        defaultDirection: "desc",
-        sortValue: (row) => toTime(row.last_capture_at) ?? 0,
-        render: (row) =>
-          row.last_capture_at ? (
-            <span title={formatDate(row.last_capture_at)}>
-              {formatRelative(row.last_capture_at, kitCopy)}
-            </span>
-          ) : (
-            <span className={kit.muted}>{copy.never}</span>
-          ),
-      },
-    ],
-    [campaignCopy, copy, formatDate, kitCopy],
+  const [search, setSearch] = useState("");
+  const searchedRows = useMemo(() => {
+    const needle = normalize(search.trim());
+    if (!needle) return scopedRows;
+    return scopedRows.filter((row) =>
+      normalize(`${row.name} ${row.client_name} ${row.description || ""}`).includes(needle),
+    );
+  }, [scopedRows, search]);
+  const statusCounts = useMemo(() => {
+    const counts = { overdue: 0 };
+    for (const row of searchedRows) {
+      counts[row.status] = (counts[row.status] || 0) + 1;
+      if (row.overdue) counts.overdue += 1;
+    }
+    return counts;
+  }, [searchedRows]);
+  const filteredRows = useMemo(
+    () => searchedRows.filter((row) => matchesStatus(row, statusFilter)),
+    [searchedRows, statusFilter],
   );
-
-  const filters = useMemo(
-    () => [
-      {
-        id: "active",
-        label: campaignCopy.statuses.active,
-        tone: "good",
-        predicate: (row) => row.status === "active",
-      },
-      {
-        id: "suspendue",
-        label: campaignCopy.statuses.suspendue,
-        tone: "warn",
-        predicate: (row) => row.status === "suspendue",
-      },
-      {
-        id: "en_preparation",
-        label: campaignCopy.statuses.en_preparation,
-        predicate: (row) => row.status === "en_preparation",
-      },
-      {
-        id: "inactive",
-        label: campaignCopy.statuses.inactive,
-        predicate: (row) => row.status === "inactive",
-      },
-      {
-        id: "overdue",
-        label: copy.filters.overdue,
-        tone: "danger",
-        predicate: (row) => row.overdue,
-      },
-    ],
-    [campaignCopy, copy],
-  );
+  const toggleStatus = (status) =>
+    setStatusFilter((current) => (current === status ? "all" : status));
 
   if (isCommunity && editionLoaded) {
     return (
-      <div className={kit.page}>
+      <div className={`${cyberStyles.mspPage} ${layout.page} msp-page-grid`}>
         <ProFeaturePromoModal
           open={promoOpen}
           featureKey={PRO_FEATURE_KEY}
@@ -377,139 +271,211 @@ export default function CampaignsPage({ onNavigate, pageParams }) {
     );
   }
 
-  const runningSub =
-    summary.paused > 0 ? interpolate(copy.kpi.activeSub, { count: summary.paused }) : null;
+  const dash = "–";
+  const kpis = [
+    {
+      key: "active",
+      icon: "mdi:play-circle-outline",
+      label:
+        summary.paused > 0
+          ? `${copy.kpi.active} · ${interpolate(copy.kpi.activeSub, { count: summary.paused })}`
+          : copy.kpi.active,
+      value: loading ? dash : String(summary.active),
+      active: statusFilter === "active",
+      onClick: () => toggleStatus("active"),
+    },
+    {
+      key: "preparing",
+      icon: "mdi:clipboard-text-clock-outline",
+      label: copy.kpi.preparing,
+      value: loading ? dash : String(summary.preparing),
+      active: statusFilter === "en_preparation",
+      onClick: () => toggleStatus("en_preparation"),
+    },
+    {
+      key: "finished",
+      icon: "mdi:flag-checkered",
+      label: copy.kpi.finished,
+      value: loading ? dash : String(summary.finished),
+      active: statusFilter === "inactive",
+      onClick: () => toggleStatus("inactive"),
+    },
+    {
+      key: "rate",
+      icon: "mdi:shield-check-outline",
+      label: copy.kpi.averageRate,
+      value: summary.averageRate != null ? `${summary.averageRate} %` : dash,
+      hint: summary.measured
+        ? interpolate(copy.kpi.averageRateSub, { count: summary.measured })
+        : null,
+    },
+    {
+      key: "pending",
+      icon: "mdi:account-clock-outline",
+      label: copy.kpi.pendingAccounts,
+      value: loading ? dash : String(summary.pendingAccounts),
+      hint: copy.kpi.pendingAccountsSub,
+    },
+    {
+      key: "admins",
+      icon: "mdi:shield-crown-outline",
+      label: copy.kpi.adminsLeft,
+      value: loading ? dash : String(summary.adminsLeft),
+      hint: copy.kpi.adminsLeftSub,
+      warn: summary.adminsLeft > 0,
+    },
+  ];
+
+  const statusChip = (id, label, icon, tone) => {
+    const count = statusCounts[id] || 0;
+    const active = statusFilter === id;
+    return (
+      <button
+        key={id}
+        type="button"
+        className={`${layout.statusChip} ${active ? layout.statusChipActive : ""} ${count === 0 && !active ? layout.statusChipDisabled : ""}`}
+        onClick={() => toggleStatus(id)}
+        disabled={count === 0 && !active}
+        aria-pressed={active}
+      >
+        <span className={`${layout.statusChipIcon} ${layout[`kpiIcon_${tone}`] || ""}`}>
+          <Icon icon={icon} />
+        </span>
+        <span className={layout.statusChipLabel}>{label}</span>
+        <span className={layout.statusChipCount}>{count}</span>
+      </button>
+    );
+  };
+
+  const filters = [
+    clientFilter ? (
+      <button
+        key="client"
+        type="button"
+        className={styles.clientChip}
+        onClick={() => setClientFilter(null)}
+        aria-label={copy.clearClientFilter}
+        title={copy.clearClientFilter}
+      >
+        <Icon icon="mdi:domain" aria-hidden />
+        {interpolate(copy.clientFilter, { name: clientFilterName })}
+        <Icon icon="mdi:close" aria-hidden />
+      </button>
+    ) : null,
+    ...STATUS_ORDER.map((status) =>
+      statusChip(
+        status,
+        campaignCopy.statuses[status] || status,
+        STATUS_META[status]?.icon || "mdi:circle-outline",
+        CAMPAIGN_STATUS_TONE[status] || "gray",
+      ),
+    ),
+    statusChip("overdue", copy.filters.overdue, "mdi:calendar-alert", "red"),
+  ].filter(Boolean);
+
+  const noCampaignYet = scopedRows.length === 0;
+  let body;
+  if (loadError && campaigns.length === 0) {
+    body = (
+      <div className={layout.emptyStateInCard}>
+        <UiKitEmptyState bare icon="mdi:cloud-alert-outline" title={copy.loadError} text="" />
+        <UiKitButton variant="secondary" onClick={() => load()}>
+          {copy.retry}
+        </UiKitButton>
+      </div>
+    );
+  } else if (filteredRows.length === 0) {
+    body = (
+      <div className={`${layout.emptyStateInCard} ${styles.emptyState}`}>
+        <UiKitEmptyState
+          bare
+          icon="mdi:shield-account-outline"
+          title={noCampaignYet ? copy.emptyTitle : copy.noResultsTitle}
+          text={
+            noCampaignYet ? (clientFilter ? copy.emptyFiltered : copy.empty) : copy.noResultsText
+          }
+        />
+        {noCampaignYet && canManage ? (
+          <button type="button" className={layout.primaryBtn} onClick={openWizard}>
+            <Icon icon="mdi:plus" aria-hidden />
+            {copy.newCampaign}
+          </button>
+        ) : null}
+        {noCampaignYet ? <WorkflowSteps copy={copy} /> : null}
+      </div>
+    );
+  } else {
+    body = (
+      <CampaignsTable
+        rows={filteredRows}
+        copy={copy}
+        campaignCopy={campaignCopy}
+        kitCopy={kitCopy}
+        locale={locale}
+        formatDate={formatDate}
+        onOpen={openCampaign}
+        resetKey={`${search}|${statusFilter}|${clientFilter || ""}`}
+      />
+    );
+  }
 
   return (
-    <>
-      <IntegrationDetailShell
-        brand="campaign"
-        brandIcon="mdi:shield-account-outline"
-        eyebrow={copy.eyebrow}
-        title={copy.title}
-        actions={
-          canManage ? (
-            <UiKitButton variant="primary" icon="mdi:plus" onClick={openWizard}>
-              {copy.newCampaign}
-            </UiKitButton>
-          ) : null
-        }
-        alert={
-          loadError
-            ? {
-                tone: "danger",
-                text: copy.loadError,
-                action: (
-                  <UiKitButton variant="secondary" onClick={() => load()}>
-                    {copy.retry}
-                  </UiKitButton>
-                ),
-              }
-            : null
-        }
-      >
-        <div className={kit.stack}>
-          <section className={styles.workflow} aria-label={copy.workflowTitle}>
-            <h2 className={styles.workflowTitle}>{copy.workflowTitle}</h2>
-            <ol className={styles.workflowList}>
-              {copy.workflow.map((phase, index) => (
-                <li key={phase.title} className={styles.workflowStep}>
-                  <span className={styles.workflowIcon} aria-hidden>
-                    <Icon icon={phase.icon} />
-                  </span>
-                  <span className={styles.workflowText}>
-                    <strong>
-                      <span className={styles.workflowIndex}>{index + 1}.</span> {phase.title}
-                    </strong>
-                    <span>{phase.text}</span>
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <KpiGrid min={180}>
-            <KpiTile
-              icon="mdi:play-circle-outline"
-              label={copy.kpi.active}
-              value={loading ? null : summary.active}
-              sub={runningSub}
-              tone={summary.active ? "accent" : "neutral"}
-              onClick={() => setStatusFilter("active")}
-            />
-            <KpiTile
-              icon="mdi:clipboard-text-clock-outline"
-              label={copy.kpi.preparing}
-              value={loading ? null : summary.preparing}
-              onClick={() => setStatusFilter("en_preparation")}
-            />
-            <KpiTile
-              icon="mdi:flag-checkered"
-              label={copy.kpi.finished}
-              value={loading ? null : summary.finished}
-              onClick={() => setStatusFilter("inactive")}
-            />
-            <KpiTile
-              icon="mdi:shield-check-outline"
-              label={copy.kpi.averageRate}
-              value={summary.averageRate ?? null}
-              unit={summary.averageRate != null ? "%" : null}
-              sub={
-                summary.measured
-                  ? interpolate(copy.kpi.averageRateSub, { count: summary.measured })
-                  : null
-              }
-            />
-            <KpiTile
-              icon="mdi:account-clock-outline"
-              label={copy.kpi.pendingAccounts}
-              value={loading ? null : summary.pendingAccounts}
-              sub={copy.kpi.pendingAccountsSub}
-              tone={summary.pendingAccounts ? "warn" : "neutral"}
-            />
-            <KpiTile
-              icon="mdi:shield-crown-outline"
-              label={copy.kpi.adminsLeft}
-              value={loading ? null : summary.adminsLeft}
-              sub={copy.kpi.adminsLeftSub}
-              tone={summary.adminsLeft ? "danger" : summary.running ? "good" : "neutral"}
-            />
-          </KpiGrid>
-
-          <Section flush>
-            <DataView
-              columns={columns}
-              rows={scopedRows}
-              filters={filters}
-              activeFilter={statusFilter}
-              onFilterChange={setStatusFilter}
-              getSearchText={(row) => `${row.name} ${row.client_name} ${row.description || ""}`}
-              onRowClick={openCampaign}
-              isAlert={(row) => row.overdue}
-              loading={loading}
-              emptyIcon="mdi:shield-account-outline"
-              emptyLabel={clientFilter ? copy.emptyFiltered : copy.empty}
-              searchPlaceholder={copy.searchPlaceholder}
-              initialSort={{ key: "deadline", direction: "asc" }}
-              toolbarExtra={
-                clientFilter ? (
-                  <button
-                    type="button"
-                    className={styles.clientChip}
-                    onClick={() => setClientFilter(null)}
-                    aria-label={copy.clearClientFilter}
-                    title={copy.clearClientFilter}
-                  >
-                    <Icon icon="mdi:domain" aria-hidden />
-                    {interpolate(copy.clientFilter, { name: clientFilterName })}
-                    <Icon icon="mdi:close" aria-hidden />
-                  </button>
-                ) : null
-              }
-            />
-          </Section>
+    <div className={`${cyberStyles.mspPage} ${layout.page} msp-page-grid`}>
+      <div className={cyberStyles.mspLayout}>
+        <div className={cyberStyles.mspMain}>
+          <main
+            className={`${cyberStyles.mspContent} ${cyberStyles.mspContentList} ${layout.contentNoHero}`}
+          >
+            <h1 className={layout.srOnly}>{copy.title}</h1>
+            <div className={`${layout.shell} ${layout.shellWide} ${layout.shellFull}`}>
+              <div className={`${cyberStyles.tabContent} ${projectStyles.pageStack}`}>
+                {loading && campaigns.length === 0 ? (
+                  <PageSkeleton variant="list" rows={8} label={copy.loading} />
+                ) : (
+                  <>
+                    <CampaignKpiRow items={kpis} />
+                    <div className={layout.listBody}>
+                      <div className={layout.listArea}>
+                        <div className={layout.panelCard}>
+                          <UiKitCrmListToolbar
+                            searchValue={search}
+                            onSearchChange={setSearch}
+                            onSearchClear={() => setSearch("")}
+                            searchPlaceholder={copy.searchPlaceholder}
+                            searchAriaLabel={copy.searchPlaceholder}
+                            filters={filters}
+                            filtersAriaLabel={copy.filtersLabel}
+                            createAction={
+                              canManage
+                                ? {
+                                    label: copy.newCampaign,
+                                    ariaLabel: copy.newCampaign,
+                                    onClick: openWizard,
+                                    icon: "mdi:plus",
+                                  }
+                                : null
+                            }
+                          />
+                          {loadError && campaigns.length > 0 ? (
+                            <div className={styles.errorBar} role="alert">
+                              <Icon icon="mdi:alert-circle-outline" aria-hidden />
+                              <span>{copy.loadError}</span>
+                              <UiKitButton variant="secondary" onClick={() => load()}>
+                                {copy.retry}
+                              </UiKitButton>
+                            </div>
+                          ) : null}
+                          {body}
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </main>
         </div>
-      </IntegrationDetailShell>
+      </div>
 
       {canManage ? (
         <CampaignWizard
@@ -529,6 +495,6 @@ export default function CampaignsPage({ onNavigate, pageParams }) {
         featureKey={PRO_FEATURE_KEY}
         onClose={() => setPromoOpen(false)}
       />
-    </>
+    </div>
   );
 }

@@ -3,7 +3,6 @@ import { createLocaleGetter } from "../../i18n/translate";
 /** Liste des campagnes MFA. */
 const PAGE_COPY = {
   fr: {
-    eyebrow: "Cybersécurité",
     title: "Campagnes MFA",
     newCampaign: "Nouvelle campagne",
     retry: "Réessayer",
@@ -75,10 +74,19 @@ const PAGE_COPY = {
     empty:
       "Aucune campagne pour l'instant. Créez-en une pour accompagner un client vers la double authentification.",
     emptyFiltered: "Aucune campagne pour ce client.",
+    emptyTitle: "Aucune campagne",
+    noResultsTitle: "Aucune campagne ne correspond",
+    noResultsText: "Modifiez la recherche ou les filtres.",
+    filtersLabel: "Filtrer les campagnes",
+    loading: "Chargement des campagnes…",
+    openDetail: "Ouvrir la campagne",
+    rowsPerPage: "Lignes par page",
+    pageInfo: "Page {current} / {total}",
+    prevPage: "Page précédente",
+    nextPage: "Page suivante",
     never: "Jamais",
   },
   en: {
-    eyebrow: "Cybersecurity",
     title: "MFA campaigns",
     newCampaign: "New campaign",
     retry: "Retry",
@@ -149,6 +157,16 @@ const PAGE_COPY = {
     clearClientFilter: "Remove the client filter",
     empty: "No campaigns yet. Create one to guide a client to multifactor authentication.",
     emptyFiltered: "No campaign for this client.",
+    emptyTitle: "No campaigns",
+    noResultsTitle: "No matching campaign",
+    noResultsText: "Change the search or the filters.",
+    filtersLabel: "Filter campaigns",
+    loading: "Loading campaigns…",
+    openDetail: "Open the campaign",
+    rowsPerPage: "Rows per page",
+    pageInfo: "Page {current} / {total}",
+    prevPage: "Previous page",
+    nextPage: "Next page",
     never: "Never",
   },
 };

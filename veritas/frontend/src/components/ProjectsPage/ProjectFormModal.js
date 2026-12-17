@@ -8,10 +8,22 @@ import { fetchUsers } from "../../api/platform/users";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { toDateInputValue } from "../../utils/dateInputValue";
 import { CloseIcon } from "../Misc/Icons/AppIcons";
+import {
+  UiKitModalNavSectionButton,
+  uiKitLayoutsStyles as kit,
+  useFinderNavIndicator,
+} from "../UiKit";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./Projects.module.css";
 import { formatProjects, getProjectsCopy, PROJECT_STATUS_ORDER } from "./projectsI18n";
 import { userDisplayName } from "./projectUtils";
+
+const FORM_SECTIONS = [
+  { id: "general", icon: "mdi:briefcase-variant-outline" },
+  { id: "planning", icon: "mdi:calendar-range" },
+  { id: "budget", icon: "mdi:cash-clock" },
+  { id: "portal", icon: "mdi:account-eye-outline" },
+];
 
 function clientLabel(client) {
   if (!client) return "";
@@ -59,6 +71,11 @@ export default function ProjectFormModal({
   const [clientSearch, setClientSearch] = useState("");
   const [clientDropdownOpen, setClientDropdownOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [activeSection, setActiveSection] = useState("general");
+  const { trackRef: navTrackRef, indicator: navIndicator } = useFinderNavIndicator([
+    activeSection,
+    open,
+  ]);
   const clientBoxRef = useRef(null);
   const clientLocked = lockClient || isEditing || Boolean(sourceTicket?.id);
 
@@ -67,6 +84,7 @@ export default function ProjectFormModal({
     setForm(buildForm(project, initialValues));
     setClientDropdownOpen(false);
     setSaving(false);
+    setActiveSection("general");
     // Only reset when the modal opens or the edited project changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, project?.id]);
@@ -142,10 +160,12 @@ export default function ProjectFormModal({
     event?.preventDefault?.();
     if (saving) return;
     if (!form.client_id || !form.name.trim()) {
+      setActiveSection("general");
       toast.error(t.requiredFields);
       return;
     }
     if (form.start_date && form.end_date && form.end_date < form.start_date) {
+      setActiveSection("planning");
       toast.error(t.dateOrder);
       return;
     }
@@ -187,6 +207,256 @@ export default function ProjectFormModal({
 
   const fieldId = (key) => `project-form-${key}`;
 
+  const sectionDone = {
+    general: Boolean(form.client_id && form.name.trim()),
+    planning: Boolean(form.referent_id || form.start_date || form.end_date),
+    budget: Boolean(form.budget_hours.trim() || form.budget_amount.trim()),
+    portal: false,
+  };
+
+  const toggleRow = (key, label, hint, checked, onChange) => (
+    <div className={styles.toggleRow}>
+      <div className={styles.toggleCopy}>
+        <span className={styles.toggleLabel}>{label}</span>
+        <span className={styles.toggleHint}>{hint}</span>
+      </div>
+      <label className={formStyles.switchWrap}>
+        <input
+          id={fieldId(key)}
+          type="checkbox"
+          className={formStyles.switchInput}
+          checked={checked}
+          onChange={(event) => onChange(event.target.checked)}
+          aria-label={label}
+        />
+        <span className={formStyles.switchTrack} aria-hidden>
+          <span className={formStyles.switchThumb} />
+        </span>
+      </label>
+    </div>
+  );
+
+  let sectionContent = null;
+  if (activeSection === "general") {
+    sectionContent = (
+      <div className={formStyles.fieldStack}>
+        <div className={formStyles.field}>
+          <label
+            className={`${formStyles.label} ${formStyles.labelRequired}`}
+            htmlFor={fieldId("client")}
+          >
+            {t.client}
+          </label>
+          {clientLocked ? (
+            <input
+              id={fieldId("client")}
+              className={formStyles.input}
+              value={clientSearch || "—"}
+              readOnly
+              disabled
+            />
+          ) : (
+            <div className={formStyles.autocomplete} ref={clientBoxRef}>
+              <input
+                id={fieldId("client")}
+                className={formStyles.input}
+                value={clientSearch}
+                placeholder={t.clientPlaceholder}
+                autoComplete="off"
+                onFocus={() => setClientDropdownOpen(true)}
+                onChange={(event) => {
+                  setClientSearch(event.target.value);
+                  setClientDropdownOpen(true);
+                  if (form.client_id) patch({ client_id: "" });
+                }}
+              />
+              {clientDropdownOpen ? (
+                <div className={formStyles.dropdown} role="listbox">
+                  {filteredClients.length === 0 ? (
+                    <div className={formStyles.dropdownEmpty}>{t.noClientFound}</div>
+                  ) : (
+                    filteredClients.map((client) => (
+                      <button
+                        key={client.id}
+                        type="button"
+                        role="option"
+                        aria-selected={String(client.id) === String(form.client_id)}
+                        className={`${formStyles.dropdownOption} ${String(client.id) === String(form.client_id) ? formStyles.dropdownOptionSelected : ""}`.trim()}
+                        onClick={() => {
+                          patch({ client_id: String(client.id) });
+                          setClientSearch(clientLabel(client));
+                          setClientDropdownOpen(false);
+                        }}
+                      >
+                        {clientLabel(client)}
+                      </button>
+                    ))
+                  )}
+                </div>
+              ) : null}
+            </div>
+          )}
+        </div>
+
+        <div className={formStyles.field}>
+          <label
+            className={`${formStyles.label} ${formStyles.labelRequired}`}
+            htmlFor={fieldId("name")}
+          >
+            {t.name}
+          </label>
+          <input
+            id={fieldId("name")}
+            className={formStyles.input}
+            value={form.name}
+            maxLength={255}
+            placeholder={t.namePlaceholder}
+            onChange={(event) => patch({ name: event.target.value })}
+            autoFocus={!isEditing}
+          />
+        </div>
+
+        {isEditing ? (
+          <div className={formStyles.field}>
+            <label className={formStyles.label} htmlFor={fieldId("status")}>
+              {t.status}
+            </label>
+            <select
+              id={fieldId("status")}
+              className={formStyles.input}
+              value={form.status}
+              onChange={(event) => patch({ status: event.target.value })}
+            >
+              {PROJECT_STATUS_ORDER.map((status) => (
+                <option key={status} value={status}>
+                  {copy.statuses[status]}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+
+        <div className={formStyles.field}>
+          <label className={formStyles.label} htmlFor={fieldId("description")}>
+            {t.description}
+          </label>
+          <textarea
+            id={fieldId("description")}
+            className={`${formStyles.input} ${styles.textarea}`.trim()}
+            value={form.description}
+            rows={6}
+            placeholder={t.descriptionPlaceholder}
+            onChange={(event) => patch({ description: event.target.value })}
+          />
+        </div>
+      </div>
+    );
+  } else if (activeSection === "planning") {
+    sectionContent = (
+      <div className={formStyles.fieldGrid2}>
+        <div className={`${formStyles.field} ${formStyles.fieldFull}`}>
+          <label className={formStyles.label} htmlFor={fieldId("referent")}>
+            {t.referent}
+          </label>
+          <select
+            id={fieldId("referent")}
+            className={formStyles.input}
+            value={form.referent_id}
+            onChange={(event) => patch({ referent_id: event.target.value })}
+          >
+            <option value="">{t.referentNone}</option>
+            {sortedUsers.map((user) => (
+              <option key={user.id} value={user.id}>
+                {userDisplayName(user)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className={formStyles.field}>
+          <label className={formStyles.label} htmlFor={fieldId("start")}>
+            {t.startDate}
+          </label>
+          <input
+            id={fieldId("start")}
+            type="date"
+            className={formStyles.input}
+            value={form.start_date}
+            onChange={(event) => patch({ start_date: event.target.value })}
+          />
+        </div>
+        <div className={formStyles.field}>
+          <label className={formStyles.label} htmlFor={fieldId("end")}>
+            {t.endDate}
+          </label>
+          <input
+            id={fieldId("end")}
+            type="date"
+            className={formStyles.input}
+            value={form.end_date}
+            min={form.start_date || undefined}
+            onChange={(event) => patch({ end_date: event.target.value })}
+          />
+        </div>
+      </div>
+    );
+  } else if (activeSection === "budget") {
+    sectionContent = (
+      <div className={formStyles.fieldGrid2}>
+        <div className={formStyles.field}>
+          <label className={formStyles.label} htmlFor={fieldId("budget-hours")}>
+            {t.budgetHours}
+          </label>
+          <input
+            id={fieldId("budget-hours")}
+            type="number"
+            min="0"
+            step="0.5"
+            inputMode="decimal"
+            className={formStyles.input}
+            value={form.budget_hours}
+            onChange={(event) => patch({ budget_hours: event.target.value })}
+          />
+        </div>
+        <div className={formStyles.field}>
+          <label className={formStyles.label} htmlFor={fieldId("budget-amount")}>
+            {t.budgetAmount}
+          </label>
+          <input
+            id={fieldId("budget-amount")}
+            type="number"
+            min="0"
+            step="0.01"
+            inputMode="decimal"
+            className={formStyles.input}
+            value={form.budget_amount}
+            onChange={(event) => patch({ budget_amount: event.target.value })}
+          />
+        </div>
+      </div>
+    );
+  } else {
+    sectionContent = (
+      <div className={formStyles.fieldStack}>
+        {toggleRow(
+          "visible",
+          t.visibleToClient,
+          t.visibleToClientHint,
+          form.visible_to_client,
+          (checked) => patch({ visible_to_client: checked }),
+        )}
+        {!isEditing
+          ? toggleRow(
+              "default-steps",
+              t.defaultSteps,
+              t.defaultStepsHint,
+              form.default_steps,
+              (checked) => patch({ default_steps: checked }),
+            )
+          : null}
+      </div>
+    );
+  }
+
   return createPortal(
     <div
       className={formStyles.overlay}
@@ -196,7 +466,7 @@ export default function ProjectFormModal({
       }}
     >
       <form
-        className={`${formStyles.shell} ${formStyles.shellCompact} ${styles.formShell}`.trim()}
+        className={`${formStyles.shell} ${formStyles.shellMedium}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="project-form-title"
@@ -236,233 +506,49 @@ export default function ProjectFormModal({
           </button>
         </header>
 
-        <div className={formStyles.bodySingle}>
-          <div className={`${formStyles.content} ${styles.formContent}`.trim()}>
-            <div className={formStyles.fieldStack}>
-              <div className={formStyles.field}>
-                <label
-                  className={`${formStyles.label} ${formStyles.labelRequired}`}
-                  htmlFor={fieldId("client")}
-                >
-                  {t.client}
-                </label>
-                {clientLocked ? (
-                  <input
-                    id={fieldId("client")}
-                    className={formStyles.input}
-                    value={clientSearch || "—"}
-                    readOnly
-                    disabled
-                  />
-                ) : (
-                  <div className={formStyles.autocomplete} ref={clientBoxRef}>
-                    <input
-                      id={fieldId("client")}
-                      className={formStyles.input}
-                      value={clientSearch}
-                      placeholder={t.clientPlaceholder}
-                      autoComplete="off"
-                      onFocus={() => setClientDropdownOpen(true)}
-                      onChange={(event) => {
-                        setClientSearch(event.target.value);
-                        setClientDropdownOpen(true);
-                        if (form.client_id) patch({ client_id: "" });
-                      }}
-                    />
-                    {clientDropdownOpen ? (
-                      <div className={formStyles.dropdown} role="listbox">
-                        {filteredClients.length === 0 ? (
-                          <div className={formStyles.dropdownEmpty}>{t.noClientFound}</div>
-                        ) : (
-                          filteredClients.map((client) => (
-                            <button
-                              key={client.id}
-                              type="button"
-                              role="option"
-                              aria-selected={String(client.id) === String(form.client_id)}
-                              className={`${formStyles.dropdownOption} ${String(client.id) === String(form.client_id) ? formStyles.dropdownOptionSelected : ""}`.trim()}
-                              onClick={() => {
-                                patch({ client_id: String(client.id) });
-                                setClientSearch(clientLabel(client));
-                                setClientDropdownOpen(false);
-                              }}
-                            >
-                              {clientLabel(client)}
-                            </button>
-                          ))
-                        )}
-                      </div>
-                    ) : null}
-                  </div>
-                )}
-              </div>
-
-              <div className={formStyles.field}>
-                <label
-                  className={`${formStyles.label} ${formStyles.labelRequired}`}
-                  htmlFor={fieldId("name")}
-                >
-                  {t.name}
-                </label>
-                <input
-                  id={fieldId("name")}
-                  className={formStyles.input}
-                  value={form.name}
-                  maxLength={255}
-                  placeholder={t.namePlaceholder}
-                  onChange={(event) => patch({ name: event.target.value })}
-                  autoFocus={!isEditing}
+        <div className={formStyles.body}>
+          <aside
+            className={`${kit.finderSidebar} ${formStyles.modalNav}`}
+            aria-label={t.sectionsAria}
+          >
+            <nav
+              ref={navTrackRef}
+              className={`${kit.finderPrimary} ${kit.finderPrimaryAnimated} ${formStyles.modalNavTrack}`}
+            >
+              {navIndicator.ready ? (
+                <div
+                  className={kit.finderNavIndicator}
+                  style={{
+                    transform: `translate3d(0, ${navIndicator.top}px, 0)`,
+                    height: navIndicator.height,
+                  }}
+                  aria-hidden
                 />
-              </div>
-
-              <div className={formStyles.field}>
-                <label className={formStyles.label} htmlFor={fieldId("description")}>
-                  {t.description}
-                </label>
-                <textarea
-                  id={fieldId("description")}
-                  className={`${formStyles.input} ${styles.textarea}`.trim()}
-                  value={form.description}
-                  rows={4}
-                  placeholder={t.descriptionPlaceholder}
-                  onChange={(event) => patch({ description: event.target.value })}
-                />
-              </div>
-
-              <div className={formStyles.fieldGrid2}>
-                {isEditing ? (
-                  <div className={formStyles.field}>
-                    <label className={formStyles.label} htmlFor={fieldId("status")}>
-                      {t.status}
-                    </label>
-                    <select
-                      id={fieldId("status")}
-                      className={formStyles.input}
-                      value={form.status}
-                      onChange={(event) => patch({ status: event.target.value })}
-                    >
-                      {PROJECT_STATUS_ORDER.map((status) => (
-                        <option key={status} value={status}>
-                          {copy.statuses[status]}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                ) : null}
-                <div className={`${formStyles.field} ${isEditing ? "" : formStyles.fieldFull}`}>
-                  <label className={formStyles.label} htmlFor={fieldId("referent")}>
-                    {t.referent}
-                  </label>
-                  <select
-                    id={fieldId("referent")}
-                    className={formStyles.input}
-                    value={form.referent_id}
-                    onChange={(event) => patch({ referent_id: event.target.value })}
-                  >
-                    <option value="">{t.referentNone}</option>
-                    {sortedUsers.map((user) => (
-                      <option key={user.id} value={user.id}>
-                        {userDisplayName(user)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className={formStyles.field}>
-                  <label className={formStyles.label} htmlFor={fieldId("start")}>
-                    {t.startDate}
-                  </label>
-                  <input
-                    id={fieldId("start")}
-                    type="date"
-                    className={formStyles.input}
-                    value={form.start_date}
-                    onChange={(event) => patch({ start_date: event.target.value })}
-                  />
-                </div>
-                <div className={formStyles.field}>
-                  <label className={formStyles.label} htmlFor={fieldId("end")}>
-                    {t.endDate}
-                  </label>
-                  <input
-                    id={fieldId("end")}
-                    type="date"
-                    className={formStyles.input}
-                    value={form.end_date}
-                    min={form.start_date || undefined}
-                    onChange={(event) => patch({ end_date: event.target.value })}
-                  />
-                </div>
-                <div className={formStyles.field}>
-                  <label className={formStyles.label} htmlFor={fieldId("budget-hours")}>
-                    {t.budgetHours}
-                  </label>
-                  <input
-                    id={fieldId("budget-hours")}
-                    type="number"
-                    min="0"
-                    step="0.5"
-                    inputMode="decimal"
-                    className={formStyles.input}
-                    value={form.budget_hours}
-                    onChange={(event) => patch({ budget_hours: event.target.value })}
-                  />
-                </div>
-                <div className={formStyles.field}>
-                  <label className={formStyles.label} htmlFor={fieldId("budget-amount")}>
-                    {t.budgetAmount}
-                  </label>
-                  <input
-                    id={fieldId("budget-amount")}
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    inputMode="decimal"
-                    className={formStyles.input}
-                    value={form.budget_amount}
-                    onChange={(event) => patch({ budget_amount: event.target.value })}
-                  />
-                </div>
-              </div>
-
-              <div className={styles.toggleRow}>
-                <div className={styles.toggleCopy}>
-                  <span className={styles.toggleLabel}>{t.visibleToClient}</span>
-                  <span className={styles.toggleHint}>{t.visibleToClientHint}</span>
-                </div>
-                <label className={formStyles.switchWrap}>
-                  <input
-                    type="checkbox"
-                    className={formStyles.switchInput}
-                    checked={form.visible_to_client}
-                    onChange={(event) => patch({ visible_to_client: event.target.checked })}
-                    aria-label={t.visibleToClient}
-                  />
-                  <span className={formStyles.switchTrack} aria-hidden>
-                    <span className={formStyles.switchThumb} />
-                  </span>
-                </label>
-              </div>
-
-              {!isEditing ? (
-                <div className={styles.toggleRow}>
-                  <div className={styles.toggleCopy}>
-                    <span className={styles.toggleLabel}>{t.defaultSteps}</span>
-                    <span className={styles.toggleHint}>{t.defaultStepsHint}</span>
-                  </div>
-                  <label className={formStyles.switchWrap}>
-                    <input
-                      type="checkbox"
-                      className={formStyles.switchInput}
-                      checked={form.default_steps}
-                      onChange={(event) => patch({ default_steps: event.target.checked })}
-                      aria-label={t.defaultSteps}
-                    />
-                    <span className={formStyles.switchTrack} aria-hidden>
-                      <span className={formStyles.switchThumb} />
-                    </span>
-                  </label>
-                </div>
               ) : null}
+              {FORM_SECTIONS.map((section) => (
+                <UiKitModalNavSectionButton
+                  key={section.id}
+                  section={{ ...section, label: t.sections[section.id].label }}
+                  active={activeSection === section.id}
+                  badge={sectionDone[section.id] ? "✓" : null}
+                  onSelect={() => setActiveSection(section.id)}
+                  finderItemClass={kit.finderItem}
+                  finderItemActiveClass={kit.finderItemActive}
+                  finderItemIconClass={kit.finderItemIcon}
+                  finderItemLabelClass={kit.finderItemLabel}
+                  navBadgeClass={formStyles.navBadge}
+                  navBadgeSlotClass={formStyles.navBadgeSlot}
+                />
+              ))}
+            </nav>
+          </aside>
+          <div className={formStyles.content} key={activeSection}>
+            <div className={kit.contentFadeUp}>
+              <div className={`${formStyles.sectionHead} ${formStyles.sectionPinned}`}>
+                <h3 className={formStyles.sectionTitle}>{t.sections[activeSection].label}</h3>
+                <p className={formStyles.sectionDesc}>{t.sections[activeSection].desc}</p>
+              </div>
+              {sectionContent}
             </div>
           </div>
         </div>

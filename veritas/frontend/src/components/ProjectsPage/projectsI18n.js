@@ -99,6 +99,25 @@ const PROJECTS_COPY = {
       updated: "Projet mis à jour",
       saveError: "Impossible d'enregistrer le projet",
       ticketAlreadyLinked: "Ce ticket est déjà lié à un projet.",
+      sectionsAria: "Sections du projet",
+      sections: {
+        general: {
+          label: "Général",
+          desc: "L'entreprise concernée et l'objet du projet.",
+        },
+        planning: {
+          label: "Planning",
+          desc: "Qui pilote le projet et sur quelle période.",
+        },
+        budget: {
+          label: "Budget",
+          desc: "Le temps et le montant prévus, comparés ensuite au temps passé.",
+        },
+        portal: {
+          label: "Portail client",
+          desc: "Ce que le client voit et le plan d'action de départ.",
+        },
+      },
     },
     detail: {
       loading: "Chargement du projet…",
@@ -461,6 +480,25 @@ const PROJECTS_COPY = {
       updated: "Project updated",
       saveError: "Unable to save the project",
       ticketAlreadyLinked: "This ticket is already linked to a project.",
+      sectionsAria: "Project sections",
+      sections: {
+        general: {
+          label: "General",
+          desc: "The company concerned and what the project is about.",
+        },
+        planning: {
+          label: "Schedule",
+          desc: "Who leads the project and over which period.",
+        },
+        budget: {
+          label: "Budget",
+          desc: "Planned time and amount, later compared with the time spent.",
+        },
+        portal: {
+          label: "Client portal",
+          desc: "What the client sees and the starting action plan.",
+        },
+      },
     },
     detail: {
       loading: "Loading project…",
@@ -822,6 +860,25 @@ const PROJECTS_COPY = {
       updated: "Projekt aktualisiert",
       saveError: "Projekt konnte nicht gespeichert werden",
       ticketAlreadyLinked: "Dieses Ticket ist bereits mit einem Projekt verknüpft.",
+      sectionsAria: "Projektbereiche",
+      sections: {
+        general: {
+          label: "Allgemein",
+          desc: "Das betroffene Unternehmen und der Gegenstand des Projekts.",
+        },
+        planning: {
+          label: "Planung",
+          desc: "Wer das Projekt leitet und in welchem Zeitraum.",
+        },
+        budget: {
+          label: "Budget",
+          desc: "Geplante Zeit und geplanter Betrag, später mit der erfassten Zeit verglichen.",
+        },
+        portal: {
+          label: "Kundenportal",
+          desc: "Was der Kunde sieht und der anfängliche Aktionsplan.",
+        },
+      },
     },
     detail: {
       loading: "Projekt wird geladen…",
@@ -1184,6 +1241,25 @@ const PROJECTS_COPY = {
       updated: "Progetto aggiornato",
       saveError: "Impossibile salvare il progetto",
       ticketAlreadyLinked: "Questo ticket è già collegato a un progetto.",
+      sectionsAria: "Sezioni del progetto",
+      sections: {
+        general: {
+          label: "Generale",
+          desc: "L'azienda interessata e l'oggetto del progetto.",
+        },
+        planning: {
+          label: "Pianificazione",
+          desc: "Chi guida il progetto e in quale periodo.",
+        },
+        budget: {
+          label: "Budget",
+          desc: "Tempo e importo previsti, poi confrontati con il tempo impiegato.",
+        },
+        portal: {
+          label: "Portale cliente",
+          desc: "Cosa vede il cliente e il piano d'azione iniziale.",
+        },
+      },
     },
     detail: {
       loading: "Caricamento del progetto…",
@@ -1545,6 +1621,25 @@ const PROJECTS_COPY = {
       updated: "Proyecto actualizado",
       saveError: "No se pudo guardar el proyecto",
       ticketAlreadyLinked: "Este ticket ya está vinculado a un proyecto.",
+      sectionsAria: "Secciones del proyecto",
+      sections: {
+        general: {
+          label: "General",
+          desc: "La empresa afectada y el objeto del proyecto.",
+        },
+        planning: {
+          label: "Planificación",
+          desc: "Quién dirige el proyecto y en qué periodo.",
+        },
+        budget: {
+          label: "Presupuesto",
+          desc: "Tiempo e importe previstos, comparados después con el tiempo dedicado.",
+        },
+        portal: {
+          label: "Portal cliente",
+          desc: "Lo que ve el cliente y el plan de acción inicial.",
+        },
+      },
     },
     detail: {
       loading: "Cargando el proyecto…",

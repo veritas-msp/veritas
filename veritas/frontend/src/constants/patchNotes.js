@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.69",
+    date: "2026-12-17",
+    highlights: [
+      "Page Campagnes remise au gabarit des autres listes, comme Projets : plus de bandeau de titre, une rangée de six compteurs (en cours, en préparation, terminées, taux moyen, comptes à protéger, administrateurs sans MFA), puis un seul cadre avec la recherche, des pastilles de statut avec leur nombre (En cours, En pause, En préparation, Terminée, Échéance dépassée ; un second clic revient à toute la liste) et le bouton + pour une nouvelle campagne. Les compteurs En cours, En préparation et Terminées filtrent aussi la liste.",
+      "Tableau des campagnes au rendu des tableaux Projets et Cybersécurité, avec tri par colonne et pagination : barre de progression teintée selon l'objectif avec son repère, comptes protégés, échéance (dépassée en rouge, proche en orange) et dernier relevé. Sans aucune campagne, la liste rappelle les cinq étapes d'une campagne sous le bouton de création.",
+      "Fenêtre de création et de modification d'un projet découpée en sections, comme les fenêtres d'ajout d'entreprise ou de matériel : Général (entreprise, nom, statut, description), Planning (chef de projet, dates), Budget (heures, montant) et Portail client (visibilité, plan d'action par défaut). Une coche marque les sections remplies ; un champ obligatoire manquant ou des dates inversées ramènent sur la bonne section.",
+    ],
+  },
+  {
     version: "2.1.68",
     date: "2026-12-17",
     highlights: [
