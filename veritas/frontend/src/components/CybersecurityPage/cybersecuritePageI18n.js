@@ -1,9 +1,10 @@
 import { interpolate, pickLocaleMessages } from "../../i18n/translate";
-const TAB_KEYS = ["antivirus", "antispam", "backup"];
+const TAB_KEYS = ["antivirus", "antispam", "backup", "patches"];
 const TAB_ICONS = {
   antivirus: "mdi:shield-check-outline",
   antispam: "mdi:email-secure-outline",
   backup: "mdi:backup-restore",
+  patches: "mdi:shield-sync-outline",
 };
 const STATUS_FILTER_IDS = ["all", "actif", "expire_bientot", "inactif"];
 const STATUS_FILTER_META = {
@@ -87,6 +88,7 @@ const CYBERSECURITE_PAGE_COPY = {
       antivirus: "Antivirus",
       antispam: "Antispam",
       backup: "Sauvegarde",
+      patches: "Correctifs",
       campaigns: "Campagnes",
     },
     hub: {
@@ -525,6 +527,7 @@ const CYBERSECURITE_PAGE_COPY = {
       antivirus: "Antivirus",
       antispam: "Antispam",
       backup: "Backup",
+      patches: "Patches",
       campaigns: "Campaigns",
     },
     hub: {
@@ -958,6 +961,7 @@ const CYBERSECURITE_PAGE_COPY = {
       antivirus: "Antivirus",
       antispam: "Antispam",
       backup: "Backup",
+      patches: "Patches",
       campaigns: "Kampagnen",
     },
     hub: {
@@ -1398,6 +1402,7 @@ const CYBERSECURITE_PAGE_COPY = {
       antivirus: "Antivirus",
       antispam: "Antispam",
       backup: "Backup",
+      patches: "Patch",
       campaigns: "Campagne",
     },
     hub: {
@@ -1833,6 +1838,7 @@ const CYBERSECURITE_PAGE_COPY = {
       antivirus: "Antivirus",
       antispam: "Antispam",
       backup: "Copia de seguridad",
+      patches: "Parches",
       campaigns: "Campañas",
     },
     hub: {

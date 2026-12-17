@@ -88,6 +88,7 @@ import geocodeRoutes from "./routes/search/geocode.js";
 import bitdefenderRouter from "./routes/integrations/bitdefender.js";
 import mailinblackRouter from "./routes/integrations/mailinblack.js";
 import rmmRouter from "./routes/rmm/rmm.js";
+import patchesRouter from "./routes/patches/patches.js";
 import equipmentMonitoringAlertsRouter from "./routes/equipment/monitoringAlerts.js";
 import equipmentMetaRouter from "./routes/equipment/equipmentMeta.js";
 import supervisionAlertRulesRouter from "./routes/supervision/alertRules.js";
@@ -114,6 +115,10 @@ import {
 } from "./services/integrations/mfaCampaignPoller.js";
 import virtRouter from "./routes/integrations/virt/index.js";
 import { startVirtSyncPoller, stopVirtSyncPoller } from "./services/integrations/virtSyncPoller.js";
+import {
+  startPatchManagementPoller,
+  stopPatchManagementPoller,
+} from "./services/patches/patchManagementPoller.js";
 import hycuRouter from "./routes/integrations/hycu.js";
 import ovhRouter from "./routes/integrations/ovh.js";
 import partnerCenterRouter from "./routes/integrations/partnerCenter.js";
@@ -376,6 +381,7 @@ app.use("/api/subscriptions", subscriptionsRoutes);
 app.use("/api/search", globalSearchRoutes);
 app.use("/api/geocode", geocodeRoutes);
 app.use("/api/rmm", rmmRouter);
+app.use("/api/patches", patchesRouter);
 // Same router without /api (agents installed with the old address): portal accounts are
 // confined the same way as under /api.
 app.use("/rmm", (req, res, next) => {
@@ -606,6 +612,12 @@ const server = app.listen(PORT, "0.0.0.0", () => {
   } catch (err) {
     console.error("[mfa-campaign-poller] Failed to start:", err?.message || err);
   }
+  // Windows update deployments and the CVE catalog (Cybersécurité › Correctifs).
+  try {
+    runAsAuditTask("patch_management", startPatchManagementPoller);
+  } catch (err) {
+    console.error("[patches] Failed to start:", err?.message || err);
+  }
   startBackupScheduler();
   startAuditLogMaintenance();
 });
@@ -637,6 +649,7 @@ async function shutdown(signal) {
     stopIntegrationAlertsPoller,
     stopVirtSyncPoller,
     stopMfaCampaignPoller,
+    stopPatchManagementPoller,
     stopBackupScheduler,
     stopAuditLogMaintenance,
   ]) {

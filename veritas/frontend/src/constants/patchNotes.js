@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.67",
+    date: "2026-12-17",
+    highlights: [
+      "Nouvel onglet Cybersécurité › Correctifs : les vulnérabilités Windows de vos postes et serveurs suivis par l'agent RMM. Veritas récupère chaque jour les bulletins de sécurité mensuels de Microsoft (12 derniers mois) et la liste de la CISA des failles réellement exploitées, puis les compare à la version exacte de Windows de chaque machine (build et révision). Compteurs en tête : postes à jour, vulnérables, exposés à une faille exploitée, sur une version que Microsoft ne corrige plus, ou dont la version est inconnue.",
+      "Vue Périphériques : pour chaque machine, le nombre de CVE manquantes (dont exploitées et critiques), la mise à jour cumulative à installer, les mises à jour en attente et le dernier scan. Un clic ouvre la liste de ses vulnérabilités avec gravité, score CVSS, date, KB correctif et lien vers la fiche Microsoft. Vue Vulnérabilités : les CVE présentes sur le parc, filtrables (exploitées, critiques), avec le nombre de machines exposées.",
+      "Déploiements : choisissez les machines (ou « tous les vulnérables »), le contenu (mises à jour de sécurité, toutes les mises à jour hors pilotes et mises à niveau, ou des KB précis), le départ (maintenant ou à une date), un groupe pilote facultatif avec délai avant la 2e vague et arrêt si un pilote échoue, le délai d'attente des machines éteintes et le redémarrage (jamais, juste après si nécessaire avec préavis de 5 minutes, ou à une heure fixe). Le suivi montre l'état de chaque machine (installé, déjà à jour, échec, hors ligne…), avec annulation, reprise après une pause et relance des échecs. Lecture pour les utilisateurs de la page Cybersécurité ; lancer un déploiement demande le droit « Actions à distance » du RMM. Agent 1.2.0 minimum, 1.3.0 pour des KB précis.",
+    ],
+  },
+  {
     version: "2.1.66",
     date: "2026-12-17",
     highlights: [

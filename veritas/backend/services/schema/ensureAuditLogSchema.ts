@@ -50,6 +50,10 @@ export const AUDIT_UNTRACKED_TABLES: ReadonlySet<string> = new Set([
   "v_b_support_form_captcha_challenges",
   "v_b_whatsapp_processed_messages",
   "v_b_rmm_metric_daily",
+  // Copy of public catalogs (Microsoft security updates, CISA KEV), refreshed every day.
+  "v_b_cve_catalog",
+  "v_b_cve_windows_fixes",
+  "v_b_cve_feed_state",
   "v_b_clients_c_azure_stats",
   "v_b_supervision_park_snapshots",
   "v_b_clients_c_campaign_snapshot",
@@ -101,6 +105,7 @@ export const AUDIT_USER_ONLY_TABLES: ReadonlySet<string> = new Set([
   "v_b_equipment_checkmk_monitoring",
   "v_b_rmm_agents",
   "v_b_rmm_jobs",
+  "v_b_patch_deployment_targets",
   "v_b_mail_quarantine",
   "v_b_mail_auto_ack",
   "v_b_ticket_email_messages",

@@ -40,6 +40,7 @@ import { ensureReportTemplatesSchema } from "./ensureReportTemplatesSchema.js";
 import { ensureProjectsSchema } from "./ensureProjectsSchema.js";
 import { ensurePlanningToursSchema } from "./ensurePlanningToursSchema.js";
 import { ensureAuditLogSchema } from "./ensureAuditLogSchema.ts";
+import { ensurePatchManagementSchema } from "./ensurePatchManagementSchema.js";
 import { runIncrementalAvrilMigrations } from "../../utils/schema/incrementalAvrilMigrations.js";
 import { runWithoutAudit } from "../../utils/platform/auditContext.ts";
 /**
@@ -109,6 +110,7 @@ async function runSchemaMigrations() {
   // After incremental patches: older installs get v_b_rmm_agents from them.
   await ensureRmmAgentPlatformSchema();
   await ensureRmmJobsSchema();
+  await ensurePatchManagementSchema();
   await ensureReportTemplatesSchema();
   await ensureProjectsSchema();
   await ensurePlanningToursSchema();

@@ -12,6 +12,7 @@ import layout from "../EnterprisesPage/EnterprisesPage.module.css";
 import AntivirusMspDashboard from "./AntivirusMspDashboard";
 import AntispamMspDashboard from "./AntispamMspDashboard";
 import BackupMspDashboard from "./BackupMspDashboard";
+import PatchManagementDashboard from "./patches/PatchManagementDashboard";
 import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import ProFeatureBadge from "../Misc/ProFeature/ProFeatureBadge";
 import { buildAntivirusFleetFromClients } from "./antivirusMspUtils";
@@ -29,7 +30,7 @@ import { getCybersecuritePageCopy } from "./cybersecuritePageI18n";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
 import API_BASE_URL from "../../config";
 import { uiKitLayoutsStyles as finderKit, useFinderNavIndicator } from "../UiKit";
-const MODULE_TABS = ["antivirus", "antispam", "backup"];
+const MODULE_TABS = ["antivirus", "antispam", "backup", "patches"];
 export default function CybersecuritePage({ onNavigate, cybersecuriteParams }) {
   const { isCommunity } = useVeritasEdition();
   const locale = useAppLocale();
@@ -674,6 +675,9 @@ export default function CybersecuritePage({ onNavigate, cybersecuriteParams }) {
                           })
                         }
                       />
+                    ) : null}
+                    {activeTab === "patches" ? (
+                      <PatchManagementDashboard onNavigate={onNavigate} />
                     ) : null}
                   </div>
                 </div>
