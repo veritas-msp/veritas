@@ -1,6 +1,7 @@
 import layout from "./EnterpriseDetailPage.module.css";
 import { uiKitLayoutsStyles as finderKit } from "../UiKit";
 import sk from "./CrmDetailPageSkeleton.module.css";
+import actionBar from "./EnterpriseActionBar.module.css";
 
 const NAV_LABEL_WIDTHS = ["62%", "48%", "56%", "44%", "52%", "40%", "58%", "46%"];
 const SEC_LABEL_WIDTHS = [
@@ -42,6 +43,8 @@ export default function CrmDetailPageSkeleton({
   showAside = true,
   asideSections = 7,
   asideActionCount = 6,
+  /** "icons" (barre d'icônes) | "tiles" (icône + libellé, fiche entreprise) */
+  asideActionVariant = "icons",
   /** Per aside section: does the real header show a 22px edit button? */
   asideHeaderActions = [],
   /** Contacts / prestataires headers show a count badge after the title */
@@ -265,7 +268,18 @@ export default function CrmDetailPageSkeleton({
           {showAside ? (
             <aside className={`${layout.asideStack} ${layout.asidePanel}`} aria-hidden>
               <div className={layout.rightSidebarContent}>
-                {actions > 0 ? (
+                {actions > 0 && asideActionVariant === "tiles" ? (
+                  <section className={`${layout.sidebarSection} ${actionBar.actionBarSection}`}>
+                    <div className={actionBar.bar} style={{ "--action-count": actions }}>
+                      {Array.from({ length: actions }, (_, i) => (
+                        <span key={i} className={sk.asideActionTile}>
+                          <span className={`${sk.bone} ${sk.asideActionTileIcon}`} />
+                          <span className={`${sk.bone} ${sk.asideActionTileLabel}`} />
+                        </span>
+                      ))}
+                    </div>
+                  </section>
+                ) : actions > 0 ? (
                   <section
                     className={`${layout.sidebarSection} ${layout.sidebarActionToolbarSection}`}
                   >

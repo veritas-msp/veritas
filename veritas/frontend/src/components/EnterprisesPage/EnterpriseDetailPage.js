@@ -152,10 +152,8 @@ import { useCyberCloudExport } from "./solutions/cyberExport/useCyberCloudExport
 import ImpactMapPanel from "./impactMap/ImpactMapPanel";
 import { INFRA_BRICK_GROUPS, buildInfraBrickGroups } from "./impactMap/infraHoneycombLayout";
 import { getInfraTypeIcon, INFRA_TYPE_ICONS } from "./impactMap/infraMapUtils";
-import {
-  EnterpriseOverviewTabButton,
-  EnterpriseQuickActionButton,
-} from "./EnterpriseFinderTabIcon";
+import { EnterpriseOverviewTabButton } from "./EnterpriseFinderTabIcon";
+import EnterpriseActionBar from "./EnterpriseActionBar";
 import { getInfraMapCopy } from "./impactMap/infraMapI18n";
 import EnterpriseRmmEnrollmentHero from "../Rmm/EnterpriseRmmEnrollmentHero";
 import CrmDetailPageSkeleton from "./CrmDetailPageSkeleton";
@@ -3967,6 +3965,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
     return email ? `mailto:${encodeURIComponent(email)}` : "";
   };
   const quickActionsCopy = copy.quickActions || {};
+  const actionBarCopy = copy.actionBar || {};
   const handleQuickCreateTicket = () => {
     if (!canCreateTicket || !client?.id || !onNavigate) return;
     onNavigate("TicketCreate", {
@@ -5092,7 +5091,8 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
           secondaryCount={11}
           body="map"
           asideSections={7}
-          asideActionCount={6}
+          asideActionCount={4}
+          asideActionVariant="tiles"
         />
       );
     }
@@ -7050,135 +7050,162 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
             hidden={infoAside.hidden}
           >
             <div className={styles.rightSidebarContent}>
-              <section
-                className={`${styles.sidebarSection} ${styles.sidebarActionToolbarSection}`}
+              <EnterpriseActionBar
+                className={styles.sidebarSection}
                 data-guide="enterprise-quick-actions"
-                aria-label={quickActionsCopy.title || "Actions rapides"}
-              >
-                <div className={styles.sidebarActionToolbar}>
-                  {canEditClient ? (
-                    <EnterpriseQuickActionButton
-                      actionId="edit"
-                      iconify="mdi:square-edit-outline"
-                      className={styles.sidebarActionIconBtn}
-                      onClick={openEnterpriseEditModal}
-                      aria-label={quickActionsCopy.editEnterprise || copy.editEnterprise}
-                    />
-                  ) : null}
-                  {canCreateTicket ? (
-                    <EnterpriseQuickActionButton
-                      actionId="ticket"
-                      iconify="mdi:ticket-outline"
-                      className={styles.sidebarActionIconBtn}
-                      onClick={handleQuickCreateTicket}
-                      aria-label={quickActionsCopy.createTicket}
-                    />
-                  ) : null}
-                  {canScheduleEvent ? (
-                    <EnterpriseQuickActionButton
-                      actionId="schedule"
-                      iconify="mdi:calendar-check-outline"
-                      className={styles.sidebarActionIconBtn}
-                      onClick={handleQuickScheduleIntervention}
-                      aria-label={quickActionsCopy.scheduleIntervention}
-                    />
-                  ) : null}
-                  <EnterpriseQuickActionButton
-                    actionId="subscribe"
-                    iconify={enterpriseSubscribed ? "mdi:bell-ring-outline" : "mdi:bell-outline"}
-                    className={`${styles.sidebarActionIconBtn} ${enterpriseSubscribed ? styles.sidebarActionIconBtnActive : ""}`}
-                    onClick={toggleEnterpriseSubscribe}
-                    disabled={
-                      !client?.id || enterpriseSubscribeLoading || enterpriseSubscribeSaving
-                    }
-                    aria-pressed={enterpriseSubscribed}
-                    aria-label={
-                      enterpriseSubscribed
-                        ? copy.subscribe?.unsubscribe || "Se désabonner"
-                        : copy.subscribe?.subscribe || "S’abonner aux notifications"
-                    }
-                  />
-                  {canMuteClient && client?.id ? (
-                    <EnterpriseQuickActionButton
-                      actionId="mute"
-                      iconify={isClientMuted ? "mdi:bell-off" : "mdi:bell-off-outline"}
-                      className={`${styles.sidebarActionIconBtn} ${isClientMuted ? styles.sidebarActionIconBtnActive : ""}`}
-                      onClick={() =>
-                        isClientMuted ? handleUnmuteClient() : setMuteModalOpen(true)
-                      }
-                      disabled={clientMute.busy}
-                      aria-pressed={isClientMuted}
-                      aria-label={
-                        isClientMuted
-                          ? muteCopy.end || "Réactiver les alertes"
-                          : muteCopy.start || "Mettre en sourdine"
-                      }
-                    />
-                  ) : null}
-                  {canMuteClient && client?.id ? (
-                    <EnterpriseQuickActionButton
-                      actionId="priority"
-                      iconify={
-                        clientPriority.configured ? "mdi:flag-variant" : "mdi:flag-variant-outline"
-                      }
-                      className={`${styles.sidebarActionIconBtn} ${clientPriority.active ? styles.sidebarActionIconBtnActive : ""}`}
-                      onClick={() => setPriorityModalOpen(true)}
-                      disabled={clientPriority.busy}
-                      aria-pressed={clientPriority.active}
-                      aria-label={
-                        clientPriority.configured
-                          ? priorityCopy.edit || "Modifier la période de priorité"
-                          : priorityCopy.start || "Définir une période de priorité"
-                      }
-                    />
-                  ) : null}
-                  {client?.id ? (
-                    <EnterpriseQuickActionButton
-                      actionId="report"
-                      iconify="mdi:file-chart-outline"
-                      className={styles.sidebarActionIconBtn}
-                      onClick={openEnterpriseReport}
-                      aria-label={enterpriseReportCopy.action}
-                    />
-                  ) : null}
-                  {canInvitePortal && client?.id ? (
-                    <EnterpriseQuickActionButton
-                      actionId="portal-invite"
-                      iconify="mdi:account-plus-outline"
-                      className={styles.sidebarActionIconBtn}
-                      onClick={() => setPortalInviteOpen(true)}
-                      aria-label={copy.portalInvite?.action || "Inviter sur le portail"}
-                    />
-                  ) : null}
-                  {canEditClient && client?.id ? (
-                    <EnterpriseQuickActionButton
-                      actionId="portal-branding"
-                      iconify="mdi:palette-outline"
-                      className={styles.sidebarActionIconBtn}
-                      onClick={() => setPortalBrandingOpen(true)}
-                      aria-label={copy.portalBranding?.action || "Personnaliser le portail client"}
-                    />
-                  ) : null}
-                  {canReversibility ? (
-                    <EnterpriseQuickActionButton
-                      actionId="export"
-                      iconify="mdi:export-variant"
-                      className={styles.sidebarActionIconBtn}
-                      onClick={() => {
-                        if (isCommunity) {
-                          notifyProFeature(copy.proFeatures.reversibility);
-                          return;
-                        }
-                        handleExportReversibility();
-                      }}
-                      disabled={!isCommunity && generatingReversibility}
-                      loading={!isCommunity && generatingReversibility}
-                      loadingClassName={styles.spinning}
-                      aria-label={copy.reversibilityDossier || copy.reversibilityFolder}
-                    />
-                  ) : null}
-                </div>
-              </section>
+                ariaLabel={quickActionsCopy.title || "Actions"}
+                actions={[
+                  canCreateTicket && {
+                    key: "ticket",
+                    animId: "ticket",
+                    icon: "mdi:ticket-outline",
+                    label: actionBarCopy.ticket || "Ticket",
+                    title: actionBarCopy.ticketTitle || quickActionsCopy.createTicket,
+                    onClick: handleQuickCreateTicket,
+                  },
+                  canScheduleEvent && {
+                    key: "schedule",
+                    animId: "schedule",
+                    icon: "mdi:calendar-check-outline",
+                    label: actionBarCopy.schedule || "Planifier",
+                    title: actionBarCopy.scheduleTitle || quickActionsCopy.scheduleIntervention,
+                    onClick: handleQuickScheduleIntervention,
+                  },
+                  canEditClient && {
+                    key: "edit",
+                    animId: "edit",
+                    icon: "mdi:square-edit-outline",
+                    label: actionBarCopy.edit || "Modifier",
+                    title: actionBarCopy.editTitle || quickActionsCopy.editEnterprise,
+                    onClick: openEnterpriseEditModal,
+                  },
+                ].filter(Boolean)}
+                more={{
+                  label: actionBarCopy.more || "Plus",
+                  title: actionBarCopy.moreTitle || "Plus d'actions",
+                  menuAria: actionBarCopy.menuAria,
+                  busy: !isCommunity && generatingReversibility,
+                }}
+                groups={[
+                  {
+                    key: "follow",
+                    title: actionBarCopy.groupFollow || "Suivi et alertes",
+                    items: [
+                      {
+                        key: "subscribe",
+                        animId: "subscribe",
+                        icon: enterpriseSubscribed ? "mdi:bell-ring-outline" : "mdi:bell-outline",
+                        label: actionBarCopy.follow || copy.subscribe?.subscribe,
+                        hint: enterpriseSubscribed
+                          ? actionBarCopy.followingHint
+                          : actionBarCopy.followHint,
+                        checked: Boolean(enterpriseSubscribed),
+                        status: enterpriseSubscribed ? actionBarCopy.following : null,
+                        onClick: toggleEnterpriseSubscribe,
+                        disabled:
+                          !client?.id || enterpriseSubscribeLoading || enterpriseSubscribeSaving,
+                      },
+                      canMuteClient && client?.id
+                        ? {
+                            key: "mute",
+                            icon: isClientMuted ? "mdi:bell-off" : "mdi:bell-off-outline",
+                            label: isClientMuted
+                              ? actionBarCopy.unmute || muteCopy.end
+                              : actionBarCopy.mute || muteCopy.start,
+                            hint: isClientMuted ? actionBarCopy.unmuteHint : actionBarCopy.muteHint,
+                            status: isClientMuted ? actionBarCopy.muted || muteCopy.badge : null,
+                            statusTone: "warning",
+                            onClick: () =>
+                              isClientMuted ? handleUnmuteClient() : setMuteModalOpen(true),
+                            disabled: clientMute.busy,
+                          }
+                        : null,
+                      canMuteClient && client?.id
+                        ? {
+                            key: "priority",
+                            icon: clientPriority.configured
+                              ? "mdi:flag-variant"
+                              : "mdi:flag-variant-outline",
+                            label: clientPriority.configured
+                              ? actionBarCopy.priorityEdit || priorityCopy.edit
+                              : actionBarCopy.priority || priorityCopy.start,
+                            hint: clientPriority.configured
+                              ? actionBarCopy.priorityEditHint
+                              : actionBarCopy.priorityHint,
+                            status: clientPriority.active
+                              ? actionBarCopy.priorityActive
+                              : clientPriority.upcoming
+                                ? actionBarCopy.priorityUpcoming
+                                : null,
+                            onClick: () => setPriorityModalOpen(true),
+                            disabled: clientPriority.busy,
+                          }
+                        : null,
+                    ],
+                  },
+                  {
+                    key: "portal",
+                    title: actionBarCopy.groupPortal || "Portail client",
+                    items: [
+                      canInvitePortal && client?.id
+                        ? {
+                            key: "portal-invite",
+                            animId: "portalInvite",
+                            icon: "mdi:account-plus-outline",
+                            label: actionBarCopy.portalInvite || copy.portalInvite?.action,
+                            hint: actionBarCopy.portalInviteHint,
+                            onClick: () => setPortalInviteOpen(true),
+                          }
+                        : null,
+                      canEditClient && client?.id
+                        ? {
+                            key: "portal-branding",
+                            icon: "mdi:palette-outline",
+                            label: actionBarCopy.portalBranding || copy.portalBranding?.action,
+                            hint: actionBarCopy.portalBrandingHint,
+                            onClick: () => setPortalBrandingOpen(true),
+                          }
+                        : null,
+                    ],
+                  },
+                  {
+                    key: "documents",
+                    title: actionBarCopy.groupDocuments || "Documents",
+                    items: [
+                      client?.id
+                        ? {
+                            key: "report",
+                            icon: "mdi:file-chart-outline",
+                            label: actionBarCopy.report || enterpriseReportCopy.action,
+                            hint: actionBarCopy.reportHint,
+                            onClick: openEnterpriseReport,
+                          }
+                        : null,
+                      canReversibility
+                        ? {
+                            key: "export",
+                            animId: "export",
+                            icon: "mdi:export-variant",
+                            label:
+                              actionBarCopy.reversibility ||
+                              copy.reversibilityDossier ||
+                              copy.reversibilityFolder,
+                            hint: actionBarCopy.reversibilityHint,
+                            pro: isCommunity,
+                            loading: !isCommunity && generatingReversibility,
+                            onClick: () => {
+                              if (isCommunity) {
+                                notifyProFeature(copy.proFeatures.reversibility);
+                                return;
+                              }
+                              handleExportReversibility();
+                            },
+                          }
+                        : null,
+                    ],
+                  },
+                ]}
+              />
 
               <section className={`${styles.sidebarSection} ${styles.sidebarContractSection}`}>
                 <SidebarSectionHeader

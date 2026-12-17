@@ -39,7 +39,7 @@ const STEP_CONFIG = [
   },
   {
     key: "heroActions",
-    target: '[data-guide="enterprise-hero-actions"]',
+    target: '[data-guide="enterprise-quick-actions"]',
   },
 ];
 export function getEnterpriseDetailGuideSteps(handlers = {}, locale = "fr") {

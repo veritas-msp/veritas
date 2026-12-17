@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.71",
+    date: "2026-12-17",
+    highlights: [
+      "Fiche entreprise : la rangée d'icônes d'action laisse place à une barre plus lisible. Les actions courantes restent à un clic, avec leur nom : Ticket, Planifier, Modifier. « Plus » ouvre un menu classé en Suivi et alertes, Portail client et Documents, où chaque action est expliquée en une ligne : suivre l'entreprise, mettre ses alertes en sourdine, client prioritaire (avec l'état actif ou prévu), inviter sur le portail, personnaliser le portail, rapport d'entreprise et dossier de réversibilité.",
+      "Le squelette de chargement de la fiche et le guide de la page suivent cette nouvelle barre ; libellés en 5 langues.",
+    ],
+  },
+  {
     version: "2.1.70",
     date: "2026-12-17",
     highlights: [

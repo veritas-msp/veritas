@@ -1,0 +1,289 @@
+/* Barre d'actions de la fiche entreprise : tuiles icône + libellé, menu « Plus » rangé par thème. */
+
+.actionBarSection {
+  flex: 0 0 auto;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: repeat(var(--action-count, 4), minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.6rem 0.55rem 0.55rem;
+  box-sizing: border-box;
+}
+
+.tile {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.32rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.4rem 0.15rem 0.35rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--msp-muted, #5c6b82);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.15;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.tileIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 10px;
+  background: var(--msp-surface-2, #f4f7fb);
+  color: var(--msp-muted, #5c6b82);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.tileIcon :global(svg) {
+  width: 1.1rem !important;
+  height: 1.1rem !important;
+  display: block;
+  flex-shrink: 0;
+}
+
+.tileLabel {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile:hover:not(:disabled),
+.tile[aria-expanded="true"] {
+  color: var(--msp-text, #1e293b);
+}
+
+.tile:hover:not(:disabled) .tileIcon,
+.tile[aria-expanded="true"] .tileIcon {
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
+  color: var(--msp-accent, #2b5fab);
+}
+
+/* Action principale (créer un ticket) : repérable au premier coup d'œil. */
+.tilePrimary .tileIcon {
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
+  color: var(--msp-accent, #2b5fab);
+}
+
+.tilePrimary {
+  color: var(--msp-text, #1e293b);
+}
+
+.tilePrimary:hover:not(:disabled) .tileIcon {
+  background: var(--msp-accent, #2b5fab);
+  color: var(--msp-on-accent, #fff);
+}
+
+.tile:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--msp-accent, #2b5fab) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.tile:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Menu « Plus » (rendu dans body). */
+.menu {
+  position: fixed;
+  z-index: 10050;
+  box-sizing: border-box;
+  width: 18.5rem;
+  max-width: calc(100vw - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.3rem;
+  border: 1px solid var(--msp-border, #dfe5ee);
+  border-radius: 12px;
+  background: var(--msp-surface, #fff);
+  box-shadow: var(
+    --msp-shadow-lg,
+    0 4px 6px rgba(15, 28, 46, 0.04),
+    0 14px 28px rgba(15, 28, 46, 0.12)
+  );
+}
+
+.group + .group {
+  margin-top: 0.25rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--msp-border-light, #eef1f6);
+}
+
+.groupTitle {
+  padding: 0.4rem 0.6rem 0.2rem;
+  color: var(--msp-muted, #5c6b82);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.menuItem {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.4rem 0.55rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--msp-text, #1e293b);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menuItem:hover:not(:disabled),
+.menuItem:focus-visible {
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
+  outline: none;
+}
+
+.menuItem:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.menuItemIcon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 8px;
+  background: var(--msp-surface-2, #f4f7fb);
+  color: var(--msp-muted, #5c6b82);
+}
+
+.menuItemIcon :global(svg) {
+  width: 1.05rem !important;
+  height: 1.05rem !important;
+  display: block;
+}
+
+.menuItem:hover:not(:disabled) .menuItemIcon,
+.menuItem:focus-visible .menuItemIcon,
+.menuItemIconOn {
+  color: var(--msp-accent, #2b5fab);
+}
+
+.menuItemText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.08rem;
+  min-width: 0;
+}
+
+.menuItemLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.menuItemHint {
+  color: var(--msp-muted, #5c6b82);
+  font-size: 0.7rem;
+  line-height: 1.3;
+}
+
+.menuItemStatus {
+  flex: 0 0 auto;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: var(--msp-accent-soft, rgba(43, 95, 171, 0.1));
+  color: var(--msp-accent, #2b5fab);
+  font-size: 0.62rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.menuItemStatusWarning {
+  background: var(--msp-warn-soft, #fdf1e2);
+  color: var(--msp-warn, #c47a2b);
+}
+
+.spinning {
+  animation: actionBarSpin 0.8s linear infinite;
+}
+
+@keyframes actionBarSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+:global(html.dark) .tile {
+  color: #9aa3b2;
+}
+
+:global(html.dark) .tileIcon,
+:global(html.dark) .menuItemIcon {
+  background: var(--msp-surface-2);
+  color: #9aa3b2;
+}
+
+:global(html.dark) .tile:hover:not(:disabled),
+:global(html.dark) .tile[aria-expanded="true"],
+:global(html.dark) .tilePrimary {
+  color: var(--msp-text);
+}
+
+:global(html.dark) .tile:hover:not(:disabled) .tileIcon,
+:global(html.dark) .tile[aria-expanded="true"] .tileIcon,
+:global(html.dark) .tilePrimary .tileIcon {
+  background: color-mix(in srgb, var(--msp-accent) 18%, transparent);
+  color: var(--msp-accent);
+}
+
+:global(html.dark) .tilePrimary:hover:not(:disabled) .tileIcon {
+  background: var(--msp-accent);
+  color: var(--msp-on-accent, #0b1220);
+}
+
+:global(html.dark) .menu {
+  background: var(--msp-surface);
+  border-color: var(--msp-border);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+}
+
+:global(html.dark) .menuItem:hover:not(:disabled) .menuItemIcon,
+:global(html.dark) .menuItem:focus-visible .menuItemIcon,
+:global(html.dark) .menuItemIconOn {
+  color: var(--msp-accent);
+}
+
+:global(html.dark) .menuItemHint,
+:global(html.dark) .groupTitle {
+  color: #8d96a6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .tileIcon {
+    transition: none;
+  }
+}
