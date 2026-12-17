@@ -389,8 +389,10 @@ internal sealed class UnixPlatformActions : IPlatformActions
         ["manager"] = manager
     };
 
-    public async Task<JobResult> InstallSoftwareAsync(string id, string? manager, TimeSpan timeout, CancellationToken ct)
+    public async Task<JobResult> InstallSoftwareAsync(string id, string? manager, TimeSpan timeout, IProgress<JobProgress>? progress, CancellationToken ct)
     {
+        // Package managers give no machine-readable progress here: one step, no percentage.
+        progress?.Report(new JobProgress("install"));
         var m = DetectManager(manager);
         ProcessOutcome outcome = m switch
         {
@@ -405,8 +407,9 @@ internal sealed class UnixPlatformActions : IPlatformActions
         return JobResult.FromProcess(outcome, $"{m} install {id}");
     }
 
-    public async Task<JobResult> UninstallSoftwareAsync(string id, string? manager, TimeSpan timeout, CancellationToken ct)
+    public async Task<JobResult> UninstallSoftwareAsync(string id, string? manager, string? version, TimeSpan timeout, IProgress<JobProgress>? progress, CancellationToken ct)
     {
+        progress?.Report(new JobProgress("uninstall"));
         var m = DetectManager(manager);
         if (OperatingSystem.IsMacOS())
         {
@@ -415,6 +418,9 @@ internal sealed class UnixPlatformActions : IPlatformActions
                 var brew = await RunBrew(["uninstall", id], timeout, ct);
                 if (brew.ExitCode == 0) return JobResult.Ok(brew.Output);
             }
+            // An app name, never a path: nothing outside /Applications is deleted.
+            if (id.Contains('/') || id.Contains("..", StringComparison.Ordinal))
+                return JobResult.Fail($"'{id}' is not an application name");
             // App bundle from the inventory ("Google Chrome" → /Applications/Google Chrome.app).
             var app = Path.Combine("/Applications", id.EndsWith(".app", StringComparison.Ordinal) ? id : id + ".app");
             if (Directory.Exists(app))

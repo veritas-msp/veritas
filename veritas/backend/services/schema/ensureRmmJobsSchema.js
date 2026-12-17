@@ -69,6 +69,13 @@ export async function ensureRmmJobsSchema() {
     for (const statement of STATEMENTS) {
       await client.query(statement);
     }
+    // Step reported by the agent while a job runs (schema/patches/20261217_rmm_jobs_progress.sql).
+    // Optional: without it (table owned by another role) jobs still run, without a progress bar.
+    try {
+      await client.query(`ALTER TABLE v_b_rmm_jobs ADD COLUMN IF NOT EXISTS progress JSONB`);
+    } catch (err) {
+      console.warn("[rmm-jobs] Progress column skipped:", err.message);
+    }
     try {
       await grantToAppRole(client);
     } catch (err) {

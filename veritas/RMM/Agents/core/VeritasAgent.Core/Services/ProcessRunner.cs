@@ -9,13 +9,24 @@ public static class ProcessRunner
 {
     public const int MaxOutputChars = 256 * 1024;
 
+    /// <param name="onLine">
+    /// Called with each line as it arrives (a carriage return also ends a line: progress bars
+    /// redrawn in place come one by one), possibly from two threads (stdout, stderr). Returns
+    /// the line to keep in the output (cleaned or not), or null to leave it out.
+    /// </param>
+    /// <param name="rawArguments">
+    /// The command line after the program name, passed verbatim instead of <paramref name="arguments"/>
+    /// (cmd.exe /s /c "…" with a registry uninstall string: ArgumentList would escape its quotes).
+    /// </param>
     public static async Task<ProcessOutcome> RunAsync(
         string fileName,
         IEnumerable<string> arguments,
         TimeSpan timeout,
         CancellationToken ct,
         string? workingDirectory = null,
-        IDictionary<string, string>? environment = null)
+        IDictionary<string, string>? environment = null,
+        Func<string, string?>? onLine = null,
+        string? rawArguments = null)
     {
         var psi = new ProcessStartInfo(fileName)
         {
@@ -28,7 +39,8 @@ public static class ProcessRunner
             StandardErrorEncoding = Encoding.UTF8,
             WorkingDirectory = workingDirectory ?? Path.GetTempPath()
         };
-        foreach (var arg in arguments) psi.ArgumentList.Add(arg);
+        if (rawArguments is not null) psi.Arguments = rawArguments;
+        else foreach (var arg in arguments) psi.ArgumentList.Add(arg);
         if (environment is not null)
             foreach (var (k, v) in environment) psi.Environment[k] = v;
 
@@ -38,6 +50,12 @@ public static class ProcessRunner
         void Append(string? line)
         {
             if (line is null) return;
+            if (onLine is not null)
+            {
+                try { line = onLine(line); }
+                catch { /* a watcher must never lose the output: keep the line as is */ }
+                if (line is null) return;
+            }
             lock (gate)
             {
                 if (output.Length >= MaxOutputChars)

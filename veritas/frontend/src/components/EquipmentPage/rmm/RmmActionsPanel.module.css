@@ -608,6 +608,74 @@
   color: var(--msp-danger, #c0392b);
 }
 
+/* Install / uninstall: one bar per step (sent, preparing, download, install). */
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.progressSteps {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Sized on its label: "Téléchargement" needs more room than "Envoi" in a narrow panel. */
+.progressStep {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.progressLabel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--msp-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progressLabel :global(svg) {
+  flex-shrink: 0;
+}
+
+.progressStep_done .progressLabel {
+  color: var(--msp-text);
+}
+
+.progressStep_done .progressLabel :global(svg) {
+  color: var(--msp-accent);
+}
+
+.progressStep_active .progressLabel {
+  font-weight: 600;
+  color: var(--msp-text);
+}
+
+.progressStep_error .runBarFill {
+  background: var(--msp-danger, #c0392b);
+}
+
+.progressStep_error .progressLabel {
+  font-weight: 600;
+  color: var(--msp-danger, #c0392b);
+}
+
+.progressText {
+  margin: 0;
+  font-size: 13px;
+  color: var(--msp-text);
+}
+
 .spin {
   animation: rmmActionsSpin 0.9s linear infinite;
 }

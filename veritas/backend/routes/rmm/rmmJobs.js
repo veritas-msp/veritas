@@ -26,6 +26,10 @@ const SHELLS = {
   macos: ["zsh", "bash", "sh"],
 };
 const ALL_SHELLS = new Set(["powershell", "cmd", "bash", "sh", "zsh"]);
+/** winget / apt / dnf / brew / snap package id. */
+const PACKAGE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._+\-:@/ ]*$/;
+/** Steps an agent reports while a long job runs (software.install / software.uninstall). */
+const PROGRESS_PHASES = new Set(["prepare", "download", "install", "uninstall"]);
 
 const requireRemoteActions = requireAnyPermission("rmm.remote_actions");
 /** Reading jobs / scripts: RMM admins and technicians allowed to act. */
@@ -173,17 +177,40 @@ export function validateJobRequest(kind, rawPayload, platform) {
       if (query.length < 2) return { error: "Search needs at least 2 characters" };
       return { kind, payload: { query }, timeoutSeconds: 120, label: `Search « ${query} »` };
     }
-    case "software.install":
-    case "software.uninstall": {
-      // Package id as known by winget / apt / dnf / brew: no shell metacharacters.
+    case "software.install": {
+      // Package id as known by winget / apt / dnf / brew: no shell metacharacters, and not
+      // a column winget cut short ("Microsoft.VisualStudio.2022.Build…").
       const id = cleanText(p.id || p.name, 200);
-      if (!id || !/^[A-Za-z0-9][A-Za-z0-9._+\-:@/ ]*$/.test(id)) return { error: "Invalid package id" };
+      if (!id || !PACKAGE_ID_RE.test(id)) return { error: "Invalid package id", code: "INVALID_PACKAGE_ID" };
       const manager = p.manager ? cleanText(p.manager, 16) : null;
+      const name = cleanText(p.name, 200) || id;
       return {
         kind,
-        payload: { id, name: cleanText(p.name, 200) || id, manager },
+        payload: { id, name, manager },
         timeoutSeconds: 1800,
-        label: `${kind === "software.install" ? "Install" : "Uninstall"} ${id}`,
+        label: `Install ${name}`,
+      };
+    }
+    case "software.uninstall": {
+      // Uninstalling works from the inventory, i.e. the program's display name as Windows
+      // or macOS shows it: "7-Zip 24.08 (x64)", "Microsoft Visual C++ 2015-2022 Redistributable…".
+      // The agents pass it as one argument (never through a shell): only control characters
+      // and a leading dash (read as an option) are refused, and on macOS a path separator.
+      const id = cleanText(p.id || p.name, 200);
+      if (!id || /[\u0000-\u001f\u007f]/.test(id) || id.startsWith("-")) {
+        return { error: "Invalid package name", code: "INVALID_PACKAGE_ID" };
+      }
+      if (plat === "macos" && (id.includes("/") || id.includes(".."))) {
+        return { error: "Invalid package name", code: "INVALID_PACKAGE_ID" };
+      }
+      const manager = p.manager ? cleanText(p.manager, 16) : null;
+      const name = cleanText(p.name, 200) || id;
+      const version = cleanText(p.version, 100) || null;
+      return {
+        kind,
+        payload: { id, name, manager, version },
+        timeoutSeconds: 1800,
+        label: `Uninstall ${name}`,
       };
     }
     default:
@@ -208,6 +235,7 @@ function mapJobRow(row, { withOutput = false } = {}) {
     finished_at: row.finished_at,
     exit_code: row.exit_code,
     error: row.error,
+    progress: row.progress || null,
   };
   if (withOutput) {
     job.output = row.output;
@@ -233,6 +261,21 @@ async function sweepStaleJobs(agentId) {
         )`,
     [agentId],
   );
+}
+
+/**
+ * Step reported by the agent while a job runs: { phase, percent, detail }.
+ * Unknown phases, out-of-range percents and long details are dropped, never stored.
+ * @returns {{ phase: string, percent: number | null, detail: string | null } | null}
+ */
+export function sanitizeJobProgress(body) {
+  const phase = cleanText(body?.phase, 20).toLowerCase();
+  if (!PROGRESS_PHASES.has(phase)) return null;
+  const raw = body?.percent;
+  const n = raw == null || raw === "" ? Number.NaN : Number(raw);
+  const percent = Number.isFinite(n) ? Math.round(Math.min(100, Math.max(0, n)) * 10) / 10 : null;
+  const detail = cleanText(stripNulChars(String(body?.detail ?? "")), 120) || null;
+  return { phase, percent, detail };
 }
 
 /**
@@ -312,7 +355,9 @@ export function registerRmmJobRoutes(router, { verifyJWT, verifyAgentAuth, resol
         payload = { shell: s.shell, body: s.body, name: s.name, scriptId: s.id, timeoutSeconds: payload.timeoutSeconds || s.timeout_seconds };
       }
       const validated = validateJobRequest(kind, payload, agent.platform);
-      if (validated.error) return res.status(400).json({ error: validated.error, code: "INVALID_JOB" });
+      if (validated.error) {
+        return res.status(400).json({ error: validated.error, code: validated.code || "INVALID_JOB" });
+      }
       // Before 1.3 the agent ignores the list and would install every update of the scope.
       if (
         validated.kind === "updates.install" &&
@@ -517,6 +562,28 @@ export function registerRmmJobRoutes(router, { verifyJWT, verifyAgentAuth, resol
       res.json({ ok: true });
     } catch (err) {
       console.error("[rmm-jobs] start:", err.message);
+      res.status(500).json({ error: "Server error" });
+    }
+  });
+
+  // Where a long job stands (agent 1.3.0+): downloading 45 %, installing… The console
+  // reads it with the job; the result replaces nothing of it.
+  router.post("/agent/jobs/:jobId/progress", verifyAgentAuth, ensureSchema, async (req, res) => {
+    try {
+      const progress = sanitizeJobProgress(req.body);
+      if (!progress) return res.status(400).json({ error: "Invalid progress", code: "INVALID_PROGRESS" });
+      const result = await pool.query(
+        `UPDATE v_b_rmm_jobs
+            SET progress = $3::jsonb || jsonb_build_object('at', to_jsonb(NOW()::text)),
+                started_at = COALESCE(started_at, NOW())
+          WHERE id::text = $1 AND agent_id = $2 AND status = 'sent'
+          RETURNING id`,
+        [req.params.jobId, req.agent.id, JSON.stringify(progress)],
+      );
+      if (!result.rows.length) return res.status(409).json({ error: "Job not running", code: "JOB_NOT_RUNNING" });
+      res.json({ ok: true });
+    } catch (err) {
+      console.error("[rmm-jobs] progress:", err.message);
       res.status(500).json({ error: "Server error" });
     }
   });

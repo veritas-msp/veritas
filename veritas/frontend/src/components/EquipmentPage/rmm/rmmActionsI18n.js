@@ -211,6 +211,62 @@ const COPY = {
       colVersion: "Version",
       colPublisher: "Éditeur",
       colSource: "Source",
+      progress: {
+        steps: {
+          queued: "Envoi",
+          prepare: "Préparation",
+          download: "Téléchargement",
+          install: "Installation",
+          uninstall: "Désinstallation",
+        },
+        now: {
+          prepare: "Recherche du paquet et préparation…",
+          download: "Téléchargement de l'installateur",
+          install: "Installation en cours…",
+          uninstall: "Désinstallation en cours…",
+        },
+        percent: "{n} %",
+        since: "depuis {t}",
+        done: "Terminé",
+        failedAt: "Échec à l'étape « {step} »",
+      },
+      notes: {
+        already_installed: "Déjà installé, aucune version plus récente.",
+        reboot_required: "Un redémarrage est nécessaire pour terminer.",
+      },
+      errors: {
+        no_package: "Aucun paquet du dépôt winget ne porte exactement cet ID.",
+        multiple_packages: "Plusieurs paquets correspondent : précisez l'ID exact.",
+        no_installer:
+          "Aucun installateur de ce paquet ne convient à cette machine (architecture, version de Windows ou portée).",
+        hash_mismatch:
+          "L'installateur téléchargé ne correspond pas à son empreinte (paquet en cours de mise à jour chez l'éditeur ?). Réessayez plus tard.",
+        download_failed: "Le téléchargement de l'installateur a échoué.",
+        policy: "Bloqué par une stratégie de l'organisation.",
+        agreements: "Les conditions de la source ou du paquet n'ont pas été acceptées.",
+        no_uninstaller: "Ce programme n'a pas de commande de désinstallation.",
+        uninstall_failed: "La commande de désinstallation a échoué.",
+        app_running: "Le logiciel est en cours d'utilisation : fermez-le puis réessayez.",
+        install_in_progress:
+          "Une autre installation est en cours : réessayez dans quelques minutes.",
+        missing_dependency: "Une dépendance manque ou n'a pas pu être installée.",
+        disk_full: "Le disque est plein.",
+        no_memory: "Mémoire insuffisante.",
+        no_network: "L'installateur a besoin d'un accès à Internet.",
+        installer_failed: "L'installateur de l'éditeur a échoué.",
+        reboot_first: "Redémarrez la machine puis réessayez.",
+        cancelled: "Installation annulée.",
+        other_version: "Une autre version est déjà installée.",
+        newer_version: "Une version plus récente est déjà installée.",
+        not_supported: "Ce paquet ne prend pas en charge ce système.",
+        no_upgrade:
+          "L'installateur ne sait pas mettre à jour la version installée : désinstallez-la d'abord.",
+        not_installed: "Ce programme n'est plus installé (l'inventaire se rafraîchira).",
+        no_silent_uninstaller:
+          "Ce programme n'a pas de désinstallation silencieuse : passez par un script avec les options de l'éditeur (/S, /quiet…).",
+        winget_missing:
+          "winget n'est pas disponible sur cette machine (Windows Server 2019 ou plus ancien, LTSC) : installez par un script.",
+      },
     },
     history: {
       empty: "Aucune action pour l'instant.",
@@ -475,6 +531,60 @@ const COPY = {
       },
     },
     software: {
+      progress: {
+        steps: {
+          queued: "Sent",
+          prepare: "Preparing",
+          download: "Download",
+          install: "Install",
+          uninstall: "Uninstall",
+        },
+        now: {
+          prepare: "Finding the package and preparing…",
+          download: "Downloading the installer",
+          install: "Installing…",
+          uninstall: "Uninstalling…",
+        },
+        percent: "{n}%",
+        since: "for {t}",
+        done: "Done",
+        failedAt: "Failed at the “{step}” step",
+      },
+      notes: {
+        already_installed: "Already installed, no newer version.",
+        reboot_required: "A restart is needed to finish.",
+      },
+      errors: {
+        no_package: "No package in the winget repository has this exact id.",
+        multiple_packages: "Several packages match: give the exact id.",
+        no_installer:
+          "No installer of this package fits this machine (architecture, Windows version or scope).",
+        hash_mismatch:
+          "The downloaded installer does not match its checksum (package being updated by the vendor?). Try again later.",
+        download_failed: "Downloading the installer failed.",
+        policy: "Blocked by an organization policy.",
+        agreements: "The source or package agreements were not accepted.",
+        no_uninstaller: "This program has no uninstall command.",
+        uninstall_failed: "The uninstall command failed.",
+        app_running: "The software is in use: close it, then try again.",
+        install_in_progress: "Another installation is running: try again in a few minutes.",
+        missing_dependency: "A dependency is missing or could not be installed.",
+        disk_full: "The disk is full.",
+        no_memory: "Not enough memory.",
+        no_network: "The installer needs internet access.",
+        installer_failed: "The vendor's installer failed.",
+        reboot_first: "Restart the machine, then try again.",
+        cancelled: "Installation cancelled.",
+        other_version: "Another version is already installed.",
+        newer_version: "A newer version is already installed.",
+        not_supported: "This package does not support this system.",
+        no_upgrade: "The installer cannot upgrade the installed version: uninstall it first.",
+        not_installed: "This program is no longer installed (the inventory will refresh).",
+        no_silent_uninstaller:
+          "This program has no silent uninstaller: use a script with the vendor's switches (/S, /quiet…).",
+        winget_missing:
+          "winget is not available on this machine (Windows Server 2019 or earlier, LTSC): install with a script.",
+      },
       installTitle: "Install software",
       searchPlaceholder: "Software name (e.g. 7zip, firefox, htop)…",
       search: "Search",

@@ -94,7 +94,15 @@ function useJobRunner(agentId, copy) {
   }, []);
 
   return useCallback(
-    async (kind, payload, { quiet = false, maxWaitMs = 10 * 60 * 1000 } = {}) => {
+    /**
+     * onUpdate receives the job after each poll (status, progress reported by the agent);
+     * maxDelayMs caps the time between two polls.
+     */
+    async (
+      kind,
+      payload,
+      { quiet = false, maxWaitMs = 10 * 60 * 1000, onUpdate, maxDelayMs = 5000 } = {},
+    ) => {
       let job;
       try {
         job = await createRmmJob(agentId, kind, payload);
@@ -103,22 +111,26 @@ function useJobRunner(agentId, copy) {
         return null;
       }
       if (!quiet) toast.info(copy.toast.queued);
+      onUpdate?.(job);
       const started = Date.now();
       let delay = 1500;
       while (alive.current && Date.now() - started < maxWaitMs) {
         await new Promise((resolve) => setTimeout(resolve, delay));
-        delay = Math.min(5000, delay + 500);
+        delay = Math.min(maxDelayMs, delay + 500);
         try {
           job = await fetchRmmJob(job.id);
         } catch {
           continue;
         }
+        if (alive.current && !FINAL.has(job.status)) onUpdate?.(job);
         if (FINAL.has(job.status)) {
           if (job.status === "succeeded") {
             if (!quiet) toast.success(copy.toast.done);
           } else if (job.status !== "cancelled") {
             toast.error(
-              interpolate(copy.toast.failed, { error: job.error || copy.status[job.status] }),
+              interpolate(copy.toast.failed, {
+                error: jobErrorText(job, copy) || copy.status[job.status],
+              }),
             );
           }
           return job;
@@ -195,9 +207,149 @@ function SortableTable({ columns, rows, defaultSort, ...rest }) {
   return <Table columns={sortableColumns} rows={sortedRows} {...rest} />;
 }
 
+const SOFTWARE_KINDS = new Set(["software.install", "software.uninstall"]);
+
+/**
+ * Why a job failed, in the console's language when the agent gave a reason (agent 1.3.0+:
+ * winget and uninstaller outcomes), with winget's code; otherwise the agent's own message.
+ */
+function jobErrorText(job, copy) {
+  const reason = SOFTWARE_KINDS.has(job?.kind) ? job?.result?.reason : null;
+  const text = reason ? copy.software.errors[reason] : null;
+  if (!text) return job?.error || null;
+  return job.result.wingetCode ? `${text} (${job.result.wingetCode})` : text;
+}
+
+/** Re-renders every second while `active`, for "running for 1 min 05". */
+function useNow(active) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active) return undefined;
+    setNow(Date.now());
+    const tick = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(tick);
+  }, [active]);
+  return now;
+}
+
+/** Steps of an install / uninstall, matching the phases the agent reports (1.3.0+). */
+function softwareSteps(kind) {
+  return kind === "software.uninstall"
+    ? ["queued", "prepare", "uninstall"]
+    : ["queued", "prepare", "download", "install"];
+}
+
+/**
+ * Where an install / uninstall stands: one bar per step (sent, preparing, downloading with its
+ * percentage, installing) and a line in words. Agents before 1.3.0 report no step: the bar
+ * then stops at "preparing" and only says for how long it has been running.
+ */
+function SoftwareProgress({ job, copy }) {
+  const running = !FINAL.has(job.status);
+  const now = useNow(running);
+  const t = copy.software.progress;
+  const steps = softwareSteps(job.kind);
+  const phase = job.progress?.phase;
+  const phaseIndex = phase ? steps.indexOf(phase) : -1;
+  const current =
+    job.status === "queued" ||
+    job.status === "expired" ||
+    (job.status === "cancelled" && !job.sent_at)
+      ? 0
+      : phaseIndex >= 0
+        ? phaseIndex
+        : 1;
+  const percent = running && phaseIndex >= 0 ? job.progress?.percent : null;
+  const succeeded = job.status === "succeeded";
+  const failed = !running && !succeeded;
+
+  const since = job.started_at || job.sent_at || job.created_at;
+  const elapsed = since ? formatElapsed((now - new Date(since).getTime()) / 1000, copy) : null;
+  let text;
+  if (succeeded) {
+    const took = durationSeconds(job);
+    text = took != null ? interpolate(copy.runs.doneIn, { t: formatElapsed(took, copy) }) : t.done;
+  } else if (failed) {
+    text = interpolate(t.failedAt, { step: t.steps[steps[current]] });
+  } else if (job.status === "queued") {
+    text = copy.runs.waiting;
+  } else if (!phase && !job.started_at) {
+    text = copy.runs.sent;
+  } else {
+    text = phase ? t.now[phase] : interpolate(copy.runs.runningFor, { t: elapsed });
+    const extra = [
+      percent != null ? interpolate(t.percent, { n: Math.round(percent) }) : null,
+      job.progress?.detail || null,
+    ].filter(Boolean);
+    if (extra.length) text = `${text} · ${extra.join(" · ")}`;
+  }
+
+  return (
+    <div className={styles.progress}>
+      <ol className={styles.progressSteps} aria-label={job.label}>
+        {steps.map((step, i) => {
+          const state =
+            succeeded || i < current ? "done" : i > current ? "todo" : failed ? "error" : "active";
+          const indeterminate = state === "active" && percent == null;
+          return (
+            <li
+              key={step}
+              className={`${styles.progressStep} ${styles[`progressStep_${state}`] || ""}`.trim()}
+              aria-current={state === "active" ? "step" : undefined}
+            >
+              <span
+                className={`${styles.runBar} ${indeterminate ? styles.runBarIndeterminate : ""}`.trim()}
+                role={state === "active" ? "progressbar" : undefined}
+                aria-label={state === "active" ? t.steps[step] : undefined}
+                aria-valuenow={
+                  state === "active" && !indeterminate ? Math.round(percent) : undefined
+                }
+              >
+                <span
+                  className={styles.runBarFill}
+                  style={
+                    state === "active"
+                      ? indeterminate
+                        ? undefined
+                        : { width: `${Math.max(2, percent)}%` }
+                      : { width: state === "todo" ? 0 : "100%" }
+                  }
+                />
+              </span>
+              <span className={styles.progressLabel}>
+                <Icon
+                  icon={
+                    state === "done"
+                      ? "mdi:check-circle"
+                      : state === "error"
+                        ? "mdi:alert-circle"
+                        : state === "active"
+                          ? "mdi:loading"
+                          : "mdi:circle-outline"
+                  }
+                  className={state === "active" ? styles.spin : undefined}
+                  aria-hidden
+                />
+                {t.steps[step]}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      <p className={styles.progressText}>
+        {text}
+        {running && elapsed && (phase || job.status === "queued") ? (
+          <span className={styles.muted}> · {interpolate(t.since, { t: elapsed })}</span>
+        ) : null}
+      </p>
+    </div>
+  );
+}
+
 function JobOutput({ job, copy }) {
   if (!job) return null;
   const running = !FINAL.has(job.status);
+  const software = SOFTWARE_KINDS.has(job.kind);
   return (
     <div className={styles.output}>
       <div className={styles.outputHead}>
@@ -207,7 +359,10 @@ function JobOutput({ job, copy }) {
         <span className={styles.outputLabel}>{job.label}</span>
         {job.exit_code != null ? (
           <span className={styles.muted}>
-            {interpolate(copy.history.exitCode, { code: job.exit_code })}
+            {/* winget's codes read in hex (0x8A150109), not as -1978334967. */}
+            {interpolate(copy.history.exitCode, {
+              code: job.result?.wingetCode || job.exit_code,
+            })}
           </span>
         ) : null}
         {durationSeconds(job) != null ? (
@@ -216,15 +371,26 @@ function JobOutput({ job, copy }) {
           </span>
         ) : null}
       </div>
-      {running ? (
+      {software ? <SoftwareProgress job={job} copy={copy} /> : null}
+      {running && !software ? (
         <p className={styles.runningLine}>
           <Icon icon="mdi:loading" className={styles.spin} aria-hidden />
           {job.status === "queued" ? copy.waitingAgent : copy.running}
         </p>
       ) : null}
       {job.error && job.status !== "succeeded" ? (
-        <p className={styles.errorLine}>{job.error}</p>
+        <p className={styles.errorLine}>{jobErrorText(job, copy)}</p>
       ) : null}
+      {software && job.status === "succeeded" && job.result?.reason
+        ? [job.result.reason, job.result.rebootRequired ? "reboot_required" : null]
+            .filter((r, i, all) => r && copy.software.notes[r] && all.indexOf(r) === i)
+            .map((r) => (
+              <p key={r} className={styles.runningLine}>
+                <Icon icon="mdi:information-outline" aria-hidden />
+                {copy.software.notes[r]}
+              </p>
+            ))
+        : null}
       {!running ? (
         <pre className={styles.pre}>{job.output?.trim() || copy.history.noOutput}</pre>
       ) : null}
@@ -1493,19 +1659,31 @@ function SoftwareTab({ copy, canAct, runJob, installed, account }) {
     setSearching(false);
   };
 
+  const busy = Boolean(job && !FINAL.has(job.status));
+
   const apply = async () => {
     const { action, pkg } = confirm;
+    const kind = action === "install" ? "software.install" : "software.uninstall";
+    const label = `${action === "install" ? copy.software.install : copy.software.uninstall} ${pkg.name}`;
     setConfirm(null);
-    setJob({
-      status: "queued",
-      label: `${action === "install" ? copy.software.install : copy.software.uninstall} ${pkg.name}`,
-    });
+    setJob({ kind, status: "queued", label, created_at: new Date().toISOString() });
     const res = await runJob(
-      action === "install" ? "software.install" : "software.uninstall",
-      { id: pkg.id || pkg.name, name: pkg.name, manager: pkg.manager || undefined },
-      { quiet: true, maxWaitMs: 40 * 60 * 1000 },
+      kind,
+      {
+        id: pkg.id || pkg.name,
+        name: pkg.name,
+        manager: pkg.manager || undefined,
+        version: pkg.version || undefined,
+      },
+      {
+        quiet: true,
+        maxWaitMs: 40 * 60 * 1000,
+        maxDelayMs: 2000,
+        // The console's own label, whatever the server called the job.
+        onUpdate: (current) => setJob({ ...current, label }),
+      },
     );
-    setJob(res);
+    setJob(res ? { ...res, label } : null);
   };
 
   const installedRows = useMemo(() => {
@@ -1548,8 +1726,8 @@ function SoftwareTab({ copy, canAct, runJob, installed, account }) {
                     render: (p) => (
                       <span className={styles.nameCell}>
                         <strong>{p.name}</strong>
-                        {p.id && p.id !== p.name ? (
-                          <span className={styles.muted}>{p.id}</span>
+                        {p.pkgId && p.pkgId !== p.name ? (
+                          <span className={styles.muted}>{p.pkgId}</span>
                         ) : null}
                       </span>
                     ),
@@ -1573,7 +1751,14 @@ function SoftwareTab({ copy, canAct, runJob, installed, account }) {
                       <Btn
                         size="sm"
                         icon="mdi:download"
-                        onClick={() => setConfirm({ action: "install", pkg: p })}
+                        disabled={busy}
+                        // p.id is the table's row key: the package id is pkgId.
+                        onClick={() =>
+                          setConfirm({
+                            action: "install",
+                            pkg: { id: p.pkgId, name: p.name, manager: p.manager },
+                          })
+                        }
                       >
                         {copy.software.install}
                       </Btn>
@@ -1628,12 +1813,15 @@ function SoftwareTab({ copy, canAct, runJob, installed, account }) {
                     icon="mdi:delete-outline"
                     variant="danger"
                     title={copy.software.uninstall}
+                    disabled={busy}
                     onClick={() =>
                       setConfirm({
                         action: "uninstall",
                         pkg: {
                           name: s.name,
                           id: s.name,
+                          // Several versions can share a name: the agent picks this one.
+                          version: s.version || undefined,
                           manager: ["dpkg", "rpm"].includes(s.source)
                             ? undefined
                             : s.source === "homebrew"

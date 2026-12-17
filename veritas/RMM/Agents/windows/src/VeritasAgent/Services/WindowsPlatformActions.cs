@@ -327,9 +327,6 @@ internal sealed class WindowsPlatformActions : IPlatformActions
     /// </summary>
     private static readonly string[] WingetSource = ["--source", "winget"];
 
-    /// <summary>0x8A150010: no installer for the requested scope (the package only installs per user).</summary>
-    private const int WingetNoApplicableInstaller = unchecked((int)0x8A150010);
-
     public async Task<JobResult> SearchSoftwareAsync(string query, CancellationToken ct)
     {
         var winget = FindWinget();
@@ -348,69 +345,175 @@ internal sealed class WindowsPlatformActions : IPlatformActions
                 ["source"] = "winget",
                 ["manager"] = "winget"
             })
-            .Where(r => !string.IsNullOrWhiteSpace(r["id"] as string))
+            // An id winget cut short to fit its table ("Microsoft.VisualStudio.2022.Build…") installs nothing.
+            .Where(r => r["id"] is string id && !string.IsNullOrWhiteSpace(id) && !id.EndsWith('…'))
             .ToList();
         return JobResult.Ok(result: new Dictionary<string, object?> { ["packages"] = items, ["manager"] = "winget" });
     }
 
-    public async Task<JobResult> InstallSoftwareAsync(string id, string? manager, TimeSpan timeout, CancellationToken ct)
+    public async Task<JobResult> InstallSoftwareAsync(string id, string? manager, TimeSpan timeout, IProgress<JobProgress>? progress, CancellationToken ct)
     {
         var winget = FindWinget();
-        if (winget is null) return JobResult.Fail(WingetMissing);
+        if (winget is null) return Reasoned(JobResult.Fail(WingetMissing), "winget_missing");
+        var watcher = new WingetProgressWatcher(progress, uninstall: false);
         string[] install = ["install", "--id", id, "--exact", "--silent", .. WingetSource, "--accept-package-agreements", .. WingetCommon];
-        var outcome = await ProcessRunner.RunAsync(winget, [.. install, "--scope", "machine"], timeout, ct, environment: Utf8Env);
+        var outcome = await ProcessRunner.RunAsync(winget, [.. install, "--scope", "machine"], timeout, ct,
+            environment: Utf8Env, onLine: watcher.OnLine);
         // Some packages only ship a per-user installer: install it as is rather than fail.
-        if (outcome.ExitCode == WingetNoApplicableInstaller)
-            outcome = await ProcessRunner.RunAsync(winget, install, timeout, ct, environment: Utf8Env);
-        // 0x8A15002B: already installed and up to date.
-        return JobResult.FromProcess(outcome, "winget install", unchecked((int)0x8A15002B));
+        if (outcome.ExitCode == WingetCodes.NoApplicableInstaller)
+        {
+            watcher.Restart();
+            outcome = await ProcessRunner.RunAsync(winget, install, timeout, ct, environment: Utf8Env, onLine: watcher.OnLine);
+        }
+        return WingetCodes.ToJobResult(outcome, "winget install");
     }
 
-    public async Task<JobResult> UninstallSoftwareAsync(string id, string? manager, TimeSpan timeout, CancellationToken ct)
+    public async Task<JobResult> UninstallSoftwareAsync(string id, string? manager, string? version, TimeSpan timeout, IProgress<JobProgress>? progress, CancellationToken ct)
     {
+        var watcher = new WingetProgressWatcher(progress, uninstall: true);
         var winget = FindWinget();
         if (winget is not null)
         {
-            var byId = await ProcessRunner.RunAsync(winget,
-                ["uninstall", "--id", id, "--exact", "--silent", .. WingetCommon], timeout, ct, environment: Utf8Env);
-            if (byId.ExitCode == 0) return JobResult.Ok(byId.Output);
-            var byName = await ProcessRunner.RunAsync(winget,
-                ["uninstall", "--name", id, "--exact", "--silent", .. WingetCommon], timeout, ct, environment: Utf8Env);
-            if (byName.ExitCode == 0) return JobResult.Ok(byName.Output);
-        }
-        // Not a winget package: use the program's own uninstaller (quiet when available).
-        return await UninstallFromRegistryAsync(id, timeout, ct);
-    }
-
-    private static async Task<JobResult> UninstallFromRegistryAsync(string displayName, TimeSpan timeout, CancellationToken ct)
-    {
-        const string uninstallKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall";
-        foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
-        {
-            using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view);
-            using var root = hklm.OpenSubKey(uninstallKey);
-            if (root is null) continue;
-            foreach (var sub in root.GetSubKeyNames())
+            // From a search: a winget id ("Mozilla.Firefox"). From the inventory: the name shown in
+            // Programs and Features ("Mozilla Firefox (x64 fr)"), which winget matches with --name.
+            var attempts = LooksLikeWingetId(id) ? new[] { "--id", "--name" } : ["--name"];
+            foreach (var by in attempts)
             {
-                using var key = root.OpenSubKey(sub);
-                var name = key?.GetValue("DisplayName") as string;
-                if (!string.Equals(name?.Trim(), displayName.Trim(), StringComparison.OrdinalIgnoreCase)) continue;
-
-                // MSI product: msiexec /x {GUID} /qn.
-                if (key!.GetValue("WindowsInstaller") is int wi && wi == 1 && sub.StartsWith('{'))
-                {
-                    var msi = await ProcessRunner.RunAsync(Path.Combine(System32, "msiexec.exe"),
-                        ["/x", sub, "/qn", "/norestart"], timeout, ct);
-                    return JobResult.FromProcess(msi, "msiexec /x", 3010, 1641);
-                }
-                var quiet = key.GetValue("QuietUninstallString") as string;
-                if (string.IsNullOrWhiteSpace(quiet))
-                    return JobResult.Fail($"{name} has no silent uninstaller: uninstall it with a script (vendor switches such as /S or /quiet).");
-                var outcome = await ProcessRunner.RunAsync(Path.Combine(System32, "cmd.exe"), ["/d", "/c", quiet], timeout, ct);
-                return JobResult.FromProcess(outcome, "uninstaller", 3010, 1641);
+                var outcome = await ProcessRunner.RunAsync(winget,
+                    ["uninstall", by, id, "--exact", "--silent", .. WingetCommon], timeout, ct,
+                    environment: Utf8Env, onLine: watcher.OnLine);
+                // Not known to winget (or several programs with this name): try the next way.
+                if (outcome.ExitCode is WingetCodes.NoApplicationsFound or WingetCodes.MultipleApplicationsFound or WingetCodes.NoUninstallInfo)
+                    continue;
+                // winget found it and ran its uninstaller: its answer is the answer (running the
+                // same uninstaller a second time from the registry would not do better).
+                return WingetCodes.ToJobResult(outcome, "winget uninstall");
             }
         }
-        return JobResult.Fail($"'{displayName}' not found among installed programs");
+        // Not a winget package: the program's own uninstaller, as registered in Windows.
+        return await UninstallFromRegistryAsync(id, version, timeout, ct);
+    }
+
+    /// <summary>winget ids are Publisher.Name, without spaces: "Mozilla.Firefox", "7zip.7zip".</summary>
+    private static bool LooksLikeWingetId(string id) => !id.Contains(' ') && id.Contains('.') && !id.StartsWith('.') && !id.EndsWith('.');
+
+    private const string UninstallKeyPath = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall";
+
+    /// <summary>
+    /// Every "Programs and Features" entry named <paramref name="displayName"/>: both registry views
+    /// of the machine, then every loaded user hive (per-user installs: Zoom, Teams, VS Code…).
+    /// The entry of <paramref name="version"/> comes first when several share the name.
+    /// </summary>
+    private static List<UninstallEntry> FindUninstallEntries(string displayName, string? version)
+    {
+        var found = new List<UninstallEntry>();
+        void Scan(RegistryKey? root, string where)
+        {
+            if (root is null) return;
+            foreach (var sub in root.GetSubKeyNames())
+            {
+                try
+                {
+                    using var key = root.OpenSubKey(sub);
+                    var name = (key?.GetValue("DisplayName") as string)?.Trim();
+                    if (key is null || !string.Equals(name, displayName.Trim(), StringComparison.OrdinalIgnoreCase)) continue;
+                    found.Add(new UninstallEntry(
+                        name!,
+                        sub,
+                        where,
+                        (key.GetValue("DisplayVersion") as string)?.Trim(),
+                        key.GetValue("WindowsInstaller") is int wi && wi == 1,
+                        (key.GetValue("QuietUninstallString") as string)?.Trim(),
+                        (key.GetValue("UninstallString") as string)?.Trim(),
+                        sub.EndsWith("_is1", StringComparison.OrdinalIgnoreCase) || key.GetValue("Inno Setup: App Path") is not null));
+                }
+                catch
+                {
+                    // unreadable entry: skip
+                }
+            }
+        }
+
+        foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
+        {
+            try
+            {
+                using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view);
+                using var root = hklm.OpenSubKey(UninstallKeyPath);
+                Scan(root, "machine");
+            }
+            catch { /* view unavailable */ }
+        }
+        try
+        {
+            foreach (var sid in Registry.Users.GetSubKeyNames())
+            {
+                if (!sid.StartsWith("S-1-5-21-", StringComparison.Ordinal) || sid.EndsWith("_Classes", StringComparison.Ordinal)) continue;
+                using var root = Registry.Users.OpenSubKey($@"{sid}\{UninstallKeyPath}");
+                Scan(root, "user");
+            }
+        }
+        catch { /* best-effort */ }
+
+        return found
+            .OrderByDescending(e => !string.IsNullOrEmpty(version) && string.Equals(e.Version, version, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+    }
+
+    private sealed record UninstallEntry(
+        string Name, string KeyName, string Scope, string? Version, bool IsMsi, string? QuietUninstall, string? Uninstall, bool IsInno);
+
+    private static async Task<JobResult> UninstallFromRegistryAsync(string displayName, string? version, TimeSpan timeout, CancellationToken ct)
+    {
+        var entry = FindUninstallEntries(displayName, version).FirstOrDefault();
+        if (entry is null)
+            return Reasoned(JobResult.Fail($"'{displayName}' not found among installed programs (already uninstalled?)"), "not_installed");
+
+        // MSI product: msiexec /x {GUID} /qn, the product code being the key name or in the uninstall string.
+        var productCode = entry.IsMsi && entry.KeyName.StartsWith('{') ? entry.KeyName : MsiProductCode(entry.Uninstall);
+        if (productCode is not null)
+        {
+            var msi = await ProcessRunner.RunAsync(Path.Combine(System32, "msiexec.exe"), ["/x", productCode, "/qn", "/norestart"], timeout, ct);
+            var result = JobResult.FromProcess(msi, "msiexec /x", 3010, 1641);
+            return msi.ExitCode switch
+            {
+                3010 or 1641 => Reasoned(result, "reboot_required", rebootRequired: true),
+                1605 => Reasoned(result, "not_installed"),
+                1618 => Reasoned(result, "install_in_progress"),
+                _ => result
+            };
+        }
+
+        // The vendor's silent command, else Inno Setup's switches (the only ones known for sure).
+        var command = !string.IsNullOrWhiteSpace(entry.QuietUninstall) ? entry.QuietUninstall
+            : entry.IsInno && !string.IsNullOrWhiteSpace(entry.Uninstall) ? $"{entry.Uninstall} /VERYSILENT /SUPPRESSMSGBOXES /NORESTART"
+            : null;
+        if (command is null)
+        {
+            return Reasoned(JobResult.Fail(
+                $"{entry.Name} has no silent uninstaller: uninstall it with a script and the vendor's switches (/S, /quiet…)."),
+                "no_silent_uninstaller");
+        }
+        // cmd /s /c "…": the registry string runs exactly as written (quoted path, switches).
+        var outcome = await ProcessRunner.RunAsync(Path.Combine(System32, "cmd.exe"), [], timeout, ct,
+            rawArguments: $"/d /s /c \"{command}\"");
+        var uninstalled = JobResult.FromProcess(outcome, "uninstaller", 3010, 1641);
+        return outcome.ExitCode is 3010 or 1641 ? Reasoned(uninstalled, "reboot_required", rebootRequired: true) : uninstalled;
+    }
+
+    /// <summary>{GUID} of "MsiExec.exe /X{GUID}" or "/I{GUID}" (many MSI entries lack WindowsInstaller=1).</summary>
+    private static string? MsiProductCode(string? uninstall)
+    {
+        if (string.IsNullOrWhiteSpace(uninstall) || !uninstall.Contains("msiexec", StringComparison.OrdinalIgnoreCase)) return null;
+        var m = System.Text.RegularExpressions.Regex.Match(uninstall, @"/[IX]\s*(\{[0-9A-Fa-f\-]{36}\})", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        return m.Success ? m.Groups[1].Value : null;
+    }
+
+    /// <summary>Adds the reason the console translates (and the restart flag) to a result.</summary>
+    private static JobResult Reasoned(JobResult result, string reason, bool rebootRequired = false)
+    {
+        result.Result = new Dictionary<string, object?> { ["reason"] = reason, ["rebootRequired"] = rebootRequired };
+        return result;
     }
 
     private const string WingetMissing =

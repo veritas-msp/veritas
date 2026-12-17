@@ -19,8 +19,10 @@ public interface IPlatformActions
     Task<JobResult> PowerAsync(string action, int delaySeconds, string? message, CancellationToken ct);
     Task<JobResult> InstallUpdatesAsync(UpdateInstallRequest request, TimeSpan timeout, CancellationToken ct);
     Task<JobResult> SearchSoftwareAsync(string query, CancellationToken ct);
-    Task<JobResult> InstallSoftwareAsync(string id, string? manager, TimeSpan timeout, CancellationToken ct);
-    Task<JobResult> UninstallSoftwareAsync(string id, string? manager, TimeSpan timeout, CancellationToken ct);
+    /// <summary><paramref name="progress"/> receives the steps (prepare, download 45 %, install).</summary>
+    Task<JobResult> InstallSoftwareAsync(string id, string? manager, TimeSpan timeout, IProgress<JobProgress>? progress, CancellationToken ct);
+    /// <summary><paramref name="id"/>: package id, or the display name from the inventory; <paramref name="version"/> picks one of several entries with that name.</summary>
+    Task<JobResult> UninstallSoftwareAsync(string id, string? manager, string? version, TimeSpan timeout, IProgress<JobProgress>? progress, CancellationToken ct);
 }
 
 public sealed record ScriptLaunch(string FileName, IReadOnlyList<string> Arguments);
@@ -49,7 +51,10 @@ public static class LocalJobCommand
             Payload = System.Text.Json.JsonDocument.Parse(payloadJson).RootElement.Clone(),
             TimeoutSeconds = 600
         };
-        var result = await runner.ExecuteLocalAsync(job, CancellationToken.None);
+        // Steps on stderr, the result alone on stdout.
+        var progress = new Progress<JobProgress>(p =>
+            Console.Error.WriteLine($"[{p.Phase}]{(p.Percent is { } pct ? $" {pct:0}%" : "")}{(p.Detail is { } d ? $" {d}" : "")}"));
+        var result = await runner.ExecuteLocalAsync(job, CancellationToken.None, progress);
         Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(result, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
         return result.Status == "succeeded" ? 0 : 1;
     }
@@ -125,9 +130,13 @@ public sealed class JobRunner
             _logger.LogInformation("Running job {Id} ({Kind})", job.Id, job.Kind);
             var timeout = TimeSpan.FromSeconds(Math.Clamp(job.TimeoutSeconds, 10, 4 * 3600));
             JobResult result;
+            // Installs and uninstalls take minutes: the console follows their steps.
+            await using var progress = job.Kind is "software.install" or "software.uninstall"
+                ? new JobProgressReporter((p, token) => _api.ReportJobProgressAsync(config.ApiUrl, config.AgentSecret!, job.Id, p, token))
+                : null;
             try
             {
-                result = await ExecuteAsync(job, timeout, stoppingToken);
+                result = await ExecuteAsync(job, timeout, progress, stoppingToken);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -142,6 +151,8 @@ public sealed class JobRunner
             _logger.LogInformation("Job {Id} {Status} in {Seconds:0.0}s", job.Id, result.Status, sw.Elapsed.TotalSeconds);
             // The pending list changed: the full sync the server asks for next must scan again.
             if (job.Kind == "updates.install") _updateScanner?.Invalidate();
+            // No progress may land after the result.
+            if (progress is not null) await progress.DisposeAsync();
             await ReportAsync(config, job, result);
         }
         finally
@@ -175,10 +186,10 @@ public sealed class JobRunner
     }
 
     /// <summary>Runs a job in-process without the server (veritas-agent --run-job, support / tests).</summary>
-    public Task<JobResult> ExecuteLocalAsync(AgentJob job, CancellationToken ct) =>
-        ExecuteAsync(job, TimeSpan.FromSeconds(Math.Clamp(job.TimeoutSeconds, 10, 4 * 3600)), ct);
+    public Task<JobResult> ExecuteLocalAsync(AgentJob job, CancellationToken ct, IProgress<JobProgress>? progress = null) =>
+        ExecuteAsync(job, TimeSpan.FromSeconds(Math.Clamp(job.TimeoutSeconds, 10, 4 * 3600)), progress, ct);
 
-    private Task<JobResult> ExecuteAsync(AgentJob job, TimeSpan timeout, CancellationToken ct) => job.Kind switch
+    private Task<JobResult> ExecuteAsync(AgentJob job, TimeSpan timeout, IProgress<JobProgress>? progress, CancellationToken ct) => job.Kind switch
     {
         "script" => RunScriptAsync(job, timeout, ct),
         "processes.list" => Task.FromResult(ListProcesses()),
@@ -190,8 +201,9 @@ public sealed class JobRunner
             new UpdateInstallRequest(job.GetString("scope") ?? "security", job.GetString("reboot") ?? "never", job.GetStringList("updateIds"), job.GetStringList("kbs")),
             timeout, ct),
         "software.search" => _platform.SearchSoftwareAsync(job.GetString("query") ?? "", ct),
-        "software.install" => _platform.InstallSoftwareAsync(job.GetString("id") ?? "", job.GetString("manager"), timeout, ct),
-        "software.uninstall" => _platform.UninstallSoftwareAsync(job.GetString("id") ?? "", job.GetString("manager"), timeout, ct),
+        "software.install" => _platform.InstallSoftwareAsync(job.GetString("id") ?? "", job.GetString("manager"), timeout, progress, ct),
+        "software.uninstall" => _platform.UninstallSoftwareAsync(
+            job.GetString("id") ?? "", job.GetString("manager"), job.GetString("version"), timeout, progress, ct),
         _ => Task.FromResult(JobResult.Fail($"This agent ({AgentInfo.Version}) does not know the action '{job.Kind}'. Update the agent."))
     };
 

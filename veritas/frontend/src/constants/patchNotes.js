@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.66",
+    date: "2026-12-17",
+    highlights: [
+      "Fiche › RMM › Actions › Logiciels : l'installation d'un logiciel trouvé par la recherche fonctionne. La console envoyait à l'agent la clé de la ligne du tableau au lieu de l'identifiant du paquet, et winget répondait qu'aucun paquet ne correspondait (code -1978335212). Les identifiants que winget coupe dans ses résultats (terminés par « … ») ne sont plus proposés.",
+      "La désinstallation depuis la liste des logiciels installés accepte le nom affiché par Windows, parenthèses comprises (« 7-Zip 24.08 (x64) »), au lieu de répondre « Invalid package id ». Avec l'agent 1.3.0, quand winget ne connaît pas le programme, l'agent passe par la désinstallation inscrite dans le registre : programmes installés pour un seul utilisateur compris, MSI et Inno Setup sans fenêtre, et la bonne version quand plusieurs portent le même nom.",
+      "Installation et désinstallation se suivent pas à pas : envoi, préparation, téléchargement (avec le pourcentage et la taille quand winget les donne), puis installation ou désinstallation. En cas d'échec, l'étape en cause passe en rouge avec la raison en clair (paquet introuvable, aucun installeur pour cette machine, application ouverte, redémarrage nécessaire, pas de désinstallation silencieuse…) et le code winget s'affiche en hexadécimal (0x8A150014) ; après un succès, une note signale un logiciel déjà installé ou un redémarrage à faire. Ces étapes et ces raisons demandent l'agent 1.3.0 ; avec un agent plus ancien, l'installation fonctionne sans ce détail.",
+    ],
+  },
+  {
     version: "2.1.65",
     date: "2026-12-17",
     highlights: [

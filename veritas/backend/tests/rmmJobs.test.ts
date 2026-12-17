@@ -5,8 +5,11 @@ vi.mock("../middleware/permissions.js", () => ({
   requireAnyPermission: () => (_req: unknown, _res: unknown, next: () => void) => next(),
 }));
 
-const { validateJobRequest: validateJobRequestRaw, stripNulChars } =
-  await import("../routes/rmm/rmmJobs.js");
+const {
+  validateJobRequest: validateJobRequestRaw,
+  stripNulChars,
+  sanitizeJobProgress,
+} = await import("../routes/rmm/rmmJobs.js");
 // The function returns either a job or { error }: tests read both shapes.
 type JobCheck = {
   kind?: string;
@@ -96,6 +99,90 @@ describe("actions RMM à distance : validation", () => {
       validateJobRequest("process.kill", { pid: 4242, name: "chrome" }, "linux").payload.pid,
     ).toBe(4242);
     expect(validateJobRequest("unknown.kind", {}, "linux").error).toMatch(/Unknown/);
+  });
+});
+
+describe("logiciels : installation et désinstallation", () => {
+  it("désinstalle un programme de l'inventaire sous son nom affiché, parenthèses comprises", () => {
+    for (const name of [
+      "7-Zip 24.08 (x64)",
+      "Microsoft Visual C++ 2015-2022 Redistributable (x64) - 14.40.33810",
+      "Mozilla Firefox (x64 fr)",
+      "Notepad++ (64-bit x64)",
+      "Adobe Acrobat Reader DC – Français",
+      "AnyDesk, Inc. Client & Viewer®",
+    ]) {
+      const job = validateJobRequest(
+        "software.uninstall",
+        { id: name, name, version: "1.0" },
+        "windows",
+      );
+      expect(job.error).toBeUndefined();
+      expect(job.payload).toMatchObject({ id: name, name, version: "1.0" });
+    }
+  });
+
+  it("refuse en désinstallation les caractères de contrôle, un tiret initial et un chemin sur Mac", () => {
+    expect(
+      validateJobRequest("software.uninstall", { id: "App\nrm" }, "windows").error,
+    ).toBeTruthy();
+    expect(validateJobRequest("software.uninstall", { id: "--purge" }, "linux").error).toBeTruthy();
+    expect(
+      validateJobRequest("software.uninstall", { id: "../System" }, "macos").error,
+    ).toBeTruthy();
+    expect(validateJobRequest("software.uninstall", { id: "Foo/Bar" }, "macos").error).toBeTruthy();
+    // Windows names may hold a slash ("… Visual Studio/.NET Log Collection Tool").
+    expect(
+      validateJobRequest("software.uninstall", { id: "Studio/.NET Tool" }, "windows").error,
+    ).toBeUndefined();
+  });
+
+  it("refuse en installation un ID coupé par winget et nomme l'action d'après le logiciel", () => {
+    expect(
+      validateJobRequest(
+        "software.install",
+        { id: "Microsoft.VisualStudio.2022.Build…" },
+        "windows",
+      ).error,
+    ).toBeTruthy();
+    const job = validateJobRequest(
+      "software.install",
+      { id: "Mozilla.Firefox", name: "Mozilla Firefox", manager: "winget" },
+      "windows",
+    ) as JobCheck & { label?: string };
+    expect(job.payload).toEqual({
+      id: "Mozilla.Firefox",
+      name: "Mozilla Firefox",
+      manager: "winget",
+    });
+    expect(job.label).toBe("Install Mozilla Firefox");
+  });
+});
+
+describe("progression envoyée par l'agent", () => {
+  const sanitize = sanitizeJobProgress as (body: unknown) => {
+    phase: string;
+    percent: number | null;
+    detail: string | null;
+  } | null;
+
+  it("garde l'étape, borne le pourcentage et coupe le détail", () => {
+    expect(sanitize({ phase: "download", percent: 45.67, detail: "22.8 MB / 50.0 MB" })).toEqual({
+      phase: "download",
+      percent: 45.7,
+      detail: "22.8 MB / 50.0 MB",
+    });
+    expect(sanitize({ phase: "INSTALL", percent: 180 })?.percent).toBe(100);
+    expect(sanitize({ phase: "install", percent: -3 })?.percent).toBe(0);
+    expect(sanitize({ phase: "uninstall", percent: null })?.percent).toBeNull();
+    expect(sanitize({ phase: "install", percent: "abc" })?.percent).toBeNull();
+    expect(sanitize({ phase: "install", detail: "x".repeat(500) })?.detail).toHaveLength(120);
+  });
+
+  it("ignore une étape inconnue ou absente", () => {
+    expect(sanitize({ phase: "format-disk", percent: 10 })).toBeNull();
+    expect(sanitize({})).toBeNull();
+    expect(sanitize(null)).toBeNull();
   });
 });
 

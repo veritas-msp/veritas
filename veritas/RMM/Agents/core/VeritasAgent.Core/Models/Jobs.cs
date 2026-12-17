@@ -88,3 +88,12 @@ public sealed class ProcessOutcome
     public bool TimedOut { get; init; }
     public string? StartError { get; init; }
 }
+
+/// <summary>
+/// Where a long job stands, posted to POST /rmm/agent/jobs/:id/progress while it runs.
+/// <see cref="Phase"/>: prepare | download | install | uninstall.
+/// </summary>
+public sealed record JobProgress(
+    [property: JsonPropertyName("phase")] string Phase,
+    [property: JsonPropertyName("percent")] double? Percent = null,
+    [property: JsonPropertyName("detail")] string? Detail = null);

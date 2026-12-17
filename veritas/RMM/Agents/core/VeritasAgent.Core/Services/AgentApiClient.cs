@@ -170,6 +170,35 @@ public sealed class AgentApiClient : IDisposable
     }
 
     /// <summary>
+    /// Tells the console where a running job stands (downloading 45 %, installing…).
+    /// Best effort: one short attempt, never throws. Returns false when the server does not
+    /// take progress (older server: 404) or no longer runs the job (409): stop sending then.
+    /// </summary>
+    public async Task<bool> ReportJobProgressAsync(string apiUrl, string agentSecret, string jobId, JobProgress progress, CancellationToken ct)
+    {
+        try
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            cts.CancelAfter(TimeSpan.FromSeconds(10));
+            var url = $"{NormalizeApiBase(apiUrl)}/rmm/agent/jobs/{Uri.EscapeDataString(jobId)}/progress";
+            using var msg = new HttpRequestMessage(HttpMethod.Post, url)
+            {
+                Content = JsonContent.Create(progress, options: JsonOptions)
+            };
+            msg.Headers.Authorization = new AuthenticationHeaderValue("Bearer", agentSecret);
+            using var response = await _http.SendAsync(msg, cts.Token);
+            if (response.IsSuccessStatusCode) return true;
+            _logger.LogDebug("Job progress not recorded ({Status})", (int)response.StatusCode);
+            return (int)response.StatusCode is not (404 or 409);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+        {
+            _logger.LogDebug(ex, "Job progress not sent");
+            return true;
+        }
+    }
+
+    /// <summary>
     /// Tells the console where a self-update stands (downloading 40 %, installing…).
     /// Best effort: one short attempt, never throws — the update must not depend on it.
     /// </summary>
