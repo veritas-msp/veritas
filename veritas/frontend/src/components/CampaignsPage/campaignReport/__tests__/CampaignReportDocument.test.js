@@ -305,8 +305,6 @@ const usersData = {
 };
 
 describe("CampaignReportDocument", () => {
-  // Rapport complet (graphiques compris) : environ 1 s seul, plus de 5 s quand toute la suite
-  // tourne en parallèle sur un poste chargé.
   it("renders the full client report of a closed campaign", async () => {
     render(<CampaignReportDocument detail={makeDetail()} usersData={usersData} />);
     await waitFor(() => expect(screen.getByText("MFA ACME 2026")).toBeTruthy());
@@ -354,7 +352,7 @@ describe("CampaignReportDocument", () => {
     expect(screen.getByText("Retirer le SMS au premier trimestre")).toBeTruthy();
     expect(screen.getByText(/rapport d'enregistrement Microsoft/)).toBeTruthy();
     expect(screen.queryByText(/Document provisoire/)).toBeNull();
-  }, 20000);
+  });
 
   it("describes the current state when the campaign has not started", async () => {
     const detail = makeDetail({

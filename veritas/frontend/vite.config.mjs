@@ -173,6 +173,9 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.{js,ts,tsx}"],
     environment: "jsdom",
+    // Les pages complètes (rapport de campagne, fiche tenant…) se rendent en 1 à 2 s seules,
+    // mais dépassent les 5 s par défaut quand toute la suite tourne en parallèle sur un poste chargé.
+    testTimeout: 20000,
   },
   build: {
     // Same layout as the former CRA build: the backend serves frontend/build and
