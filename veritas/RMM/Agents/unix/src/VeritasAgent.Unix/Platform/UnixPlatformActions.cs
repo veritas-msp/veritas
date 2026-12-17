@@ -174,8 +174,13 @@ internal sealed class UnixPlatformActions : IPlatformActions
 
     // ---------- OS updates ----------
 
-    public async Task<JobResult> InstallUpdatesAsync(string scope, string reboot, TimeSpan timeout, CancellationToken ct)
+    public async Task<JobResult> InstallUpdatesAsync(UpdateInstallRequest request, TimeSpan timeout, CancellationToken ct)
     {
+        // Never install everything when specific updates were asked for.
+        if (request.IsTargeted)
+            return JobResult.Fail("Installing specific updates is only available on Windows for now");
+        var scope = request.Scope;
+        var reboot = request.Reboot;
         var log = new StringBuilder();
         JobResult result;
         if (OperatingSystem.IsMacOS())

@@ -869,3 +869,11 @@
   gap: 6px;
   padding: 0 11px 11px;
 }
+
+/* Windows Update list: KB, release date and CVEs under the update's title. */
+.updateMeta {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--msp-muted);
+}

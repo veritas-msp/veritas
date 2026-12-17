@@ -749,7 +749,17 @@ function pickPortalComputerData(data) {
   if (updates) {
     const pendingCount =
       updates.pendingCount ?? (Array.isArray(updates.pending) ? updates.pending.length : null);
-    if (pendingCount != null) out.updates = { pendingCount };
+    // With the scan date, the portal tells an old count apart from an up-to-date device.
+    if (pendingCount != null) {
+      out.updates = { pendingCount };
+      for (const key of ["lastScanAt", "scanSource", "securityPendingCount"]) {
+        if (updates[key] != null) out.updates[key] = updates[key];
+      }
+      // Agents < 1.3 looked for updates during the full inventory only.
+      if (!out.updates.lastScanAt && !out.updates.scanSource && src.lastFullInventoryAt) {
+        out.updates.lastScanAt = src.lastFullInventoryAt;
+      }
+    }
   }
   return out;
 }

@@ -624,6 +624,14 @@ const SUPERVISION_COPY = {
         battery_expired: "Remplacer la batterie onduleur / PDU.",
         battery_soon: "Commander ou planifier le remplacement batterie.",
         updates_pending: "Planifier l'installation des mises à jour Windows.",
+        updates_security_overdue:
+          "Installer les correctifs de sécurité (fiche › RMM › Actions › Mises à jour) puis redémarrer.",
+        updates_scan_stale:
+          "Vérifier les services Windows Update, le proxy ou le serveur WSUS du poste (code d'erreur dans l'alerte).",
+        updates_reboot_pending:
+          "Planifier le redémarrage pour terminer l'installation des mises à jour.",
+        updates_install_failed:
+          "Relancer l'installation et vérifier le code d'erreur dans l'historique Windows Update du poste.",
         disk_critical: "Libérer ou étendre l'espace disque en urgence.",
         disk_warn: "Surveiller l'espace disque et planifier un nettoyage.",
         missing_ip: "Compléter l'adresse IP dans la fiche matériel.",
@@ -1347,6 +1355,13 @@ const SUPERVISION_COPY = {
         battery_expired: "Replace the UPS/PDU battery.",
         battery_soon: "Order or plan battery replacement.",
         updates_pending: "Schedule Windows update installation.",
+        updates_security_overdue:
+          "Install the security updates (device › RMM › Actions › Updates), then reboot.",
+        updates_scan_stale:
+          "Check the device's Windows Update services, proxy or WSUS server (error code in the alert).",
+        updates_reboot_pending: "Schedule the reboot that completes the update installation.",
+        updates_install_failed:
+          "Retry the installation and check the error code in the device's Windows Update history.",
         disk_critical: "Free or extend disk space urgently.",
         disk_warn: "Monitor disk space and plan cleanup.",
         missing_ip: "Complete the IP address in the hardware record.",
@@ -1807,6 +1822,13 @@ const SUPERVISION_COPY = {
         battery_expired: "USV-/PDU-Batterie ersetzen.",
         battery_soon: "Batterieersatz planen oder bestellen.",
         updates_pending: "Windows-Updates einplanen.",
+        updates_security_overdue:
+          "Sicherheitsupdates installieren (Gerät › RMM › Aktionen › Updates) und neu starten.",
+        updates_scan_stale:
+          "Windows-Update-Dienste, Proxy oder WSUS-Server des Geräts prüfen (Fehlercode in der Warnung).",
+        updates_reboot_pending: "Neustart einplanen, um die Update-Installation abzuschließen.",
+        updates_install_failed:
+          "Installation wiederholen und den Fehlercode im Windows-Update-Verlauf prüfen.",
         disk_critical: "Speicherplatz dringend freigeben oder erweitern.",
         disk_warn: "Speicherplatz überwachen und Bereinigung planen.",
         missing_ip: "IP-Adresse in der Hardware-Akte ergänzen.",
@@ -2265,6 +2287,14 @@ const SUPERVISION_COPY = {
         battery_expired: "Sostituire la batteria UPS/PDU.",
         battery_soon: "Ordinare o pianificare sostituzione batteria.",
         updates_pending: "Pianificare installazione aggiornamenti Windows.",
+        updates_security_overdue:
+          "Installare gli aggiornamenti di sicurezza (dispositivo › RMM › Azioni › Aggiornamenti) e riavviare.",
+        updates_scan_stale:
+          "Verificare i servizi Windows Update, il proxy o il server WSUS del dispositivo (codice di errore nell'avviso).",
+        updates_reboot_pending:
+          "Pianificare il riavvio per completare l'installazione degli aggiornamenti.",
+        updates_install_failed:
+          "Ripetere l'installazione e verificare il codice di errore nella cronologia di Windows Update.",
         disk_critical: "Liberare o estendere spazio disco urgentemente.",
         disk_warn: "Monitorare spazio disco e pianificare pulizia.",
         missing_ip: "Completare l'indirizzo IP nella scheda hardware.",
@@ -2726,6 +2756,14 @@ const SUPERVISION_COPY = {
         battery_expired: "Reemplazar batería SAI/PDU.",
         battery_soon: "Pedir o planificar reemplazo de batería.",
         updates_pending: "Planificar instalación de actualizaciones Windows.",
+        updates_security_overdue:
+          "Instalar las actualizaciones de seguridad (equipo › RMM › Acciones › Actualizaciones) y reiniciar.",
+        updates_scan_stale:
+          "Comprobar los servicios de Windows Update, el proxy o el servidor WSUS del equipo (código de error en la alerta).",
+        updates_reboot_pending:
+          "Planificar el reinicio que termina la instalación de las actualizaciones.",
+        updates_install_failed:
+          "Reintentar la instalación y comprobar el código de error en el historial de Windows Update.",
         disk_critical: "Liberar o ampliar espacio en disco urgentemente.",
         disk_warn: "Supervisar espacio en disco y planificar limpieza.",
         missing_ip: "Completar la dirección IP en la ficha hardware.",

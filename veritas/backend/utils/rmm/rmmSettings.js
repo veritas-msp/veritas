@@ -23,6 +23,7 @@ const RMM_SETTING_KEYS = [
   "RMM_METRICS_SAMPLE_INTERVAL_MINUTES",
   "RMM_METRICS_DISK_DELTA_PCT",
   "RMM_METRICS_RETENTION_DAYS",
+  "RMM_UPDATES_SCAN_INTERVAL_HOURS",
 ];
 const COLLECTOR_KEYS = [
   "os",
@@ -66,7 +67,15 @@ const DEFAULTS = {
   RMM_METRICS_SAMPLE_INTERVAL_MINUTES: 60,
   RMM_METRICS_DISK_DELTA_PCT: 5,
   RMM_METRICS_RETENTION_DAYS: 730,
+  RMM_UPDATES_SCAN_INTERVAL_HOURS: 12,
 };
+/** Hours between two Windows Update scans by the agent (1.3+). */
+export const UPDATES_SCAN_INTERVAL_BOUNDS = { min: 1, max: 168 };
+function clampUpdatesScanInterval(value, fallback = DEFAULTS.RMM_UPDATES_SCAN_INTERVAL_HOURS) {
+  const n = Number.parseInt(String(value), 10);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(UPDATES_SCAN_INTERVAL_BOUNDS.max, Math.max(UPDATES_SCAN_INTERVAL_BOUNDS.min, n));
+}
 const METRICS_BOUNDS = {
   sampleIntervalMinutes: {
     min: 15,
@@ -144,6 +153,7 @@ function mapGlobalRows(byKey) {
       DEFAULTS.RMM_ALERTS_ENABLED_ON_ENROLL,
     ),
     autoUpdateEnabled: parseBool(byKey.RMM_AUTO_UPDATE_ENABLED, DEFAULTS.RMM_AUTO_UPDATE_ENABLED),
+    updatesScanIntervalHours: clampUpdatesScanInterval(byKey.RMM_UPDATES_SCAN_INTERVAL_HOURS),
     collectors: {
       os: parseBool(byKey.RMM_COLLECT_OS, DEFAULTS.RMM_COLLECT_OS),
       domain: parseBool(byKey.RMM_COLLECT_DOMAIN, DEFAULTS.RMM_COLLECT_DOMAIN),
@@ -212,6 +222,7 @@ export function mergeRmmSettings(global, overrides = null, scopeWhenOverridden =
       overrides.autoUpdateEnabled !== undefined && overrides.autoUpdateEnabled !== null
         ? parseBool(overrides.autoUpdateEnabled, base.autoUpdateEnabled)
         : base.autoUpdateEnabled,
+    updatesScanIntervalHours: base.updatesScanIntervalHours,
     collectors: {
       ...base.collectors,
     },
@@ -367,6 +378,12 @@ export async function saveRmmSettings(payload = {}) {
   }
   if (payload.autoUpdateEnabled !== undefined) {
     updates.push(["RMM_AUTO_UPDATE_ENABLED", payload.autoUpdateEnabled ? "true" : "false"]);
+  }
+  if (payload.updatesScanIntervalHours !== undefined) {
+    updates.push([
+      "RMM_UPDATES_SCAN_INTERVAL_HOURS",
+      String(clampUpdatesScanInterval(payload.updatesScanIntervalHours)),
+    ]);
   }
   if (payload.collectors) {
     const map = {

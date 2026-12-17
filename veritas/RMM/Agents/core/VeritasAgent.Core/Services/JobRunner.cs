@@ -17,13 +17,23 @@ public interface IPlatformActions
     Task<JobResult> ListServicesAsync(CancellationToken ct);
     Task<JobResult> ControlServiceAsync(string name, string action, CancellationToken ct);
     Task<JobResult> PowerAsync(string action, int delaySeconds, string? message, CancellationToken ct);
-    Task<JobResult> InstallUpdatesAsync(string scope, string reboot, TimeSpan timeout, CancellationToken ct);
+    Task<JobResult> InstallUpdatesAsync(UpdateInstallRequest request, TimeSpan timeout, CancellationToken ct);
     Task<JobResult> SearchSoftwareAsync(string query, CancellationToken ct);
     Task<JobResult> InstallSoftwareAsync(string id, string? manager, TimeSpan timeout, CancellationToken ct);
     Task<JobResult> UninstallSoftwareAsync(string id, string? manager, TimeSpan timeout, CancellationToken ct);
 }
 
 public sealed record ScriptLaunch(string FileName, IReadOnlyList<string> Arguments);
+
+/// <summary>
+/// What updates.install should install. <see cref="Scope"/>: "security" or "all" (never feature
+/// upgrades nor optional previews). When <see cref="UpdateIds"/> or <see cref="Kbs"/> are given,
+/// only those updates are installed, whatever the scope.
+/// </summary>
+public sealed record UpdateInstallRequest(string Scope, string Reboot, IReadOnlyList<string> UpdateIds, IReadOnlyList<string> Kbs)
+{
+    public bool IsTargeted => UpdateIds.Count > 0 || Kbs.Count > 0;
+}
 
 public static class LocalJobCommand
 {
@@ -57,18 +67,21 @@ public sealed class JobRunner
     private readonly IAgentPaths _paths;
     private readonly IPlatformActions _platform;
     private readonly ILogger<JobRunner> _logger;
+    private readonly IOsUpdateScanner? _updateScanner;
     private readonly SemaphoreSlim _slots = new(MaxParallelJobs, MaxParallelJobs);
     private readonly HashSet<string> _seen = new(StringComparer.Ordinal);
     private readonly object _gate = new();
     private int _running;
 
-    public JobRunner(AgentApiClient api, IAgentConfigStore store, IAgentPaths paths, IPlatformActions platform, ILogger<JobRunner> logger)
+    public JobRunner(AgentApiClient api, IAgentConfigStore store, IAgentPaths paths, IPlatformActions platform, ILogger<JobRunner> logger,
+        IEnumerable<IOsUpdateScanner>? updateScanners = null)
     {
         _api = api;
         _store = store;
         _paths = paths;
         _platform = platform;
         _logger = logger;
+        _updateScanner = updateScanners?.FirstOrDefault();
     }
 
     /// <summary>Jobs currently running (the worker polls faster meanwhile).</summary>
@@ -127,6 +140,8 @@ public sealed class JobRunner
             }
 
             _logger.LogInformation("Job {Id} {Status} in {Seconds:0.0}s", job.Id, result.Status, sw.Elapsed.TotalSeconds);
+            // The pending list changed: the full sync the server asks for next must scan again.
+            if (job.Kind == "updates.install") _updateScanner?.Invalidate();
             await ReportAsync(config, job, result);
         }
         finally
@@ -171,7 +186,9 @@ public sealed class JobRunner
         "services.list" => _platform.ListServicesAsync(ct),
         "service.control" => _platform.ControlServiceAsync(job.GetString("name") ?? "", job.GetString("action") ?? "", ct),
         "power" => _platform.PowerAsync(job.GetString("action") ?? "", job.GetInt("delaySeconds") ?? 60, job.GetString("message"), ct),
-        "updates.install" => _platform.InstallUpdatesAsync(job.GetString("scope") ?? "security", job.GetString("reboot") ?? "never", timeout, ct),
+        "updates.install" => _platform.InstallUpdatesAsync(
+            new UpdateInstallRequest(job.GetString("scope") ?? "security", job.GetString("reboot") ?? "never", job.GetStringList("updateIds"), job.GetStringList("kbs")),
+            timeout, ct),
         "software.search" => _platform.SearchSoftwareAsync(job.GetString("query") ?? "", ct),
         "software.install" => _platform.InstallSoftwareAsync(job.GetString("id") ?? "", job.GetString("manager"), timeout, ct),
         "software.uninstall" => _platform.UninstallSoftwareAsync(job.GetString("id") ?? "", job.GetString("manager"), timeout, ct),

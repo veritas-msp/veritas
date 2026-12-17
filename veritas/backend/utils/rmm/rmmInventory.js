@@ -1,3 +1,4 @@
+import { mergeRmmUpdates } from "./rmmUpdates.js";
 import { repairRmmInventoryTextFields } from "./rmmTextEncoding.js";
 const RMM_COLLECTOR_DATA_KEYS = {
   os: ["os", "systeme"],
@@ -275,22 +276,7 @@ function mergeLightInventory(existingData, inventory, meta) {
     if (inventory.memoire) merged.memoire = inventory.memoire;
   }
   if (inventory.updates) {
-    const prevUpdates = merged.updates && typeof merged.updates === "object" ? merged.updates : {};
-    merged.updates = {
-      ...prevUpdates,
-      ...inventory.updates,
-      pendingItems: inventory.updates.pendingItems ?? prevUpdates.pendingItems,
-      driverItems: inventory.updates.driverItems ?? prevUpdates.driverItems,
-      pendingCount:
-        inventory.updates.pendingCount != null
-          ? inventory.updates.pendingCount
-          : prevUpdates.pendingCount,
-      driverCount:
-        inventory.updates.driverCount != null
-          ? inventory.updates.driverCount
-          : prevUpdates.driverCount,
-      pending: inventory.updates.pending ?? prevUpdates.pending,
-    };
+    merged.updates = mergeRmmUpdates(existingData?.updates, inventory.updates);
   }
   if (inventory.performance) merged.performance = inventory.performance;
   if (inventory.sensors) merged.sensors = inventory.sensors;
@@ -380,6 +366,9 @@ export function mergeRmmInventoryData(
       merged.mac = inventory.network?.mac || inventory.mac || merged.mac;
     }
     applyChassisFields(merged, inventory);
+    if (inventory.updates) {
+      merged.updates = mergeRmmUpdates(existingData?.updates, inventory.updates);
+    }
   }
   for (const [collectorKey, enabled] of Object.entries(collectors)) {
     if (enabled) continue;

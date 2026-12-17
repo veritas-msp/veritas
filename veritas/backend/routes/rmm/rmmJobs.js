@@ -15,6 +15,7 @@ import { logRmmAgentEquipmentActivity } from "../../utils/rmm/rmmEquipmentLog.js
  */
 
 const MIN_AGENT_VERSION_FOR_JOBS = "1.2.0";
+const MIN_AGENT_VERSION_FOR_TARGETED_UPDATES = "1.3.0";
 const MAX_OUTPUT_CHARS = 256 * 1024;
 const MAX_RESULT_BYTES = 2 * 1024 * 1024;
 const MAX_SCRIPT_CHARS = 64 * 1024;
@@ -67,6 +68,22 @@ export function stripNulChars(value) {
   return value;
 }
 
+const UPDATE_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/**
+ * Array of short strings, each mapped by `map` (null = invalid). Missing: [].
+ * Returns null when the list is not an array, too long or holds an invalid entry.
+ */
+function cleanList(value, map, max = 50) {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value) || value.length > max) return null;
+  const out = [];
+  for (const raw of value) {
+    const mapped = typeof raw === "string" ? map(raw.trim()) : null;
+    if (!mapped) return null;
+    if (!out.includes(mapped)) out.push(mapped);
+  }
+  return out;
+}
 function cleanText(value, max = 200) {
   const s = String(value ?? "").trim();
   return s.length > max ? s.slice(0, max) : s;
@@ -129,11 +146,26 @@ export function validateJobRequest(kind, rawPayload, platform) {
     case "updates.install": {
       const scope = p.scope === "all" ? "all" : "security";
       const reboot = p.reboot === "if_required" ? "if_required" : "never";
+      // Optional: exactly these updates (Windows Update ids / KB numbers), whatever the scope.
+      const updateIds = cleanList(p.updateIds, (v) => (UPDATE_ID_RE.test(v) ? v.toLowerCase() : null));
+      const kbs = cleanList(p.kbs, (v) => {
+        const m = /^(?:KB)?(\d{6,8})$/i.exec(v);
+        return m ? `KB${m[1]}` : null;
+      });
+      if (updateIds === null || kbs === null) return { error: "Invalid update list" };
+      const payload = { scope, reboot };
+      if (updateIds.length) payload.updateIds = updateIds;
+      if (kbs.length) payload.kbs = kbs;
+      const targeted = updateIds.length + kbs.length;
       return {
         kind,
-        payload: { scope, reboot },
+        payload,
         timeoutSeconds: clampInt(p.timeoutSeconds, 300, 4 * 3600, 2 * 3600),
-        label: scope === "all" ? "Install all OS updates" : "Install security updates",
+        label: targeted
+          ? `Install ${kbs.length ? kbs.slice(0, 3).join(", ") : `${updateIds.length} update(s)`}${kbs.length > 3 ? "…" : ""}`
+          : scope === "all"
+            ? "Install all OS updates"
+            : "Install security updates",
       };
     }
     case "software.search": {
@@ -281,6 +313,19 @@ export function registerRmmJobRoutes(router, { verifyJWT, verifyAgentAuth, resol
       }
       const validated = validateJobRequest(kind, payload, agent.platform);
       if (validated.error) return res.status(400).json({ error: validated.error, code: "INVALID_JOB" });
+      // Before 1.3 the agent ignores the list and would install every update of the scope.
+      if (
+        validated.kind === "updates.install" &&
+        (validated.payload.updateIds || validated.payload.kbs) &&
+        isAgentVersionOlderThan(agent.agent_version, MIN_AGENT_VERSION_FOR_TARGETED_UPDATES)
+      ) {
+        return res.status(409).json({
+          error: `Installing chosen updates needs agent ${MIN_AGENT_VERSION_FOR_TARGETED_UPDATES} or later (this one runs ${agent.agent_version || "?"}).`,
+          code: "AGENT_TOO_OLD",
+          agent_version: agent.agent_version,
+          min_version: MIN_AGENT_VERSION_FOR_TARGETED_UPDATES,
+        });
+      }
 
       const actor = await resolveRmmActor(req);
       const inserted = await pool.query(

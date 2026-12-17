@@ -368,6 +368,7 @@ export default function AdminRmm({ isCommunity = false }) {
             heartbeatIntervalMinutes: settings.heartbeatIntervalMinutes,
             offlineThresholdMinutes: settings.offlineThresholdMinutes,
             autoUpdateEnabled: settings.autoUpdateEnabled !== false,
+            updatesScanIntervalHours: settings.updatesScanIntervalHours,
             metrics: settings.metrics,
           }
         : settings;
@@ -623,6 +624,13 @@ export default function AdminRmm({ isCommunity = false }) {
                     heartbeatMinutes={settings.heartbeatIntervalMinutes}
                     offlineThresholdMinutes={settings.offlineThresholdMinutes}
                     autoUpdateEnabled={settings.autoUpdateEnabled !== false}
+                    updatesScanHours={settings.updatesScanIntervalHours ?? 12}
+                    onUpdatesScanChange={(value) =>
+                      setSettings((prev) => ({
+                        ...prev,
+                        updatesScanIntervalHours: value,
+                      }))
+                    }
                     onHeartbeatChange={(value) =>
                       setSettings((prev) => ({
                         ...prev,

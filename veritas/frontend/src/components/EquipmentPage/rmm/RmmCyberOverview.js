@@ -9,6 +9,7 @@ import {
   getUpdatesDetail,
   formatPendingKb,
 } from "./rmmMonitoringUtils";
+import { daysSince } from "./rmmUpdateStatus";
 import styles from "./RmmHardwareOverview.module.css";
 
 function cyberTone(ok) {
@@ -64,29 +65,59 @@ export default function RmmCyberOverview({
     /on|enabled|encrypt|chiff/i.test(String(v.protection || "")),
   ).length;
   const defenderOk = security.defender?.enabled && security.defender?.realTimeProtection;
+  const scan = updates.scan || {};
+  // Old scan or failing one: say what we know instead of a green « up to date ».
+  const scanProblem = Boolean(
+    updates.stale || (scan.scheduled && !scan.known && (scan.error || scan.stuck)),
+  );
+  const scanErrorText = scan.error
+    ? `${cy.scanFailed}${scan.errorCode ? ` (${scan.errorCode})` : ""}`
+    : null;
+  const latestKb = updates.latestInstalledHotfix?.kb || updates.recentHotfixes?.[0]?.kb || null;
+  const rebootDays = daysSince(updates.rebootRequiredSince);
   const updatesOk = updates.hasPendingScan && pending === 0 && !updates.rebootRequired;
-  const updatesHeadline = !updates.hasPendingScan
-    ? cy.updatesUnknown
-    : pending === 0 && !updates.rebootRequired
-      ? cy.updatesOk
-      : updates.rebootRequired && pending === 0
-        ? cy.rebootNeeded
-        : cy.updatesPending.replace("{count}", String(pending));
-  const updatesHint = !updates.hasPendingScan
-    ? syncPending
-      ? cy.updatesScanPending.replace("{when}", expectedCollectionLabel || "…")
-      : null
-    : [
-        updates.hasPendingScan ? `${cy.pendingCount}: ${pending}` : null,
-        updates.latestInstalledHotfix?.kb || updates.recentHotfixes?.[0]?.kb
-          ? `${cy.latestKb}: ${updates.latestInstalledHotfix?.kb || updates.recentHotfixes?.[0]?.kb}`
+  const updatesHeadline = scanProblem
+    ? scan.known
+      ? cy.updatesStale
+      : cy.updatesNeverScanned
+    : !updates.hasPendingScan
+      ? cy.updatesUnknown
+      : pending === 0 && !updates.rebootRequired
+        ? cy.updatesOk
+        : updates.rebootRequired && pending === 0
+          ? cy.rebootNeeded
+          : cy.updatesPending.replace("{count}", String(pending));
+  const updatesHint = scanProblem
+    ? [
+        scan.known
+          ? cy.updatesStaleHint.replace("{days}", String(daysSince(scan.lastScanAt) ?? "?"))
           : null,
-        inventory.lastFullInventoryAt
-          ? `${cy.lastSync}: ${formatRmmDateTime(inventory.lastFullInventoryAt)}`
-          : null,
+        scanErrorText,
       ]
         .filter(Boolean)
-        .join(" · ") || null;
+        .join(" · ") || null
+    : !updates.hasPendingScan
+      ? syncPending
+        ? cy.updatesScanPending.replace("{when}", expectedCollectionLabel || "…")
+        : null
+      : [
+          `${cy.pendingCount}: ${pending}`,
+          updates.securityPendingCount > 0
+            ? cy.securityCount.replace("{count}", String(updates.securityPendingCount))
+            : null,
+          updates.rebootRequired && rebootDays != null && rebootDays > 0
+            ? cy.rebootSince.replace("{days}", String(rebootDays))
+            : null,
+          latestKb ? `${cy.latestKb}: ${latestKb}` : null,
+          scan.lastScanAt
+            ? `${cy.lastScan}: ${formatRmmDateTime(scan.lastScanAt)}`
+            : inventory.lastFullInventoryAt
+              ? `${cy.lastSync}: ${formatRmmDateTime(inventory.lastFullInventoryAt)}`
+              : null,
+          scanErrorText,
+        ]
+          .filter(Boolean)
+          .join(" · ") || null;
 
   const defenderHint = [
     security.defender?.realTimeProtection == null
@@ -131,8 +162,11 @@ export default function RmmCyberOverview({
           .filter(Boolean)
           .join(" · ");
 
-  const pendingHeadline =
-    pending > 0 ? cy.pendingListHeadline.replace("{count}", String(pending)) : cy.pendingListEmpty;
+  const pendingHeadline = scanProblem
+    ? cy.unknown
+    : pending > 0
+      ? cy.pendingListHeadline.replace("{count}", String(pending))
+      : cy.pendingListEmpty;
   const pendingHint = (updates.pendingItems || [])
     .slice(0, 3)
     .map((item) => formatPendingKb(item.kb) || item.title)

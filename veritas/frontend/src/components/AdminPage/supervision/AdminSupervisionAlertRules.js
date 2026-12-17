@@ -39,6 +39,7 @@ import {
   DEADLINE_ROWS,
   RMM_ROWS,
   isAnyEnabled,
+  paramBounds,
   readForm,
   readParam,
   setEnabled,
@@ -79,8 +80,9 @@ const COPY = {
     ticketForm: "Formulaire de ticket",
     formNone: "Ticket générique",
     formMixed: "Différent selon les alertes",
-    rmmTitle: "Agents RMM (postes)",
-    rmmHint: "Pour les ordinateurs suivis par l'agent Veritas, sans Checkmk.",
+    rmmTitle: "Agents RMM (postes et serveurs)",
+    rmmHint:
+      "Pour les ordinateurs et serveurs suivis par l'agent Veritas. Un serveur déjà suivi par Checkmk n'est pas signalé hors ligne ici.",
     rmm: {
       agent_offline: {
         label: "Agent hors ligne",
@@ -90,6 +92,26 @@ const COPY = {
       disk_critical: { label: "Disque critique", unit: "%", hint: "Espace utilisé" },
       disk_warn: { label: "Disque presque plein", unit: "%", hint: "Espace utilisé" },
       updates_pending: { label: "Mises à jour en attente", unit: "", hint: "À partir de combien" },
+      updates_security_overdue: {
+        label: "Correctif de sécurité en retard",
+        unit: "j",
+        hint: "Pas installé ce nombre de jours après sa publication par Microsoft",
+      },
+      updates_scan_stale: {
+        label: "Scan Windows Update en échec",
+        unit: "h",
+        hint: "Aucun scan réussi depuis (agent en ligne) : la liste n'est plus fiable",
+      },
+      updates_reboot_pending: {
+        label: "Redémarrage en attente",
+        unit: "j",
+        hint: "Mises à jour installées, redémarrage attendu depuis",
+      },
+      updates_install_failed: {
+        label: "Installation échouée",
+        unit: "",
+        hint: "Une mise à jour a échoué ces 30 derniers jours sans réussir depuis",
+      },
     },
     deadlinesTitle: "Échéances",
     deadlinesHint:
@@ -146,8 +168,9 @@ const COPY = {
     ticketForm: "Ticket form",
     formNone: "Generic ticket",
     formMixed: "Differs between alerts",
-    rmmTitle: "RMM agents (endpoints)",
-    rmmHint: "For computers followed by the Veritas agent, without Checkmk.",
+    rmmTitle: "RMM agents (workstations and servers)",
+    rmmHint:
+      "For computers and servers followed by the Veritas agent. A server already watched by Checkmk is not reported offline here.",
     rmm: {
       agent_offline: {
         label: "Agent offline",
@@ -157,6 +180,26 @@ const COPY = {
       disk_critical: { label: "Critical disk", unit: "%", hint: "Used space" },
       disk_warn: { label: "Disk almost full", unit: "%", hint: "Used space" },
       updates_pending: { label: "Pending updates", unit: "", hint: "From how many" },
+      updates_security_overdue: {
+        label: "Overdue security update",
+        unit: "d",
+        hint: "Not installed this many days after Microsoft released it",
+      },
+      updates_scan_stale: {
+        label: "Windows Update scan failing",
+        unit: "h",
+        hint: "No successful scan for (agent online): the list can no longer be trusted",
+      },
+      updates_reboot_pending: {
+        label: "Reboot pending",
+        unit: "d",
+        hint: "Updates installed, waiting for a reboot for",
+      },
+      updates_install_failed: {
+        label: "Installation failed",
+        unit: "",
+        hint: "An update failed in the last 30 days and has not succeeded since",
+      },
     },
     deadlinesTitle: "Deadlines",
     deadlinesHint:
@@ -523,11 +566,11 @@ export default function AdminSupervisionAlertRules({ embedded = false, onSaved }
 
       <SettingsSection icon="mdi:laptop" title={t.rmmTitle} description={t.rmmHint}>
         <div className={s.rows}>
-          {RMM_ROWS.map(({ criterion, param }) => {
+          {RMM_ROWS.map(({ criterion, param, scale = 1 }) => {
             const on = isAnyEnabled(draft, [criterion]);
             const copy = t.rmm[criterion];
-            const raw = readParam(draft, criterion, param);
-            const isHours = criterion === "agent_offline";
+            const raw = param ? readParam(draft, criterion, param) : null;
+            const bounds = param ? paramBounds(criterion, param, scale) : null;
             return (
               <div key={criterion} className={`${s.row} ${on ? "" : s.rowOff}`}>
                 <Switch
@@ -539,18 +582,18 @@ export default function AdminSupervisionAlertRules({ embedded = false, onSaved }
                   <span className={s.rowLabel}>{copy.label}</span>
                   <span className={s.rowHint}>{copy.hint}</span>
                 </span>
-                <NumberField
-                  value={isHours && raw != null ? Math.round(raw / 60) : raw}
-                  unit={copy.unit}
-                  min={isHours ? 1 : 1}
-                  max={isHours ? 720 : criterion === "updates_pending" ? 500 : 100}
-                  disabled={saving || !on}
-                  onChange={(value) =>
-                    setDraft((prev) =>
-                      setParam(prev, criterion, param, isHours ? Number(value) * 60 : value),
-                    )
-                  }
-                />
+                {param ? (
+                  <NumberField
+                    value={raw != null ? Math.round(raw / scale) : raw}
+                    unit={copy.unit}
+                    min={bounds.min}
+                    max={bounds.max}
+                    disabled={saving || !on}
+                    onChange={(value) =>
+                      setDraft((prev) => setParam(prev, criterion, param, Number(value) * scale))
+                    }
+                  />
+                ) : null}
               </div>
             );
           })}

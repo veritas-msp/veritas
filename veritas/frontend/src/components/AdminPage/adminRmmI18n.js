@@ -151,6 +151,8 @@ const ADMIN_RMM_COPY = {
       autoUpdateLabel: "Mise à jour automatique",
       autoUpdateHint:
         "L'agent télécharge, vérifie (SHA-256) et installe la version publiée sur le serveur pour sa plateforme (MSI Windows, paquet Linux / macOS).",
+      updatesScanLabel: "Scan Windows Update",
+      updatesScanHint: "Fréquence de recherche des mises à jour Windows (agent 1.3+).",
       applyHint:
         "Heartbeat et auto-update s'appliquent au prochain contact de l'agent. Si les collectors changent, un inventaire complet est demandé, étalé dans le temps sur tout le parc.",
       customValueHint: "Valeur personnalisée pour cette entreprise.",
@@ -752,6 +754,8 @@ const ADMIN_RMM_COPY = {
       autoUpdateLabel: "Automatic updates",
       autoUpdateHint:
         "The agent downloads, verifies (SHA-256) and installs the version published on the server for its platform (Windows MSI, Linux / macOS package).",
+      updatesScanLabel: "Windows Update scan",
+      updatesScanHint: "How often the agent (1.3+) looks for Windows updates.",
       applyHint:
         "Heartbeat and auto-update apply on the agent's next check-in. When collectors change, a full inventory is requested, staggered across the fleet.",
       customValueHint: "Custom value for this company.",
@@ -1350,6 +1354,8 @@ const ADMIN_RMM_COPY = {
       autoUpdateLabel: "Automatische Updates",
       autoUpdateHint:
         "Der Agent lädt das Server-MSI herunter und installiert es, wenn eine neuere Version verfügbar ist.",
+      updatesScanLabel: "Windows-Update-Suche",
+      updatesScanHint: "Wie oft der Agent (1.3+) nach Windows-Updates sucht.",
       applyHint: "Beim Speichern wird ein voller Sync für betroffene Agenten angefordert.",
       customValueHint: "Individueller Wert für dieses Unternehmen.",
       inheritGlobal: "Erbt global ({value}).",
@@ -1953,6 +1959,8 @@ const ADMIN_RMM_COPY = {
       autoUpdateLabel: "Aggiornamento automatico",
       autoUpdateHint:
         "L'agente scarica e installa il MSI del server quando e disponibile una versione piu recente.",
+      updatesScanLabel: "Scansione Windows Update",
+      updatesScanHint: "Ogni quanto l'agent (1.3+) cerca aggiornamenti Windows.",
       applyHint: "Al salvataggio viene richiesto un sync completo agli agenti interessati.",
       customValueHint: "Valore personalizzato per questa azienda.",
       inheritGlobal: "Eredita globale ({value}).",
@@ -2552,6 +2560,8 @@ const ADMIN_RMM_COPY = {
       autoUpdateLabel: "Actualización automática",
       autoUpdateHint:
         "El agente descarga e instala el MSI del servidor cuando hay una versión más reciente.",
+      updatesScanLabel: "Búsqueda de Windows Update",
+      updatesScanHint: "Cada cuánto el agente (1.3+) busca actualizaciones de Windows.",
       applyHint: "Al guardar se solicita un sync completo a los agentes afectados.",
       customValueHint: "Valor personalizado para esta empresa.",
       inheritGlobal: "Hereda global ({value}).",

@@ -28,6 +28,7 @@ public sealed class AgentWorker : BackgroundService
     private readonly IAgentEventSink _events;
     private readonly IWakeSignalSource? _wake;
     private readonly JobRunner _jobs;
+    private readonly IOsUpdateScanner? _updateScanner;
     private readonly object _waitGate = new();
     private CancellationTokenSource? _waitCts;
     private int _failStreak;
@@ -43,7 +44,8 @@ public sealed class AgentWorker : BackgroundService
         IMachineIdentity identity,
         IEnumerable<IAgentEventSink> events,
         IEnumerable<IWakeSignalSource> wakeSources,
-        JobRunner jobs)
+        JobRunner jobs,
+        IEnumerable<IOsUpdateScanner> updateScanners)
     {
         _logger = logger;
         _store = store;
@@ -54,6 +56,7 @@ public sealed class AgentWorker : BackgroundService
         _events = events.FirstOrDefault() ?? new NullEventSink();
         _wake = wakeSources.FirstOrDefault();
         _jobs = jobs;
+        _updateScanner = updateScanners.FirstOrDefault();
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -79,6 +82,8 @@ public sealed class AgentWorker : BackgroundService
             _wake.Wake += OnWake;
             try { _wake.Start(); } catch (Exception ex) { _logger.LogWarning(ex, "Wake signal source unavailable"); }
         }
+        if (_updateScanner is not null)
+            _updateScanner.ScanCompleted += OnUpdateScanCompleted;
 
         try
         {
@@ -154,6 +159,8 @@ public sealed class AgentWorker : BackgroundService
                 _wake.Wake -= OnWake;
                 try { _wake.Stop(); } catch { /* ignore */ }
             }
+            if (_updateScanner is not null)
+                _updateScanner.ScanCompleted -= OnUpdateScanCompleted;
         }
 
         _logger.LogInformation("Veritas Agent stopping");
@@ -180,6 +187,38 @@ public sealed class AgentWorker : BackgroundService
     {
         Interlocked.Exchange(ref _resumePending, 1);
         RequestImmediateCycle(reason);
+    }
+
+    private void OnUpdateScanCompleted() => RequestImmediateCycle("OS update scan finished");
+
+    private static bool UpdatesCollected(AgentConfig config) =>
+        !config.Collectors.TryGetValue("updates", out var enabled) || enabled;
+
+    private static TimeSpan UpdatesScanInterval(AgentConfig config) =>
+        TimeSpan.FromHours(Math.Clamp(config.UpdatesScanIntervalHours <= 0 ? 12 : config.UpdatesScanIntervalHours, 1, 168));
+
+    /// <summary>
+    /// Merges the last OS update scan into inventory["updates"]. The lists and the history go only
+    /// with a full sync or when the server does not have this scan yet.
+    /// </summary>
+    /// <returns>The scan id whose details were attached (to remember once the server stored them).</returns>
+    private string? AttachUpdateScan(Dictionary<string, object?> inventory, AgentConfig config, bool full)
+    {
+        if (_updateScanner is null) return null;
+        if (!inventory.TryGetValue("updates", out var raw) || raw is not Dictionary<string, object?> updates) return null;
+        try
+        {
+            var scanId = _updateScanner.CurrentScanId;
+            var details = full || (scanId is not null && !string.Equals(scanId, config.UpdatesScanIdSent, StringComparison.Ordinal));
+            foreach (var (key, value) in _updateScanner.GetReport(details))
+                updates[key] = value;
+            return details ? scanId : null;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not attach the OS update scan");
+            return null;
+        }
     }
 
     private void OnNetworkAvailabilityChanged(object? sender, NetworkAvailabilityEventArgs e)
@@ -380,7 +419,13 @@ public sealed class AgentWorker : BackgroundService
 
     private async Task<bool> HeartbeatCycleAsync(AgentConfig config, CancellationToken ct)
     {
+        if (_updateScanner is not null && UpdatesCollected(config))
+        {
+            try { _updateScanner.ScanInBackgroundIfDue(UpdatesScanInterval(config)); }
+            catch (Exception ex) { _logger.LogWarning(ex, "Could not start the OS update scan"); }
+        }
         var light = _inventory.Collect(config.Collectors, "light");
+        var sentScanId = AttachUpdateScan(light, config, full: false);
         var report = config.PendingUpdateReport;
         var response = await _api.HeartbeatAsync(config.ApiUrl, config.AgentSecret!, new HeartbeatRequest
         {
@@ -393,6 +438,8 @@ public sealed class AgentWorker : BackgroundService
         ApplyRemoteConfig(config, response.Config);
         if (report is not null && response.UpdateStatusAck)
             config.PendingUpdateReport = null;
+        if (sentScanId is not null)
+            config.UpdatesScanIdSent = sentScanId;
         _store.Save(config);
 
         var remote = response.Config;
@@ -420,7 +467,13 @@ public sealed class AgentWorker : BackgroundService
     private async Task RunFullSyncAsync(AgentConfig config, string? syncRequestedAt, CancellationToken ct)
     {
         var started = DateTime.UtcNow;
+        if (_updateScanner is not null && UpdatesCollected(config))
+        {
+            // A full sync must show the current state: reuse a scan of the last 15 min, else wait up to 4 min.
+            await Task.Run(() => _updateScanner.EnsureFresh(TimeSpan.FromMinutes(15), TimeSpan.FromMinutes(4)), ct);
+        }
         var full = await Task.Run(() => _inventory.Collect(config.Collectors, "full"), ct);
+        var sentScanId = AttachUpdateScan(full, config, full: true);
         var response = await _api.HeartbeatAsync(config.ApiUrl, config.AgentSecret!, new HeartbeatRequest
         {
             Hostname = full.TryGetValue("hostname", out var h) && h is string hs ? hs : _identity.GetHostname(),
@@ -432,6 +485,8 @@ public sealed class AgentWorker : BackgroundService
         ApplyRemoteConfig(fresh, response.Config);
         if (fresh.PendingUpdateReport is not null && response.UpdateStatusAck)
             fresh.PendingUpdateReport = null;
+        if (sentScanId is not null)
+            fresh.UpdatesScanIdSent = sentScanId;
         _store.Save(fresh);
         _logger.LogInformation("Full sync sent in {Seconds:0.0}s", (DateTime.UtcNow - started).TotalSeconds);
     }
@@ -447,6 +502,8 @@ public sealed class AgentWorker : BackgroundService
             config.CommandPollSeconds = poll;
         if (remote.AutoUpdateEnabled is bool autoUpdate)
             config.AutoUpdateEnabled = autoUpdate;
+        if (remote.UpdatesScanIntervalHours is int scanHours and > 0)
+            config.UpdatesScanIntervalHours = Math.Clamp(scanHours, 1, 168);
         var latest = !string.IsNullOrWhiteSpace(remote.LatestAgentVersion) ? remote.LatestAgentVersion : remote.AgentVersion;
         if (!string.IsNullOrWhiteSpace(latest))
         {

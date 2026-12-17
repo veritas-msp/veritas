@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Management;
 using System.Runtime.Versioning;
 using Microsoft.Win32;
@@ -340,44 +341,49 @@ public sealed class InventoryCollector : IInventoryCollector
         if (ramGb is not null) inventory["memoire"] = $"{ramGb} GB";
     }
 
+    /// <summary>
+    /// Installed hotfixes and the pending reboot flag. The Windows Update scan itself (pending
+    /// updates, history, settings) runs on its own schedule in WindowsUpdateMonitor and is merged
+    /// into inventory["updates"] by the worker.
+    /// </summary>
     private static void CollectUpdates(Dictionary<string, object?> inventory, bool full)
     {
+        // Win32_QuickFixEngineering comes in no particular order: sort by date before keeping 15.
         var hotfixes = QueryObjects("SELECT HotFixID, InstalledOn, Description FROM Win32_QuickFixEngineering")
+            .Select(h => (Id: Str(h, "HotFixID"), Raw: Str(h, "InstalledOn"), Description: Str(h, "Description")))
+            .Select(h => (h.Id, h.Raw, h.Description, Date: ParseQfeDate(h.Raw)))
+            .OrderByDescending(h => h.Date ?? DateTime.MinValue)
             .Take(15)
             .Select(h => new Dictionary<string, object?>
             {
-                ["HotFixID"] = Str(h, "HotFixID"),
-                ["InstalledOn"] = Str(h, "InstalledOn"),
-                ["Description"] = Str(h, "Description")
+                ["HotFixID"] = h.Id,
+                ["InstalledOn"] = h.Raw,
+                ["installedAt"] = h.Date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                ["Description"] = h.Description
             }).ToList();
 
         var rebootRequired = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired") is not null
             || Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending") is not null;
 
-        var updates = new Dictionary<string, object?>
+        inventory["updates"] = new Dictionary<string, object?>
         {
             ["recentHotfixes"] = hotfixes,
             ["rebootRequired"] = rebootRequired
         };
-        if (full)
+    }
+
+    /// <summary>InstalledOn is "M/d/yyyy" whatever the locale, or a hex FILETIME on some builds.</summary>
+    private static DateTime? ParseQfeDate(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return null;
+        raw = raw.Trim();
+        if (DateTime.TryParseExact(raw, ["M/d/yyyy", "MM/dd/yyyy", "yyyyMMdd"], CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+            return date;
+        if (raw.Length >= 15 && long.TryParse(raw, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var fileTime))
         {
-            // Real Windows Update scan (WUA). Slow (seconds to minutes): full sync only.
-            var scan = WindowsUpdateScanner.Scan(TimeSpan.FromMinutes(4));
-            if (scan is not null)
-            {
-                updates["pending"] = scan.Software.Count > 0;
-                updates["pendingItems"] = scan.Software;
-                updates["driverItems"] = scan.Drivers;
-                updates["pendingCount"] = scan.Software.Count;
-                updates["driverCount"] = scan.Drivers.Count;
-                updates["lastScanAt"] = DateTime.UtcNow.ToString("o");
-            }
-            else
-            {
-                updates["scanError"] = "Windows Update scan unavailable or timed out";
-            }
+            try { return DateTime.FromFileTimeUtc(fileTime).Date; } catch { /* out of range */ }
         }
-        inventory["updates"] = updates;
+        return null;
     }
 
     private static void CollectLicense(Dictionary<string, object?> inventory)

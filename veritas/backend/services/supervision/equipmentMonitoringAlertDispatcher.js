@@ -104,6 +104,35 @@ function buildCriterionDescription({
       lines.push(`Services: ${detail.failingServices.slice(0, 5).join(", ")}`);
     }
     if (detail.pendingCount) lines.push(`Pending updates: ${detail.pendingCount}`);
+    if (detail.securityPendingCount) {
+      lines.push(`Pending security updates: ${detail.securityPendingCount}`);
+    }
+    if (detail.oldestReleasedAt) {
+      lines.push(
+        `Oldest released: ${String(detail.oldestReleasedAt).slice(0, 10)} (${detail.days} days ago)`,
+      );
+    }
+    if (detail.lastScanAt !== undefined) {
+      lines.push(
+        `Last successful Windows Update scan: ${detail.lastScanAt ? String(detail.lastScanAt).slice(0, 16).replace("T", " ") + " UTC" : "never"}`,
+      );
+    }
+    if (detail.scanError) {
+      lines.push(
+        `Scan error: ${detail.scanError}${detail.scanErrorCode ? ` (${detail.scanErrorCode})` : ""}`,
+      );
+    }
+    if (Array.isArray(detail.disabledServices) && detail.disabledServices.length) {
+      lines.push(`Disabled services: ${detail.disabledServices.join(", ")}`);
+    }
+    if (detail.rebootRequiredSince) {
+      lines.push(
+        `Reboot pending since: ${String(detail.rebootRequiredSince).slice(0, 10)} (${detail.days} days)`,
+      );
+    }
+    if (detail.installFailureCount) {
+      lines.push(`Failed updates (30 days): ${detail.installFailureCount}`);
+    }
     if (detail.pct != null) lines.push(`Disk usage: ${detail.pct}%`);
     if (detail.drive) lines.push(`Drive: ${detail.drive}`);
     if (detail.critServices > 0) lines.push(`Critical services: ${detail.critServices}`);
@@ -125,6 +154,7 @@ function resolveCriterionPriority(criterionKey, runbook, ruleSeverity = null) {
       "disk_critical",
       "maintenance_expired",
       "battery_expired",
+      "updates_security_overdue",
     ].includes(criterionKey)
   ) {
     return "high";

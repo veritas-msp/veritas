@@ -23,6 +23,19 @@ public sealed class AgentJob
             ? v.GetString()
             : null;
 
+    /// <summary>String array of the payload (missing or other types: empty).</summary>
+    public IReadOnlyList<string> GetStringList(string name)
+    {
+        if (Payload.ValueKind != JsonValueKind.Object || !Payload.TryGetProperty(name, out var v) || v.ValueKind != JsonValueKind.Array)
+            return [];
+        return v.EnumerateArray()
+            .Where(e => e.ValueKind == JsonValueKind.String)
+            .Select(e => e.GetString()!.Trim())
+            .Where(x => x.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
     public int? GetInt(string name) =>
         Payload.ValueKind == JsonValueKind.Object && Payload.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var i)
             ? i

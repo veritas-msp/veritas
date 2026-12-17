@@ -2,6 +2,11 @@ import {
   repairRmmInventoryTextFields,
   repairRmmTextEncoding,
 } from "../../../utils/equipment/rmmTextEncoding";
+import {
+  getRmmUpdateScanInfo,
+  getUpdateKind,
+  isRmmUpdateScanUntrusted,
+} from "./rmmUpdateStatus";
 const DEFAULT_OFFLINE_THRESHOLD_MINUTES = 15;
 const DEFAULT_OFFLINE_ALERT_THRESHOLD_HOURS = 48;
 export function getRmmInventoryFromEquipment(equipment) {
@@ -362,10 +367,23 @@ function formatWorstDiskLabel(inventory = {}) {
   const drive = worst.drive ? `${worst.drive} ` : "";
   return `${drive}${worst.pct}%`;
 }
-export function getWindowsUpdateStatus(inventory = {}) {
+export function getWindowsUpdateStatus(inventory = {}, now = Date.now()) {
   const updates = inventory.updates || {};
   const pendingCount =
     updates.pendingCount ?? (Array.isArray(updates.pending) ? updates.pending.length : null);
+  const scan = getRmmUpdateScanInfo(updates, now, inventory.lastFullInventoryAt);
+  // A count from an old scan says nothing about today: neither « up to date » nor « pending ».
+  if (pendingCount != null && isRmmUpdateScanUntrusted(scan)) {
+    return {
+      label: "Inconnu",
+      tone: "neutral",
+      pendingCount: null,
+      lastKnownPendingCount: pendingCount,
+      hasPendingScan: false,
+      stale: true,
+      scan,
+    };
+  }
   if (pendingCount != null) {
     if (pendingCount === 0) {
       return {
@@ -734,12 +752,16 @@ export function getUpdatesDetail(inventory = {}) {
   const driverItems = Array.isArray(updates.driverItems) ? updates.driverItems : [];
   const recentHotfixes = normalizeRecentHotfixes(updates.recentHotfixes);
   const status = getWindowsUpdateStatus(inventory);
-  const securityPendingCount = pendingItems.filter((item) =>
-    /security/i.test(String(item?.title || item?.description || "")),
-  ).length;
+  // Agent 1.3+ counts them itself (classification by category id); older agents: guess from the list.
+  const securityPendingCount = Number.isFinite(Number(updates.securityPendingCount))
+    ? Number(updates.securityPendingCount)
+    : pendingItems.filter((item) => getUpdateKind(item) === "security").length;
   return {
     ...status,
     rebootRequired: Boolean(updates.rebootRequired),
+    rebootRequiredSince: updates.rebootRequiredSince || null,
+    lastInstallSuccessAt: updates.lastInstallSuccessAt || null,
+    scan: status.scan || getRmmUpdateScanInfo(updates, Date.now(), inventory.lastFullInventoryAt),
     pendingItems,
     driverItems,
     driverCount: updates.driverCount ?? driverItems.length,

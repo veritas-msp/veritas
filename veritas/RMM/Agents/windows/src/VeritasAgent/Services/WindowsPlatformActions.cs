@@ -127,12 +127,12 @@ internal sealed class WindowsPlatformActions : IPlatformActions
 
     // ---------- Windows Update ----------
 
-    public Task<JobResult> InstallUpdatesAsync(string scope, string reboot, TimeSpan timeout, CancellationToken ct)
+    public Task<JobResult> InstallUpdatesAsync(UpdateInstallRequest request, TimeSpan timeout, CancellationToken ct)
     {
         var tcs = new TaskCompletionSource<JobResult>(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
-            try { tcs.TrySetResult(InstallUpdatesCore(scope, reboot)); }
+            try { tcs.TrySetResult(InstallUpdatesCore(request)); }
             catch (Exception ex) { tcs.TrySetResult(JobResult.Fail($"Windows Update: {ex.Message}")); }
         })
         { IsBackground = true, Name = "VeritasWuaInstall" };
@@ -143,7 +143,12 @@ internal sealed class WindowsPlatformActions : IPlatformActions
             TaskScheduler.Default);
     }
 
-    private JobResult InstallUpdatesCore(string scope, string reboot)
+    /// <summary>
+    /// Security only or all pending software updates, never feature upgrades nor optional previews;
+    /// or exactly the requested updates (update ids / KBs). Classifications are read by category id,
+    /// so the filter works whatever the Windows language.
+    /// </summary>
+    private JobResult InstallUpdatesCore(UpdateInstallRequest request)
     {
         var log = new StringBuilder();
         var sessionType = Type.GetTypeFromProgID("Microsoft.Update.Session") ?? throw new InvalidOperationException("Windows Update Agent unavailable");
@@ -157,24 +162,74 @@ internal sealed class WindowsPlatformActions : IPlatformActions
             var collectionType = Type.GetTypeFromProgID("Microsoft.Update.UpdateColl")!;
             dynamic toInstall = Activator.CreateInstance(collectionType)!;
 
+            var wantedIds = new HashSet<string>(request.UpdateIds, StringComparer.OrdinalIgnoreCase);
+            var wantedKbs = new HashSet<string>(request.Kbs.Select(WindowsUpdateClassification.NormalizeKb).OfType<string>(), StringComparer.OrdinalIgnoreCase);
+            var matched = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var selected = new List<(string Title, string? Kb, string? UpdateId)>();
+
             int count = found.Count;
             for (var i = 0; i < count; i++)
             {
                 dynamic u = found.Item(i);
-                string title = u.Title;
-                if (scope == "security" && !IsSecurityUpdate(u))
+                string title = u.Title ?? "";
+                string? updateId = null;
+                try { updateId = u.Identity.UpdateID; } catch { /* ignore */ }
+                string? severity = null;
+                try { severity = u.MsrcSeverity; } catch { /* ignore */ }
+                bool optional = false;
+                try { optional = u.BrowseOnly; } catch { /* ignore */ }
+                object? categories = null;
+                try { categories = u.Categories; } catch { /* ignore */ }
+                var classification = WindowsUpdateClassification.Read(categories).Classification;
+                var kb = WindowsUpdateClassification.ReadKb((object)u, title);
+
+                if (request.IsTargeted)
+                {
+                    var byId = updateId is not null && wantedIds.Contains(updateId);
+                    var byKb = kb is not null && wantedKbs.Contains(kb);
+                    if (!byId && !byKb) continue;
+                    if (byId) matched.Add(updateId!);
+                    if (byKb) matched.Add(kb!);
+                }
+                else if (classification == "upgrade" || optional)
+                {
+                    log.AppendLine($"- {title} (skipped: {(classification == "upgrade" ? "feature update" : "optional update")})");
                     continue;
+                }
+                else if (request.Scope != "all" && !WindowsUpdateClassification.InSecurityScope(classification, severity))
+                {
+                    continue;
+                }
+
                 try { if (!(bool)u.EulaAccepted) u.AcceptEula(); } catch { /* ignore */ }
                 toInstall.Add(u);
+                selected.Add((title, kb, updateId));
                 log.AppendLine($"+ {title}");
             }
 
-            int selected = toInstall.Count;
-            if (selected == 0)
-                return JobResult.Ok(scope == "security" ? "No pending security update." : "No pending update.",
-                    new Dictionary<string, object?> { ["installed"] = 0, ["rebootRequired"] = false });
+            if (request.IsTargeted)
+            {
+                foreach (var missing in wantedIds.Concat(wantedKbs).Where(x => !matched.Contains(x)))
+                    log.AppendLine($"? {missing}: not offered to this machine (already installed, hidden or not applicable)");
+            }
 
-            log.AppendLine($"Downloading {selected} update(s)…");
+            if (selected.Count == 0)
+            {
+                var none = request.IsTargeted ? "None of the requested updates is pending."
+                    : request.Scope == "security" ? "No pending security update." : "No pending update.";
+                log.Insert(0, none + Environment.NewLine);
+                return request.IsTargeted
+                    ? JobResult.Fail(none, log.ToString().TrimEnd())
+                    : JobResult.Ok(log.ToString().TrimEnd(), new Dictionary<string, object?>
+                    {
+                        ["installed"] = 0,
+                        ["failed"] = 0,
+                        ["rebootRequired"] = false,
+                        ["updates"] = new List<Dictionary<string, object?>>()
+                    });
+            }
+
+            log.AppendLine($"Downloading {selected.Count} update(s)…");
             dynamic downloader = session.CreateUpdateDownloader();
             downloader.Updates = toInstall;
             downloader.Download();
@@ -188,17 +243,32 @@ internal sealed class WindowsPlatformActions : IPlatformActions
 
             var installed = 0;
             var failed = 0;
-            for (var i = 0; i < selected; i++)
+            var perUpdate = new List<Dictionary<string, object?>>();
+            for (var i = 0; i < selected.Count; i++)
             {
                 dynamic r = installResult.GetUpdateResult(i);
                 int code = r.ResultCode;
-                string title = toInstall.Item(i).Title;
-                if (code is 2 or 3) installed++; else failed++;
-                log.AppendLine($"{(code is 2 or 3 ? "OK  " : "FAIL")} {title}" + (code is 2 or 3 ? "" : $" (HRESULT 0x{(int)r.HResult:X8})"));
+                var ok = code is 2 or 3;
+                string? errorCode = null;
+                if (!ok)
+                {
+                    try { errorCode = $"0x{(int)r.HResult:X8}"; } catch { /* ignore */ }
+                }
+                if (ok) installed++; else failed++;
+                var (title, kb, updateId) = selected[i];
+                log.AppendLine($"{(ok ? "OK  " : "FAIL")} {title}" + (ok ? "" : $" ({errorCode ?? "error"})"));
+                perUpdate.Add(new Dictionary<string, object?>
+                {
+                    ["title"] = title,
+                    ["kb"] = kb,
+                    ["updateId"] = updateId,
+                    ["result"] = ok ? (code == 3 ? "succeededWithErrors" : "succeeded") : "failed",
+                    ["errorCode"] = errorCode
+                });
             }
             log.AppendLine(rebootRequired ? "A reboot is required to finish." : "No reboot required.");
 
-            if (rebootRequired && reboot == "if_required")
+            if (rebootRequired && request.Reboot == "if_required")
             {
                 ProcessRunner.RunAsync(Path.Combine(System32, "shutdown.exe"),
                     ["/r", "/t", "300", "/d", "p:2:17", "/c", "Redémarrage dans 5 minutes pour terminer les mises à jour Windows (support informatique)."],
@@ -206,7 +276,13 @@ internal sealed class WindowsPlatformActions : IPlatformActions
                 log.AppendLine("Reboot scheduled in 5 minutes.");
             }
 
-            var data = new Dictionary<string, object?> { ["installed"] = installed, ["failed"] = failed, ["rebootRequired"] = rebootRequired };
+            var data = new Dictionary<string, object?>
+            {
+                ["installed"] = installed,
+                ["failed"] = failed,
+                ["rebootRequired"] = rebootRequired,
+                ["updates"] = perUpdate
+            };
             return failed == 0 && resultCode is 2 or 3
                 ? JobResult.Ok(log.ToString(), data)
                 : new JobResult { Status = installed > 0 ? "succeeded" : "failed", Output = log.ToString(), Result = data, Error = failed > 0 ? $"{failed} update(s) failed" : null };
@@ -218,29 +294,6 @@ internal sealed class WindowsPlatformActions : IPlatformActions
                 try { Marshal.FinalReleaseComObject(session); } catch { /* ignore */ }
             }
         }
-    }
-
-    private static bool IsSecurityUpdate(dynamic update)
-    {
-        try
-        {
-            string? severity = update.MsrcSeverity;
-            if (!string.IsNullOrWhiteSpace(severity)) return true;
-        }
-        catch { /* ignore */ }
-        try
-        {
-            dynamic cats = update.Categories;
-            int n = cats.Count;
-            for (var i = 0; i < n; i++)
-            {
-                string name = cats.Item(i).Name;
-                if (name is "Security Updates" or "Critical Updates" or "Definition Updates" or "Mises à jour de la sécurité" or "Mises à jour critiques")
-                    return true;
-            }
-        }
-        catch { /* ignore */ }
-        return false;
     }
 
     // ---------- software (winget, registry fallback) ----------

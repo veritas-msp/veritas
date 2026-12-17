@@ -72,7 +72,7 @@ export const SUPERVISION_ALERT_CRITERIA = [
     key: "agent_offline",
     label: "RMM agent offline",
     description: "RMM-managed endpoint with no inventory since the alert threshold.",
-    families: ["ordinateurs"],
+    families: ["ordinateurs", "servers"],
     defaultEnabled: true,
     defaultSeverity: "high",
     parameters: [
@@ -91,7 +91,7 @@ export const SUPERVISION_ALERT_CRITERIA = [
     key: "updates_pending",
     label: "Pending updates",
     description: "Pending Windows updates on an RMM endpoint.",
-    families: ["ordinateurs"],
+    families: ["ordinateurs", "servers"],
     defaultEnabled: true,
     defaultSeverity: "normal",
     parameters: [
@@ -104,6 +104,75 @@ export const SUPERVISION_ALERT_CRITERIA = [
         default: 1,
       },
     ],
+  },
+  {
+    key: "updates_security_overdue",
+    label: "Overdue security updates",
+    description:
+      "Windows security update still pending on an RMM endpoint this many days after Microsoft released it (agent 1.3+).",
+    families: ["ordinateurs", "servers"],
+    defaultEnabled: true,
+    defaultSeverity: "high",
+    parameters: [
+      {
+        key: "days",
+        type: "number",
+        label: "Days since release",
+        min: 1,
+        max: 365,
+        default: 30,
+        unit: "d",
+      },
+    ],
+  },
+  {
+    key: "updates_scan_stale",
+    label: "Windows Update scan failing",
+    description:
+      "No successful Windows Update scan for this many hours (agent 1.3+, online): the pending list can no longer be trusted.",
+    families: ["ordinateurs", "servers"],
+    defaultEnabled: true,
+    defaultSeverity: "normal",
+    parameters: [
+      {
+        key: "hours",
+        type: "number",
+        label: "Hours without a successful scan",
+        min: 24,
+        max: 720,
+        default: 72,
+        unit: "h",
+      },
+    ],
+  },
+  {
+    key: "updates_reboot_pending",
+    label: "Reboot pending",
+    description: "Updates installed but waiting for a reboot for this many days.",
+    families: ["ordinateurs", "servers"],
+    defaultEnabled: false,
+    defaultSeverity: "normal",
+    parameters: [
+      {
+        key: "days",
+        type: "number",
+        label: "Days waiting for a reboot",
+        min: 1,
+        max: 90,
+        default: 7,
+        unit: "d",
+      },
+    ],
+  },
+  {
+    key: "updates_install_failed",
+    label: "Update installation failed",
+    description:
+      "A Windows update failed to install in the last 30 days and has not succeeded since (agent 1.3+).",
+    families: ["ordinateurs", "servers"],
+    defaultEnabled: false,
+    defaultSeverity: "normal",
+    parameters: [],
   },
   {
     key: "disk_critical",

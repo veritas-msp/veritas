@@ -89,9 +89,11 @@ export function RmmTimingFields({
   heartbeatMinutes,
   offlineThresholdMinutes,
   autoUpdateEnabled = true,
+  updatesScanHours = 12,
   onHeartbeatChange,
   onOfflineChange,
   onAutoUpdateChange,
+  onUpdatesScanChange,
   disabled = false,
 }) {
   const durationUnits = useMemo(() => getLocalizedDurationUnits(copy), [copy]);
@@ -141,6 +143,27 @@ export function RmmTimingFields({
             checked={!!autoUpdateEnabled}
             onChange={(checked) => onAutoUpdateChange(checked)}
             disabled={disabled}
+          />
+        </FieldRow>
+      ) : null}
+      {typeof onUpdatesScanChange === "function" ? (
+        <FieldRow
+          icon="mdi:microsoft-windows"
+          label={copy.settings.updatesScanLabel}
+          hint={copy.settings.updatesScanHint}
+        >
+          <RmmDurationStepper
+            minutes={(Number(updatesScanHours) || 12) * 60}
+            onChange={(minutes) =>
+              onUpdatesScanChange(Math.min(168, Math.max(1, Math.round(Number(minutes) / 60))))
+            }
+            minMinutes={60}
+            maxMinutes={168 * 60}
+            disabled={disabled}
+            ariaLabel={copy.settings.updatesScanLabel}
+            durationUnits={durationUnits}
+            unitAriaLabel={copy.common.durationUnitAria}
+            unitAriaSuffix={copy.common.durationUnitSuffix}
           />
         </FieldRow>
       ) : null}

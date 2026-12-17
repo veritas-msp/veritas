@@ -17,6 +17,10 @@ const CRITERION_KEYS = [
   "monitor_warning",
   "agent_offline",
   "updates_pending",
+  "updates_security_overdue",
+  "updates_scan_stale",
+  "updates_reboot_pending",
+  "updates_install_failed",
   "disk_critical",
   "disk_warn",
   "unmapped",
@@ -97,6 +101,29 @@ const ALERT_RULES_COPY = {
         label: "Mises à jour en attente",
         description: "Mises à jour Windows en attente sur un poste RMM.",
         parameters: { minPending: "Nombre minimum" },
+      },
+      updates_security_overdue: {
+        label: "Correctif de sécurité en retard",
+        description:
+          "Mise à jour de sécurité Windows toujours en attente ce nombre de jours après sa publication (agent 1.3+).",
+        parameters: { days: "Jours depuis la publication" },
+      },
+      updates_scan_stale: {
+        label: "Scan Windows Update en échec",
+        description:
+          "Aucun scan Windows Update réussi depuis ce nombre d'heures (agent 1.3+ en ligne) : la liste n'est plus fiable.",
+        parameters: { hours: "Heures sans scan réussi" },
+      },
+      updates_reboot_pending: {
+        label: "Redémarrage en attente",
+        description:
+          "Mises à jour installées qui attendent un redémarrage depuis ce nombre de jours.",
+        parameters: { days: "Jours d'attente" },
+      },
+      updates_install_failed: {
+        label: "Installation de mise à jour échouée",
+        description:
+          "Une mise à jour Windows a échoué ces 30 derniers jours sans réussir depuis (agent 1.3+).",
       },
       disk_critical: {
         label: "Disque critique",
@@ -231,6 +258,28 @@ const ALERT_RULES_COPY = {
         description: "Pending Windows updates on an RMM-managed workstation.",
         parameters: { minPending: "Minimum count" },
       },
+      updates_security_overdue: {
+        label: "Overdue security update",
+        description:
+          "Windows security update still pending this many days after its release (agent 1.3+).",
+        parameters: { days: "Days since release" },
+      },
+      updates_scan_stale: {
+        label: "Windows Update scan failing",
+        description:
+          "No successful Windows Update scan for this many hours (agent 1.3+ online): the list can no longer be trusted.",
+        parameters: { hours: "Hours without a successful scan" },
+      },
+      updates_reboot_pending: {
+        label: "Reboot pending",
+        description: "Installed updates waiting for a reboot for this many days.",
+        parameters: { days: "Days waiting" },
+      },
+      updates_install_failed: {
+        label: "Update installation failed",
+        description:
+          "A Windows update failed in the last 30 days and has not succeeded since (agent 1.3+).",
+      },
       disk_critical: {
         label: "Critical disk",
         description: "Critical disk space on an RMM-managed workstation.",
@@ -350,6 +399,28 @@ const ALERT_RULES_COPY = {
         label: "Veraltete Updates",
         description: "Ausstehende Windows-Updates auf einem RMM-Arbeitsplatz.",
       },
+      updates_security_overdue: {
+        label: "Überfälliges Sicherheitsupdate",
+        description:
+          "Windows-Sicherheitsupdate steht so viele Tage nach seiner Veröffentlichung noch aus (Agent 1.3+).",
+        parameters: { days: "Tage seit Veröffentlichung" },
+      },
+      updates_scan_stale: {
+        label: "Windows-Update-Suche schlägt fehl",
+        description:
+          "Seit so vielen Stunden keine erfolgreiche Windows-Update-Suche (Agent 1.3+ online): Die Liste ist nicht mehr verlässlich.",
+        parameters: { hours: "Stunden ohne erfolgreiche Suche" },
+      },
+      updates_reboot_pending: {
+        label: "Neustart ausstehend",
+        description: "Installierte Updates warten seit so vielen Tagen auf einen Neustart.",
+        parameters: { days: "Tage Wartezeit" },
+      },
+      updates_install_failed: {
+        label: "Update-Installation fehlgeschlagen",
+        description:
+          "Ein Windows-Update ist in den letzten 30 Tagen fehlgeschlagen und seitdem nicht gelungen (Agent 1.3+).",
+      },
       disk_critical: {
         label: "Kritischer Speicher (≥ 90 %)",
         description: "Kritischer Speicherplatz auf einem RMM-Arbeitsplatz.",
@@ -443,6 +514,28 @@ const ALERT_RULES_COPY = {
       updates_pending: {
         label: "Aggiornamenti obsoleti",
         description: "Aggiornamenti Windows in attesa su una postazione RMM.",
+      },
+      updates_security_overdue: {
+        label: "Aggiornamento di sicurezza in ritardo",
+        description:
+          "Aggiornamento di sicurezza Windows ancora in attesa questo numero di giorni dopo la pubblicazione (agent 1.3+).",
+        parameters: { days: "Giorni dalla pubblicazione" },
+      },
+      updates_scan_stale: {
+        label: "Scansione Windows Update non riuscita",
+        description:
+          "Nessuna scansione Windows Update riuscita da questo numero di ore (agent 1.3+ online): l'elenco non è più affidabile.",
+        parameters: { hours: "Ore senza scansione riuscita" },
+      },
+      updates_reboot_pending: {
+        label: "Riavvio in attesa",
+        description: "Aggiornamenti installati in attesa di riavvio da questo numero di giorni.",
+        parameters: { days: "Giorni di attesa" },
+      },
+      updates_install_failed: {
+        label: "Installazione aggiornamento non riuscita",
+        description:
+          "Un aggiornamento Windows non è riuscito negli ultimi 30 giorni e non è più riuscito da allora (agent 1.3+).",
       },
       disk_critical: {
         label: "Disco critico (≥ 90 %)",
@@ -539,6 +632,29 @@ const ALERT_RULES_COPY = {
       updates_pending: {
         label: "Actualizaciones obsoletas",
         description: "Actualizaciones de Windows pendientes en un equipo RMM.",
+      },
+      updates_security_overdue: {
+        label: "Actualización de seguridad atrasada",
+        description:
+          "Actualización de seguridad de Windows aún pendiente este número de días después de su publicación (agente 1.3+).",
+        parameters: { days: "Días desde la publicación" },
+      },
+      updates_scan_stale: {
+        label: "Búsqueda de Windows Update fallida",
+        description:
+          "Ninguna búsqueda de Windows Update correcta desde hace este número de horas (agente 1.3+ en línea): la lista ya no es fiable.",
+        parameters: { hours: "Horas sin búsqueda correcta" },
+      },
+      updates_reboot_pending: {
+        label: "Reinicio pendiente",
+        description:
+          "Actualizaciones instaladas que esperan un reinicio desde hace este número de días.",
+        parameters: { days: "Días de espera" },
+      },
+      updates_install_failed: {
+        label: "Instalación de actualización fallida",
+        description:
+          "Una actualización de Windows falló en los últimos 30 días y no se ha instalado desde entonces (agente 1.3+).",
       },
       disk_critical: {
         label: "Disco crítico (≥ 90 %)",

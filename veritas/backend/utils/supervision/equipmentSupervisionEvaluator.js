@@ -3,6 +3,7 @@ import {
   getMaintenanceLicenceExpiration,
 } from "../equipment/equipmentExpirationUtils.js";
 import { isCheckmkMappableFamily } from "./checkmkMappableFamilies.js";
+import { evaluateRmmUpdateCriteria, getRmmPendingUpdateCount } from "../rmm/rmmUpdates.js";
 const WARRANTY_FAMILIES = new Set([
   "firewall",
   "servers",
@@ -52,12 +53,9 @@ function getWorstDiskUsage(data) {
   }
   return worst;
 }
-function getWindowsUpdatePendingCount(data) {
+function getRmmUpdates(data) {
   const updates = data?.updates || data?.windowsUpdates || data?.windows_updates;
-  if (!updates || typeof updates !== "object") return 0;
-  const pending = updates.pending ?? updates.pendingCount ?? updates.count;
-  const n = Number(pending);
-  return Number.isFinite(n) && n > 0 ? n : 0;
+  return updates && typeof updates === "object" ? updates : null;
 }
 function getLastInventoryAt(data, lastSeenAt) {
   return (
@@ -72,6 +70,27 @@ function isAgentOfflineForAlert(data, lastSeenAt, offlineAlertThresholdMinutes) 
   if (!Number.isFinite(ageMs)) return false;
   const thresholdMs = Math.max(1, offlineAlertThresholdMinutes) * 60 * 1000;
   return ageMs >= thresholdMs;
+}
+/** Agent offline, pending updates and the other update criteria of an RMM-managed device. */
+function pushRmmAgentCriteria(criteria, d, { lastSeenAt, t, reportOffline }) {
+  const offline = isAgentOfflineForAlert(d, lastSeenAt, t.offlineAlertThresholdMinutes);
+  if (offline && reportOffline) pushCriterion(criteria, "agent_offline");
+  const updates = getRmmUpdates(d);
+  const pendingUpdates = getRmmPendingUpdateCount(updates);
+  if (pendingUpdates >= t.updatesMinPending) {
+    pushCriterion(criteria, "updates_pending", {
+      pendingCount: pendingUpdates,
+    });
+  }
+  for (const item of evaluateRmmUpdateCriteria(updates, {
+    scanStaleHours: t.updatesScanStaleHours,
+    securityOverdueDays: t.securityOverdueDays,
+    rebootPendingDays: t.rebootPendingDays,
+  })) {
+    // An offline agent cannot scan: « agent offline » already says it.
+    if (offline && item.key === "updates_scan_stale") continue;
+    pushCriterion(criteria, item.key, item.detail);
+  }
 }
 function pushCriterion(criteria, key, detail = null) {
   criteria.push({
@@ -105,6 +124,9 @@ export function evaluateEquipmentSupervisionCriteria({
     diskCriticalPercent: thresholds?.diskCriticalPercent ?? 90,
     diskWarnPercent: thresholds?.diskWarnPercent ?? 80,
     updatesMinPending: thresholds?.updatesMinPending ?? 1,
+    updatesScanStaleHours: thresholds?.updatesScanStaleHours ?? 72,
+    securityOverdueDays: thresholds?.securityOverdueDays ?? 30,
+    rebootPendingDays: thresholds?.rebootPendingDays ?? 7,
     warrantySoonDays: thresholds?.warrantySoonDays ?? 30,
     maintenanceSoonDays: thresholds?.maintenanceSoonDays ?? 30,
     batterySoonDays: thresholds?.batterySoonDays ?? 30,
@@ -120,15 +142,7 @@ export function evaluateEquipmentSupervisionCriteria({
   }
   if (family === "ordinateurs") {
     if (isRmmManaged(d, agentId)) {
-      if (isAgentOfflineForAlert(d, lastSeenAt, t.offlineAlertThresholdMinutes)) {
-        pushCriterion(criteria, "agent_offline");
-      }
-      const pendingUpdates = getWindowsUpdatePendingCount(d);
-      if (pendingUpdates >= t.updatesMinPending) {
-        pushCriterion(criteria, "updates_pending", {
-          pendingCount: pendingUpdates,
-        });
-      }
+      pushRmmAgentCriteria(criteria, d, { lastSeenAt, t, reportOffline: true });
       const worstDisk = getWorstDiskUsage(d);
       if ((worstDisk?.pct ?? 0) >= t.diskCriticalPercent) {
         pushCriterion(criteria, "disk_critical", worstDisk);
@@ -140,6 +154,11 @@ export function evaluateEquipmentSupervisionCriteria({
   }
   if (!monitored) {
     return criteria;
+  }
+  // Windows servers with the agent: same update criteria as computers. Offline only when
+  // Checkmk does not watch the server already (it reports the host down itself).
+  if (family === "servers" && isRmmManaged(d, agentId)) {
+    pushRmmAgentCriteria(criteria, d, { lastSeenAt, t, reportOffline: !isMkMapped });
   }
   if (WARRANTY_FAMILIES.has(family)) {
     const serverType = String(d.typeServer || d.type || "").toLowerCase();

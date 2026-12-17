@@ -582,6 +582,7 @@ router.post("/enroll", rmmEnrollRateLimit, async (req, res) => {
         latestAgentVersion: enrollPackage?.version || null,
         latestPackageSha256: enrollPackage?.sha256 || null,
         commandPollSeconds: COMMAND_POLL_SECONDS,
+        updatesScanIntervalHours: settings.updatesScanIntervalHours,
         autoUpdateEnabled: settings.autoUpdateEnabled !== false
       }
     });
@@ -842,6 +843,7 @@ router.post("/heartbeat", verifyAgentAuth, async (req, res) => {
         updateAvailable: updateNeeded,
         forceUpdateRequested,
         updateRequestedAt: forceUpdateRequested ? agent.config?.updateRequestedAt || null : null,
+        updatesScanIntervalHours: settings.updatesScanIntervalHours,
         // Force auto-update for this cycle when an admin pushed an update.
         autoUpdateEnabled: settings.autoUpdateEnabled !== false || forceUpdateRequested
       }

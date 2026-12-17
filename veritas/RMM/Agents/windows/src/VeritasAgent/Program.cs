@@ -29,6 +29,13 @@ if (args.Length >= 1 && string.Equals(args[0], "--inventory", StringComparison.O
 {
     var mode = args.ElementAtOrDefault(1) ?? "light";
     var data = new InventoryCollector().Collect(new Dictionary<string, bool> { ["software"] = true }, mode);
+    if (string.Equals(mode, "full", StringComparison.OrdinalIgnoreCase) && data.TryGetValue("updates", out var raw) && raw is Dictionary<string, object?> updates)
+    {
+        // Same Windows Update scan as the service, in a scratch state file (never the service's own).
+        var monitor = new WindowsUpdateMonitor(Path.Combine(Path.GetTempPath(), "veritas-agent-wu-scan.json"), null);
+        monitor.EnsureFresh(TimeSpan.Zero, TimeSpan.FromMinutes(10));
+        foreach (var (key, value) in monitor.GetReport(includeDetails: true)) updates[key] = value;
+    }
     Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(data, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
     return 0;
 }
@@ -89,6 +96,7 @@ builder.Services.AddSingleton<IWakeSignalSource, PowerWakeSource>();
 builder.Services.AddSingleton<AgentApiClient>();
 builder.Services.AddSingleton<AgentUpdater>();
 builder.Services.AddSingleton<IPlatformActions, WindowsPlatformActions>();
+builder.Services.AddSingleton<IOsUpdateScanner, WindowsUpdateMonitor>();
 builder.Services.AddSingleton<JobRunner>();
 builder.Services.AddHostedService<AgentWorker>();
 

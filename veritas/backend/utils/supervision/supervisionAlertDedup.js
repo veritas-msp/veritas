@@ -28,6 +28,10 @@ const TOPIC_BY_CRITERION = {
   disk_warn: "disk",
   agent_offline: "offline",
   updates_pending: "updates",
+  updates_security_overdue: "updates",
+  updates_scan_stale: "updates",
+  updates_reboot_pending: "updates",
+  updates_install_failed: "updates",
 };
 
 /** Sujet d'une alerte mesurée, d'après le nom du service et le titre. */

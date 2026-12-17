@@ -25,6 +25,13 @@ import {
   Textarea,
 } from "../../AdminPage/AdminUi";
 import { getRmmActionsCopy } from "./rmmActionsI18n";
+import {
+  daysSince,
+  getRmmUpdateScanInfo,
+  getTrustedPendingCount,
+  getUpdateErrorKey,
+  getUpdateKind,
+} from "./rmmUpdateStatus";
 import rmmStyles from "./RmmMonitoringPanel.module.css";
 import styles from "./RmmActionsPanel.module.css";
 import UiKitSlidingIndicator from "../../UiKit/components/UiKitSlidingIndicator";
@@ -1029,113 +1036,435 @@ function ProcessesTab({ copy, canAct, runJob }) {
 
 // ---------- OS updates ----------
 
-function UpdatesTab({ copy, locale, platform, canAct, runJob, updates, collectedAt }) {
+const UPDATE_KIND_VARIANT = {
+  security: "warn",
+  critical: "warn",
+  rollup: "default",
+  update: "default",
+  feature: "muted",
+  definition: "muted",
+  driver: "muted",
+  upgrade: "muted",
+};
+
+function formatDay(value, locale) {
+  if (!value) return "-";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "-";
+  return d.toLocaleDateString(locale, { dateStyle: "short" });
+}
+
+function updateKey(item) {
+  return item?.updateId || item?.kb || null;
+}
+
+/** What the agent knows about Windows Update on this device: source, policy, services. */
+function updateHealthParts(health, t, locale) {
+  if (!health || typeof health !== "object") return [];
+  const parts = [];
+  if (health.source === "wsus") {
+    parts.push(interpolate(t.health.wsus, { server: health.wsusServer || "?" }));
+  } else if (health.source) {
+    parts.push(t.health.sources[health.source] || health.source);
+  }
+  if (health.autoUpdate && t.health.auto[health.autoUpdate]) {
+    parts.push(interpolate(t.health.autoUpdate, { mode: t.health.auto[health.autoUpdate] }));
+  }
+  if (health.pausedUntil && new Date(health.pausedUntil).getTime() > Date.now()) {
+    parts.push(interpolate(t.health.paused, { date: formatDay(health.pausedUntil, locale) }));
+  }
+  if (Number(health.qualityDeferralDays) > 0) {
+    parts.push(interpolate(t.health.deferral, { days: health.qualityDeferralDays }));
+  }
+  if (health.targetReleaseVersion) {
+    parts.push(interpolate(t.health.target, { version: health.targetReleaseVersion }));
+  }
+  if (health.internetBlocked) parts.push(t.health.internetBlocked);
+  return parts;
+}
+
+function UpdatesTab({
+  copy,
+  locale,
+  platform,
+  canAct,
+  runJob,
+  updates,
+  collectedAt,
+  fullInventoryAt,
+}) {
+  const t = copy.updates;
+  const u = useMemo(() => updates || {}, [updates]);
   const [reboot, setReboot] = useState(false);
-  const [confirmScope, setConfirmScope] = useState(null);
+  const [confirm, setConfirm] = useState(null);
+  const [selected, setSelected] = useState(() => new Set());
+  const [view, setView] = useState("pending");
   const [job, setJob] = useState(null);
-  const pendingCount = Number(updates?.pendingCount ?? updates?.pendingItems?.length ?? NaN);
-  const securityCount = updates?.securityCount;
-  const items = updates?.pendingItems || [];
+
+  const scan = useMemo(
+    () => getRmmUpdateScanInfo(u, Date.now(), fullInventoryAt),
+    [u, fullInventoryAt],
+  );
+  const trustedCount = getTrustedPendingCount(u, Date.now(), fullInventoryAt);
+  const knownCount = Number.isFinite(Number(u.pendingCount))
+    ? Number(u.pendingCount)
+    : Array.isArray(u.pendingItems)
+      ? u.pendingItems.length
+      : null;
+  const securityCount = Number.isFinite(Number(u.securityPendingCount))
+    ? Number(u.securityPendingCount)
+    : (u.securityCount ?? null);
+  const items = useMemo(() => (Array.isArray(u.pendingItems) ? u.pendingItems : []), [u]);
+  const others = useMemo(
+    () => [
+      ...(Array.isArray(u.driverItems) ? u.driverItems : []),
+      ...(Array.isArray(u.optionalItems) ? u.optionalItems : []),
+      ...(Array.isArray(u.upgradeItems) ? u.upgradeItems : []),
+    ],
+    [u],
+  );
+  const history = useMemo(() => (Array.isArray(u.history) ? u.history : []), [u]);
+  // Agent 1.3+ scans on its own and installs exactly the updates chosen here.
+  const canPick = canAct && scan.scheduled && platform !== "macos";
+  const busy = Boolean(job && !FINAL.has(job.status));
+  const rebootDays = u.rebootRequired ? daysSince(u.rebootRequiredSince) : null;
+  const healthParts = updateHealthParts(u.health, t, locale);
+  const disabledServices = Array.isArray(u.health?.disabledServices) ? u.health.disabledServices : [];
+  const errorKey = getUpdateErrorKey(scan.errorCode);
+  const otherCounts = [
+    Number(u.driverCount) > 0 ? interpolate(t.counts.drivers, { count: u.driverCount }) : null,
+    Number(u.optionalCount) > 0 ? interpolate(t.counts.optional, { count: u.optionalCount }) : null,
+    Number(u.upgradeCount) > 0 ? interpolate(t.counts.upgrades, { count: u.upgradeCount }) : null,
+    Number(u.definitionPendingCount) > 0
+      ? interpolate(t.counts.definitions, { count: u.definitionPendingCount })
+      : null,
+  ].filter(Boolean);
+
+  // A choice that no longer matches the list (new scan) is dropped.
+  useEffect(() => {
+    setSelected((prev) => {
+      const keys = new Set([...items, ...others].map(updateKey).filter(Boolean));
+      const next = new Set([...prev].filter((k) => keys.has(k)));
+      return next.size === prev.size ? prev : next;
+    });
+  }, [items, others]);
+
+  const pickedItems = [...items, ...others].filter((item) => selected.has(updateKey(item)));
+
+  const toggle = (item) => {
+    const key = updateKey(item);
+    if (!key) return;
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
 
   const install = async () => {
-    const scope = confirmScope;
-    setConfirmScope(null);
-    setJob({
-      status: "queued",
-      label: scope === "all" ? copy.updates.installAll : copy.updates.installSecurity,
+    const request = confirm;
+    setConfirm(null);
+    const payload = { scope: request.scope, reboot: reboot ? "if_required" : "never" };
+    let label = request.scope === "all" ? t.installAll : t.installSecurity;
+    if (request.items) {
+      payload.updateIds = request.items.filter((i) => i.updateId).map((i) => i.updateId);
+      payload.kbs = request.items.filter((i) => !i.updateId && i.kb).map((i) => i.kb);
+      label = interpolate(t.installSelected, { count: request.items.length });
+    }
+    setJob({ status: "queued", label });
+    const result = await runJob("updates.install", payload, {
+      quiet: true,
+      maxWaitMs: 3 * 60 * 60 * 1000,
     });
-    const result = await runJob(
-      "updates.install",
-      { scope, reboot: reboot ? "if_required" : "never" },
-      { quiet: true, maxWaitMs: 3 * 60 * 60 * 1000 },
-    );
     setJob(result);
+    if (result?.status === "succeeded") setSelected(new Set());
   };
+
+  const pickColumn = canPick
+    ? [
+        {
+          key: "pick",
+          label: "",
+          width: 36,
+          render: (item) =>
+            updateKey(item) ? (
+              <input
+                type="checkbox"
+                aria-label={item.title}
+                checked={selected.has(updateKey(item))}
+                onChange={() => toggle(item)}
+                disabled={busy}
+              />
+            ) : null,
+        },
+      ]
+    : [];
+
+  const updateColumns = [
+    ...pickColumn,
+    {
+      key: "title",
+      label: copy.software.colName,
+      render: (item) => {
+        const cves = Array.isArray(item.cves) ? item.cves : [];
+        const meta = [
+          item.kb,
+          item.releasedAt
+            ? interpolate(t.released, { date: formatDay(item.releasedAt, locale) })
+            : null,
+          cves.length === 1
+            ? cves[0]
+            : cves.length > 1
+              ? interpolate(t.cveMore, { first: cves[0], count: cves.length - 1 })
+              : null,
+        ].filter(Boolean);
+        return (
+          <span title={item.product || item.categories?.join?.(" · ") || undefined}>
+            {item.title}
+            {meta.length ? (
+              <span className={styles.updateMeta} title={cves.length > 1 ? cves.join(", ") : undefined}>
+                {meta.join(" · ")}
+              </span>
+            ) : null}
+          </span>
+        );
+      },
+    },
+    {
+      key: "kind",
+      label: t.colKind,
+      width: 150,
+      render: (item) => {
+        const kind = getUpdateKind(item);
+        const severity = item.severity
+          ? t.severities[String(item.severity).toLowerCase()] || item.severity
+          : null;
+        return (
+          <Badge variant={UPDATE_KIND_VARIANT[kind] || "default"}>
+            {t.kinds[kind] || kind}
+            {severity ? ` · ${severity}` : ""}
+          </Badge>
+        );
+      },
+    },
+  ];
+
+  const historyColumns = [
+    { key: "date", label: t.colDate, width: 100, render: (h) => formatDay(h.date, locale) },
+    {
+      key: "title",
+      label: copy.software.colName,
+      render: (h) => (
+        <span title={h.date ? formatDate(h.date, locale) : undefined}>
+          {h.title}
+          {h.kb ? <span className={styles.updateMeta}>{h.kb}</span> : null}
+        </span>
+      ),
+    },
+    {
+      key: "result",
+      label: t.colResult,
+      width: 150,
+      render: (h) => {
+        const ok = h.result === "succeeded" || h.result === "succeededWithErrors";
+        const failed = h.result === "failed" || h.result === "aborted";
+        const text = `${h.operation === "uninstall" ? `${t.uninstall} · ` : ""}${t.results[h.result] || h.result}`;
+        return (
+          <span title={failed && h.errorCode ? h.errorCode : undefined}>
+            <Badge variant={ok ? "success" : failed ? "warn" : "muted"}>
+              {failed && h.errorCode ? `${text} · ${h.errorCode}` : text}
+            </Badge>
+          </span>
+        );
+      },
+    },
+  ];
+
+  const scanNotes = [];
+  if (scan.inProgress) scanNotes.push({ icon: "mdi:loading", spin: true, text: t.scanInProgress });
+  if (!scan.scheduled) scanNotes.push({ icon: "mdi:information-outline", text: t.legacyAgent });
+  if (scan.scheduled && !scan.known) {
+    scanNotes.push({ icon: "mdi:alert-outline", text: t.neverScanned });
+  } else if (scan.known && !scan.fresh) {
+    scanNotes.push({
+      icon: "mdi:alert-outline",
+      text: interpolate(t.stale, { days: daysSince(scan.lastScanAt) ?? "?" }),
+    });
+  }
+  if (scan.stuck) scanNotes.push({ icon: "mdi:alert-outline", text: t.scanStuck });
+  if (scan.error) {
+    scanNotes.push({
+      icon: "mdi:alert-circle-outline",
+      text: [
+        interpolate(t.scanFailed, { code: scan.errorCode || scan.error }),
+        errorKey ? t.errors[errorKey] : null,
+      ]
+        .filter(Boolean)
+        .join(" "),
+    });
+  }
+  if (disabledServices.length) {
+    scanNotes.push({
+      icon: "mdi:alert-circle-outline",
+      text: interpolate(t.servicesDisabled, { services: disabledServices.join(", ") }),
+    });
+  }
+  if (u.detailsMissing) scanNotes.push({ icon: "mdi:information-outline", text: t.detailsMissing });
+
+  const pendingValue =
+    trustedCount != null ? trustedCount : knownCount != null && scan.known ? "?" : "-";
 
   return (
     <div className={styles.stack}>
       <div className={styles.kpis}>
-        <div className={`${styles.kpi} ${pendingCount > 0 ? styles.kpiWarn : ""}`}>
+        <div className={`${styles.kpi} ${trustedCount > 0 ? styles.kpiWarn : ""}`}>
           <span className={styles.kpiLabel}>{copy.kpi.pending}</span>
-          <strong className={styles.kpiValue}>
-            {Number.isNaN(pendingCount) ? "?" : pendingCount}
+          <strong
+            className={styles.kpiValue}
+            title={trustedCount == null && knownCount != null ? interpolate(t.lastKnown, { count: knownCount }) : undefined}
+          >
+            {pendingValue}
           </strong>
         </div>
-        <div className={`${styles.kpi} ${securityCount > 0 ? styles.kpiDanger : ""}`}>
+        <div className={`${styles.kpi} ${trustedCount != null && securityCount > 0 ? styles.kpiDanger : ""}`}>
           <span className={styles.kpiLabel}>{copy.kpi.security}</span>
-          <strong className={styles.kpiValue}>{securityCount ?? "-"}</strong>
+          <strong className={styles.kpiValue}>
+            {trustedCount == null ? "-" : (securityCount ?? "-")}
+          </strong>
         </div>
-        <div className={styles.kpi}>
+        <div className={`${styles.kpi} ${scan.known && !scan.fresh ? styles.kpiWarn : ""}`}>
           <span className={styles.kpiLabel}>{copy.kpi.lastScan}</span>
-          <strong className={styles.kpiValueSmall}>{formatDate(collectedAt, locale)}</strong>
+          <strong className={styles.kpiValueSmall}>
+            {formatDate(scan.lastScanAt || (scan.scheduled ? null : collectedAt), locale)}
+          </strong>
         </div>
+        <div className={`${styles.kpi} ${u.rebootRequired ? styles.kpiWarn : ""}`}>
+          <span className={styles.kpiLabel}>{copy.kpi.reboot}</span>
+          <strong className={styles.kpiValueSmall}>
+            {u.rebootRequired
+              ? rebootDays > 0
+                ? interpolate(t.rebootSince, { days: rebootDays })
+                : t.rebootRequired
+              : t.rebootNone}
+          </strong>
+        </div>
+        {u.lastInstallSuccessAt ? (
+          <div className={styles.kpi}>
+            <span className={styles.kpiLabel}>{copy.kpi.lastInstall}</span>
+            <strong className={styles.kpiValueSmall}>{formatDay(u.lastInstallSuccessAt, locale)}</strong>
+          </div>
+        ) : null}
       </div>
-      {Number.isNaN(pendingCount) || pendingCount === 0 ? (
-        <p className={styles.muted}>
-          {Number.isNaN(pendingCount) ? copy.updates.unknown : copy.updates.none}
+      {scanNotes.map((note) => (
+        <p key={note.text} className={styles.banner}>
+          <Icon icon={note.icon} className={note.spin ? styles.spin : undefined} aria-hidden />
+          {note.text}
         </p>
+      ))}
+      {healthParts.length ? <p className={styles.muted}>{healthParts.join(" · ")}</p> : null}
+      {trustedCount === 0 && !u.rebootRequired ? <p className={styles.muted}>{t.none}</p> : null}
+      {knownCount == null && !scan.known && !scan.scheduled ? (
+        <p className={styles.muted}>{t.unknown}</p>
       ) : null}
       {canAct ? (
         <div className={styles.toolbar}>
-          <Btn
-            icon="mdi:shield-check-outline"
-            onClick={() => setConfirmScope("security")}
-            disabled={job && !FINAL.has(job.status)}
-          >
-            {copy.updates.installSecurity}
+          <Btn icon="mdi:shield-check-outline" onClick={() => setConfirm({ scope: "security" })} disabled={busy}>
+            {t.installSecurity}
           </Btn>
           <Btn
             icon="mdi:download-multiple"
             variant="secondary"
-            onClick={() => setConfirmScope("all")}
-            disabled={job && !FINAL.has(job.status)}
+            onClick={() => setConfirm({ scope: "all" })}
+            disabled={busy}
           >
-            {copy.updates.installAll}
+            {t.installAll}
           </Btn>
+          {canPick ? (
+            <Btn
+              icon="mdi:checkbox-marked-outline"
+              variant="secondary"
+              onClick={() => setConfirm({ scope: "all", items: pickedItems })}
+              disabled={busy || pickedItems.length === 0}
+            >
+              {interpolate(t.installSelected, { count: pickedItems.length })}
+            </Btn>
+          ) : null}
           <label className={styles.check}>
             <input type="checkbox" checked={reboot} onChange={(e) => setReboot(e.target.checked)} />
-            {copy.updates.rebootIfRequired}
+            {t.rebootIfRequired}
           </label>
         </div>
       ) : null}
-      {platform === "macos" ? <p className={styles.muted}>{copy.updates.macNote}</p> : null}
+      {platform === "macos" ? <p className={styles.muted}>{t.macNote}</p> : null}
       <JobOutput job={job} copy={copy} />
-      {items.length > 0 ? (
-        <>
-          <h4 className={styles.sectionTitle}>{copy.updates.list}</h4>
-          <div className={styles.tableScroll}>
-            <Table
-              columns={[
-                { key: "title", label: copy.software.colName, render: (u) => u.title },
-                {
-                  key: "severity",
-                  label: copy.kpi.security,
-                  width: 120,
-                  render: (u) =>
-                    u.severity ? (
-                      <Badge variant="warn">
-                        {u.severity === "security" ? copy.kpi.security : u.severity}
-                      </Badge>
-                    ) : (
-                      "-"
-                    ),
-                },
-                { key: "kb", label: "KB", width: 120, render: (u) => u.kb || "-" },
-              ]}
-              rows={items.slice(0, 300).map((u, i) => ({ ...u, id: `${u.title}-${i}` }))}
-            />
+      {items.length || others.length || history.length ? (
+        <div className={styles.toolbar}>
+          <div className={styles.segment}>
+            {[
+              ["pending", interpolate(t.viewPending, { count: items.length })],
+              ["others", interpolate(t.viewOthers, { count: others.length })],
+              ["history", interpolate(t.viewHistory, { count: history.length })],
+            ].map(([key, label]) => (
+              <Btn
+                key={key}
+                size="sm"
+                variant={view === key ? "primary" : "secondary"}
+                onClick={() => setView(key)}
+              >
+                {label}
+              </Btn>
+            ))}
           </div>
-        </>
+          {view === "pending" && otherCounts.length ? (
+            <span className={styles.muted}>{interpolate(t.notCounted, { list: otherCounts.join(", ") })}</span>
+          ) : null}
+        </div>
+      ) : null}
+      {view === "pending" && items.length ? (
+        <div className={styles.tableScroll}>
+          <Table
+            columns={updateColumns}
+            rows={items.slice(0, 300).map((item, i) => ({ ...item, id: updateKey(item) || `${item.title}-${i}` }))}
+          />
+        </div>
+      ) : null}
+      {view === "others" && others.length ? (
+        <div className={styles.tableScroll}>
+          <Table
+            columns={updateColumns}
+            rows={others.map((item, i) => ({ ...item, id: updateKey(item) || `${item.title}-${i}` }))}
+          />
+        </div>
+      ) : null}
+      {view === "history" && history.length ? (
+        <div className={styles.tableScroll}>
+          <Table
+            columns={historyColumns}
+            rows={history.map((h, i) => ({ ...h, id: `${h.date}-${h.updateId || h.title}-${i}` }))}
+          />
+        </div>
       ) : null}
       <ConfirmModal
-        open={Boolean(confirmScope)}
-        title={copy.updates.confirmTitle}
+        open={Boolean(confirm)}
+        title={t.confirmTitle}
         icon="mdi:update"
-        message={confirmScope === "all" ? copy.updates.confirmAll : copy.updates.confirmSecurity}
+        message={
+          confirm?.items
+            ? interpolate(t.confirmSelected, {
+                list: confirm.items
+                  .slice(0, 6)
+                  .map((i) => i.kb || i.title)
+                  .join(", ") + (confirm.items.length > 6 ? "…" : ""),
+              })
+            : confirm?.scope === "all"
+              ? t.confirmAll
+              : t.confirmSecurity
+        }
         confirmLabel={copy.common.confirm}
         confirmVariant="primary"
         onConfirm={install}
-        onClose={() => setConfirmScope(null)}
+        onClose={() => setConfirm(null)}
       />
     </div>
   );
@@ -1680,6 +2009,7 @@ export default function RmmActionsPanel({
               runJob={runJob}
               updates={inventory?.updates}
               collectedAt={inventory?.collectedAt}
+              fullInventoryAt={inventory?.lastFullInventoryAt}
             />
           ) : null}
           {tab === "software" ? (

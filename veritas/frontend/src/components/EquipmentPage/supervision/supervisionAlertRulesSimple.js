@@ -24,12 +24,19 @@ export const CHECKMK_FAMILIES = [
 /** Colonnes du bloc Checkmk : un critère chacune. */
 export const CHECKMK_COLUMNS = ["monitor_critical", "monitor_warning", "no_data"];
 
-/** Bloc agents RMM (postes) : un critère et son paramètre éventuel par ligne. */
+/**
+ * Bloc agents RMM (postes et serveurs) : un critère et son paramètre éventuel par ligne.
+ * `scale` : le paramètre est stocké dans une unité plus fine que celle affichée (minutes → heures).
+ */
 export const RMM_ROWS = [
-  { criterion: "agent_offline", param: "minutes" },
+  { criterion: "agent_offline", param: "minutes", scale: 60 },
   { criterion: "disk_critical", param: "percent" },
   { criterion: "disk_warn", param: "percent" },
   { criterion: "updates_pending", param: "minPending" },
+  { criterion: "updates_security_overdue", param: "days" },
+  { criterion: "updates_scan_stale", param: "hours" },
+  { criterion: "updates_reboot_pending", param: "days" },
+  { criterion: "updates_install_failed", param: null },
 ];
 
 /** Bloc échéances : un type par ligne, « expiré » + « bientôt » (délai en jours). */
@@ -123,6 +130,15 @@ export function readParam(rules, criterion, param) {
   }
   const field = (META.get(criterion)?.parameters || []).find((p) => p.key === param);
   return field?.default ?? null;
+}
+
+/** Bornes d'un paramètre d'après le catalogue, dans l'unité affichée (`scale`). */
+export function paramBounds(criterion, param, scale = 1) {
+  const field = (META.get(criterion)?.parameters || []).find((p) => p.key === param);
+  return {
+    min: field?.min != null ? Math.max(1, Math.ceil(field.min / scale)) : 1,
+    max: field?.max != null ? Math.floor(field.max / scale) : 100,
+  };
 }
 
 /** Même paramètre sur toutes les familles du critère, borné par le catalogue. */

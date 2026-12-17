@@ -17,6 +17,12 @@ public sealed class AgentConfig
     public string? LatestServerVersion { get; set; }
     public string? LatestPackageSha256 { get; set; }
 
+    /// <summary>Hours between two OS update scans (Administration › RMM, default 12).</summary>
+    public int UpdatesScanIntervalHours { get; set; } = 12;
+
+    /// <summary>Update scan whose lists and history the server already has (heartbeats then send the summary only).</summary>
+    public string? UpdatesScanIdSent { get; set; }
+
     /// <summary>Last self-update attempt, used to back off after failures.</summary>
     public UpdateAttempt? LastUpdateAttempt { get; set; }
 
@@ -234,6 +240,9 @@ public sealed class AgentRemoteConfig
 
     [JsonPropertyName("autoUpdateEnabled")]
     public bool? AutoUpdateEnabled { get; set; }
+
+    [JsonPropertyName("updatesScanIntervalHours")]
+    public int? UpdatesScanIntervalHours { get; set; }
 }
 
 public sealed class AgentCommandsResponse
