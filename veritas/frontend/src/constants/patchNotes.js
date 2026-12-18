@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.77",
+    date: "2026-12-18",
+    highlights: [
+      "Tenants Microsoft 365 › Utilisateurs : la colonne Fonction dit enfin qui administre quoi. Au lieu d'un simple « Administrateur », chaque admin porte une pastille à icône par domaine : Exchange, SharePoint, Teams, Intune, Utilisateurs, Support, Facturation, Licences, Sécurité, Accès conditionnel, Synchro AD, Power Platform, Lecture seule… L'admin général ressort en orange avec sa couronne, le nom exact du rôle Microsoft s'affiche au survol, et au-delà de trois domaines un « +N » liste les autres.",
+      "Trier sur Fonction range les admins du rôle le plus large (admin général) au plus étroit, et la recherche trouve aussi ces libellés (« facturation », « teams »…). Les mêmes icônes accompagnent les rôles dans le volet d'un compte et dans le tableau des comptes à privilèges de l'onglet Sécurité.",
+    ],
+  },
+  {
     version: "2.1.76",
     date: "2026-12-18",
     highlights: [

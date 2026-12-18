@@ -44,6 +44,7 @@ import {
   useIntegrationCopy,
 } from "../../IntegrationDetail";
 import { getTenantDetailCopy } from "./tenantDetailI18n";
+import { adminRoleLabel, adminRolesRank, groupAdminRoles } from "./adminRoles";
 import { useTenantDetail } from "./useTenantDetail";
 import {
   SECRET_WARN_DAYS,
@@ -57,7 +58,6 @@ import {
   buildSignInBuckets,
   buildUserRows,
   formatBytes,
-  isGlobalAdminRole,
   normalizeSnapshot,
   resolveMfaCoverage,
   resolvePrimaryDomain,
@@ -158,16 +158,64 @@ function MfaPill({ mfa, copy }) {
   );
 }
 
-function KindPill({ row, copy }) {
-  const k = copy.users.kind;
-  if (!row.enabled) return <Pill tone="neutral">{k.disabled}</Pill>;
-  if (row.isAdmin) {
+/**
+ * Rôles d'administration en pastilles à icône, du plus large au plus étroit : une par
+ * domaine avec son libellé court (Exchange, Teams, Facturation…), le nom Entra en
+ * infobulle ; `full` : une par rôle, avec son nom Entra. Au-delà de `max`, « +N ».
+ */
+function AdminRolePills({ roles, copy, max = 3, full = false }) {
+  const labels = copy.users.adminRoles;
+  const groups = groupAdminRoles(roles);
+  if (!groups.length) {
     return (
-      <Pill tone="accent" icon="mdi:shield-crown-outline" title={row.roles.join(", ")}>
-        {row.isGlobalAdmin ? k.globalAdmin : k.admin}
+      <Pill tone="accent" icon="mdi:shield-account-outline">
+        {copy.users.kind.admin}
       </Pill>
     );
   }
+  const entries = full
+    ? groups.flatMap((group) => group.roles.map((role) => ({ ...group, key: role, roles: [role] })))
+    : groups;
+  const rest = entries.slice(max);
+  return (
+    <>
+      {entries.slice(0, max).map((entry) => (
+        <Pill
+          key={entry.key}
+          tone={entry.domain === "global" ? "warn" : "accent"}
+          icon={entry.icon}
+          title={entry.roles.join("\n")}
+        >
+          {full ? entry.roles[0] : adminRoleLabel(entry, labels)}
+        </Pill>
+      ))}
+      {rest.length ? (
+        <Pill tone="neutral" title={rest.flatMap((entry) => entry.roles).join("\n")}>
+          +{rest.length}
+        </Pill>
+      ) : null}
+    </>
+  );
+}
+
+/** Libellés courts des rôles d'un compte, pour la recherche (« facturation », « teams »…). */
+function adminRoleSearchText(roles, copy) {
+  return groupAdminRoles(roles)
+    .map((group) => adminRoleLabel(group, copy.users.adminRoles))
+    .join(" ");
+}
+
+function KindPill({ row, copy }) {
+  const k = copy.users.kind;
+  if (!row.enabled) {
+    return (
+      <>
+        <Pill tone="neutral">{k.disabled}</Pill>
+        {row.isAdmin ? <AdminRolePills roles={row.roles} copy={copy} max={2} /> : null}
+      </>
+    );
+  }
+  if (row.isAdmin) return <AdminRolePills roles={row.roles} copy={copy} />;
   if (row.isService) return <Pill tone="neutral">{k.service}</Pill>;
   if (row.isGuest) return <Pill tone="neutral">{k.guest}</Pill>;
   return null;
@@ -611,11 +659,7 @@ function UserDrawer({ row, copy, kitCopy, onClose }) {
       {row.roles.length ? (
         <DrawerGroup title={d.roles}>
           <div className={kit.cellPills}>
-            {row.roles.map((role) => (
-              <Pill key={role} tone={isGlobalAdminRole(role) ? "warn" : "accent"}>
-                {role}
-              </Pill>
-            ))}
+            <AdminRolePills roles={row.roles} copy={copy} max={Infinity} full />
           </div>
         </DrawerGroup>
       ) : null}
@@ -753,7 +797,11 @@ function UsersTab({ copy, kitCopy, rows, signInAvailable, filter, onFilterChange
       {
         key: "role",
         label: c.columns.role,
-        sortValue: (r) => `${r.isAdmin ? 0 : 1}${r.jobTitle || r.department}`.toLowerCase(),
+        // Admins d'abord, du rôle le plus large (admin général) au plus étroit.
+        sortValue: (r) =>
+          `${r.isAdmin ? String(adminRolesRank(r.roles)).padStart(2, "0") : "99"}${
+            r.jobTitle || r.department
+          }`.toLowerCase(),
         render: (r) => (
           <span className={kit.cellPills}>
             <KindPill row={r} copy={copy} />
@@ -797,7 +845,7 @@ function UsersTab({ copy, kitCopy, rows, signInAvailable, filter, onFilterChange
         activeFilter={filter}
         onFilterChange={onFilterChange}
         getSearchText={(r) =>
-          `${r.name} ${r.upn} ${r.email} ${r.department} ${r.jobTitle} ${r.roles.join(" ")}`
+          `${r.name} ${r.upn} ${r.email} ${r.department} ${r.jobTitle} ${r.roles.join(" ")} ${adminRoleSearchText(r.roles, copy)}`
         }
         onRowClick={setSelected}
         isAlert={(r) => r.flags.adminNoMfa}
@@ -1159,18 +1207,10 @@ function SecurityTab({ copy, kitCopy, locale, model, recommendations }) {
       {
         key: "roles",
         label: c.adminColumns.roles,
-        sortValue: (r) => (r.isGlobalAdmin ? 0 : 1),
+        sortValue: (r) => adminRolesRank(r.roles),
         render: (r) => (
-          <span title={r.roles.join("\n")}>
-            <MoreList
-              items={r.roles}
-              max={2}
-              render={(role) => (
-                <Pill key={role} tone={isGlobalAdminRole(role) ? "warn" : "accent"}>
-                  {role}
-                </Pill>
-              )}
-            />
+          <span className={kit.cellPills}>
+            <AdminRolePills roles={r.roles} copy={copy} max={2} full />
           </span>
         ),
       },
@@ -1341,7 +1381,9 @@ function SecurityTab({ copy, kitCopy, locale, model, recommendations }) {
           rows={adminRows}
           rowKey={(r) => r.key}
           filters={adminFilters}
-          getSearchText={(r) => `${r.name} ${r.email} ${r.roles.join(" ")}`}
+          getSearchText={(r) =>
+            `${r.name} ${r.email} ${r.roles.join(" ")} ${adminRoleSearchText(r.roles, copy)}`
+          }
           onRowClick={(r) => (r.user ? setSelectedUser(r.user) : null)}
           isAlert={(r) => Boolean(r.mfa && !r.mfa.has)}
           initialSort={{ key: "mfa", direction: "asc" }}
