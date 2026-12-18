@@ -164,6 +164,14 @@ export default function MonitoringCenterPage({
     false,
     (v) => typeof v === "boolean",
   );
+  // Panne de site : une ligne par entreprise dès trois équipements en alerte (menu ⋯).
+  const [groupByClient, setGroupByClient] = usePersistedUiState(
+    UI_SCOPE,
+    uiUserId,
+    "groupByClient",
+    true,
+    (v) => typeof v === "boolean",
+  );
   const triageView = mineOnly ? "mine" : "all";
   // Fenêtre « Suivi » ouverte (notes et actions d'une alerte), hors du panneau de l'alerte.
   const [follow, setFollow] = useState(null);
@@ -1136,6 +1144,15 @@ export default function MonitoringCenterPage({
   const toolbarMenuItems = [
     { type: "divider", title: tb.groupAlerts },
     {
+      key: "group-by-client",
+      icon: "mdi:office-building-outline",
+      label: tb.groupByClient || "Regrouper par entreprise",
+      hint: tb.groupByClientHint,
+      checked: Boolean(groupByClient),
+      status: groupByClient ? tb.groupByClientOn || "Activé" : null,
+      onClick: () => setGroupByClient((value) => !value),
+    },
+    {
       key: "test-alert",
       animId: "alerts",
       icon: "mdi:bell-ring-outline",
@@ -1404,6 +1421,7 @@ export default function MonitoringCenterPage({
         localeTag={localeTag}
         copy={pageCopy.ops}
         animateNewRows
+        groupByClient={groupByClient}
       />
     </SupervisionTvView>
   ) : null;
@@ -1485,6 +1503,7 @@ export default function MonitoringCenterPage({
                           localeTag={localeTag}
                           copy={pageCopy.ops}
                           animateNewRows
+                          groupByClient={groupByClient}
                           toolbarActions={pageToolbarActions}
                           toolbarMenuItems={toolbarMenuItems}
                         />

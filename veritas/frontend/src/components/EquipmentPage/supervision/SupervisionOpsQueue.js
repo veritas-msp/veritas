@@ -27,9 +27,11 @@ import {
 } from "./supervisionAlertActions";
 import { alertAgeMinutes, formatAge, isHandledBy } from "./supervisionViews";
 import {
-  buildEquipmentEntries,
+  buildQueueEntries,
   chunkEntries,
+  clientGroupKey,
   equipmentGroupKey,
+  summarizeClient,
   summarizeGroup,
 } from "./supervisionAlertGroups";
 
@@ -348,6 +350,11 @@ export default function SupervisionOpsQueue({
    * ouvre son volet, la colonne de droite garde le suivi (et sa pastille) ou « Créer un suivi ».
    */
   tvMode = false,
+  /**
+   * Une entreprise à partir de trois lignes passe sur une seule (panne de site) ; pas
+   * pendant une recherche, qui vise déjà des alertes précises.
+   */
+  groupByClient = true,
 }) {
   const columns = copy.columns || {};
   const mergeCopy = copy.merge || {};
@@ -516,8 +523,13 @@ export default function SupervisionOpsQueue({
     });
     return stabilizeMergeGroups(sorted);
   }, [items, sortKey, sortDir]);
-  // Une ligne par équipement quand il a plusieurs alertes ; un groupe compte pour une ligne.
-  const entries = useMemo(() => buildEquipmentEntries(sortedItems), [sortedItems]);
+  // Une ligne par équipement quand il a plusieurs alertes, une par entreprise quand elle en
+  // remplirait plusieurs (panne de site) ; un groupe compte pour une ligne.
+  const groupClients = groupByClient && !String(searchQuery || "").trim();
+  const entries = useMemo(
+    () => buildQueueEntries(sortedItems, { groupClients }),
+    [sortedItems, groupClients],
+  );
   // En mode TV, tout tient sur une page : l'écran défile seul.
   const entryPages = useMemo(
     () => chunkEntries(entries, tvMode ? Number.MAX_SAFE_INTEGER : pageSize),
@@ -529,13 +541,21 @@ export default function SupervisionOpsQueue({
     [entryPages, currentPage],
   );
   const pagedItems = useMemo(() => pageEntries.flatMap((entry) => entry.items), [pageEntries]);
-  const groupKeyById = useMemo(() => {
-    const map = new Map();
-    pageEntries.forEach((entry) => {
+  // Groupe d'équipement et entreprise repliée de chaque alerte de la page.
+  const { groupKeyById, clientKeyById } = useMemo(() => {
+    const groups = new Map();
+    const clients = new Map();
+    const markGroup = (entry) => {
       if (entry.kind === "group")
-        entry.items.forEach((item) => map.set(String(item.id), entry.key));
+        entry.items.forEach((item) => groups.set(String(item.id), entry.key));
+    };
+    pageEntries.forEach((entry) => {
+      if (entry.kind === "client") {
+        entry.items.forEach((item) => clients.set(String(item.id), entry.key));
+        entry.entries.forEach(markGroup);
+      } else markGroup(entry);
     });
-    return map;
+    return { groupKeyById: groups, clientKeyById: clients };
   }, [pageEntries]);
   const [expandedGroups, setExpandedGroups] = useState(() => new Set());
   const toggleGroup = (key) =>
@@ -585,43 +605,83 @@ export default function SupervisionOpsQueue({
       });
     return out;
   }, [pagedItems, leavingRows]);
-  // Lignes à dessiner : l'équipement, puis ses alertes s'il est déplié (ou si l'une d'elles
-  // est ouverte dans le volet).
+  // Lignes à dessiner : l'entreprise repliée, puis ses équipements si elle est dépliée ;
+  // l'équipement, puis ses alertes s'il est déplié (ou si l'une d'elles est ouverte dans
+  // le volet). `depth` : 0 en tête de file, 1 dans une entreprise ou un équipement, 2 dans
+  // un équipement d'une entreprise.
   const renderRows = useMemo(() => {
-    const groupKeys = new Set(groupKeyById.values());
-    const keyOf = (item) => {
-      const key = groupKeyById.get(String(item.id));
-      if (key) return key;
-      // Une alerte qui s'en va reste à l'intérieur de son équipement le temps de s'effacer.
-      const own = item.__leaving ? equipmentGroupKey(item) : null;
-      return own && groupKeys.has(own) ? own : null;
+    // Une alerte qui s'en va reste à l'intérieur de son groupe le temps de s'effacer.
+    const keyResolver = (byId, ownKey) => {
+      const known = new Set(byId.values());
+      return (item) => {
+        const key = byId.get(String(item.id));
+        if (key) return key;
+        const own = item.__leaving ? ownKey(item) : null;
+        return own && known.has(own) ? own : null;
+      };
+    };
+    const groupOf = keyResolver(groupKeyById, equipmentGroupKey);
+    const clientOf = keyResolver(clientKeyById, clientGroupKey);
+    const isOpen = (key, members) =>
+      expandedGroups.has(key) ||
+      (selectedId != null && members.some((m) => String(m.item.id) === String(selectedId)));
+    // Rassemble les membres d'une même clé au rang du premier, dans l'ordre de la file.
+    const bucket = (list, keyOf) => {
+      const out = [];
+      const byKey = new Map();
+      list.forEach((member) => {
+        const key = keyOf(member.item);
+        if (!key) {
+          out.push({ key: null, members: [member] });
+          return;
+        }
+        if (!byKey.has(key)) {
+          const slot = { key, members: [] };
+          byKey.set(key, slot);
+          out.push(slot);
+        }
+        byKey.get(key).members.push(member);
+      });
+      return out;
     };
     const rows = [];
-    const done = new Set();
-    displayRows.forEach((item, index) => {
-      if (done.has(index)) return;
-      const key = keyOf(item);
-      if (!key) {
-        rows.push({ kind: "item", item, index, inGroup: false });
+    const pushEquipment = (list, depth) => {
+      bucket(list, groupOf).forEach(({ key, members }) => {
+        if (!key) {
+          members.forEach(({ item, index }) =>
+            rows.push({ kind: "item", item, index, depth, inGroup: false, inClient: depth > 0 }),
+          );
+          return;
+        }
+        const open = isOpen(key, members);
+        rows.push({ kind: "group", key, items: members.map((m) => m.item), open, depth });
+        if (!open) return;
+        members.forEach(({ item, index }) =>
+          rows.push({ kind: "item", item, index, depth: depth + 1, inGroup: true }),
+        );
+      });
+    };
+    const all = displayRows.map((item, index) => ({ item, index }));
+    // En tête de file : une entreprise repliée, ou un équipement (une entreprise rassemble
+    // toujours toutes les alertes de ses équipements).
+    const topKey = (item) => {
+      const client = clientOf(item);
+      if (client) return `c|${client}`;
+      const group = groupOf(item);
+      return group ? `g|${group}` : null;
+    };
+    bucket(all, topKey).forEach(({ key, members }) => {
+      if (!key || key.startsWith("g|")) {
+        pushEquipment(members, 0);
         return;
       }
-      const members = [];
-      displayRows.forEach((other, otherIndex) => {
-        if (keyOf(other) === key) members.push({ item: other, index: otherIndex });
-      });
-      members.forEach((member) => done.add(member.index));
-      const open =
-        expandedGroups.has(key) ||
-        (selectedId != null && members.some((m) => String(m.item.id) === String(selectedId)));
-      rows.push({ kind: "group", key, items: members.map((m) => m.item), open });
-      if (open) {
-        members.forEach((member) =>
-          rows.push({ kind: "item", item: member.item, index: member.index, inGroup: true }),
-        );
-      }
+      const clientKey = key.slice(2);
+      const open = isOpen(clientKey, members);
+      rows.push({ kind: "client", key: clientKey, items: members.map((m) => m.item), open });
+      if (open) pushEquipment(members, 1);
     });
     return rows;
-  }, [displayRows, groupKeyById, expandedGroups, selectedId]);
+  }, [displayRows, groupKeyById, clientKeyById, expandedGroups, selectedId]);
   useEffect(() => {
     // Premier rendu : on garde la page retrouvée ; ensuite, tout changement de filtre y revient.
     const key = JSON.stringify([searchQuery, severityFilter, view, sortKey, sortDir, pageSize]);
@@ -680,6 +740,53 @@ export default function SupervisionOpsQueue({
   const emptyCopy = n2.empty?.[view] || n2.empty?.all || [copy.emptyTitle, copy.emptyText];
   const groupCopy = n2.group || {};
 
+  /** Intervenant d'une ligne repliée : le seul, « N intervenants » ou personne. */
+  const renderGroupOwnerCell = (summary) => {
+    const owner = summary.owners.length === 1 ? summary.owners[0] : null;
+    return (
+      <td className={styles.ownerCell}>
+        {owner ? (
+          <span className={styles.owner}>
+            <span
+              className={`${styles.ownerAvatar} ${owner.mine ? styles.ownerAvatarMe : ""}`}
+              aria-hidden
+            >
+              {initials(owner.name)}
+            </span>
+            <span className={styles.ownerName}>{owner.mine ? n2.me : owner.name}</span>
+          </span>
+        ) : summary.owners.length > 1 ? (
+          <span className={styles.ownerName}>
+            {interpolate(groupCopy.owners || "{count} intervenants", {
+              count: String(summary.owners.length),
+            })}
+          </span>
+        ) : (
+          <span className={styles.ownerNone}>—</span>
+        )}
+      </td>
+    );
+  };
+
+  /** Chevron qui déplie ou replie une ligne de groupe. */
+  const renderGroupToggleCell = (row, toggleLabel, name) => (
+    <td className={styles.actionsCol} onClick={(e) => e.stopPropagation()}>
+      <div className={styles.rowActions}>
+        <SmartTooltip content={toggleLabel}>
+          <button
+            type="button"
+            className={`${styles.iconAction} ${styles.groupToggle}`}
+            aria-expanded={row.open}
+            aria-label={`${toggleLabel} · ${name}`}
+            onClick={() => toggleGroup(row.key)}
+          >
+            <Icon icon="mdi:chevron-down" aria-hidden />
+          </button>
+        </SmartTooltip>
+      </div>
+    </td>
+  );
+
   /** Ligne d'un équipement à plusieurs alertes : un clic la déplie. */
   const renderGroupRow = (row, renderIndex) => {
     const summary = summarizeGroup(row.items, {
@@ -703,12 +810,13 @@ export default function SupervisionOpsQueue({
       count: String(summary.count),
     });
     const toggleLabel = row.open ? groupCopy.collapse || "Replier" : groupCopy.expand || "Déplier";
-    const owner = summary.owners.length === 1 ? summary.owners[0] : null;
+    // Dans une entreprise dépliée : l'entreprise et sa priorité sont déjà sur sa ligne.
+    const nested = row.depth > 0;
     return (
       <tr
         key={`group:${row.key}`}
         style={{ "--row-i": Math.min(renderIndex, 14) }}
-        className={`${styles.dataRow} ${styles.dataRowFade} ${styles.dataRowClickable} ${styles.groupRow} ${row.open ? styles.groupRowOpen : ""} ${entering ? styles.rowEnter : ""}`.trim()}
+        className={`${styles.dataRow} ${styles.dataRowFade} ${styles.dataRowClickable} ${styles.groupRow} ${nested ? styles.rowInGroup : ""} ${row.open ? styles.groupRowOpen : ""} ${entering ? styles.rowEnter : ""}`.trim()}
         onClick={() => toggleGroup(row.key)}
         aria-expanded={row.open}
       >
@@ -747,17 +855,21 @@ export default function SupervisionOpsQueue({
                   <span className={styles.rowTitle}>{deviceName}</span>
                 )}
                 <span className={styles.groupCount}>{countLabel}</span>
-                <PriorityBadge
-                  priority={row.items.find((item) => item.clientPriority)?.clientPriority}
-                  n2={n2}
-                />
+                {nested ? null : (
+                  <PriorityBadge
+                    priority={row.items.find((item) => item.clientPriority)?.clientPriority}
+                    n2={n2}
+                  />
+                )}
               </span>
               <span className={styles.alertSub}>
-                <span className={styles.alertWhere}>
+                <span
+                  className={`${styles.alertWhere} ${nested ? styles.alertWhereIconOnly : ""}`.trim()}
+                >
                   <span className={styles.familyIcon} aria-hidden>
                     <Icon icon={familyMeta?.icon || alertRowIcon(lead)} />
                   </span>
-                  {lead.clientName && lead.clientId && onOpenClient ? (
+                  {nested ? null : lead.clientName && lead.clientId && onOpenClient ? (
                     <button
                       type="button"
                       className={`${styles.deviceLink} ${styles.clientLink}`}
@@ -796,42 +908,180 @@ export default function SupervisionOpsQueue({
         <td className={styles.whenCell}>
           <time>{formatAge(oldestAge, n2.age)}</time>
         </td>
-        <td className={styles.ownerCell}>
-          {owner ? (
-            <span className={styles.owner}>
-              <span
-                className={`${styles.ownerAvatar} ${owner.mine ? styles.ownerAvatarMe : ""}`}
-                aria-hidden
-              >
-                {initials(owner.name)}
-              </span>
-              <span className={styles.ownerName}>{owner.mine ? n2.me : owner.name}</span>
-            </span>
-          ) : summary.owners.length > 1 ? (
-            <span className={styles.ownerName}>
-              {interpolate(groupCopy.owners || "{count} intervenants", {
-                count: String(summary.owners.length),
-              })}
-            </span>
-          ) : (
-            <span className={styles.ownerNone}>—</span>
-          )}
+        {renderGroupOwnerCell(summary)}
+        {renderGroupToggleCell(row, toggleLabel, deviceName)}
+      </tr>
+    );
+  };
+
+  /**
+   * Entreprise repliée (au moins trois lignes) : une seule ligne, la cause probable de la
+   * panne en évidence ; un clic la déplie sur ses équipements.
+   */
+  const renderClientRow = (row, renderIndex) => {
+    const summary = summarizeClient(row.items, {
+      isMine: (item) => isHandledBy(item, currentUserId),
+    });
+    const lead = summary.lead;
+    if (!lead) return null;
+    const worst = summary.worst || lead;
+    const live = row.items.filter((item) => !item.__leaving && !item.isMergeChild);
+    const clientName = lead.clientName || groupCopy.unknownClient || "—";
+    const titles = [...new Set(live.map((item) => displayTitle(item)))];
+    const oldestAge = Math.max(0, ...live.map((item) => alertAgeMinutes(item, nowMs) || 0));
+    const severityLabel =
+      n2.severity?.[worst.severity] || copy.severityLabels?.[worst.severity] || "";
+    const entering = !row.open && row.items.some((item) => enteringIds.has(item.id));
+    const countLabel =
+      summary.devices >= 2
+        ? interpolate(groupCopy.clientCount || "{devices} équipements · {count} alertes", {
+            devices: String(summary.devices),
+            count: String(summary.count),
+          })
+        : interpolate(groupCopy.count || "{count} alertes", { count: String(summary.count) });
+    const toggleLabel = row.open
+      ? groupCopy.collapse || "Replier"
+      : groupCopy.expandClient || groupCopy.expand || "Déplier";
+    const cause = summary.cause;
+    const causeName = cause ? resolveDeviceName(cause) || displayTitle(cause) : null;
+    const causeFamily = cause ? resolveFamilyMeta(cause) : null;
+    const canOpenCause = Boolean(
+      cause && (cause.equipment || cause.equipmentId || cause.alertState?.equipmentId),
+    );
+    const unreachableLabel =
+      summary.unreachable > 0
+        ? interpolate(
+            summary.unreachable > 1
+              ? groupCopy.unreachableMany || "{count} injoignables"
+              : groupCopy.unreachableOne || "{count} injoignable",
+            { count: String(summary.unreachable) },
+          )
+        : null;
+    // Sans cause désignée, les hôtes tombés restent signalés : « 3 hors ligne · 2 injoignables ».
+    const outageLabel =
+      !cause && summary.down + summary.unreachable >= 2
+        ? [
+            summary.down > 0
+              ? interpolate(groupCopy.downCount || "{count} hors ligne", {
+                  count: String(summary.down),
+                })
+              : null,
+            unreachableLabel,
+          ]
+            .filter(Boolean)
+            .join(" · ")
+        : null;
+    const openClient = (e, options) => {
+      e.stopPropagation();
+      onOpenClient?.(lead, options);
+    };
+    return (
+      <tr
+        key={`client:${row.key}`}
+        style={{ "--row-i": Math.min(renderIndex, 14) }}
+        className={`${styles.dataRow} ${styles.dataRowFade} ${styles.dataRowClickable} ${styles.groupRow} ${styles.clientRow} ${row.open ? styles.groupRowOpen : ""} ${entering ? styles.rowEnter : ""}`.trim()}
+        onClick={() => toggleGroup(row.key)}
+        aria-expanded={row.open}
+      >
+        <td className={styles.severityCell}>
+          <span
+            className={`${styles.sevTile} ${toneClass(worst.tone, worst.severity)}`}
+            title={severityLabel || undefined}
+            role="img"
+            aria-label={severityLabel || undefined}
+          >
+            <Icon icon="mdi:office-building-outline" aria-hidden />
+          </span>
         </td>
-        <td className={styles.actionsCol} onClick={(e) => e.stopPropagation()}>
-          <div className={styles.rowActions}>
-            <SmartTooltip content={toggleLabel}>
-              <button
-                type="button"
-                className={`${styles.iconAction} ${styles.groupToggle}`}
-                aria-expanded={row.open}
-                aria-label={`${toggleLabel} · ${deviceName}`}
-                onClick={() => toggleGroup(row.key)}
-              >
-                <Icon icon="mdi:chevron-down" aria-hidden />
-              </button>
-            </SmartTooltip>
+        <td className={styles.alertCell}>
+          <div className={styles.alertBody}>
+            <div className={styles.alertBodyMain}>
+              <span className={styles.rowTitleRow}>
+                {lead.clientId && onOpenClient ? (
+                  <button
+                    type="button"
+                    className={`${styles.deviceLink} ${styles.groupDevice}`}
+                    onClick={(e) => openClient(e)}
+                    onAuxClick={(e) => {
+                      if (e.button !== 1) return;
+                      e.preventDefault();
+                      openClient(e, { background: true });
+                    }}
+                  >
+                    {clientName}
+                  </button>
+                ) : (
+                  <span className={`${styles.rowTitle} ${styles.groupDevice}`}>{clientName}</span>
+                )}
+                <span className={styles.groupCount}>{countLabel}</span>
+                <PriorityBadge
+                  priority={row.items.find((item) => item.clientPriority)?.clientPriority}
+                  n2={n2}
+                />
+              </span>
+              <span className={styles.alertSub}>
+                {cause ? (
+                  <span className={`${styles.alertWhere} ${styles.clientCause}`}>
+                    <span className={styles.familyIcon} aria-hidden>
+                      <Icon icon={causeFamily?.icon || "mdi:lan-disconnect"} />
+                    </span>
+                    <span className={styles.clientCauseLabel}>
+                      {groupCopy.cause || "Cause probable :"}
+                    </span>
+                    {canOpenCause && onOpenItem ? (
+                      <button
+                        type="button"
+                        className={styles.deviceLink}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenItem?.(cause);
+                        }}
+                        onAuxClick={(e) => {
+                          if (e.button !== 1) return;
+                          e.preventDefault();
+                          e.stopPropagation();
+                          onOpenItem?.(cause, { background: true });
+                        }}
+                      >
+                        {causeName}
+                      </button>
+                    ) : (
+                      <span className={styles.deviceName}>{causeName}</span>
+                    )}
+                    <span className={styles.clientCauseState}>
+                      {[groupCopy.offline || "hors ligne", unreachableLabel]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </span>
+                ) : outageLabel ? (
+                  <span className={`${styles.alertWhere} ${styles.clientCause}`}>
+                    <span className={styles.familyIcon} aria-hidden>
+                      <Icon icon="mdi:lan-disconnect" />
+                    </span>
+                    <span className={styles.clientCauseState}>{outageLabel}</span>
+                  </span>
+                ) : null}
+                <span className={styles.alertDetail} title={titles.join(" · ")}>
+                  {titles.join(" · ")}
+                </span>
+              </span>
+            </div>
           </div>
         </td>
+        <td className={styles.sourceCell}>
+          <SupervisionAlertSourceGroup
+            alerts={live}
+            size={tvMode ? "lg" : undefined}
+            variant={sourceVariant}
+          />
+        </td>
+        <td className={styles.trendCell} />
+        <td className={styles.whenCell}>
+          <time>{formatAge(oldestAge, n2.age)}</time>
+        </td>
+        {renderGroupOwnerCell(summary)}
+        {renderGroupToggleCell(row, toggleLabel, clientName)}
       </tr>
     );
   };
@@ -993,8 +1243,12 @@ export default function SupervisionOpsQueue({
                   {loading ? <QueueSkeletonRows sourceLogoOnly={sourceVariant === "logo"} /> : null}
                   {!loading &&
                     renderRows.map((row, renderIndex) => {
+                      if (row.kind === "client") return renderClientRow(row, renderIndex);
                       if (row.kind === "group") return renderGroupRow(row, renderIndex);
-                      const { item, index, inGroup } = row;
+                      // inGroup : l'équipement est sur la ligne du groupe ; inClient :
+                      // l'entreprise est sur la ligne de l'entreprise repliée.
+                      const { item, index, inGroup, inClient, depth = 0 } = row;
+                      const clientShown = inGroup || inClient;
                       const wf = item.workflowStatus || "open";
                       const busy = busyId === item.id;
                       const severityLabel =
@@ -1066,7 +1320,7 @@ export default function SupervisionOpsQueue({
                         <tr
                           key={item.id}
                           style={{ "--row-i": Math.min(renderIndex, 14) }}
-                          className={`${styles.dataRow} ${styles.dataRowFade} ${styles.dataRowClickable} ${inGroup ? styles.rowInGroup : ""} ${wf !== "open" ? styles.rowHandled : ""} ${enteringIds.has(item.id) ? `${styles.rowEnter}` : ""} ${item.__leaving ? styles.rowLeave : ""} ${isOpenInPanel ? styles.dataRowOpen : ""} ${isChild ? styles.rowMergeChild : ""} ${isParent ? styles.rowMergeParent : ""} ${inMergeBlock ? styles.rowMergeBlock : ""} ${mergeBlockStart ? styles.rowMergeStart : ""} ${mergeBlockEnd ? styles.rowMergeEnd : ""}`.trim()}
+                          className={`${styles.dataRow} ${styles.dataRowFade} ${styles.dataRowClickable} ${depth > 0 ? styles.rowInGroup : ""} ${depth > 1 ? styles.rowInGroupDeep : ""} ${wf !== "open" ? styles.rowHandled : ""} ${enteringIds.has(item.id) ? `${styles.rowEnter}` : ""} ${item.__leaving ? styles.rowLeave : ""} ${isOpenInPanel ? styles.dataRowOpen : ""} ${isChild ? styles.rowMergeChild : ""} ${isParent ? styles.rowMergeParent : ""} ${inMergeBlock ? styles.rowMergeBlock : ""} ${mergeBlockStart ? styles.rowMergeStart : ""} ${mergeBlockEnd ? styles.rowMergeEnd : ""}`.trim()}
                           onClick={
                             item.__leaving || item.isTest ? undefined : () => onSelectItem?.(item)
                           }
@@ -1098,7 +1352,7 @@ export default function SupervisionOpsQueue({
                                   <span className={styles.rowTitle} title={item.title || undefined}>
                                     {displayTitle(item)}
                                   </span>
-                                  {inGroup ? null : (
+                                  {clientShown ? null : (
                                     <PriorityBadge priority={item.clientPriority} n2={n2} />
                                   )}
                                   {item.isTest ? (
@@ -1203,7 +1457,9 @@ export default function SupervisionOpsQueue({
                                       ) : deviceName ? (
                                         <span className={styles.deviceName}>{deviceName}</span>
                                       ) : null}
-                                      {item.clientName && item.clientId && onOpenClient ? (
+                                      {clientShown ? null : item.clientName &&
+                                        item.clientId &&
+                                        onOpenClient ? (
                                         <>
                                           <span className={styles.whereSep} aria-hidden>
                                             ·

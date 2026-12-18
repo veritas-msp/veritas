@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.75",
+    date: "2026-12-18",
+    highlights: [
+      "Centre de supervision : quand un client est en panne (site coupé, réseau ou électricité tombés), ses alertes ne noient plus la file. Dès qu'une entreprise occupe trois lignes ou plus, elle passe sur une seule ligne avec son nombre d'équipements et d'alertes, sa pire sévérité, l'alerte la plus ancienne et l'intervenant. Un clic la déplie sur ses équipements. Quand ses alertes se résolvent, ses lignes reprennent leur place.",
+      "Cette ligne désigne la cause probable de la panne : l'équipement réseau tombé le plus en amont (accès Internet, routeur, firewall, switch, borne Wi-Fi), ou le seul hôte hors ligne quand Checkmk signale les autres injoignables derrière lui, comme un hyperviseur et ses machines virtuelles. La cause s'affiche en tête des équipements dépliés. Sans indice suffisant, la ligne indique seulement combien d'hôtes sont hors ligne et injoignables.",
+      "Le regroupement se coupe dans le menu « … » du centre (« Regrouper par entreprise », mémorisé par utilisateur) et ne s'applique pas pendant une recherche. Il vaut aussi pour le mode TV.",
+    ],
+  },
+  {
     version: "2.1.74",
     date: "2026-12-17",
     highlights: [

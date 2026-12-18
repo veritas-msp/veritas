@@ -2017,6 +2017,69 @@
   font-size: 0.9rem;
 }
 
+/* Équipement d'une entreprise dépliée : l'icône de famille seule, sans tiret derrière. */
+.alertSub > .alertWhereIconOnly + .alertDetail::before {
+  content: none;
+}
+
+/* Alertes d'un équipement à l'intérieur d'une entreprise dépliée : un cran plus loin. */
+.rowInGroupDeep > td.alertCell {
+  padding-left: 2.2rem;
+}
+
+/*
+ * Entreprise repliée (panne de site) : une ligne, liseré de sa pire sévérité à gauche,
+ * la cause probable sous son nom.
+ */
+.clientRow:not(.rowEnter) > td:first-child {
+  box-shadow: inset 3px 0 0 var(--client-row-edge, transparent);
+}
+
+.clientRow:has(.sevCritical) {
+  --client-row-edge: var(--sev-critical);
+}
+
+.clientRow:has(.sevWarning) {
+  --client-row-edge: var(--sev-warning);
+}
+
+/*
+ * La cause passe avant la liste des alertes : la liste cède sa place la première, puis
+ * « Cause probable : », jamais le nom de l'équipement ni son état.
+ */
+.alertWhere.clientCause {
+  flex: 0 0 auto;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--msp-text, #c5d0df);
+}
+
+.clientCauseLabel {
+  flex: 0 3 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--msp-muted, #5c6b82);
+}
+
+.clientCause .deviceLink,
+.clientCause .deviceName {
+  flex: 0 1 auto;
+  min-width: 4.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 650;
+}
+
+.clientCauseState {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--sev-critical);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .groupToggle :global(svg) {
     transition: none;
