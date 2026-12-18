@@ -29,6 +29,9 @@ function Field({ label, value, wide = false }) {
   );
 }
 
+/** Contenu par défaut du rapport : tout (fenêtre d'export, SalesTaskExportModal). */
+const ALL_CONTENT = { stats: true, details: true, internal: true };
+
 export default function SalesTaskReportCapture({
   captureRef,
   branding = null,
@@ -37,8 +40,13 @@ export default function SalesTaskReportCapture({
   formatDateTime,
   formatTime,
   formatDurationMs,
+  /** stats · details · internal (documents, événement planning, auteur, aide de calcul). */
+  options = ALL_CONTENT,
+  /** « 3 terminée(s) sur 12 exportée(s) · 34 tâche(s) dans la demande ». */
+  partialSummary = "",
 }) {
   if (!model || typeof document === "undefined") return null;
+  const content = { ...ALL_CONTENT, ...options };
   const none = copy.report.noValue;
   const tasksCopy = copy.tasks || {};
   const statsCopy = copy.taskStats || {};
@@ -66,13 +74,19 @@ export default function SalesTaskReportCapture({
             .join(" · ") || none}
         </p>
         <p className={styles.summary}>
-          {interpolate(copy.report.summary, {
-            done: String(doneCount),
-            total: String(model.rows.length),
-          })}
+          {partialSummary && model.totalTasks > model.rows.length
+            ? interpolate(partialSummary, {
+                done: String(doneCount),
+                total: String(model.rows.length),
+                all: String(model.totalTasks),
+              })
+            : interpolate(copy.report.summary, {
+                done: String(doneCount),
+                total: String(model.rows.length),
+              })}
         </p>
 
-        {stats ? (
+        {stats && content.stats ? (
           <section className={styles.stats} data-pdf-stats="true">
             <h2 className={styles.statsTitle}>
               {statsCopy.title || "Statistiques des tâches"}
@@ -82,7 +96,7 @@ export default function SalesTaskReportCapture({
               <p className={styles.statsEmpty}>{statsCopy.empty}</p>
             ) : (
               <>
-                {statsCopy.hoursHint ? (
+                {statsCopy.hoursHint && content.internal ? (
                   <p className={styles.statsHint}>{statsCopy.hoursHint}</p>
                 ) : null}
                 <div className={styles.statsHero}>
@@ -164,7 +178,7 @@ export default function SalesTaskReportCapture({
           </section>
         ) : null}
 
-        {model.rows.length === 0 ? (
+        {!content.details ? null : model.rows.length === 0 ? (
           <p className={styles.empty}>{copy.report.empty}</p>
         ) : (
           <div className={styles.list} data-task-list="true">
@@ -256,42 +270,51 @@ export default function SalesTaskReportCapture({
                       label={tasksCopy.equipment || "Périphérique"}
                       value={row.equipmentLabel || tasksCopy.equipmentNone || none}
                     />
-                    <Field
-                      label={copy.report.planningEvent}
-                      value={
-                        row.planningEventId ? copy.report.planningLinked : copy.report.planningNone
-                      }
-                    />
+                    {content.internal ? (
+                      <Field
+                        label={copy.report.planningEvent}
+                        value={
+                          row.planningEventId
+                            ? copy.report.planningLinked
+                            : copy.report.planningNone
+                        }
+                      />
+                    ) : null}
                     <Field label={copy.report.credits} value={creditsText} />
                   </dl>
-                  <div className={styles.metaRow}>
-                    <Field
-                      label={tasksCopy.documents || "Documents"}
-                      value={
-                        row.documents.length === 0 ? (
-                          tasksCopy.documentsEmpty || none
-                        ) : (
-                          <ul className={styles.docs}>
-                            {row.documents.map((doc) => {
-                              const size = formatBytes(doc.fileSize);
-                              const when = doc.createdAt ? formatDateTime(doc.createdAt) : "";
-                              return (
-                                <li key={doc.id || doc.filePath || doc.fileName}>
-                                  {[doc.fileName || none, size, when && when !== none ? when : ""]
-                                    .filter(Boolean)
-                                    .join(" · ")}
-                                </li>
-                              );
-                            })}
-                          </ul>
-                        )
-                      }
-                    />
-                    <Field
-                      label={tasksCopy.createdBy || "Créé"}
-                      value={created.length ? created.join(` ${tasksCopy.byAuthor || "·"} `) : none}
-                    />
-                  </div>
+                  {/* Documents joints et auteur : informations internes, masquables à l'export. */}
+                  {content.internal ? (
+                    <div className={styles.metaRow}>
+                      <Field
+                        label={tasksCopy.documents || "Documents"}
+                        value={
+                          row.documents.length === 0 ? (
+                            tasksCopy.documentsEmpty || none
+                          ) : (
+                            <ul className={styles.docs}>
+                              {row.documents.map((doc) => {
+                                const size = formatBytes(doc.fileSize);
+                                const when = doc.createdAt ? formatDateTime(doc.createdAt) : "";
+                                return (
+                                  <li key={doc.id || doc.filePath || doc.fileName}>
+                                    {[doc.fileName || none, size, when && when !== none ? when : ""]
+                                      .filter(Boolean)
+                                      .join(" · ")}
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          )
+                        }
+                      />
+                      <Field
+                        label={tasksCopy.createdBy || "Créé"}
+                        value={
+                          created.length ? created.join(` ${tasksCopy.byAuthor || "·"} `) : none
+                        }
+                      />
+                    </div>
+                  ) : null}
                 </article>
               );
             })}

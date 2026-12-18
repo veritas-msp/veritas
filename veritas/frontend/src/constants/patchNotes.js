@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.76",
+    date: "2026-12-18",
+    highlights: [
+      "Tickets prestation : les boutons PDF et CSV du volet des tâches laissent place à un seul bouton « Exporter », qui ouvre une fenêtre pour choisir le format (PDF mis en page ou CSV), la période (toute la demande, ce mois-ci, mois dernier ou des dates au choix, d'après la plage de chaque tâche, avec en option les tâches sans plage), le statut (terminées ou à faire) et les assignés. Les tâches retenues s'affichent avec leur numéro, et chacune se décoche à la main.",
+      "Le PDF se compose à la demande : statistiques, détail de chaque tâche et informations internes (documents joints, événement planning, auteur), à décocher pour un rapport destiné au client. Les statistiques ne portent que sur les tâches exportées, chaque tâche garde son numéro d'origine, la période s'affiche dans l'en-tête et dans le nom du fichier, et un export partiel le signale dans le résumé. Le format et le contenu choisis sont retrouvés à l'export suivant.",
+    ],
+  },
+  {
     version: "2.1.75",
     date: "2026-12-18",
     highlights: [

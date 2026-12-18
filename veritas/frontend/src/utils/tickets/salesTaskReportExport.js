@@ -62,12 +62,121 @@ const CSV_COLUMNS = [
   "updated_at",
 ];
 
-function salesTaskReportFileBase(ticketNumber) {
+function localDayStamp(date) {
+  const pad = (value) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function salesTaskReportFileBase(ticketNumber, period = null) {
   const num = String(ticketNumber || "ticket")
     .replace(/^#/, "")
     .replace(/[^\w\-]+/g, "");
-  const stamp = new Date().toISOString().slice(0, 10);
+  // Export d'une période : son début et sa fin dans le nom, plutôt que la date du jour.
+  const stamp =
+    period?.from && period?.to
+      ? `${localDayStamp(period.from)}_${localDayStamp(period.to)}`
+      : new Date().toISOString().slice(0, 10);
   return `taches-${num || "ticket"}-${stamp}`;
+}
+
+/** Périodes proposées à l'export : toute la demande, un mois, ou deux dates choisies. */
+export const SALES_EXPORT_PERIODS = ["all", "thisMonth", "lastMonth", "custom"];
+
+function parseDayInput(value, endOfDay = false) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || "").trim());
+  if (!match) return null;
+  const [, year, month, day] = match.map(Number);
+  return endOfDay
+    ? new Date(year, month - 1, day, 23, 59, 59, 999)
+    : new Date(year, month - 1, day, 0, 0, 0, 0);
+}
+
+/**
+ * Bornes locales d'une période d'export : `{ from, to }` (dates, `to` en fin de journée),
+ * ou `null` pour toute la demande. Une période personnalisée incomplète ou inversée
+ * donne `{ invalid: true }`.
+ */
+export function resolveSalesExportPeriod(preset, { from = "", to = "" } = {}, nowMs = Date.now()) {
+  const now = new Date(nowMs);
+  if (preset === "thisMonth" || preset === "lastMonth") {
+    const offset = preset === "lastMonth" ? -1 : 0;
+    return {
+      from: new Date(now.getFullYear(), now.getMonth() + offset, 1, 0, 0, 0, 0),
+      to: new Date(now.getFullYear(), now.getMonth() + offset + 1, 0, 23, 59, 59, 999),
+    };
+  }
+  if (preset === "custom") {
+    const start = parseDayInput(from);
+    const end = parseDayInput(to, true);
+    if (!start || !end || end < start) return { invalid: true };
+    return { from: start, to: end };
+  }
+  return null;
+}
+
+/** Identifiants des assignés d'une tâche (liste `assignees` ou ancien `assigneeId`). */
+export function salesTaskAssigneeIds(task) {
+  const list = Array.isArray(task?.assignees) ? task.assignees : [];
+  const ids = list
+    .map((entry) => String(entry?.id || entry?.userId || entry?.user_id || "").trim())
+    .filter(Boolean);
+  if (ids.length) return ids;
+  return task?.assigneeId ? [String(task.assigneeId)] : [];
+}
+
+/** Clé d'une tâche dans la sélection d'export (son id, à défaut son rang). */
+export function salesTaskKey(task, index) {
+  return task?.id != null && String(task.id) !== "" ? String(task.id) : `#${index}`;
+}
+
+function taskRangeMs(task) {
+  const start = task?.startAt ? new Date(task.startAt).getTime() : NaN;
+  const end = task?.endAt ? new Date(task.endAt).getTime() : NaN;
+  const from = Number.isFinite(start) ? start : end;
+  const to = Number.isFinite(end) ? end : start;
+  return Number.isFinite(from) && Number.isFinite(to) ? { from, to } : null;
+}
+
+/**
+ * Tâches retenues pour un export, avec leur numéro d'origine dans la demande :
+ * - `period` : `{ from, to }` — une tâche y entre si sa plage la recoupe ; une tâche sans
+ *   plage seulement avec `includeUnscheduled` ;
+ * - `status` : "all" | "done" | "todo" ;
+ * - `assigneeIds` : au moins l'un de ces assignés (« __none__ » = non assignée) ; vide = tous ;
+ * - `excludedIds` : tâches décochées une à une.
+ */
+export function selectSalesTasks(
+  tasks = [],
+  {
+    period = null,
+    includeUnscheduled = false,
+    status = "all",
+    assigneeIds = [],
+    excludedIds = [],
+  } = {},
+) {
+  const wanted = new Set((assigneeIds || []).map(String));
+  const excluded = new Set((excludedIds || []).map(String));
+  const fromMs = period?.from ? period.from.getTime() : null;
+  const toMs = period?.to ? period.to.getTime() : null;
+  return (Array.isArray(tasks) ? tasks : [])
+    .map((task, index) => ({ task, index }))
+    .filter(({ task }) => {
+      if (status === "done" && !task?.done) return false;
+      if (status === "todo" && task?.done) return false;
+      if (wanted.size) {
+        const ids = salesTaskAssigneeIds(task);
+        const keys = ids.length ? ids : ["__none__"];
+        if (!keys.some((id) => wanted.has(id))) return false;
+      }
+      if (fromMs != null && toMs != null) {
+        const range = taskRangeMs(task);
+        if (!range) return includeUnscheduled;
+        if (range.from > toMs || range.to < fromMs) return false;
+      }
+      return true;
+    })
+    .filter(({ task, index }) => !excluded.has(salesTaskKey(task, index)));
 }
 
 export function buildSalesTaskReportModel({
@@ -82,7 +191,16 @@ export function buildSalesTaskReportModel({
   locale = "fr",
   eventTypes = [],
   workTime = null,
+  /** Tâches retenues (selectSalesTasks) : leur numéro d'origine est gardé ; défaut : toutes. */
+  selection = null,
+  /** Période de l'export (resolveSalesExportPeriod) et son libellé pour l'en-tête. */
+  period = null,
+  periodText = "",
 }) {
+  const picked = Array.isArray(selection)
+    ? selection
+    : (Array.isArray(tasks) ? tasks : []).map((task, index) => ({ task, index }));
+  const pickedTasks = picked.map((entry) => entry.task);
   const typeLabels = new Map(
     (Array.isArray(eventTypes) ? eventTypes : [])
       .filter((type) => type?.value)
@@ -97,7 +215,7 @@ export function buildSalesTaskReportModel({
     return String(fromDirectory || fallback || "").trim();
   };
 
-  const rows = (Array.isArray(tasks) ? tasks : []).map((task, index) => {
+  const rows = picked.map(({ task, index }) => {
     const assigneesRaw =
       Array.isArray(task?.assignees) && task.assignees.length > 0
         ? task.assignees
@@ -168,7 +286,7 @@ export function buildSalesTaskReportModel({
 
   const number = ticket?.ticket_number || ticket?.id || "";
   const title = String(ticket?.title || "").trim();
-  const rawStats = computeSalesTaskStats(tasks, { workTime });
+  const rawStats = computeSalesTaskStats(pickedTasks, { workTime });
   const stats = {
     ...rawStats,
     byAssignee: (rawStats.byAssignee || []).map((row) => ({
@@ -179,15 +297,19 @@ export function buildSalesTaskReportModel({
           : resolvePerson(row.key, row.label) || String(row.label || "").trim(),
     })),
   };
+  const ticketLabel = [ticketNumberLabel, title].filter(Boolean).join(" — ");
   return {
-    fileBase: salesTaskReportFileBase(number),
+    fileBase: salesTaskReportFileBase(number, period),
     ticketId: ticket?.id || null,
     ticketNumber: number,
     ticketNumberLabel,
     ticketTitle: title,
     clientId: clientId || ticket?.client_id || ticket?.clientId || null,
     clientName: String(clientName || "").trim(),
-    periodLabel: [ticketNumberLabel, title].filter(Boolean).join(" — "),
+    periodLabel: [ticketLabel, String(periodText || "").trim()].filter(Boolean).join(" · "),
+    periodText: String(periodText || "").trim(),
+    /** Tâches de la demande, pour dire « 12 sur 34 » quand l'export n'en garde qu'une partie. */
+    totalTasks: Array.isArray(tasks) ? tasks.length : picked.length,
     stats,
     rows,
   };

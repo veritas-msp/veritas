@@ -74,6 +74,8 @@ import DetailActionBar from "../../shared/DetailActionBar/DetailActionBar";
 import styles from "./TicketSalesDetailPage.module.css";
 import TicketDetailPageSkeleton from "../detail/TicketDetailPageSkeleton";
 import SalesTaskReportCapture from "./SalesTaskReportCapture";
+import SalesTaskExportModal from "./SalesTaskExportModal";
+import { getSalesTaskExportCopy } from "./salesTaskExportI18n";
 import { normalizeTaskBreaks } from "../../../utils/tickets/salesTaskBreaks";
 import { fetchReportBranding } from "../../../api/reporting/reportBranding";
 import { exportTaskReportPdfFromElement } from "../../ReportsPage/exportBrandedReportPdfFromElement";
@@ -459,6 +461,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
   const { isCommunity, isPro } = useVeritasEdition();
   const [workTime, setWorkTime] = useState(() => normalizeSalesWorkTime(null));
   const copy = useMemo(() => getTicketSalesDetailCopy(locale, { workTime }), [locale, workTime]);
+  const exportCopy = useMemo(() => getSalesTaskExportCopy(locale), [locale]);
 
   useEffect(() => {
     let cancelled = false;
@@ -521,6 +524,8 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
   const [clientEquipments, setClientEquipments] = useState([]);
   const [loadingEquipments, setLoadingEquipments] = useState(false);
   const [exportingReport, setExportingReport] = useState(null);
+  /** Fenêtre « Exporter les tâches » (format, période, tâches retenues). */
+  const [exportModalOpen, setExportModalOpen] = useState(false);
   const [reportCapture, setReportCapture] = useState(null);
   const reportCaptureRef = useRef(null);
   const planningEventTypes = usePlanningEventTypes();
@@ -2219,40 +2224,48 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     }
   };
 
-  const buildTaskReportModel = useCallback(() => {
-    const planningCopy = getPlanningEventFormCopy(locale, planningEventTypes);
-    return buildSalesTaskReportModel({
+  /** `scope` : tâches retenues, période et son libellé (fenêtre d'export) ; défaut : tout. */
+  const buildTaskReportModel = useCallback(
+    (scope = {}) => {
+      const planningCopy = getPlanningEventFormCopy(locale, planningEventTypes);
+      return buildSalesTaskReportModel({
+        ticket,
+        clientId,
+        clientName: clientDisplayName,
+        ticketNumberLabel: copy.formatTicketNumber(ticket?.ticket_number || ticket?.id),
+        tasks: pmTasks,
+        users,
+        userLabel,
+        equipments: clientEquipments,
+        locale,
+        eventTypes: planningCopy.planningTypes,
+        workTime,
+        selection: scope.selection ?? null,
+        period: scope.period ?? null,
+        periodText: scope.periodText ?? "",
+      });
+    },
+    [
+      workTime,
       ticket,
       clientId,
-      clientName: clientDisplayName,
-      ticketNumberLabel: copy.formatTicketNumber(ticket?.ticket_number || ticket?.id),
-      tasks: pmTasks,
+      clientDisplayName,
+      copy,
+      pmTasks,
       users,
-      userLabel,
-      equipments: clientEquipments,
+      clientEquipments,
       locale,
-      eventTypes: planningCopy.planningTypes,
-      workTime,
-    });
-  }, [
-    workTime,
-    ticket,
-    clientId,
-    clientDisplayName,
-    copy,
-    pmTasks,
-    users,
-    clientEquipments,
-    locale,
-    planningEventTypes,
-  ]);
+      planningEventTypes,
+    ],
+  );
 
-  const handleExportTasksCsv = () => {
+  const handleExportTasksCsv = (scope) => {
     if (exportingReport) return;
     setExportingReport("csv");
     try {
-      downloadSalesTasksCsv(buildTaskReportModel());
+      downloadSalesTasksCsv(buildTaskReportModel(scope));
       toast.success(copy.report.csvDone);
+      setExportModalOpen(false);
     } catch (error) {
       toast.error(error?.message || copy.report.csvError);
     } finally {
@@ -2260,14 +2273,14 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
     }
   };
 
-  const handleExportTasksPdf = async () => {
+  const handleExportTasksPdf = async (scope, pdfOptions) => {
     if (exportingReport) return;
     setExportingReport("pdf");
     try {
       const branding = await fetchReportBranding().catch(() => null);
-      const model = buildTaskReportModel();
+      const model = buildTaskReportModel(scope);
       flushSync(() => {
-        setReportCapture({ branding, model });
+        setReportCapture({ branding, model, options: pdfOptions });
       });
       const element = reportCaptureRef.current;
       if (!element) throw new Error(copy.report.pdfError);
@@ -2282,12 +2295,20 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
         fileName: `${model.fileBase}.pdf`,
       });
       toast.success(copy.report.pdfDone);
+      setExportModalOpen(false);
     } catch (error) {
       toast.error(error?.message || copy.report.pdfError);
     } finally {
       setExportingReport(null);
       setReportCapture(null);
     }
+  };
+
+  /** Choix de la fenêtre d'export : format, tâches retenues, période, contenu du PDF. */
+  const handleExportTasks = ({ format, selection, period, periodText, pdfOptions }) => {
+    const scope = { selection, period, periodText };
+    if (format === "csv") handleExportTasksCsv(scope);
+    else void handleExportTasksPdf(scope, pdfOptions);
   };
 
   useEffect(() => {
@@ -3677,30 +3698,20 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
                       role="group"
                       aria-label={copy.report.title}
                     >
+                      {/* Un seul bouton : la fenêtre demande format, période et tâches. */}
                       <button
                         type="button"
                         className={styles.primaryBtn}
-                        onClick={handleExportTasksPdf}
+                        onClick={() => setExportModalOpen(true)}
                         disabled={Boolean(exportingReport)}
-                        title={copy.report.pdfTitle}
-                        aria-label={copy.report.pdfTitle}
+                        title={exportCopy.openTitle}
+                        aria-haspopup="dialog"
                       >
                         <Icon
-                          icon={exportingReport === "pdf" ? "mdi:loading" : "mdi:file-pdf-box"}
-                          className={exportingReport === "pdf" ? td.historyRefreshSpin : undefined}
+                          icon={exportingReport ? "mdi:loading" : "mdi:tray-arrow-down"}
+                          className={exportingReport ? td.historyRefreshSpin : undefined}
                         />
-                        {exportingReport === "pdf" ? copy.report.exporting : copy.report.pdf}
-                      </button>
-                      <button
-                        type="button"
-                        className={styles.secondaryBtn}
-                        onClick={handleExportTasksCsv}
-                        disabled={Boolean(exportingReport)}
-                        title={copy.report.csvTitle}
-                        aria-label={copy.report.csvTitle}
-                      >
-                        <Icon icon="mdi:file-delimited-outline" />
-                        {exportingReport === "csv" ? copy.report.exporting : copy.report.csv}
+                        {exportingReport ? copy.report.exporting : exportCopy.open}
                       </button>
                     </div>
                   ) : null}
@@ -3720,6 +3731,23 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
           formatDateTime={copy.formatDateTime}
           formatTime={copy.formatTime}
           formatDurationMs={copy.formatDurationMs}
+          options={reportCapture.options}
+          partialSummary={exportCopy.summaryPartial}
+        />
+      ) : null}
+
+      {canReport ? (
+        <SalesTaskExportModal
+          open={exportModalOpen}
+          tasks={pmTasks}
+          users={users}
+          userLabel={userLabel}
+          copy={exportCopy}
+          formatDate={copy.formatDate}
+          busy={Boolean(exportingReport)}
+          userId={currentUserId}
+          onClose={() => setExportModalOpen(false)}
+          onExport={handleExportTasks}
         />
       ) : null}
 
