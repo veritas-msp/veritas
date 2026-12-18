@@ -146,6 +146,26 @@
       ],
       "port": 5181,
       "autoPort": false
+    },
+    {
+      "name": "backend-demo",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set PORT=3006&& set ALLOWED_ORIGINS=http://localhost:3016&& set FRONTEND_BASE_URL=http://localhost:3016&& node veritas/backend/scripts/demo-db.mjs run server.js"
+      ],
+      "port": 3006,
+      "autoPort": false
+    },
+    {
+      "name": "frontend-demo",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set REACT_APP_API_BASE_URL=http://localhost:3006&& npx --prefix veritas/frontend vite veritas/frontend --port 3016 --strictPort --bypass-lock"
+      ],
+      "port": 3016,
+      "autoPort": false
     }
   ]
 }
