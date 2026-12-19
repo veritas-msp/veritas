@@ -1,4 +1,5 @@
 import { pool } from "../../database/db.js";
+import { isCommunity } from "../../utils/platform/edition.js";
 import { resolveClientIdForTicket as resolveTicketClientId } from "../clients/resolveContactClient.js";
 let packsTableExistsCache = null;
 const SALES_TYPES = new Set(["prestation", "installation"]);
@@ -578,8 +579,9 @@ function buildSourceBalances(entries = []) {
   }
   return result;
 }
+// Support credits are Veritas Pro: in Community a ticket neither shows nor uses any.
 export async function getTicketCreditStatus(ticket) {
-  if (!ticket?.id) return null;
+  if (!ticket?.id || isCommunity()) return null;
   const clientId = ticket.client_id ? Number(ticket.client_id) : null;
   const salesTicket = isSalesTicket(ticket.type, ticket.category);
   const eligible = shouldConsumeSupportCredit({
@@ -1137,6 +1139,7 @@ export async function handleTicketStatusCreditChange({
   supportCreditDebits = null,
   refundSupportCredit = false,
 }) {
+  if (isCommunity()) return {};
   const normalizedOld = oldStatus === "open" ? "new" : oldStatus;
   const normalizedNew = newStatus === "open" ? "new" : newStatus;
   const results = {};

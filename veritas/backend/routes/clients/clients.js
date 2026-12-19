@@ -37,6 +37,7 @@ import {
   updateClientCustomEquipment,
 } from "../../utils/equipment/equipmentFamilies.js";
 import { isCommunity } from "../../utils/platform/edition.js";
+import { requirePro } from "../../middleware/edition.js";
 import { loadActivePrioritiesByClientIds } from "../../utils/clients/clientPriority.js";
 import { requireProForClientInfra } from "../../middleware/clientInfraRoutes.js";
 import { requirePermission, requireAnyPermission } from "../../middleware/permissions.js";
@@ -1198,7 +1199,8 @@ router.get("/cyber-page-data", verifyJWT, async (req, res) => {
     });
     res.json({
       clients: clientsPayload,
-      campaigns: campaignsResult.rows || [],
+      // MFA campaigns are Veritas Pro.
+      campaigns: isCommunity() ? [] : campaignsResult.rows || [],
     });
   } catch (err) {
     console.error("GET /cyber-page-data:", err);
@@ -4186,6 +4188,11 @@ router.delete("/:id", requirePermission("clients_detail.delete"), async (req, re
 });
 const modulesRouter = express.Router();
 modulesRouter.use(verifyJWT);
+// Microsoft 365 rows (v_b_clients_m_o365) come from the Microsoft 365 integration: Veritas Pro.
+modulesRouter.param("family", (req, res, next, family) => {
+  if (String(family || "").toLowerCase() === "o365") return requirePro(req, res, next);
+  return next();
+});
 const TABLES = {
   internet: "v_b_clients_m_internet",
   server: "v_b_clients_m_servers",

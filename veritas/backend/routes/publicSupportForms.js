@@ -2,6 +2,8 @@ import crypto from "crypto";
 import express from "express";
 import { body, param, validationResult } from "express-validator";
 import { pool } from "../database/db.js";
+import { isCommunity } from "../utils/platform/edition.js";
+import { isSalesTicket } from "../services/tickets/supportCredits.js";
 import { createRateLimiter, publicKnowledgeRateLimit } from "../middleware/rateLimit.js";
 import { normalizeVisibilityRules } from "../services/tickets/salesFormConditions.js";
 import {
@@ -183,10 +185,17 @@ async function createTicketFromPublicForm({ form, values, displayValues, fieldLa
         ];
 
   const createdTickets = [];
+  const community = isCommunity();
   for (const rule of rulesToApply) {
-    const ticketType = String(rule.targets?.type || form.kind || "demande").trim() || "demande";
+    let ticketType = String(rule.targets?.type || form.kind || "demande").trim() || "demande";
     // categorySlug du formulaire = clé technique, pas une catégorie catalogue.
-    const ticketCategory = String(rule.targets?.categorySlug || "").trim();
+    let ticketCategory = String(rule.targets?.categorySlug || "").trim();
+    // Community: a target that makes a Services & installations ticket (Veritas Pro) is dropped.
+    // The request still arrives, as a support request.
+    if (community && isSalesTicket(ticketType, ticketCategory)) {
+      ticketCategory = "";
+      if (isSalesTicket(ticketType, "")) ticketType = "demande";
+    }
     const ticketPriority = String(rule.targets?.priority || "medium").trim() || "medium";
     const supportFormData = {
       formId: form.id,

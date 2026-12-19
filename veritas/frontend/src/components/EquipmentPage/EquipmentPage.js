@@ -3550,7 +3550,8 @@ const EquipmentPage = forwardRef(function EquipmentPage(
     );
   };
   const renderUnifiApiButton = (equipment) => {
-    if (!isUnifiUdmGateway(equipment)) return null;
+    // UniFi is a Veritas Pro integration, like the Checkmk mapping.
+    if (isCommunity || !isUnifiUdmGateway(equipment)) return null;
     const configured = hasUnifiApiConfigured(equipment);
     return (
       <button
@@ -3618,12 +3619,12 @@ const EquipmentPage = forwardRef(function EquipmentPage(
         onClick: () => openCheckMKMapping(equipment),
       });
     }
-    if (isUnifiUdmGateway(equipment)) {
+    if (!isCommunity && isUnifiUdmGateway(equipment)) {
       const configured = hasUnifiApiConfigured(equipment);
       items.push({
         id: "unifi",
         icon: "simple-icons:ubiquiti",
-        label: configured ? "Edit UniFi API" : "Configure UniFi API",
+        label: configured ? actions.unifiEdit : actions.unifiConfigure,
         active: configured,
         onClick: () => setUnifiApiModalEquipment(equipment),
       });

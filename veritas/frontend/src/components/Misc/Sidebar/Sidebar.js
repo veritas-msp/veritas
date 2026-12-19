@@ -40,6 +40,7 @@ import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { getRoleLabel } from "../../../i18n/commonI18n";
 import { getSidebarCopy, localizeDocumentLabel } from "./sidebarI18n";
 import ProFeaturePromoModal from "../ProFeature/ProFeaturePromoModal";
+import { setDefaultProFeaturePromoHandler } from "../ProFeature/proFeatureUtils";
 import ProFeatureBadge from "../ProFeature/ProFeatureBadge";
 import NotificationBell from "../../Notifications/NotificationBell";
 import { SIDEBAR_FLYOUT_GAP_PX } from "../../../utils/sidebarFlyoutPosition";
@@ -581,6 +582,10 @@ export default function Sidebar({
       return !open;
     });
   };
+  useEffect(() => {
+    setDefaultProFeaturePromoHandler((featureKey) => setProPromoFeature(featureKey));
+    return () => setDefaultProFeaturePromoHandler(null);
+  }, []);
   const openModulesPromo = () => {
     setProPromoFeature("sidebarModules");
     if (isMobile) setShowMenu(false);

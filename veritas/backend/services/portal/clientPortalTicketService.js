@@ -39,6 +39,7 @@ import {
 } from "../../utils/portal/portalTicketRole.js";
 import { ensurePortalTicketRoleSchema } from "../schema/ensurePortalTicketRoleSchema.js";
 import { recordTicketCommentRevision } from "../tickets/ticketCommentRevisions.js";
+import { isSalesTicket } from "../tickets/supportCredits.js";
 import {
   applyFormTicketTargets,
   loadFormFieldMetaByKey,
@@ -865,13 +866,16 @@ export async function createPortalTicket({
   const ticketPriority = ["low", "normal", "high", "urgent"].includes(mergedCreate.priority)
     ? mergedCreate.priority
     : incomingPriority;
-  const ticketCategory = String(ruleTargets.categorySlug || formCategorySlug || "").trim();
   const resolvedTypeCandidate = formKind || type;
   const ticketType = ["incident", "demande", "request", "probleme", "changement"].includes(
     resolvedTypeCandidate,
   )
     ? resolvedTypeCandidate
     : "incident";
+  let ticketCategory = String(ruleTargets.categorySlug || formCategorySlug || "").trim();
+  // Community: a « prestation-* » / « installation-* » request would be a Services & installations
+  // ticket (Veritas Pro). The client's request still arrives, as a support request.
+  if (isCommunity() && isSalesTicket(ticketType, ticketCategory)) ticketCategory = "";
 
   let resolvedAssignedUserId = null;
   if (formId) {
@@ -932,7 +936,7 @@ export async function createPortalTicket({
     columns.push("support_form_data");
     values.push(JSON.stringify(ticketSupportFormData));
   }
-  if (hasSlaInfo) {
+  if (hasSlaInfo && !isCommunity()) {
     const clientContrat = await loadClientContrat(clientId);
     const slaInfo = await buildSlaInfoForTicket({
       priority: ticketPriority,

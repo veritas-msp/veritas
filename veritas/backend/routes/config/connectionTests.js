@@ -8,6 +8,7 @@ import { getSettingsMap, restoreMaskedSecrets } from "../../utils/platform/setti
 import { unmaskSecretValue } from "../../utils/auth/settingsSecrets.js";
 import { getAppVersion, APP_NAME } from "../../utils/platform/version.js";
 import { requireSetupOrAdmin } from "../../middleware/setupGuard.js";
+import { requirePro } from "../../middleware/edition.js";
 import {
   applyDatabaseConfiguration,
   createDatabaseTestPool,
@@ -65,6 +66,8 @@ router.use(
   ],
   requireSetupOrAdmin,
 );
+// UniFi is a Veritas Pro integration.
+router.use(["/unifi-status", "/unifi-test"], requirePro);
 router.get("/db-stats", async (req, res) => {
   if (!process.env.DATABASE_URL?.trim()) {
     return res.status(503).json({

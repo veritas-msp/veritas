@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { fetchGlobalSearch } from "../../../api/globalSearch";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { useVeritasEdition } from "../../../hooks/useVeritasEdition";
-import { isProOnlyDocType } from "../../../config/edition";
+import { COMMUNITY_ADMIN_KEYS, isProOnlyDocType } from "../../../config/edition";
 import { TAB_LAUNCHER_SECTIONS, getTabLauncherCopy } from "../../TabLauncher/tabLauncherI18n";
 import { buildAdminNavSections, flattenNavItems } from "../../AdminPage/adminPanelI18n";
 import { usePermissions } from "../../../contexts/PermissionsContext";
@@ -134,6 +134,8 @@ export function useGlobalSearchResults(
       .flatMap((section) =>
         flattenNavItems(section.items)
           .filter((item) => canAccessAdminNavKey(can, item.key, isAdmin))
+          // Community: Pro administration sections are left out, like the Pro pages above.
+          .filter((item) => !isCommunity || COMMUNITY_ADMIN_KEYS.has(item.key))
           .map((item) => ({
             id: `admin:${item.key}`,
             type: "admin",
@@ -148,7 +150,7 @@ export function useGlobalSearchResults(
           })),
       )
       .filter((item) => matchesQuery(`${item.title} ${item.subtitle} ${item.id}`, trimmed));
-  }, [can, canAccessAdmin, isAdmin, locale, trimmed]);
+  }, [can, canAccessAdmin, isAdmin, isCommunity, locale, trimmed]);
 
   useEffect(() => {
     if (!enabled || !isGlobalSearchQueryReady(trimmed)) {

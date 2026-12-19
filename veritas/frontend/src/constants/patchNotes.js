@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.78",
+    date: "2026-12-19",
+    highlights: [
+      "Community et Pro : trois fonctions passent en Veritas Pro, l'IA (priorité et réponse proposées, runbooks, briefings), les déploiements de correctifs Windows et le rapport d'entreprise PDF. Les vulnérabilités et les mises à jour en attente de chaque poste restent visibles en Community. Les limites Community deviennent 3 utilisateurs, 50 entreprises et 150 contacts ; 25 postes RMM, 3 comptes portail, 3 sites par entreprise, 3 modèles et 3 macros ne changent pas.",
+      "Les fonctions Pro restent dans Pro : en Community, plus aucun ticket de prestation (même via un formulaire, le portail ou une action groupée), plus de SLA ni de crédits de support, plus de documents ni d'identifiants partagés sur le portail, plus de données Microsoft 365 ni de campagnes MFA, et les règles d'alerte et les sons personnalisés se règlent en Pro. Changer le rôle d'un compte portail en compte interne compte désormais dans la limite d'utilisateurs.",
+      "Chaque verrou Pro ouvre la présentation Veritas Pro dans votre langue (badge Pro sur les entrées de menu concernées), y compris sur la page Correctifs, dans le centre de supervision et dans la page « Veritas Pro », qui était restée en anglais. Les présentations en français disent enfin « depuis » et non « since ».",
+      "Restent en Community, comme le prévoit la matrice des éditions : les webhooks Teams et HTTP (connecteurs de notification et action de macro « Message Teams »), l'annuaire des prestataires et le journal de la fiche entreprise.",
+    ],
+  },
+  {
     version: "2.1.77",
     date: "2026-12-18",
     highlights: [

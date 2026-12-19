@@ -1,11 +1,14 @@
 import { requirePro } from "./edition.js";
 const INFRA_ROOT_PATHS = new Set(["/equipment-counts"]);
+// The company journal (/:id/logs) is not here: it is part of the Community company record,
+// like the contact and provider journals.
 const INFRA_CLIENT_SUBPATHS = new Set([
   "modules",
-  "logs",
   "antivirus",
   "antispam",
   "custom-equipment",
+  // Microsoft 365 snapshots of the company (integration sold with Veritas Pro).
+  "o365",
 ]);
 const COMMUNITY_INFRA_CLIENT_SUBPATHS = new Set([
   "ssl-certificates",
@@ -13,7 +16,10 @@ const COMMUNITY_INFRA_CLIENT_SUBPATHS = new Set([
   "custom-equipment-map",
 ]);
 function isClientInfraApiPath(pathname) {
-  const path = String(pathname || "").split("?")[0];
+  // Express matches routes whatever the case (/42/Modules reaches /:id/modules): compare in lower case.
+  const path = String(pathname || "")
+    .split("?")[0]
+    .toLowerCase();
   if (INFRA_ROOT_PATHS.has(path)) return true;
   const segments = path.split("/").filter(Boolean);
   if (segments.length < 2) return false;

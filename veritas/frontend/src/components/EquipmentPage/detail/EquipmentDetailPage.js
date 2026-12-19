@@ -777,7 +777,7 @@ export default function EquipmentDetailPage({
   }, []);
   const openCreateEventModal = () => {
     if (isCommunity) {
-      notifyProFeature("Company schedule");
+      notifyProFeature("Planning", "planning");
       return;
     }
     setEditingEvent(null);
@@ -1947,7 +1947,7 @@ export default function EquipmentDetailPage({
   const handleOpenPlanningEvent = (event) => {
     if (!event) return;
     if (isCommunity) {
-      notifyProFeature("Company schedule");
+      notifyProFeature("Planning", "planning");
       return;
     }
     setEditingEvent(event);

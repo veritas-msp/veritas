@@ -112,7 +112,7 @@ export default function DomainAddIntegrationModal({
       return;
     }
     if (isIntegrationProLocked(provider.catalogIntegration, isCommunity)) {
-      notifyProFeature(provider.label || copy.proFallback);
+      notifyProFeature(provider.label || copy.proFallback, "adminIntegrations");
       return;
     }
     setSelectedProviderId(provider.id);

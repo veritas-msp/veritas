@@ -1,6 +1,7 @@
 import express from "express";
 import verifyJWT from "../../middleware/auth.js";
 import { requireAnyPermission } from "../../middleware/permissions.js";
+import { requirePro } from "../../middleware/edition.js";
 import { sendRouteError } from "../../utils/routeErrors.js";
 import {
   SUPERVISION_ALERT_SOURCES,
@@ -96,6 +97,8 @@ router.get(
 router.put(
   "/",
   verifyJWT,
+  // Alert rules are read by everyone (supervision runs on the defaults) but set up in Veritas Pro.
+  requirePro,
   requireAnyPermission("supervision.manage", "admin_panel.supervision_alerts"),
   async (req, res) => {
     try {
@@ -148,6 +151,8 @@ router.get(
 router.put(
   "/display",
   verifyJWT,
+  // Alert rules are read by everyone (supervision runs on the defaults) but set up in Veritas Pro.
+  requirePro,
   requireAnyPermission("supervision.manage", "admin_panel.supervision_alerts"),
   async (req, res) => {
     try {

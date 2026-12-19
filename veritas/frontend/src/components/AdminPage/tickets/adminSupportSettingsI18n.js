@@ -352,7 +352,6 @@ const SUPPORT_SETTINGS_COPY = {
       {
         value: "teams_message",
         label: "Message Teams (webhook)",
-        proOnly: true,
       },
       {
         value: "call",
@@ -839,7 +838,6 @@ const SUPPORT_SETTINGS_COPY = {
       {
         value: "teams_message",
         label: "Teams message (webhook)",
-        proOnly: true,
       },
       {
         value: "call",
@@ -1332,7 +1330,6 @@ const SUPPORT_SETTINGS_COPY = {
       {
         value: "teams_message",
         label: "Teams-Nachricht (Webhook)",
-        proOnly: true,
       },
       {
         value: "call",
@@ -1825,7 +1822,6 @@ const SUPPORT_SETTINGS_COPY = {
       {
         value: "teams_message",
         label: "Messaggio Teams (webhook)",
-        proOnly: true,
       },
       {
         value: "call",
@@ -2317,7 +2313,6 @@ const SUPPORT_SETTINGS_COPY = {
       {
         value: "teams_message",
         label: "Mensaje Teams (webhook)",
-        proOnly: true,
       },
       {
         value: "call",

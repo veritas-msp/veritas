@@ -137,7 +137,8 @@ export default function EnterpriseFormModal({
   }, [usersProp, usersLocal, usersExtra]);
   const loadingUsers = usersProp ? loadingUsersProp : loadingUsersLocal;
   const visibleSections = useMemo(() => copy.sections, [copy.sections]);
-  const isSlaCommunityLocked = isCommunity && isCreate;
+  // SLAs are Veritas Pro: locked in Community, when creating and when editing a company.
+  const isSlaCommunityLocked = isCommunity;
   useEffect(() => {
     if (!visibleSections.some((section) => section.id === activeSection)) {
       setActiveSection(visibleSections[0]?.id || "identity");
@@ -631,7 +632,7 @@ export default function EnterpriseFormModal({
     ? requiredHint
     : activeSection === "contact" && isCreate
       ? copy.footer.contactAttachHint
-      : activeSection === "contract" && isSlaCommunityLocked
+      : activeSection === "contract" && isSlaCommunityLocked && (isCreate || !hasChanges)
         ? copy.footer.proSlaHint
         : !isCreate
           ? hasChanges

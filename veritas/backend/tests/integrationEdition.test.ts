@@ -95,7 +95,6 @@ describe("integration routes by edition", () => {
       ["/api/bitdefender/test", "bitdefender"],
       ["/api/mailinblack/test", "mailinblack"],
       ["/api/ovh/test", "ovh"],
-      ["/api/ai/status", "ai"],
     ]) {
       const res = await request(app).get(String(path)).set(session);
       expect(res.status, path).toBe(200);
@@ -103,19 +102,34 @@ describe("integration routes by edition", () => {
     }
   });
 
-  it("matches the admin catalogue: only AI, Bitdefender, Mailinblack and OVH are free", () => {
+  it("refuses AI in Community, but its status answers that AI is off and needs Pro", async () => {
+    const reply = await request(app).post("/api/ai/suggest-reply").set(session).send({});
+    expect(reply.status).toBe(403);
+    expect(reply.body.code).toBe("PRO_FEATURE_REQUIRED");
+
+    const status = await request(app).get("/api/ai/status").set(session);
+    expect(status.status).toBe(200);
+    expect(status.body).toMatchObject({ enabled: false, configured: false, proRequired: true });
+
+    const anonymous = await request(app).get("/api/ai/status");
+    expect(anonymous.status).toBe(401);
+  });
+
+  it("opens AI with a Pro license, status included", async () => {
+    license.pro = true;
+    for (const path of ["/api/ai/status", "/api/ai/usage"]) {
+      const res = await request(app).get(path).set(session);
+      expect(res.status, path).toBe(200);
+      expect(res.body).toEqual({ reached: "ai" });
+    }
+  });
+
+  it("matches the admin catalogue: only Bitdefender, Mailinblack and OVH are free", () => {
     const free = new Set(
       INTEGRATION_ROUTES.filter((route) => route.edition === "free").map((route) => route.router),
     );
     expect(free).toEqual(
-      new Set([
-        "ai",
-        "bitdefender",
-        "bitdefenderClient",
-        "mailinblack",
-        "mailinblackClient",
-        "ovh",
-      ]),
+      new Set(["bitdefender", "bitdefenderClient", "mailinblack", "mailinblackClient", "ovh"]),
     );
   });
 });

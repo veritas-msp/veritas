@@ -6,7 +6,9 @@ const PRO_FEATURE_PROMO_KEYS = {
   "SLA support": "sla",
   "Support SLA": "sla",
   "Planning entreprise": "planning",
-  "Folder de réversibilité": "reversibility",
+  "Dossier de réversibilité": "reversibility",
+  "Reversibility file": "reversibility",
+  "Company schedule": "planning",
   "Demandes de prestations": "prestations",
   "Ticket de Prestations / Services": "prestations",
   "Tickets Prestations / Services": "prestations",
@@ -30,20 +32,30 @@ const PRO_FEATURE_PROMO_KEYS = {
   GoogleWorkspace: "Google Workspace",
 };
 let proFeaturePromoHandler = null;
+let defaultProFeaturePromoHandler = null;
+/** Presentation of the page on screen (it may stack the modal over its own dialogs). */
 export function setProFeaturePromoHandler(handler) {
   proFeaturePromoHandler = typeof handler === "function" ? handler : null;
+}
+/**
+ * App-wide presentation, mounted with the sidebar: used when the page on screen registers none,
+ * so a Pro lock always opens the Veritas Pro presentation instead of a bare toast.
+ */
+export function setDefaultProFeaturePromoHandler(handler) {
+  defaultProFeaturePromoHandler = typeof handler === "function" ? handler : null;
 }
 export function notifyProFeature(featureLabel, featureKey) {
   const label = String(featureLabel || "This feature").trim();
   const keyFromArg = featureKey && PRO_FEATURE_PROMOS[featureKey] ? featureKey : null;
   const mappedKey = keyFromArg || PRO_FEATURE_PROMO_KEYS[label];
-  if (proFeaturePromoHandler) {
+  const handler = proFeaturePromoHandler || defaultProFeaturePromoHandler;
+  if (handler) {
     if (mappedKey) {
-      proFeaturePromoHandler(mappedKey);
+      handler(mappedKey);
       return;
     }
     if (PRO_FEATURE_PROMOS[label]) {
-      proFeaturePromoHandler(label);
+      handler(label);
       return;
     }
   }

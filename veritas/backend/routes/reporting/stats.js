@@ -22,6 +22,7 @@ import {
   testKpiReportSchedule,
 } from "../../services/reporting/kpiReportSchedules.js";
 import { isSalesTicket } from "../../services/tickets/supportCredits.js";
+import { SUPPORT_TICKET_SQL_PLAIN } from "../../utils/tickets/ticketEditionGuard.js";
 const router = express.Router();
 router.use(verifyJWT);
 const HOME_LIST_LIMIT = 5;
@@ -809,20 +810,25 @@ function filterHomeEventsForUser(rows, userId, limit = HOME_LIST_LIMIT) {
       };
     });
 }
-function rankAndSliceHomeTickets(rows, { hasSlaInfo, slaSettings, limit = HOME_LIST_LIMIT } = {}) {
+function rankAndSliceHomeTickets(
+  rows,
+  { hasSlaInfo, slaSettings, limit = HOME_LIST_LIMIT, withSla = true } = {},
+) {
   const ranked = rows.map((row) => {
     let slaRemainingMs = Number.POSITIVE_INFINITY;
     let slaLabel = null;
     let slaTone = null;
-    let enriched = null;
-    enriched = enrichTicketWithSla(row, {
-      clientContrat: row.client_contrat,
-      slaSettings,
-    });
-    if (enriched.sla_remaining_ms != null) {
+    // SLAs are Veritas Pro: Community ranks by major incident, priority and date only.
+    const enriched = withSla
+      ? enrichTicketWithSla(row, {
+          clientContrat: row.client_contrat,
+          slaSettings,
+        })
+      : null;
+    if (enriched?.sla_remaining_ms != null) {
       slaRemainingMs = Number(enriched.sla_remaining_ms);
     }
-    if (enriched.sla_label && enriched.sla_label !== "—") {
+    if (enriched?.sla_label && enriched.sla_label !== "—") {
       slaLabel = enriched.sla_label;
       slaTone = enriched.sla_tone || null;
     }
@@ -842,7 +848,7 @@ function rankAndSliceHomeTickets(rows, { hasSlaInfo, slaSettings, limit = HOME_L
       createdAt: row.created_at,
       updatedAt: row.updated_at,
       isMajorIncident: Boolean(row.is_major_incident),
-      slaInfo: enriched?.sla_info ?? row.sla_info ?? null,
+      slaInfo: withSla ? (enriched?.sla_info ?? row.sla_info ?? null) : null,
       firstTakeoverAt: row.first_takeover_at ?? null,
       slaLabel,
       slaTone,
@@ -1017,6 +1023,7 @@ router.get("/home-dashboard", verifyJWT, async (req, res) => {
         .query(
           `SELECT status, COUNT(*)::int AS count
            FROM v_b_tickets
+           ${isCommunity() ? `WHERE ${SUPPORT_TICKET_SQL_PLAIN}` : ""}
            GROUP BY status`,
         )
         .catch(() => ({
@@ -1056,6 +1063,10 @@ router.get("/home-dashboard", verifyJWT, async (req, res) => {
           rows: [],
         })),
     ]);
+    // Community: Services & installations tickets (Veritas Pro) stay off the home page.
+    const keepHomeTicket = (row) => !isCommunity() || !isSalesTicket(row?.type, row?.category);
+    const homeTicketRows = (recentTicketRows.rows || []).filter(keepHomeTicket);
+    const homeValidationRows = (pendingValidationRows.rows || []).filter(keepHomeTicket);
     let backupJobs = 0;
     try {
       const saveR = await pool.query(
@@ -1085,7 +1096,8 @@ router.get("/home-dashboard", verifyJWT, async (req, res) => {
     try {
       const urgentR = await pool.query(`SELECT COUNT(*)::int AS count FROM v_b_tickets
          WHERE priority IN ('high', 'urgent', 'critical')
-           AND status NOT IN ('resolved', 'closed')`);
+           AND status NOT IN ('resolved', 'closed')
+           ${isCommunity() ? `AND ${SUPPORT_TICKET_SQL_PLAIN}` : ""}`);
       urgentTickets = Number(urgentR.rows[0]?.count) || 0;
     } catch {
       urgentTickets = 0;
@@ -1161,8 +1173,8 @@ router.get("/home-dashboard", verifyJWT, async (req, res) => {
       },
       ticketsByStatus,
       assignedTicketStats: mergeAssignedTicketStatsWithValidation(
-        summarizeAssignedHomeTicketsByFamily(recentTicketRows.rows),
-        summarizePendingValidationByFamily(pendingValidationRows.rows),
+        summarizeAssignedHomeTicketsByFamily(homeTicketRows),
+        summarizePendingValidationByFamily(homeValidationRows),
       ),
       ticketSlaStats:
         isCommunity() || !hasSlaInfo
@@ -1173,19 +1185,20 @@ router.get("/home-dashboard", verifyJWT, async (req, res) => {
               tracked: 0,
               attention: [],
             }
-          : summarizeHomeTicketSla(recentTicketRows.rows, {
+          : summarizeHomeTicketSla(homeTicketRows, {
               slaSettings,
               attentionLimit: HOME_TICKETS_LIST_LIMIT,
             }),
       recentTickets: (() => {
         const slaOpts = {
           hasSlaInfo: isCommunity() ? false : hasSlaInfo,
+          withSla: !isCommunity(),
           slaSettings,
           limit: Math.max(5, Math.floor(HOME_TICKETS_LIST_LIMIT / 2)),
         };
         const supportRows = [];
         const salesRows = [];
-        for (const row of recentTicketRows.rows || []) {
+        for (const row of homeTicketRows) {
           if (isSalesTicket(row?.type, row?.category)) salesRows.push(row);
           else supportRows.push(row);
         }

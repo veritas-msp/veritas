@@ -537,7 +537,8 @@ export async function runGlobalSearch(user, rawQuery) {
   else tasks.push(Promise.resolve([]));
   if (allTypes && canEquipment) tasks.push(searchEquipment(like, PER_TYPE_LIMIT));
   else tasks.push(Promise.resolve([]));
-  if (allTypes && canServices) tasks.push(searchTenants(like, PER_TYPE_LIMIT));
+  // Microsoft 365 tenants come from a Veritas Pro integration.
+  if (allTypes && canServices && !community) tasks.push(searchTenants(like, PER_TYPE_LIMIT));
   else tasks.push(Promise.resolve([]));
   if (allTypes && canCyber)
     tasks.push(

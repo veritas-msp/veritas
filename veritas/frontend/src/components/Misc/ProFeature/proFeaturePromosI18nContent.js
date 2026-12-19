@@ -1515,6 +1515,256 @@ export const PRO_FEATURE_PROMOS_I18N = {
       ],
     },
   },
+  patchDeployments: {
+    en: {
+      title: "Patch deployments",
+      subtitle: "Install Windows updates across the fleet, in waves.",
+      description:
+        "Community shows each endpoint's pending updates and CVEs. With Veritas Pro you fix them: a deployment installs the chosen updates on RMM endpoints, now or at a set time, starting with a pilot group.",
+      bullets: [
+        "Security only, all updates, or specific KBs",
+        "Pilot group: the deployment stops at the first failure",
+        "Waits for offline endpoints, reboots by your policy",
+        "Per-endpoint tracking, resume and retry failures",
+      ],
+    },
+    de: {
+      title: "Patch-Verteilungen",
+      subtitle: "Windows-Updates im ganzen Bestand installieren, in Wellen.",
+      description:
+        "Community zeigt die ausstehenden Updates und CVEs jedes Endpunkts. Mit Veritas Pro beheben Sie sie: Eine Verteilung installiert die gewählten Updates auf RMM-Endpunkten, sofort oder zu einem festen Zeitpunkt, beginnend mit einer Pilotgruppe.",
+      bullets: [
+        "Nur Sicherheit, alle Updates oder bestimmte KBs",
+        "Pilotgruppe: die Verteilung stoppt beim ersten Fehler",
+        "Wartet auf Offline-Endpunkte, Neustart nach Ihrer Richtlinie",
+        "Verfolgung pro Endpunkt, Fortsetzen und Wiederholen von Fehlern",
+      ],
+    },
+    it: {
+      title: "Distribuzione delle patch",
+      subtitle: "Installa gli aggiornamenti Windows su tutto il parco, a ondate.",
+      description:
+        "Community mostra gli aggiornamenti in sospeso e le CVE di ogni endpoint. Con Veritas Pro li correggi: una distribuzione installa gli aggiornamenti scelti sugli endpoint RMM, subito o a una data prevista, partendo da un gruppo pilota.",
+      bullets: [
+        "Solo sicurezza, tutti gli aggiornamenti o KB specifici",
+        "Gruppo pilota: la distribuzione si ferma al primo errore",
+        "Attende gli endpoint offline, riavvio secondo la tua politica",
+        "Monitoraggio per endpoint, ripresa e nuovo tentativo degli errori",
+      ],
+    },
+    es: {
+      title: "Despliegues de parches",
+      subtitle: "Instale las actualizaciones de Windows en todo el parque, por oleadas.",
+      description:
+        "Community muestra las actualizaciones pendientes y los CVE de cada equipo. Con Veritas Pro los corrige: un despliegue instala las actualizaciones elegidas en los equipos RMM, ahora o en una fecha prevista, empezando por un grupo piloto.",
+      bullets: [
+        "Solo seguridad, todas las actualizaciones o KB concretas",
+        "Grupo piloto: el despliegue se detiene al primer fallo",
+        "Espera a los equipos sin conexión, reinicio según su política",
+        "Seguimiento por equipo, reanudación y reintento de fallos",
+      ],
+    },
+  },
+  ai: {
+    en: {
+      title: "Artificial intelligence",
+      subtitle: "Your AI provider at work on tickets, monitoring and reports.",
+      description:
+        "With your own OpenAI, Anthropic or Mammouth key, Veritas AI helps technicians every day. Each feature is switched on separately, with a daily quota.",
+      bullets: [
+        "Suggested priority and proposed reply on tickets",
+        "Diagnostic runbook for a ticket or a monitoring alert",
+        "Dashboard and monitoring center briefings",
+        "Comments and attention points in the company report",
+      ],
+    },
+    de: {
+      title: "Künstliche Intelligenz",
+      subtitle: "Ihr KI-Anbieter für Tickets, Überwachung und Berichte.",
+      description:
+        "Mit Ihrem eigenen OpenAI-, Anthropic- oder Mammouth-Schlüssel unterstützt die Veritas-KI die Techniker im Alltag. Jede Funktion wird einzeln aktiviert, mit einem Tageskontingent.",
+      bullets: [
+        "Vorgeschlagene Priorität und Antwort bei Tickets",
+        "Diagnose-Runbook für ein Ticket oder eine Überwachungswarnung",
+        "Briefings für Dashboard und Überwachungszentrale",
+        "Kommentare und Hinweise im Unternehmensbericht",
+      ],
+    },
+    it: {
+      title: "Intelligenza artificiale",
+      subtitle: "Il tuo fornitore di IA al servizio di ticket, supervisione e report.",
+      description:
+        "Con la tua chiave OpenAI, Anthropic o Mammouth, l'IA di Veritas aiuta i tecnici ogni giorno. Ogni funzione si attiva separatamente, con una quota giornaliera.",
+      bullets: [
+        "Priorità suggerita e risposta proposta sui ticket",
+        "Runbook di diagnosi per un ticket o un avviso di supervisione",
+        "Briefing della dashboard e del centro di supervisione",
+        "Commenti e punti di attenzione nel report aziendale",
+      ],
+    },
+    es: {
+      title: "Inteligencia artificial",
+      subtitle: "Su proveedor de IA al servicio de los tickets, la supervisión y los informes.",
+      description:
+        "Con su propia clave de OpenAI, Anthropic o Mammouth, la IA de Veritas ayuda a los técnicos a diario. Cada función se activa por separado, con una cuota diaria.",
+      bullets: [
+        "Prioridad sugerida y respuesta propuesta en los tickets",
+        "Runbook de diagnóstico para un ticket o una alerta de supervisión",
+        "Resúmenes del panel y del centro de supervisión",
+        "Comentarios y puntos de atención en el informe de empresa",
+      ],
+    },
+  },
+  enterpriseReport: {
+    en: {
+      title: "Company report",
+      subtitle: "A client's review as a PDF, ready to send.",
+      description:
+        "The company report sums up a client's support, infrastructure, monitoring, backup, cyber, events and projects, with points of attention flagged automatically.",
+      bullets: [
+        "Period of your choice: 30 days, 3, 6 or 12 months",
+        "Pick the sections, optional Cyber & Cloud appendix",
+        "Points of attention flagged automatically",
+        "AI-written comments when AI is enabled",
+      ],
+    },
+    de: {
+      title: "Unternehmensbericht",
+      subtitle: "Die Bilanz eines Kunden als PDF, versandfertig.",
+      description:
+        "Der Unternehmensbericht fasst Support, Infrastruktur, Überwachung, Sicherung, Cyber, Ereignisse und Projekte eines Kunden zusammen, mit automatisch erkannten Hinweisen.",
+      bullets: [
+        "Zeitraum nach Wahl: 30 Tage, 3, 6 oder 12 Monate",
+        "Bereiche nach Wahl, optionaler Cyber-&-Cloud-Anhang",
+        "Automatisch erkannte Hinweise",
+        "KI-Kommentare, wenn die KI aktiviert ist",
+      ],
+    },
+    it: {
+      title: "Report aziendale",
+      subtitle: "Il bilancio di un cliente in PDF, pronto da inviare.",
+      description:
+        "Il report aziendale riassume supporto, infrastruttura, supervisione, backup, cyber, eventi e progetti di un cliente, con i punti di attenzione rilevati automaticamente.",
+      bullets: [
+        "Periodo a scelta: 30 giorni, 3, 6 o 12 mesi",
+        "Sezioni a scelta, allegato Cyber & Cloud facoltativo",
+        "Punti di attenzione rilevati automaticamente",
+        "Commenti scritti dall'IA se è attivata",
+      ],
+    },
+    es: {
+      title: "Informe de empresa",
+      subtitle: "El balance de un cliente en PDF, listo para enviar.",
+      description:
+        "El informe de empresa resume el soporte, la infraestructura, la supervisión, las copias de seguridad, la ciberseguridad, los eventos y los proyectos de un cliente, con los puntos de atención detectados automáticamente.",
+      bullets: [
+        "Periodo a elegir: 30 días, 3, 6 o 12 meses",
+        "Secciones a elegir, anexo Cyber & Cloud opcional",
+        "Puntos de atención detectados automáticamente",
+        "Comentarios redactados por la IA si está activada",
+      ],
+    },
+  },
+  adminSupervisionAlerts: {
+    en: {
+      title: "Alert rules",
+      subtitle: "Decide what opens an alert in the supervision center.",
+      description:
+        "Community monitors with the default rules. With Veritas Pro you tune them: active alerts per equipment type, RMM agent thresholds and the deadlines to see coming.",
+      bullets: [
+        "Alerts on or off for each equipment type",
+        "RMM thresholds: silent device, late security patch, pending reboot",
+        "Maintenance licences, licences and warranties: notice before expiry",
+        "Ticket form and banner display per block",
+      ],
+    },
+    de: {
+      title: "Alarmregeln",
+      subtitle: "Legen Sie fest, was im Überwachungszentrum einen Alarm auslöst.",
+      description:
+        "Community überwacht mit den Standardregeln. Mit Veritas Pro passen Sie sie an: aktive Alarme je Gerätetyp, Schwellenwerte der RMM-Agenten und Fristen, die Sie kommen sehen.",
+      bullets: [
+        "Alarme je Gerätetyp ein- oder ausschalten",
+        "RMM-Schwellenwerte: stummes Gerät, verspäteter Sicherheitspatch, ausstehender Neustart",
+        "Wartungslizenzen, Lizenzen und Garantien: Vorlauf vor dem Ablauf",
+        "Ticketformular und Bannerdarstellung je Block",
+      ],
+    },
+    it: {
+      title: "Regole di allarme",
+      subtitle: "Decidete cosa apre un allarme nel centro di supervisione.",
+      description:
+        "Community sorveglia con le regole predefinite. Con Veritas Pro le regolate voi: allarmi attivi per tipo di apparecchiatura, soglie degli agenti RMM e scadenze da anticipare.",
+      bullets: [
+        "Allarmi attivi o disattivati per ogni tipo di apparecchiatura",
+        "Soglie RMM: dispositivo muto, patch di sicurezza in ritardo, riavvio in attesa",
+        "Licenze di manutenzione, licenze e garanzie: preavviso prima della scadenza",
+        "Modulo di ticket e visualizzazione del banner per blocco",
+      ],
+    },
+    es: {
+      title: "Reglas de alerta",
+      subtitle: "Decida qué abre una alerta en el centro de supervisión.",
+      description:
+        "Community supervisa con las reglas por defecto. Con Veritas Pro las ajusta: alertas activas por tipo de equipo, umbrales de los agentes RMM y vencimientos que anticipar.",
+      bullets: [
+        "Alertas activadas o desactivadas para cada tipo de equipo",
+        "Umbrales RMM: equipo sin señal, parche de seguridad atrasado, reinicio pendiente",
+        "Licencias de mantenimiento, licencias y garantías: aviso antes del vencimiento",
+        "Formulario de ticket y visualización del banner por bloque",
+      ],
+    },
+  },
+  adminNotificationSounds: {
+    en: {
+      title: "Notification sounds",
+      subtitle: "Your own sounds for alerts and notifications.",
+      description:
+        "Community plays the built-in sounds. With Veritas Pro you upload your sounds and pick the one for each use: critical alert, new alert, notification.",
+      bullets: [
+        "Upload MP3, WAV, OGG, M4A or WebM files",
+        "One sound per use, adjustable volume",
+        "Listen before saving",
+        "The same sounds for the whole team",
+      ],
+    },
+    de: {
+      title: "Benachrichtigungstöne",
+      subtitle: "Eigene Töne für Alarme und Benachrichtigungen.",
+      description:
+        "Community spielt die integrierten Töne ab. Mit Veritas Pro laden Sie eigene Töne hoch und wählen den Ton für jeden Zweck: kritischer Alarm, neuer Alarm, Benachrichtigung.",
+      bullets: [
+        "Import von MP3-, WAV-, OGG-, M4A- oder WebM-Dateien",
+        "Ein Ton pro Zweck, einstellbare Lautstärke",
+        "Vor dem Speichern anhören",
+        "Dieselben Töne für das ganze Team",
+      ],
+    },
+    it: {
+      title: "Suoni di notifica",
+      subtitle: "I vostri suoni per allarmi e notifiche.",
+      description:
+        "Community riproduce i suoni integrati. Con Veritas Pro importate i vostri suoni e scegliete quello di ogni uso: allarme critico, nuovo allarme, notifica.",
+      bullets: [
+        "Importazione di file MP3, WAV, OGG, M4A o WebM",
+        "Un suono per uso, volume regolabile",
+        "Ascolto prima di salvare",
+        "Gli stessi suoni per tutto il team",
+      ],
+    },
+    es: {
+      title: "Sonidos de notificación",
+      subtitle: "Sus propios sonidos para alertas y notificaciones.",
+      description:
+        "Community reproduce los sonidos integrados. Con Veritas Pro importa sus sonidos y elige el de cada uso: alerta crítica, nueva alerta, notificación.",
+      bullets: [
+        "Importación de archivos MP3, WAV, OGG, M4A o WebM",
+        "Un sonido por uso, volumen ajustable",
+        "Escucha antes de guardar",
+        "Los mismos sonidos para todo el equipo",
+      ],
+    },
+  },
 };
 export const INTEGRATION_CATEGORY_BULLETS_I18N = {
   monitoring: {

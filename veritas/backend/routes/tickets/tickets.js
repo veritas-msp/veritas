@@ -258,7 +258,11 @@ async function resolveTicketUuid(ref) {
   return result.rows[0]?.id || null;
 }
 
-/** Normalise :id (UUID ou numéro) vers l’UUID ticket pour toutes les routes. */
+/**
+ * Normalise :id (UUID ou numéro) vers l’UUID ticket pour toutes les routes.
+ * Community : un ticket de prestation ou d'installation (Veritas Pro) est refusé ici, pour toutes
+ * les routes d'un ticket — lecture, écriture, corbeille, commentaires, crédits, conversations annexes.
+ */
 router.param("id", async (req, res, next, id) => {
   try {
     const resolved = await resolveTicketUuid(id);
@@ -270,6 +274,12 @@ router.param("id", async (req, res, next, id) => {
         return res.status(404).json({ error: "Ticket not found" });
       }
       return res.status(400).json({ error: "Invalid ticket id or number" });
+    }
+    if (isCommunity()) {
+      const { rows } = await pool.query(`SELECT type, category FROM v_b_tickets WHERE id = $1`, [
+        resolved,
+      ]);
+      if (rows[0] && isSalesTicketRow(rows[0])) return sendProSalesTicketError(res);
     }
     req.params.id = resolved;
     next();
@@ -891,9 +901,15 @@ const normalizeTicketAutomationConfig = (payload) => ({
     : [],
   mailCollectSettings: normalizeMailCollectSettings(payload?.mailCollectSettings),
 });
+/** Community: SLAs are Veritas Pro, a ticket never carries one (even stored before a downgrade). */
+function withoutSlaInfo(ticket) {
+  if (!ticket || typeof ticket !== "object" || !("sla_info" in ticket)) return ticket;
+  const { sla_info: _slaInfo, ...rest } = ticket;
+  return rest;
+}
 async function enrichTicketRowsWithSla(rows, { hasSlaInfo = true } = {}) {
   if (!Array.isArray(rows) || rows.length === 0) return [];
-  if (isCommunity()) return rows;
+  if (isCommunity()) return rows.map(withoutSlaInfo);
   const slaSettings = await loadSlaSettings();
   return rows.map((row) =>
     enrichTicketWithSla(row, {
@@ -904,7 +920,7 @@ async function enrichTicketRowsWithSla(rows, { hasSlaInfo = true } = {}) {
 }
 async function enrichSingleTicketWithSla(ticket, { persistIfResolved = false } = {}) {
   if (!ticket) return ticket;
-  if (isCommunity()) return ticket;
+  if (isCommunity()) return withoutSlaInfo(ticket);
   const hasSlaInfo = await hasTicketColumn("sla_info");
   let clientContrat = ticket.client_contrat ?? null;
   if (!clientContrat && ticket.client_id) {
@@ -2631,6 +2647,28 @@ router.post(
         String(type || "incident").trim() ||
         "incident";
       const clientContrat = resolvedClientId ? await loadClientContrat(resolvedClientId) : null;
+      /** Type and category a ticket gets from a form rule (or from the request without one). */
+      const resolveRuleTicketKind = (ruleTargets) => {
+        const ticketCategory = ruleTargets.categorySlug || String(category || "").trim();
+        const ticketType =
+          resolvedSalesType ||
+          (isSupportForm
+            ? String(ruleTargets.type || supportFormData?.kind || resolvedTicketType).trim()
+            : null) ||
+          resolveSalesTicketType(resolvedTicketType, ticketCategory, salesFormData?.kind) ||
+          resolvedTicketType;
+        return { ticketType, ticketCategory };
+      };
+      // Community: no Services & installations ticket, whatever builds it (type, category,
+      // support form kind or form rule targets).
+      if (isCommunity()) {
+        for (const rule of ticketRules) {
+          const kind = resolveRuleTicketKind(rule?.targets || normalizeTicketTargets({}));
+          if (isSalesTicketRow({ type: kind.ticketType, category: kind.ticketCategory })) {
+            return sendProSalesTicketError(res);
+          }
+        }
+      }
       const insertTicket = async (dbClient, rule = null) => {
         const executor = dbClient || pool;
         const ruleTargets = rule?.targets || normalizeTicketTargets({});
@@ -2686,14 +2724,7 @@ router.post(
         const ticketDescription = rule
           ? buildTicketDescription(String(description || ""), rule, templateContext)
           : String(description || "");
-        const ticketCategory = ruleTargets.categorySlug || String(category || "").trim();
-        const ticketType =
-          resolvedSalesType ||
-          (isSupportForm
-            ? String(ruleTargets.type || supportFormData?.kind || resolvedTicketType).trim()
-            : null) ||
-          resolveSalesTicketType(resolvedTicketType, ticketCategory, salesFormData?.kind) ||
-          resolvedTicketType;
+        const { ticketType, ticketCategory } = resolveRuleTicketKind(ruleTargets);
         const ticketSalesFormData =
           salesFormData && typeof salesFormData === "object"
             ? {
@@ -2946,6 +2977,30 @@ router.post(
     }
   },
 );
+/**
+ * Community: a bulk action never reaches a Services & installations ticket (Veritas Pro) and never
+ * turns a support ticket into one. Returns the result row to report, or null to go on.
+ */
+async function communityBulkSalesBlock(ticketId, updates) {
+  if (!isCommunity()) return null;
+  const { rows } = await pool.query("SELECT type, category FROM v_b_tickets WHERE id = $1", [
+    ticketId,
+  ]);
+  const row = rows[0];
+  if (!row) return null;
+  const nextType = Object.prototype.hasOwnProperty.call(updates || {}, "type")
+    ? updates.type
+    : row.type;
+  if (isSalesTicketRow(row) || isSalesTicketRow({ type: nextType, category: row.category })) {
+    return {
+      ticketId,
+      success: false,
+      code: "PRO_FEATURE_REQUIRED",
+      error: "Service and installation ticketing is reserved for Veritas Pro",
+    };
+  }
+  return null;
+}
 async function applyBulkTicketFieldUpdates(ticketId, updates, req, helpers) {
   const { hasRequesterContact } = helpers;
   const existing = await pool.query("SELECT * FROM v_b_tickets WHERE id = $1", [ticketId]);
@@ -3358,6 +3413,14 @@ router.post(
       const results = [];
       for (const ticketId of ticketIds) {
         try {
+          const salesBlock = await communityBulkSalesBlock(
+            ticketId,
+            action === "update" ? updates : null,
+          );
+          if (salesBlock) {
+            results.push(salesBlock);
+            continue;
+          }
           if (action === "delete") {
             results.push(await applyBulkTicketDelete(ticketId, req.user?.id || null));
             continue;
@@ -4266,18 +4329,21 @@ router.get(
         return sendProSalesTicketError(res);
       }
       let planningEvent = null;
-      try {
-        const eventResult = await pool.query(
-          `SELECT id, title, type, start, "end", assigned_user_id, client_id, description
-         FROM v_b_events
-         WHERE ticket_id = $1
-         ORDER BY start ASC NULLS LAST
-         LIMIT 1`,
-          [ticket.id],
-        );
-        planningEvent = eventResult.rows?.[0] || null;
-      } catch {
-        planningEvent = null;
+      // Scheduling is Veritas Pro: no linked event in Community.
+      if (!isCommunity()) {
+        try {
+          const eventResult = await pool.query(
+            `SELECT id, title, type, start, "end", assigned_user_id, client_id, description
+           FROM v_b_events
+           WHERE ticket_id = $1
+           ORDER BY start ASC NULLS LAST
+           LIMIT 1`,
+            [ticket.id],
+          );
+          planningEvent = eventResult.rows?.[0] || null;
+        } catch {
+          planningEvent = null;
+        }
       }
       const validationRequests = await listTicketValidationRequests(ticket.id).catch(() => []);
       res.json({
@@ -4687,7 +4753,12 @@ router.put(
       }
       let salesFormActivityBefore = null;
       let salesFormActivityAfter = null;
-      if (hasSalesFormData && Object.prototype.hasOwnProperty.call(req.body, "salesFormData")) {
+      // Services & installations data (tasks, scheduling links) is Veritas Pro: ignored in Community.
+      if (
+        hasSalesFormData &&
+        !isCommunity() &&
+        Object.prototype.hasOwnProperty.call(req.body, "salesFormData")
+      ) {
         let current = oldTicket.sales_form_data;
         if (typeof current === "string") {
           try {
@@ -5149,6 +5220,8 @@ router.delete(
 router.post(
   "/:id/support-credits/consume",
   verifyJWT,
+  // Support credits are Veritas Pro.
+  requirePro,
   [
     param("id").isUUID(),
     body("debits").isArray({
@@ -5236,6 +5309,7 @@ router.post(
 router.post(
   "/:id/support-credits/refund",
   verifyJWT,
+  requirePro,
   [
     param("id").isUUID(),
     body("sourceKey").isString().isLength({

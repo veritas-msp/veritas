@@ -63,7 +63,6 @@ import {
   validateMailFilterRoot,
 } from "../../../utils/tickets/mailIngestionRules";
 import {
-  isCommunityEdition,
   getCommunityTicketMacrosLimit,
   getCommunityTicketTemplatesLimit,
 } from "../../../config/edition";
@@ -800,7 +799,7 @@ export default function AdminTickets({ isCommunity = false, restrictedView = nul
   const macroFieldOptions = useMemo(() => getMacroFieldOptions(locale), [locale]);
   const macroFieldModeOptions = useMemo(() => getMacroFieldModeOptions(locale), [locale]);
   const macroBoundedFieldValues = useMemo(() => getMacroBoundedFieldValues(locale), [locale]);
-  const { limits } = useVeritasEdition();
+  const { limits, isCommunity: isCommunityInstance } = useVeritasEdition();
   const maxTemplates = isCommunity ? getCommunityTicketTemplatesLimit(limits) : null;
   const maxMacros = isCommunity ? getCommunityTicketMacrosLimit(limits) : null;
   const ticketAdminViews = useMemo(
@@ -2154,7 +2153,7 @@ export default function AdminTickets({ isCommunity = false, restrictedView = nul
       return;
     }
     const action = normalizeIngestionAction(exclusionRuleDraft?.action);
-    if (action === "create_ticket_services" && isCommunityEdition()) {
+    if (action === "create_ticket_services" && isCommunityInstance) {
       toast.error(mc.toast.proActionError);
       return;
     }

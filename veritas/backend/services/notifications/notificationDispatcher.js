@@ -1,5 +1,6 @@
 import fetch from "node-fetch";
 import { pool } from "../../database/db.js";
+import { isCommunity } from "../../utils/platform/edition.js";
 import { sendMail } from "../../utils/mail/sendMail.js";
 import {
   loadNotificationSettingsRaw,
@@ -1080,7 +1081,8 @@ export async function runNotificationSoonScheduler() {
       }
     }
   }
-  const campaignRules = rules.filter((rule) => rule.source === "cyber");
+  // MFA campaigns are Veritas Pro: no campaign reminder in Community.
+  const campaignRules = isCommunity() ? [] : rules.filter((rule) => rule.source === "cyber");
   if (campaignRules.length > 0) {
     const campaignsResult =
       await pool.query(`SELECT id, client_id, name, start_date, end_date, status

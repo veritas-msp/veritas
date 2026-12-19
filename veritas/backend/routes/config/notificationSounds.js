@@ -5,6 +5,7 @@ import multer from "multer";
 import { body, param, validationResult } from "express-validator";
 import verifyJWT from "../../middleware/auth.js";
 import { requireAnyPermission } from "../../middleware/permissions.js";
+import { requirePro } from "../../middleware/edition.js";
 import { allowAssetEmbedding } from "../../middleware/securityHeaders.js";
 import {
   ALERT_ANIMATIONS,
@@ -29,7 +30,11 @@ const router = express.Router();
 ensureNotificationSoundsDir();
 
 /** Gérer la bibliothèque : mêmes droits que les règles d'alerte de la supervision. */
-const canManage = requireAnyPermission("admin_panel.supervision_alerts", "supervision.manage");
+// Custom notification sounds are Veritas Pro: Community plays the built-in sounds only.
+const canManage = [
+  requirePro,
+  requireAnyPermission("admin_panel.supervision_alerts", "supervision.manage"),
+];
 
 const upload = multer({
   storage: multer.diskStorage({

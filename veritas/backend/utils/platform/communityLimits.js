@@ -41,6 +41,23 @@ async function countQuery(sql) {
   return Number(result.rows[0]?.count) || 0;
 }
 /**
+ * Seat count an account joins through a change of role or activation: "agent" (users, the
+ * internal roles), "client" (client portal accounts), or null when it joins none or stays in the
+ * count it is already in. Reactivating an account and turning a portal account into an internal
+ * one both take a seat.
+ * @param {{ role?: string | null, isActive?: boolean, nextRole?: string | null, nextIsActive?: boolean }} change
+ * @returns {"agent" | "client" | null}
+ */
+export function seatJoinedByAccountChange({ role, isActive, nextRole, nextIsActive }) {
+  const seatOf = (accountRole, active) => {
+    if (!active) return null;
+    return String(accountRole || "").toLowerCase() === "client" ? "client" : "agent";
+  };
+  const current = seatOf(role, Boolean(isActive));
+  const next = seatOf(nextRole ?? role, nextIsActive ?? Boolean(isActive));
+  return next && next !== current ? next : null;
+}
+/**
  * Users are the billing unit: active internal accounts (role other than client), the ones the
  * code calls "MSP agents" (`mspAgents`, `COMMUNITY_AGENT_LIMIT`). Community caps them, Pro caps
  * them at the subscribed count (5 minimum, enforced by the license server).

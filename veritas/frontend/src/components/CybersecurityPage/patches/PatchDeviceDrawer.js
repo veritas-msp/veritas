@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { fetchDevicePatchCves } from "../../../api/cyber/patches";
 import { CloseIcon } from "../../Misc/Icons/AppIcons";
+import ProFeatureBadge from "../../Misc/ProFeature/ProFeatureBadge";
 import msp from "../AntivirusMspDashboard.module.css";
 import s from "./Patches.module.css";
 import { fmt } from "./patchesI18n";
@@ -15,6 +16,7 @@ export default function PatchDeviceDrawer({
   copy,
   device,
   canAct,
+  deployLocked = false,
   onClose,
   onDeploy,
   onOpenEquipment,
@@ -161,6 +163,7 @@ export default function PatchDeviceDrawer({
             >
               <Icon icon="mdi:rocket-launch-outline" aria-hidden />
               {copy.drawer.deploy}
+              {deployLocked ? <ProFeatureBadge variant="inline" /> : null}
             </button>
           ) : null}
         </footer>

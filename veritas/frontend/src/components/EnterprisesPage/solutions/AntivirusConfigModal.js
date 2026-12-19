@@ -572,7 +572,7 @@ export default function AntivirusConfigModal({
       return;
     }
     if (isIntegrationProLocked(provider.catalogIntegration, isCommunity)) {
-      notifyProFeature(provider.label || copy.toasts.proFeatureFallback);
+      notifyProFeature(provider.label || copy.toasts.proFeatureFallback, "adminIntegrations");
       return;
     }
     if (!isProviderSelectable(provider)) {

@@ -12,6 +12,7 @@ import { ThemeProvider } from "./components/ThemeProvider";
 import { getMaintenanceStatus } from "./api/platform/maintenance";
 import AuthPage from "./components/Authentication/AuthPage";
 import ProtectedRoute from "./components/ProtectedRoute";
+import PortalProRoute from "./components/ClientPortal/PortalProRoute";
 import SetupGate from "./components/Setup/SetupGate";
 import { AppGeneralSettingsProvider } from "./hooks/useAppGeneralSettings";
 import { useCommonCopy } from "./hooks/useCommonCopy";
@@ -234,14 +235,35 @@ export default function App() {
                       <Route path="services" element={<ClientServicesPage />} />
                       <Route path="cybersecurity" element={<ClientCybersecurityPage />} />
                       <Route path="contract" element={<ClientContractPage />} />
-                      <Route path="projects" element={<ClientProjectsPage />} />
-                      <Route path="projects/:projectId" element={<ClientProjectDetailPage />} />
+                      <Route
+                        path="projects"
+                        element={
+                          <PortalProRoute>
+                            <ClientProjectsPage />
+                          </PortalProRoute>
+                        }
+                      />
+                      <Route
+                        path="projects/:projectId"
+                        element={
+                          <PortalProRoute>
+                            <ClientProjectDetailPage />
+                          </PortalProRoute>
+                        }
+                      />
                       <Route path="knowledge-base" element={<ClientKnowledgeBasePage />} />
                       <Route
                         path="knowledge-base/:articleId"
                         element={<ClientKnowledgeArticlePage />}
                       />
-                      <Route path="documents" element={<ClientVaultPage />} />
+                      <Route
+                        path="documents"
+                        element={
+                          <PortalProRoute>
+                            <ClientVaultPage />
+                          </PortalProRoute>
+                        }
+                      />
                       <Route path="profile" element={<ClientProfilePage />} />
                     </Route>
                     <Route

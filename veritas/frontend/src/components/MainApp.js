@@ -1465,13 +1465,7 @@ export default function MainApp() {
   }, [prestataireDetailData, appLocale, currentDocType, generateTabId]);
   const renderCurrentPage = () => {
     if (isCommunity && isProOnlyDocType(currentDocType)) {
-      return (
-        <ComingSoonPage
-          title="Veritas Pro"
-          description="This module is reserved for the Pro edition. See pricing to unlock all features."
-          showProPricing
-        />
-      );
+      return <ComingSoonPage title="Veritas Pro" showProPricing />;
     }
     switch (currentDocType) {
       case "Home":

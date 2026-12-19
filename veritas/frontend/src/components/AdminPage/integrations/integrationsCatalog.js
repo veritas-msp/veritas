@@ -755,7 +755,8 @@ export function getDnsIntegrations() {
 export function getIntegrationById(integrationId) {
   return INTEGRATIONS_CATALOG.find((item) => item.id === integrationId) || null;
 }
-const COMMUNITY_FREE_INTEGRATION_IDS = new Set(["ai", "bitdefender", "mailinblack", "ovh"]);
+// AI is a Veritas Pro integration, like on the server (routes/integrations/integrationMounts.js).
+const COMMUNITY_FREE_INTEGRATION_IDS = new Set(["bitdefender", "mailinblack", "ovh"]);
 function isIntegrationCommunityFree(integrationId) {
   return COMMUNITY_FREE_INTEGRATION_IDS.has(integrationId);
 }

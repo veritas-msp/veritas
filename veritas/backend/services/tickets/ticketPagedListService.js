@@ -142,6 +142,8 @@ function buildTicketListWhere({
   });
   if (family === "sales") {
     appendSalesTicketFilters(where);
+    // Services & installations tickets are Veritas Pro: none listed in Community.
+    if (schema.isCommunity) where.push("FALSE");
   } else if (family !== "all") {
     // Support list: never mix Services & installations tickets
     appendSupportTicketFilters(where);

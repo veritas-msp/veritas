@@ -580,7 +580,7 @@ export default function AntispamConfigModal({
       return;
     }
     if (isIntegrationProLocked(provider.catalogIntegration, isCommunity)) {
-      notifyProFeature(provider.label || copy.proIntegrationFallback);
+      notifyProFeature(provider.label || copy.proIntegrationFallback, "adminIntegrations");
       return;
     }
     if (!isProviderSelectable(provider)) {

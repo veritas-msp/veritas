@@ -19,10 +19,11 @@ const HUB_VIEW_DEFS = [
     proOnly: false,
   },
   {
+    // Teams and HTTP webhooks are core notification features: Community too (EDITIONS.md §2.7).
     key: "connectors",
     icon: "mdi:link-variant",
     promoKey: "adminWebhooks",
-    proOnly: true,
+    proOnly: false,
   },
   {
     key: "logs",

@@ -23,6 +23,7 @@ import { fetchTeams } from "../../../api/platform/teams";
 import { useAuthContext } from "../../../contexts/AuthContext";
 import { useAppLocale } from "../../../hooks/useAppGeneralSettings";
 import { useContractModuleOptions } from "../../../hooks/useContractModuleOptions";
+import { useVeritasEdition } from "../../../hooks/useVeritasEdition";
 import { getTicketCreateCopy } from "./ticketCreatePageI18n";
 import {
   buildLinkedEquipmentComment,
@@ -648,6 +649,8 @@ export default function TicketCreatePage({ onNavigate, initialData }) {
   const copy = useMemo(() => getTicketCreateCopy(locale), [locale]);
   const { user: authUser } = useAuthContext();
   const { modules: contractModuleDefs } = useContractModuleOptions();
+  // Support credits and SLAs are Veritas Pro: not shown nor loaded in Community.
+  const { isCommunity } = useVeritasEdition();
   const contactDropdownRef = useRef(null);
   const contactListRef = useRef(null);
   const categoryDropdownRef = useRef(null);
@@ -991,7 +994,7 @@ export default function TicketCreatePage({ onNavigate, initialData }) {
     return formatClientSlaRows(client?.contrat);
   }, [clients, resolvedTicketClientId]);
   useEffect(() => {
-    const clientId = resolvedTicketClientId;
+    const clientId = isCommunity ? null : resolvedTicketClientId;
     if (!clientId) {
       setSupportCreditBalance(null);
       setSupportCreditPacks([]);
@@ -1018,7 +1021,7 @@ export default function TicketCreatePage({ onNavigate, initialData }) {
     return () => {
       cancelled = true;
     };
-  }, [resolvedTicketClientId]);
+  }, [isCommunity, resolvedTicketClientId]);
   useEffect(() => {
     const clientId = equipmentLoadClientId;
     if (!clientId) {
@@ -3070,40 +3073,44 @@ export default function TicketCreatePage({ onNavigate, initialData }) {
                                 {contractOptionsLabel}
                               </dd>
                             </div>
-                            <div className={s.contractFactRow}>
-                              <dt className={s.contractFactLabel}>
-                                <Icon
-                                  icon="mdi:ticket-percent-outline"
-                                  className={s.contractFactIcon}
-                                  aria-hidden
-                                />
-                                {copy.credits}
-                              </dt>
-                              <dd
-                                className={
-                                  contractCreditsEmpty
-                                    ? s.contractFactEmpty
-                                    : creditsBlocked
-                                      ? s.contractFactWarn
-                                      : ""
-                                }
-                              >
-                                {contractCreditsLabel}
-                              </dd>
-                            </div>
-                            <div className={s.contractFactRow}>
-                              <dt className={s.contractFactLabel}>
-                                <Icon
-                                  icon="mdi:clock-check-outline"
-                                  className={s.contractFactIcon}
-                                  aria-hidden
-                                />
-                                {copy.sla}
-                              </dt>
-                              <dd className={contractSlaEmpty ? s.contractFactEmpty : ""}>
-                                {contractSlaLabel}
-                              </dd>
-                            </div>
+                            {isCommunity ? null : (
+                              <>
+                                <div className={s.contractFactRow}>
+                                  <dt className={s.contractFactLabel}>
+                                    <Icon
+                                      icon="mdi:ticket-percent-outline"
+                                      className={s.contractFactIcon}
+                                      aria-hidden
+                                    />
+                                    {copy.credits}
+                                  </dt>
+                                  <dd
+                                    className={
+                                      contractCreditsEmpty
+                                        ? s.contractFactEmpty
+                                        : creditsBlocked
+                                          ? s.contractFactWarn
+                                          : ""
+                                    }
+                                  >
+                                    {contractCreditsLabel}
+                                  </dd>
+                                </div>
+                                <div className={s.contractFactRow}>
+                                  <dt className={s.contractFactLabel}>
+                                    <Icon
+                                      icon="mdi:clock-check-outline"
+                                      className={s.contractFactIcon}
+                                      aria-hidden
+                                    />
+                                    {copy.sla}
+                                  </dt>
+                                  <dd className={contractSlaEmpty ? s.contractFactEmpty : ""}>
+                                    {contractSlaLabel}
+                                  </dd>
+                                </div>
+                              </>
+                            )}
                           </dl>
                         </SectionPanel>
 

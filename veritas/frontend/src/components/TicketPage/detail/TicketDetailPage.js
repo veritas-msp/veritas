@@ -2262,7 +2262,8 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
     }, 420);
     justSentTimersRef.current.set(key, timerId);
   }, []);
-  const supportCredit = ticket?.supportCredit || null;
+  // Support credits are Veritas Pro (the server sends none in Community either).
+  const supportCredit = isCommunity ? null : ticket?.supportCredit || null;
   const normalizedTicketStatus = ticket?.status === "open" ? "new" : ticket?.status;
   const isDeleted = Boolean(ticket?.deleted_at || ticket?.is_deleted);
   // Declared early: refreshMentionMenu useCallback deps read isReadOnly (TDZ white screen otherwise).
@@ -3527,9 +3528,7 @@ export default function TicketDetailPage({ onNavigate, ticketData, onTicketNavFa
           }
         }
         if (action?.type === "teams_message") {
-          if (isCommunity) {
-            toast.info(copy.toasts.macroTeamsPro);
-          } else if (action.teamsMessage) {
+          if (action.teamsMessage) {
             const webhookId = String(action.teamsWebhookId || action.webhookId || "").trim();
             if (!webhookId) {
               toast.error(copy.toasts.macroTeamsWebhookMissing);

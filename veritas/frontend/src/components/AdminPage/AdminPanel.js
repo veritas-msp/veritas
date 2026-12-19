@@ -94,6 +94,8 @@ const ADMIN_PANEL_PRO_PROMO = {
   sla: "sla",
   "service-settings": "prestations",
   integrations: "adminIntegrations",
+  "supervision-alerts": "adminSupervisionAlerts",
+  "notification-sounds": "adminNotificationSounds",
 };
 function normalizeAdminNavSearch(value) {
   return String(value || "")

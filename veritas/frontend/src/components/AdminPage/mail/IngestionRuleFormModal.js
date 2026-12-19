@@ -12,7 +12,7 @@ import {
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { Switch } from "../AdminUi";
 import ProFeatureBadge from "../../Misc/ProFeature/ProFeatureBadge";
-import { isCommunityEdition } from "../../../config/edition";
+import { useVeritasEdition } from "../../../hooks/useVeritasEdition";
 import { normalizeIngestionAction } from "./ingestionRuleConstants";
 import {
   describeLocalizedMailCriterionBrief,
@@ -67,7 +67,8 @@ export default function IngestionRuleFormModal({
   const irf = copy.ingestionRuleForm;
   const mc = copy.mailCriteria;
   const isCreate = mode === "create";
-  const isCommunity = isCommunityEdition();
+  // Edition of this instance (licence checked by the server), not the build variable.
+  const { isCommunity } = useVeritasEdition();
   const [activeSection, setActiveSection] = useState("general");
   const [selectedFilterNodeId, setSelectedFilterNodeId] = useState(null);
   const formSections = useMemo(() => getLocalizedIngestionRuleFormSections(copy), [copy]);

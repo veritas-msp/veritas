@@ -1,6 +1,7 @@
 import express from "express";
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
+import { requireProAuth } from "../../middleware/edition.js";
 import { requireAnyPermission } from "../../middleware/permissions.js";
 import {
   getCatalogStatus,
@@ -21,6 +22,8 @@ import {
 /**
  * Cybersécurité › Correctifs: Windows vulnerabilities of the fleet (RMM agent inventory crossed
  * with Microsoft's monthly documents and CISA's exploited list) and update deployments.
+ * Vulnerabilities and pending updates are read in both editions; deployments are Veritas Pro
+ * (`requireProAuth`: 403 `PRO_FEATURE_REQUIRED` in Community).
  */
 const router = express.Router();
 
@@ -112,7 +115,7 @@ router.post("/catalog/sync", verifyJWT, requireActor, async (req, res) => {
   }
 });
 
-router.get("/deployments", verifyJWT, requireViewer, async (_req, res) => {
+router.get("/deployments", requireProAuth, requireViewer, async (_req, res) => {
   try {
     res.json({ deployments: await listDeployments() });
   } catch (err) {
@@ -120,7 +123,7 @@ router.get("/deployments", verifyJWT, requireViewer, async (_req, res) => {
   }
 });
 
-router.get("/deployments/:id", verifyJWT, requireViewer, async (req, res) => {
+router.get("/deployments/:id", requireProAuth, requireViewer, async (req, res) => {
   if (!UUID_RE.test(req.params.id)) return res.status(400).json({ error: "Invalid id" });
   try {
     const deployment = await getDeployment(req.params.id);
@@ -131,7 +134,7 @@ router.get("/deployments/:id", verifyJWT, requireViewer, async (req, res) => {
   }
 });
 
-router.post("/deployments", verifyJWT, requireActor, async (req, res) => {
+router.post("/deployments", requireProAuth, requireActor, async (req, res) => {
   try {
     const actor = await resolveActor(req);
     const locale = typeof req.body?.locale === "string" ? req.body.locale.slice(0, 5) : "fr";
@@ -147,7 +150,7 @@ for (const [path, action] of [
   ["resume", async (id) => resumeDeployment(id)],
   ["retry", async (id) => retryDeploymentFailures(id)],
 ]) {
-  router.post(`/deployments/:id/${path}`, verifyJWT, requireActor, async (req, res) => {
+  router.post(`/deployments/:id/${path}`, requireProAuth, requireActor, async (req, res) => {
     if (!UUID_RE.test(req.params.id)) return res.status(400).json({ error: "Invalid id" });
     try {
       const result = await action(req.params.id, req);

@@ -8,6 +8,7 @@ import {
   mapPriorityScoreToTicketPriority,
 } from "../../utils/ai/aiSettings.js";
 import { assertAiQuotaAvailable, recordAiUsage } from "./aiUsageService.js";
+import { isCommunity } from "../../utils/platform/edition.js";
 const AI_REQUEST_TIMEOUT_MS = 60_000;
 function aiRequestSignal(callerSignal) {
   const timeout = AbortSignal.timeout(AI_REQUEST_TIMEOUT_MS);
@@ -184,7 +185,15 @@ async function callAnthropic({ apiKey, model, system, user, temperature = 0.3, m
     completionTokens: data?.usage?.output_tokens || 0,
   };
 }
+/** AI is a Veritas Pro integration: refused in Community whoever asks (routes or background jobs). */
+function assertAiEdition() {
+  if (!isCommunity()) return;
+  const err = new Error("Feature reserved for Veritas Pro");
+  err.code = "PRO_FEATURE_REQUIRED";
+  throw err;
+}
 async function completeAiJson(opts) {
+  assertAiEdition();
   const config = await getAiConfig();
   if (!config.configured) {
     const err = new Error("AI is not configured or is disabled (Admin → Integrations → AI)");
@@ -704,6 +713,8 @@ export async function enrichAlertRunbook({
   ticketDescription = null,
   locale = "fr",
 }) {
+  // Background enrichment of monitoring alerts: skipped silently in Community.
+  if (isCommunity()) return null;
   const config = await getAiConfig();
   if (!config.configured || !config.features?.enrichMonitoringAlerts) {
     return null;
@@ -753,6 +764,7 @@ export async function enrichAlertRunbook({
   }
 }
 export async function testAiConnection({ provider, apiKey, model } = {}) {
+  assertAiEdition();
   const normalizedProvider = normalizeAiProvider(provider);
   if (!normalizedProvider) {
     const err = new Error('Invalid provider — use "openai", "anthropic", or "mammouth"');

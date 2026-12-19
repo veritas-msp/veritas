@@ -4423,7 +4423,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
   const handleExportReversibility = async () => {
     if (!client?.id || generatingReversibility) return;
     if (isCommunity) {
-      notifyProFeature(copy.proFeatures.reversibility);
+      notifyProFeature(copy.proFeatures.reversibility, "reversibility");
       return;
     }
     setGeneratingReversibility(true);
@@ -7120,7 +7120,15 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                             icon: "mdi:file-chart-outline",
                             label: actionBarCopy.report || enterpriseReportCopy.action,
                             hint: actionBarCopy.reportHint,
-                            onClick: openEnterpriseReport,
+                            // The company PDF report is Veritas Pro.
+                            pro: isCommunity,
+                            onClick: isCommunity
+                              ? () =>
+                                  notifyProFeature(
+                                    actionBarCopy.report || enterpriseReportCopy.action,
+                                    "enterpriseReport",
+                                  )
+                              : openEnterpriseReport,
                           }
                         : null,
                       canReversibility
@@ -7137,7 +7145,7 @@ export default function ClientDetailPage({ onNavigate, clientData }) {
                             loading: !isCommunity && generatingReversibility,
                             onClick: () => {
                               if (isCommunity) {
-                                notifyProFeature(copy.proFeatures.reversibility);
+                                notifyProFeature(copy.proFeatures.reversibility, "reversibility");
                                 return;
                               }
                               handleExportReversibility();

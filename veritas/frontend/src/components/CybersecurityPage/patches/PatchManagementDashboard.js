@@ -10,6 +10,9 @@ import {
 } from "../../../api/cyber/patches";
 import { useCan } from "../../../contexts/PermissionsContext";
 import { useAppFormatters, useAppLocale } from "../../../hooks/useAppGeneralSettings";
+import { useVeritasEdition } from "../../../hooks/useVeritasEdition";
+import ProFeatureBadge from "../../Misc/ProFeature/ProFeatureBadge";
+import { notifyProFeature } from "../../Misc/ProFeature/proFeatureUtils";
 import SmartTooltip from "../../SmartTooltip";
 import { uiKitLayoutsStyles as kit } from "../../UiKit";
 import layout from "../../EnterprisesPage/EnterprisesPage.module.css";
@@ -40,12 +43,22 @@ const MAX_FLEET_CVES = 3000;
 const SYNC_POLL_MS = 5000;
 const DEPLOYMENTS_POLL_MS = 15_000;
 
-/** Cybersécurité › Correctifs: Windows vulnerabilities of the RMM fleet and update deployments. */
+/**
+ * Cybersécurité › Correctifs: Windows vulnerabilities of the RMM fleet and update deployments.
+ * Community reads vulnerabilities and pending updates; deployments are Veritas Pro (the tab and the
+ * deploy buttons open the Pro presentation instead).
+ */
 export default function PatchManagementDashboard({ onNavigate }) {
   const locale = useAppLocale() || "fr";
   const copy = useMemo(() => getPatchesCopy(locale), [locale]);
   const { formatDate, formatDateTime, timezone } = useAppFormatters();
   const canAct = useCan("rmm.remote_actions");
+  const { isCommunity } = useVeritasEdition();
+  const deploymentsLocked = isCommunity;
+  const promoteDeployments = useCallback(
+    () => notifyProFeature(copy.views.deployments, "patchDeployments"),
+    [copy],
+  );
 
   const [view, setView] = useState("devices");
   const [overview, setOverview] = useState(null);
@@ -177,10 +190,14 @@ export default function PatchManagementDashboard({ onNavigate }) {
 
   const openDeploy = useCallback(
     (keys) => {
+      if (deploymentsLocked) {
+        promoteDeployments();
+        return;
+      }
       setDrawerDevice(null);
       setDraft(emptyDeploymentDraft(devices, keys));
     },
-    [devices],
+    [devices, deploymentsLocked, promoteDeployments],
   );
 
   const submitDeployment = async () => {
@@ -300,22 +317,30 @@ export default function PatchManagementDashboard({ onNavigate }) {
 
       <div className={s.topBar}>
         <div className={msp.viewSwitch} role="tablist" aria-label={copy.views.devices}>
-          {VIEWS.map((v) => (
-            <button
-              key={v.id}
-              type="button"
-              role="tab"
-              aria-selected={view === v.id}
-              className={`${msp.viewSwitchBtn} ${view === v.id ? msp.viewSwitchBtnActive : ""}`}
-              onClick={() => {
-                setView(v.id);
-                setOpenDeploymentId(null);
-              }}
-            >
-              <Icon icon={v.icon} aria-hidden />
-              {copy.views[v.id]}
-            </button>
-          ))}
+          {VIEWS.map((v) => {
+            const locked = v.id === "deployments" && deploymentsLocked;
+            return (
+              <button
+                key={v.id}
+                type="button"
+                role="tab"
+                aria-selected={view === v.id}
+                className={`${msp.viewSwitchBtn} ${view === v.id ? msp.viewSwitchBtnActive : ""}`}
+                onClick={() => {
+                  if (locked) {
+                    promoteDeployments();
+                    return;
+                  }
+                  setView(v.id);
+                  setOpenDeploymentId(null);
+                }}
+              >
+                <Icon icon={v.icon} aria-hidden />
+                {copy.views[v.id]}
+                {locked ? <ProFeatureBadge variant="inline" /> : null}
+              </button>
+            );
+          })}
         </div>
         <div className={s.toolbarFilters}>
           {catalogLine()}
@@ -412,6 +437,7 @@ export default function PatchManagementDashboard({ onNavigate }) {
               >
                 <Icon icon="mdi:rocket-launch-outline" aria-hidden />
                 {copy.bulk.deploy}
+                {deploymentsLocked ? <ProFeatureBadge variant="inline" /> : null}
               </button>
               <button
                 type="button"
@@ -431,6 +457,7 @@ export default function PatchManagementDashboard({ onNavigate }) {
         canAct={canAct}
         onClose={() => setDrawerDevice(null)}
         onDeploy={openDeploy}
+        deployLocked={deploymentsLocked}
         onOpenEquipment={openEquipment}
         formatDate={formatDate}
       />

@@ -61,7 +61,7 @@ The Community edition is free (AGPL-3.0) and usable on its own. Features marked 
 - SLAs and support credits tracked in real time **(Pro)**
 - Email-to-ticket from IMAP, Microsoft 365 or Gmail, with quarantine and sender blocking (creating a billable service ticket from an email is **Pro**)
 - Knowledge-base articles suggested while you work on a ticket
-- Optional AI with your own key (OpenAI, Anthropic, Mammouth): priority, suggested reply, runbook
+- Optional AI with your own key (OpenAI, Anthropic, Mammouth): priority, suggested reply, runbook **(Pro)**
 
 ### Monitoring center
 
@@ -80,7 +80,7 @@ Delivered for **Windows** 10/11 and Server 2016+ (MSI). The **Linux** (x64/ARM64
 - Remote actions: scripts (PowerShell, cmd) and a shared script library, reboot, services, processes
 - Windows updates (security only, all, or the exact updates picked) and software installs with winget
 - Windows vulnerabilities (Cybersecurity › Patches): each endpoint's build and revision compared with Microsoft's monthly security bulletins and the CISA Known Exploited Vulnerabilities catalog, synced daily; missing, critical and exploited CVEs per endpoint, builds no longer supported
-- Patch deployments: security, all or specific KBs, now or scheduled, pilot group that stops on failure, wait for offline machines, reboot policy
+- Patch deployments: security, all or specific KBs, now or scheduled, pilot group that stops on failure, wait for offline machines, reboot policy **(Pro)**
 - Every action is logged with its author on the equipment record
 - Deployed with an MSI (GPO, Intune); remote updates are SHA-256 verified
 - Community: 25 endpoints; Pro: unlimited endpoints
@@ -95,7 +95,7 @@ Details: [veritas/RMM/Agents/README.md](./veritas/RMM/Agents/README.md).
 - Antivirus, antispam and backup dashboards, with Bitdefender GravityZone and Mailinblack connectors
 - Microsoft 365 tenants through Graph: licenses, users, MFA, Secure Score, alerts **(Pro)**
 - Domain renewals (OVHcloud) and SSL certificate monitoring
-- Company report as a PDF, with an AI-written summary when AI is enabled
+- Company report as a PDF, with an AI-written summary when AI is enabled **(Pro)**
 
 ### Client portal
 
@@ -284,19 +284,19 @@ Put a reverse proxy (nginx, Traefik, Caddy, …) in front of port 3000 for TLS. 
 
 | Resource | Community | Pro |
 |----------|-----------|-----|
-| Users (technicians, admins, sales: active internal accounts) | 5 | As subscribed (5 minimum) |
-| Companies | 100 | Unlimited |
+| Users (technicians, admins, sales: active internal accounts) | 3 | As subscribed (5 minimum) |
+| Companies | 50 | Unlimited |
 | Sites per company | 3 | Unlimited |
-| Contacts | 300 | Unlimited |
+| Contacts | 150 | Unlimited |
 | Client portal accounts | 3 | Unlimited |
 | RMM endpoints (every OS) | 25 | Unlimited |
 | Ticket templates / macros | 3 / 3 | Unlimited |
 | Profiles and permissions | Fixed | Customizable |
 | Support tickets | Unlimited | Unlimited |
 
-The AI, Bitdefender, Mailinblack and OVHcloud integrations are free in Community.
+The Bitdefender, Mailinblack and OVHcloud integrations are free in Community.
 
-**Pro** adds billable services and projects, scheduling and technician routes, SLAs and support credits, the Microsoft 365, Checkmk, Proxmox, UniFi, Hyper-V, AWS, Azure, HYCU and WhatsApp integrations, reports and KPI dashboards, MFA campaigns, the document vault, custom profiles and permissions, and priority support.
+**Pro** adds billable services and projects, scheduling and technician routes, SLAs and support credits, AI, Windows patch deployments, the company PDF report, the Microsoft 365, Checkmk, Proxmox, UniFi, Hyper-V, AWS, Azure, HYCU and WhatsApp integrations, reports and KPI dashboards, MFA campaigns, the document vault, custom profiles and permissions, and priority support.
 
 **Pro pricing:** 69 € per month + 5.99 € per user per month (5 users minimum), or 759 € per year + 65.89 € per user per year. First month free. One key runs on 2 instances (production + test). **Advanced** is available on quote. Details on [veritas-msp.com](https://veritas-msp.com/#pricing).
 

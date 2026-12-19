@@ -29,6 +29,7 @@ import {
 } from "../../utils/tickets/ticketViewConstants";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
 import { useCommonCopy } from "../../hooks/useCommonCopy";
+import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { getTicketViewModalCopy } from "./ticketViewModalI18n";
 import {
   addGroupToGroup,
@@ -113,6 +114,8 @@ export default function TicketViewModal({
 }) {
   const locale = useAppLocale();
   const commonCopy = useCommonCopy();
+  // Teams are Veritas Pro: no team sharing of a view in Community.
+  const { isCommunity } = useVeritasEdition();
   const modalCopy = useMemo(() => getTicketViewModalCopy(locale), [locale]);
   const formSectionsAll = useMemo(() => getTicketViewFormSections(locale), [locale]);
   const visibilityOptions = useMemo(() => getTicketViewVisibilityOptions(locale), [locale]);
@@ -257,7 +260,7 @@ export default function TicketViewModal({
               }),
           );
         }
-        if (isAdmin && allTeams.length === 0) {
+        if (isAdmin && !isCommunity && allTeams.length === 0) {
           tasks.push(
             fetchTeams()
               .then((rows) => {
@@ -277,7 +280,7 @@ export default function TicketViewModal({
     return () => {
       cancelled = true;
     };
-  }, [open, isAdmin, allProfiles.length, allUsers.length, allTeams.length]);
+  }, [open, isAdmin, isCommunity, allProfiles.length, allUsers.length, allTeams.length]);
 
   const currentVisibility = forcedVisibility || normalizeVisibility(form.visibility);
   const showAssignmentPickers = currentVisibility === "assigned" && isAdmin && !isBuiltin;
@@ -777,44 +780,46 @@ export default function TicketViewModal({
                 )}
               </div>
             </div>
-            <div className={styles.assignmentBlock}>
-              <div className={styles.assignmentHead}>
-                <span className={styles.assignmentLabel}>{modalCopy.teamsLabel}</span>
-                <span className={styles.assignmentCount}>
-                  {modalCopy.formatSelectedCount(teamIds.length)}
-                </span>
+            {isCommunity ? null : (
+              <div className={styles.assignmentBlock}>
+                <div className={styles.assignmentHead}>
+                  <span className={styles.assignmentLabel}>{modalCopy.teamsLabel}</span>
+                  <span className={styles.assignmentCount}>
+                    {modalCopy.formatSelectedCount(teamIds.length)}
+                  </span>
+                </div>
+                <input
+                  type="search"
+                  className={`${styles.input} ${styles.assignmentSearch}`}
+                  placeholder={modalCopy.searchTeams}
+                  value={teamSearch}
+                  onChange={(e) => setTeamSearch(e.target.value)}
+                />
+                <div className={styles.chipGrid}>
+                  {filteredTeams.length === 0 ? (
+                    <span className={styles.emptyHint}>{modalCopy.noTeamsAvailable}</span>
+                  ) : (
+                    filteredTeams.map((team) => {
+                      const active = teamIds.includes(String(team.id));
+                      return (
+                        <button
+                          key={team.id}
+                          type="button"
+                          className={`${styles.chip} ${active ? styles.chipActive : ""}`.trim()}
+                          onClick={() => setTeamIds((prev) => toggleId(prev, team.id))}
+                          aria-pressed={active}
+                        >
+                          {active ? (
+                            <Icon icon="mdi:check" className={styles.chipCheck} aria-hidden />
+                          ) : null}
+                          {team.name}
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
               </div>
-              <input
-                type="search"
-                className={`${styles.input} ${styles.assignmentSearch}`}
-                placeholder={modalCopy.searchTeams}
-                value={teamSearch}
-                onChange={(e) => setTeamSearch(e.target.value)}
-              />
-              <div className={styles.chipGrid}>
-                {filteredTeams.length === 0 ? (
-                  <span className={styles.emptyHint}>{modalCopy.noTeamsAvailable}</span>
-                ) : (
-                  filteredTeams.map((team) => {
-                    const active = teamIds.includes(String(team.id));
-                    return (
-                      <button
-                        key={team.id}
-                        type="button"
-                        className={`${styles.chip} ${active ? styles.chipActive : ""}`.trim()}
-                        onClick={() => setTeamIds((prev) => toggleId(prev, team.id))}
-                        aria-pressed={active}
-                      >
-                        {active ? (
-                          <Icon icon="mdi:check" className={styles.chipCheck} aria-hidden />
-                        ) : null}
-                        {team.name}
-                      </button>
-                    );
-                  })
-                )}
-              </div>
-            </div>
+            )}
           </div>
         </div>
       ) : null}

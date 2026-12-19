@@ -43,6 +43,7 @@ import {
   takeSupervisionAlert,
 } from "../../../api/supervision/supervisionAlerts";
 import { useVeritasEdition } from "../../../hooks/useVeritasEdition";
+import { notifyProFeature } from "../../Misc/ProFeature/proFeatureUtils";
 import ProjectFormModal from "../../ProjectsPage/ProjectFormModal";
 import { invalidateProjectsPageCache } from "../../ProjectsPage/projectsPageCache";
 import SupervisionCreateTicketModal from "./SupervisionCreateTicketModal";
@@ -1166,7 +1167,11 @@ export default function MonitoringCenterPage({
       label: n2.rulesLink,
       hint: tb.rulesHint,
       hidden: !canManageAlertRules,
-      onClick: () => setRulesOpen(true),
+      // Alert rules are set up in Veritas Pro (Community runs on the defaults).
+      pro: isCommunity,
+      onClick: isCommunity
+        ? () => notifyProFeature(n2.rulesLink, "adminSupervisionAlerts")
+        : () => setRulesOpen(true),
     },
     {
       key: "sounds",
@@ -1174,7 +1179,10 @@ export default function MonitoringCenterPage({
       label: tb.sounds || "Paramètres des alertes",
       hint: tb.soundsHint,
       hidden: !canManageAlertRules,
-      onClick: () => goToAdmin("notification-sounds"),
+      pro: isCommunity,
+      onClick: isCommunity
+        ? () => notifyProFeature(tb.sounds || "Sons", "adminNotificationSounds")
+        : () => goToAdmin("notification-sounds"),
     },
     { type: "divider", title: tb.groupPage },
     {

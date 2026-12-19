@@ -171,7 +171,8 @@ function MenuItem({ item, onSelect }) {
  * Liste plate d'entrées de menu → groupes de DetailActionBar. Un séparateur
  * (`{ type: "divider", title? }`) ouvre une nouvelle section ; `hidden` masque une entrée.
  * Champs acceptés : { id | key, icon, animId, label, hint?, status?, statusTone?, checked?,
- * active?, danger? | tone, proOnly?, disabled?, loading?, onClick }.
+ * active?, danger? | tone, pro? (badge Pro posé par l'appelant), proOnly?, disabled?, loading?,
+ * onClick }.
  */
 export function menuGroupsFromItems(items = [], { isPro = true } = {}) {
   const result = [];
@@ -196,7 +197,7 @@ export function menuGroupsFromItems(items = [], { isPro = true } = {}) {
       disabled: Boolean(item.disabled),
       loading: Boolean(item.loading),
       tone: item.danger ? "danger" : item.tone,
-      pro: Boolean(item.proOnly && !isPro),
+      pro: Boolean(item.pro || (item.proOnly && !isPro)),
       onClick: item.onClick,
     });
   });

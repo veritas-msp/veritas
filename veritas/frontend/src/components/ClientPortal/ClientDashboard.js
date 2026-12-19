@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
+import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { interpolate } from "../../i18n/translate";
 import { getClientPortalCopy } from "./clientPortalI18n";
 import {
@@ -49,6 +50,8 @@ export default function ClientDashboard() {
   const copy = useMemo(() => getClientPortalCopy(locale), [locale]);
   const sup = useMemo(() => getPortalSupervisionCopy(locale), [locale]);
   const t = copy.dashboard;
+  // Client documents (vault) are Veritas Pro.
+  const { isCommunity } = useVeritasEdition();
 
   if (!data) {
     return (
@@ -135,15 +138,17 @@ export default function ClientDashboard() {
             label: t.kpiDevices,
             tone: "neutral",
           },
-          {
-            key: "vault",
-            to: "/client/documents",
-            icon: "mdi:file-document-outline",
-            value: stats.vaultFileCount ?? 0,
-            label: t.kpiVault,
-            tone: "neutral",
-          },
-        ]}
+          isCommunity
+            ? null
+            : {
+                key: "vault",
+                to: "/client/documents",
+                icon: "mdi:file-document-outline",
+                value: stats.vaultFileCount ?? 0,
+                label: t.kpiVault,
+                tone: "neutral",
+              },
+        ].filter(Boolean)}
       />
 
       {actionCount > 0 ? (

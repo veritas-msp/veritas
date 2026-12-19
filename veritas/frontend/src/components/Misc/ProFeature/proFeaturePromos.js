@@ -43,7 +43,7 @@ export const PRO_FEATURE_PROMOS = {
     icon: "mdi:calendar-clock-outline",
     subtitle: "Planifiez et suivez les interventions chez vos clients.",
     description:
-      "Le planning Veritas centralise les événements liés à chaque entreprise : interventions, maintenances préventives, comités de pilotage, rendez-vous terrain… Directement since la fiche client ou la vue planning globale.",
+      "Le planning Veritas centralise les événements liés à chaque entreprise : interventions, maintenances préventives, comités de pilotage, rendez-vous terrain… Directement depuis la fiche client ou la vue planning globale.",
     bullets: [
       "Visualisez les événements récents et à venir sur la fiche entreprise",
       "Créez des interventions, maintenances et rendez-vous en quelques clics",
@@ -73,7 +73,7 @@ export const PRO_FEATURE_PROMOS = {
     bullets: [
       "Stockez et classez les documents par entreprise et par type",
       "Partagez des fichiers avec les contacts sur le portail client",
-      "Retrouvez rapidement factures, contrats et rapports since la fiche entreprise",
+      "Retrouvez rapidement factures, contrats et rapports depuis la fiche entreprise",
       "Gardez une trace centralisée des documents remis à vos clients",
     ],
   },
@@ -87,7 +87,7 @@ export const PRO_FEATURE_PROMOS = {
       "Créez et suivez les demandes par type de prestation (intervention, formation, production…)",
       "Reliez les tickets aux clients et contacts pour un suivi opérationnel clair",
       "Préparez la facturation à partir des prestations réalisées ou vendues",
-      "Retrouvez l'historique des demandes since la fiche entreprise ou la vue Prestations",
+      "Retrouvez l'historique des demandes depuis la fiche entreprise ou la vue Prestations",
     ],
   },
   reversibility: {
@@ -97,7 +97,7 @@ export const PRO_FEATURE_PROMOS = {
     description:
       "Le dossier de réversibilité regroupe les informations nécessaires à la reprise ou à la fin de mission : entreprise, contacts, équipements, tickets, planning, documents… au format structuré (JSON, CSV, HTML et ZIP).",
     bullets: [
-      "Générez un export complet since la fiche entreprise",
+      "Générez un export complet depuis la fiche entreprise",
       "Récupérez contacts, parc, tickets support et demandes de prestations",
       "Incluez le planning, les campagnes, notes et étiquettes du client",
       "Facilitez la transmission à un repreneur ou la clôture contractuelle",
@@ -151,7 +151,7 @@ export const PRO_FEATURE_PROMOS = {
       "Logo et nom de votre organisation",
       "Couleurs et image de fond par espace agent / client",
       "Titres, sous-titres et points forts personnalisés",
-      "Aperçu en direct since l'administration",
+      "Aperçu en direct depuis l'administration",
     ],
   },
   adminReports: {
@@ -201,7 +201,7 @@ export const PRO_FEATURE_PROMOS = {
       "Créez des services sur mesure (infogérance, cybersécurité, audit…)",
       "Activez-les par entreprise comme les modules standards",
       "Harmonisez la fiche client avec votre catalogue commercial",
-      "Configurez la liste globale since Administration → Options contrat",
+      "Configurez la liste globale depuis Administration → Options contrat",
     ],
   },
   adminEquipmentFamilies: {
@@ -298,7 +298,7 @@ export const PRO_FEATURE_PROMOS = {
     description:
       "La synchronisation à la demande envoie une instruction à l'agent Veritas pour qu'il remonte immédiatement son inventaire (OS, correctifs, disques, logiciels…) au prochain passage, utile après une intervention ou avant un comité de pilotage.",
     bullets: [
-      "Déclenchez une mise à jour ciblée since la liste des agents",
+      "Déclenchez une mise à jour ciblée depuis la liste des agents",
       "Suivez l'état « synchronisation demandée » until la remontée",
       "Évitez d'attendre le prochain heartbeat planifié",
       "Available pour les parcs supervisés en édition Pro",
@@ -331,11 +331,11 @@ export const PRO_FEATURE_PROMOS = {
   ticketPlanningAlert: {
     title: "Alerts planning tickets",
     icon: "mdi:bell-ring-outline",
-    subtitle: "Programmez un rappel directement since un ticket support.",
+    subtitle: "Programmez un rappel directement depuis un ticket support.",
     description:
       "Les alertes planning liées aux tickets permettent de planifier un rappel, une manipulation technique ou un suivi client : l'événement apparaît dans le planning Veritas avec le lien vers le ticket concerné.",
     bullets: [
-      "Programmez une alerte en un clic since la fiche ticket",
+      "Programmez une alerte en un clic depuis la fiche ticket",
       "Retrouvez le numéro de ticket, le demandeur et le type directement dans le planning",
       "Associez automatiquement l'événement à l'entreprise du ticket",
       "Modifiez ou supprimez l'alerte tant que le ticket est ouvert",
@@ -348,7 +348,7 @@ export const PRO_FEATURE_PROMOS = {
     description:
       "Les variables dynamiques enrichissent vos templates de commentaires : à l'application sur un ticket, elles sont remplacées par le numéro, le demandeur, l'entreprise, l'agent connecté et bien d'autres informations contextuelles.",
     bullets: [
-      "Insérez des variables since un catalogue organisé par thème",
+      "Insérez des variables depuis un catalogue organisé par thème",
       "Préremplissez des réponses adaptées à chaque ticket en un clic",
       "Utilisez le numéro de ticket, le nom du demandeur ou de l'entreprise",
       "Gagnez du temps sur les réponses récurrentes du support",
@@ -377,8 +377,8 @@ export const PRO_FEATURE_PROMOS = {
     bullets: [
       "Créez des campagnes par client avec type, statut et progression",
       "Suivez l'avancement global et les jalons de chaque action",
-      "Centralisez l'historique des campagnes since la fiche entreprise",
-      "Accédez au détail d'une campagne en un clic since la cartographie",
+      "Centralisez l'historique des campagnes depuis la fiche entreprise",
+      "Accédez au détail d'une campagne en un clic depuis la cartographie",
     ],
   },
   "Campagnes cybersécurité": {
@@ -390,19 +390,19 @@ export const PRO_FEATURE_PROMOS = {
     bullets: [
       "Créez des campagnes par client avec type, statut et progression",
       "Suivez l'avancement global et les jalons de chaque action",
-      "Centralisez l'historique des campagnes since la fiche entreprise",
-      "Accédez au détail d'une campagne en un clic since la cartographie",
+      "Centralisez l'historique des campagnes depuis la fiche entreprise",
+      "Accédez au détail d'une campagne en un clic depuis la cartographie",
     ],
   },
   "Tenant Microsoft": {
     title: "Tenant Microsoft",
     icon: "mdi:microsoft",
-    subtitle: "Pilotez Microsoft 365 since la fiche entreprise.",
+    subtitle: "Pilotez Microsoft 365 depuis la fiche entreprise.",
     description:
       "La brique Tenant Microsoft centralise la visibilité sur l'environnement Microsoft 365 de vos clients : tenant lié, synchronisation, utilisateurs et services cloud associés.",
     bullets: [
       "Associez un tenant Microsoft à chaque entreprise",
-      "Accédez au détail du tenant en un clic since la cartographie",
+      "Accédez au détail du tenant en un clic depuis la cartographie",
       "Suivez l'état de synchronisation et les informations clés",
       "Préparez le pilotage des services Microsoft 365 dans Veritas",
     ],
@@ -423,11 +423,11 @@ export const PRO_FEATURE_PROMOS = {
   backup: {
     title: "Backup",
     icon: "mdi:backup-restore",
-    subtitle: "Pilotez les sauvegardes de vos clients since Veritas.",
+    subtitle: "Pilotez les sauvegardes de vos clients depuis Veritas.",
     description:
-      "La brique Backup centralise le suivi des solutions de backup par entreprise : jobs, statuts, dernières exécutions et alertes remontées since vos outils de sauvegarde.",
+      "La brique Backup centralise le suivi des solutions de backup par entreprise : jobs, statuts, dernières exécutions et alertes remontées depuis vos outils de sauvegarde.",
     bullets: [
-      "Visualisez l'état des sauvegardes since la cartographie entreprise",
+      "Visualisez l'état des sauvegardes depuis la cartographie entreprise",
       "Reliez vos solutions de backup à chaque client",
       "Anticipez les échecs et les jobs en retard",
       "Harmonisez le pilotage backup avec le reste de l'infrastructure",
@@ -438,12 +438,77 @@ export const PRO_FEATURE_PROMOS = {
     icon: "mdi:key-chain",
     subtitle: "Partagez des accès temporaires avec vos contacts sur le portail.",
     description:
-      "Le partage d'accès permet de transmettre un mot de passe ou un accès temporaire à un contact since son portail client : expiration, limite de consultations, révocation et suppression côté client.",
+      "Le partage d'accès permet de transmettre un mot de passe ou un accès temporaire à un contact depuis son portail client : expiration, limite de consultations, révocation et suppression côté client.",
     bullets: [
-      "Créez un accès partagé en quelques clics since la fiche contact",
+      "Créez un accès partagé en quelques clics depuis la fiche contact",
       "Définissez une date d'expiration et un nombre de consultations max",
-      "Révoquez un accès à tout moment since Veritas",
+      "Révoquez un accès à tout moment depuis Veritas",
       "Laissez le contact consulter ou supprimer l'accès sur son portail",
+    ],
+  },
+  patchDeployments: {
+    title: "Déploiements de correctifs",
+    icon: "mdi:rocket-launch-outline",
+    subtitle: "Installez les mises à jour Windows sur tout le parc, par vagues.",
+    description:
+      "Community montre les mises à jour en attente et les CVE de chaque poste. Avec Veritas Pro, vous les corrigez : un déploiement installe les mises à jour choisies sur les postes RMM, maintenant ou à une date prévue, en commençant par un groupe pilote.",
+    bullets: [
+      "Sécurité uniquement, toutes les mises à jour ou des KB précises",
+      "Groupe pilote : le déploiement s'arrête au premier échec",
+      "Postes hors ligne attendus, redémarrage selon votre politique",
+      "Suivi poste par poste, reprise et relance des échecs",
+    ],
+  },
+  ai: {
+    title: "Intelligence artificielle",
+    icon: "mdi:robot-outline",
+    subtitle: "Votre fournisseur d'IA au service des tickets, de la supervision et des rapports.",
+    description:
+      "Avec votre propre clé OpenAI, Anthropic ou Mammouth, l'IA de Veritas aide les techniciens au quotidien. Chaque fonction s'active séparément, avec un quota par jour.",
+    bullets: [
+      "Priorité suggérée et réponse proposée sur les tickets",
+      "Runbook de diagnostic pour un ticket ou une alerte de supervision",
+      "Briefings du tableau de bord et du centre de supervision",
+      "Commentaires et points d'attention dans le rapport d'entreprise",
+    ],
+  },
+  enterpriseReport: {
+    title: "Rapport d'entreprise",
+    icon: "mdi:file-chart-outline",
+    subtitle: "Le bilan d'un client en PDF, prêt à envoyer.",
+    description:
+      "Le rapport d'entreprise fait la synthèse du support, de l'infrastructure, de la supervision, de la sauvegarde, du cyber, des événements et des projets d'un client, avec les points de vigilance relevés automatiquement.",
+    bullets: [
+      "Période au choix : 30 jours, 3, 6 ou 12 mois",
+      "Domaines inclus au choix, annexes Cyber & Cloud en option",
+      "Points de vigilance relevés automatiquement",
+      "Commentaires rédigés par l'IA si elle est activée",
+    ],
+  },
+  adminSupervisionAlerts: {
+    title: "Règles d'alerte",
+    icon: "mdi:bell-cog-outline",
+    subtitle: "Décidez de ce qui ouvre une alerte dans le centre de supervision.",
+    description:
+      "Community surveille avec les règles par défaut. Avec Veritas Pro, vous les réglez : alertes actives par type de matériel, seuils des agents RMM et échéances à anticiper.",
+    bullets: [
+      "Alertes actives ou coupées pour chaque type de matériel",
+      "Seuils RMM : poste muet, correctif de sécurité en retard, redémarrage attendu",
+      "Licences de maintenance, licences et garanties : délai avant échéance",
+      "Formulaire de ticket et affichage du bandeau par bloc",
+    ],
+  },
+  adminNotificationSounds: {
+    title: "Sons de notification",
+    icon: "mdi:music-note-outline",
+    subtitle: "Vos propres sons pour les alertes et les notifications.",
+    description:
+      "Community joue les sons intégrés. Avec Veritas Pro, vous importez vos sons et choisissez celui de chaque usage : alerte critique, nouvelle alerte, notification.",
+    bullets: [
+      "Import de fichiers MP3, WAV, OGG, M4A ou WebM",
+      "Un son par usage, volume réglable",
+      "Écoute avant d'enregistrer",
+      "Les mêmes sons pour toute l'équipe",
     ],
   },
 };

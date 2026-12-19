@@ -4,10 +4,10 @@ import {
   getLicensedMspAgentLimit,
 } from "./proLicense.js";
 export const COMMUNITY_LIMITS = {
-  mspAgents: 5,
+  mspAgents: 3,
   clientPortalUsers: 3,
-  clients: 100,
-  contacts: 300,
+  clients: 50,
+  contacts: 150,
   rmmAgents: 25,
   sitesPerClient: 3,
   ticketMacros: 3,

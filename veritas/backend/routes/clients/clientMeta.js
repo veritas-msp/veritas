@@ -1,6 +1,7 @@
 import { pool } from "../../database/db.js";
 import verifyJWT from "../../middleware/auth.js";
 import { requirePermission } from "../../middleware/permissions.js";
+import { requirePro } from "../../middleware/edition.js";
 import {
   archiveCreditPack,
   creditClientSupportTickets,
@@ -29,6 +30,8 @@ export function registerClientMetaRoutes(router) {
   router.get(
     "/support-credits/packs",
     verifyJWT,
+    // Support credits are Veritas Pro.
+    requirePro,
     requirePermission("clients_detail.credits"),
     async (req, res) => {
       try {
@@ -348,6 +351,7 @@ export function registerClientMetaRoutes(router) {
   router.get(
     "/:id/support-credits",
     verifyJWT,
+    requirePro,
     requirePermission("clients.view"),
     async (req, res) => {
       try {
@@ -376,6 +380,7 @@ export function registerClientMetaRoutes(router) {
   router.post(
     "/:id/support-credits",
     verifyJWT,
+    requirePro,
     requirePermission("clients_detail.credits"),
     async (req, res) => {
       try {
@@ -423,6 +428,7 @@ export function registerClientMetaRoutes(router) {
   router.put(
     "/:id/support-credits/packs/:packId",
     verifyJWT,
+    requirePro,
     requirePermission("clients_detail.credits"),
     async (req, res) => {
       try {
@@ -459,6 +465,7 @@ export function registerClientMetaRoutes(router) {
   router.delete(
     "/:id/support-credits/packs/:packId",
     verifyJWT,
+    requirePro,
     requirePermission("clients_detail.credits"),
     async (req, res) => {
       try {

@@ -112,6 +112,8 @@ const NAV_ITEMS = [
     to: "/client/documents",
     Icon: VaultIcon,
     labelKey: "navVault",
+    // Client files and shared credentials (vault) are Veritas Pro.
+    proOnly: true,
   },
 ];
 

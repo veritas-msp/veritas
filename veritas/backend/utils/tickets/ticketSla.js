@@ -3,6 +3,7 @@ import { pool } from "../../database/db.js";
 import { businessMinutesBetween, computeSlaDueAt } from "./slaBusinessTime.js";
 import { DEFAULT_SLA_SETTINGS, normalizeSlaSettings } from "./slaSettings.js";
 import { loadSlaSettings } from "./slaSettingsStore.js";
+import { isCommunity } from "../platform/edition.js";
 
 function isBusinessSlaTimeMode(timeMode) {
   return timeMode === "business_hours" || timeMode === "business_days";
@@ -262,8 +263,9 @@ export function resolveTicketSlaInfo(ticket, { clientContrat, slaSettings } = {}
   }
   return sla;
 }
+// SLAs are Veritas Pro: in Community nothing is computed nor stored on the tickets.
 export async function persistTicketSlaInfoIfMissing(ticketId, slaInfo) {
-  if (!ticketId || !slaInfo?.enabled) return;
+  if (!ticketId || !slaInfo?.enabled || isCommunity()) return;
   await pool.query(
     `UPDATE v_b_tickets
      SET sla_info = $1::jsonb
@@ -273,6 +275,7 @@ export async function persistTicketSlaInfoIfMissing(ticketId, slaInfo) {
   );
 }
 export async function ensureTicketSlaInfoStored(ticketId) {
+  if (isCommunity()) return;
   const result = await pool.query(
     `SELECT t.id, t.priority, t.created_at, t.sla_info, t.client_id, c.contrat AS client_contrat
      FROM v_b_tickets t
@@ -430,6 +433,7 @@ export async function loadClientContrat(clientId) {
   return result.rows[0].contrat;
 }
 export async function maybeRecordTakeoverSla(ticketId, oldStatus, newStatus) {
+  if (isCommunity()) return;
   if (!ticketId || !isNewTicketStatus(oldStatus) || isNewTicketStatus(newStatus)) return;
   await ensureTicketSlaInfoStored(ticketId);
   const ticketResult = await pool.query(

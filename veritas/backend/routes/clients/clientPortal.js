@@ -87,6 +87,7 @@ import {
 import { getPortalProject, listPortalProjects } from "../../services/projects/projectsService.js";
 import { hasProjectsSchema } from "../../services/schema/ensureProjectsSchema.js";
 import { isCommunity } from "../../utils/platform/edition.js";
+import { requirePro } from "../../middleware/edition.js";
 import {
   getKnowledgeAsset,
   getPortalKnowledgeArticle,
@@ -114,6 +115,9 @@ import {
 } from "../../services/tickets/supportFormAssignments.js";
 const router = express.Router();
 router.use(verifyJWT, requireRole("client"));
+// Client files and the credential vault are Veritas Pro (team side: /api/client-files and
+// /api/vault-secrets, both Pro): the portal does not serve them in Community either.
+router.use(["/vault-files", "/vault-secrets"], requirePro);
 const INFRA_TABLES = [
   {
     type: "internet",
@@ -822,6 +826,10 @@ async function fetchClientComputersForPortal(clientId) {
     throw err;
   }
 }
+/** Microsoft 365 comes from a Veritas Pro integration: the Community portal leaves it out. */
+function portalCloudTables() {
+  return isCommunity() ? CLOUD_TABLES.filter((t) => t.type !== "o365") : CLOUD_TABLES;
+}
 async function fetchEquipmentItems(clientId, type, { cloudPortal = false } = {}) {
   const table = TABLE_MAP[type];
   if (!table) return [];
@@ -1002,7 +1010,7 @@ router.get("/dashboard", async (req, res) => {
     ).flat();
     const cloudItems = (
       await Promise.all(
-        CLOUD_TABLES.map((t) =>
+        portalCloudTables().map((t) =>
           fetchEquipmentItems(clientId, t.type, {
             cloudPortal: true,
           }),
@@ -1040,10 +1048,13 @@ router.get("/dashboard", async (req, res) => {
     let files = [];
     let vaultFileCount = 0;
     try {
-      vaultFileCount = await countPortalVaultFiles(clientId);
-      files = await listPortalVaultFiles(clientId, {
-        limit: 5,
-      });
+      // Client files are Veritas Pro: none on the Community dashboard.
+      if (!isCommunity()) {
+        vaultFileCount = await countPortalVaultFiles(clientId);
+        files = await listPortalVaultFiles(clientId, {
+          limit: 5,
+        });
+      }
     } catch (err) {
       if (err.code !== "42P01") throw err;
     }
@@ -1092,10 +1103,12 @@ router.get("/dashboard", async (req, res) => {
         })).filter((g) => g.items.length > 0),
         ...customFamilies,
       ],
-      cloudServices: CLOUD_TABLES.map((t) => ({
-        ...t,
-        items: cloudItems.filter((i) => i.type === t.type),
-      })).filter((g) => g.items.length > 0),
+      cloudServices: portalCloudTables()
+        .map((t) => ({
+          ...t,
+          items: cloudItems.filter((i) => i.type === t.type),
+        }))
+        .filter((g) => g.items.length > 0),
       tickets,
       actionRequiredTickets,
       pendingValidationTickets: actionRequiredTickets,

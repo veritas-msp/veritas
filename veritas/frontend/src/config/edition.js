@@ -7,6 +7,8 @@ export function getEnvEdition() {
 const COMMUNITY_SIDEBAR_KEYS = new Set([
   "Contrat",
   "Contact",
+  // Providers directory, linked from the company record: a directory like companies and contacts.
+  "Prestataire",
   "Ticket",
   "Hardware",
   "EquipmentInventory",
@@ -43,7 +45,7 @@ export function isCommunityEdition(edition) {
 const COMMUNITY_SITES_PER_CLIENT = 3;
 const COMMUNITY_TICKET_TEMPLATES_LIMIT = 3;
 const COMMUNITY_TICKET_MACROS_LIMIT = 3;
-const COMMUNITY_MSP_AGENTS_LIMIT = 5;
+const COMMUNITY_MSP_AGENTS_LIMIT = 3;
 const COMMUNITY_CLIENT_PORTAL_LIMIT = 3;
 export function getCommunityMspAgentsLimit(limits) {
   const fromApi = limits?.mspAgents;

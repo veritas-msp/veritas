@@ -14,6 +14,7 @@ import { isAdminLevelProfile } from "../../config/permissionPresets.js";
 import {
   assertCommunityClientPortalLimit,
   assertMspAgentLimit,
+  seatJoinedByAccountChange,
   sendCommunityLimitError,
 } from "../../utils/platform/communityLimits.js";
 import {
@@ -568,18 +569,25 @@ router.patch(
       });
     }
     try {
-      if (is_active === true) {
-        const target = await pool.query(`SELECT id, role, is_active FROM v_b_users WHERE id = $1`, [
-          id,
-        ]);
-        const row = target.rows[0];
-        if (row && !row.is_active) {
-          if (String(row.role || "").toLowerCase() === "client") {
-            await assertCommunityClientPortalLimit(1);
-          } else {
-            await assertMspAgentLimit(1);
-          }
-        }
+      // Seat limits: reactivating an account or changing its role can move it into the user count
+      // or the client portal count: check the one it joins.
+      const target = await pool.query(`SELECT id, role, is_active FROM v_b_users WHERE id = $1`, [
+        id,
+      ]);
+      const row = target.rows[0];
+      if (row) {
+        const hasRoleChange = role !== undefined && role !== null && String(role).trim() !== "";
+        const joinedSeat = seatJoinedByAccountChange({
+          role: row.role,
+          isActive: row.is_active,
+          nextRole: hasRoleChange ? role : row.role,
+          nextIsActive:
+            is_active === undefined || is_active === null
+              ? Boolean(row.is_active)
+              : is_active === true || is_active === "true",
+        });
+        if (joinedSeat === "client") await assertCommunityClientPortalLimit(1);
+        else if (joinedSeat === "agent") await assertMspAgentLimit(1);
       }
       if (role !== undefined && role !== null && String(role).trim() !== "") {
         await pool.query("UPDATE v_b_users SET role = $1 WHERE id = $2", [role, id]);

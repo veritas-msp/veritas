@@ -57,7 +57,7 @@ function mapAiError(res, err) {
       ? 503
       : code === "AI_QUOTA_EXCEEDED"
         ? 429
-        : code === "AI_FEATURE_DISABLED"
+        : code === "AI_FEATURE_DISABLED" || code === "PRO_FEATURE_REQUIRED"
           ? 403
           : code === "AI_PROVIDER_ERROR"
             ? 502
