@@ -3,7 +3,8 @@
 </p>
 
 <p align="center">
-  <strong>Self-hosted MSP platform: PSA, ticketing, monitoring and RMM in one place.</strong>
+  <strong>The open-source, self-hosted platform for MSPs: ticketing, monitoring, Windows RMM, client portal and reports in one app.</strong><br>
+  Whatever your clients' hypervisor, backup, antivirus or anti-spam, every alert lands in one queue, tied to the right client.
 </p>
 
 <p align="center">
@@ -20,6 +21,13 @@
   <img src="https://img.shields.io/badge/Open%20Core-Community%20%2B%20Pro-6366f1" alt="Open Core">
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/screens/dark/supervision-queue.webp">
+    <img src="./docs/assets/screens/light/supervision-queue.webp" alt="Veritas monitoring center: alerts from every tool and every client in one queue" width="900">
+  </picture>
+</p>
+
 ---
 
 ## Quick start
@@ -31,6 +39,13 @@ docker compose up -d --build
 ```
 
 Then open **http://SERVER_IP:3000/setup**: the wizard configures the secrets and the database. More options in [Deploy with Docker](#deploy-with-docker).
+
+## Why Veritas
+
+- **One database for everything.** A ticket knows its client, its device and its alert; the client follows it in their own portal.
+- **Vendor-neutral.** Native connectors, Checkmk for anything it monitors, email and webhooks for every other tool, and the Veritas RMM agent. The brands below are examples.
+- **Self-hosted.** Your data and your clients' data stay on your server: Docker Compose, a setup wizard, updates from the web UI.
+- **Free to start.** The Community edition (AGPL-3.0) is usable on its own; Pro is 69 € per month + 5.99 € per user (5 minimum, so from 98.95 € per month), with the first month free.
 
 ## Overview
 
@@ -134,44 +149,70 @@ This repository is a monorepo: clone once, then run with Docker or from source.
 
 ## Screenshots
 
-### Helpdesk
+### Monitoring center
 
-Ticket views, filters, and assignment for your support team.
+Each alert with its client, its device and the tool it came from; a ticket pre-filled from the alert in one click.
 
 <p align="center">
-  <img src="./docs/assets/veritas-helpdesk.png" alt="Veritas helpdesk showing ticket list and views" width="900">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/screens/dark/supervision-detail.webp">
+    <img src="./docs/assets/screens/light/supervision-detail.webp" alt="Alert detail in the Veritas monitoring center" width="900">
+  </picture>
 </p>
 
 ### Ticket workspace
 
-Full ticket detail: conversation thread, properties, linked hardware, and resolution workflow.
+Thread, linked device, side conversations and knowledge-base suggestions on one screen.
 
 <p align="center">
-  <img src="./docs/assets/veritas-supportticket.png" alt="Veritas support ticket with conversation and ticket properties" width="900">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/screens/dark/ticket-detail.webp">
+    <img src="./docs/assets/screens/light/ticket-detail.webp" alt="A Veritas ticket with its thread and linked device" width="900">
+  </picture>
 </p>
 
-### Supervision center
+### Infrastructure map and impact analysis
 
-Infrastructure inventory by site and device type, including servers, storage, network, workstations, and RMM agents.
-
-<p align="center">
-  <img src="./docs/assets/veritas-supervisioncenter.png" alt="Veritas supervision center infrastructure monitoring dashboard" width="900">
-</p>
-
-### Administration
-
-Language, timezone, appearance, and organization settings from a single admin area.
+Built from the client's assets: select a server and see what goes down with it.
 
 <p align="center">
-  <img src="./docs/assets/veritas-settings.png" alt="Veritas administration general settings" width="900">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/screens/dark/infra-impact.webp">
+    <img src="./docs/assets/screens/light/infra-impact.webp" alt="A client's infrastructure map with a server's impact" width="900">
+  </picture>
 </p>
 
 ### Client portal
 
-Dedicated sign-in for end users: equipment, documents, and tickets from their company portal.
+Branded per client: tickets, assets, alerts and documents, without your internal notes.
 
 <p align="center">
-  <img src="./docs/assets/veritas-login-clientportal.png" alt="Veritas client portal sign-in page" width="900">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/screens/dark/portal-home.webp">
+    <img src="./docs/assets/screens/light/portal-home.webp" alt="The Veritas client portal home page" width="900">
+  </picture>
+</p>
+
+### Reports
+
+Fill it in on site, get it signed, send the PDF in your colours.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/screens/dark/report-final.webp">
+    <img src="./docs/assets/screens/light/report-final.webp" alt="A finished, signed service report" width="900">
+  </picture>
+</p>
+
+### KPI dashboards
+
+Support, services, security and assets, filtered by period, client or technician, sent by email on a schedule.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/screens/dark/kpi-dashboard.webp">
+    <img src="./docs/assets/screens/light/kpi-dashboard.webp" alt="The Veritas support KPI dashboard" width="900">
+  </picture>
 </p>
 
 ---
@@ -257,7 +298,7 @@ The AI, Bitdefender, Mailinblack and OVHcloud integrations are free in Community
 
 **Pro** adds billable services and projects, scheduling and technician routes, SLAs and support credits, the Microsoft 365, Checkmk, Proxmox, UniFi, Hyper-V, AWS, Azure, HYCU and WhatsApp integrations, reports and KPI dashboards, MFA campaigns, the document vault, custom profiles and permissions, and priority support.
 
-**Pro pricing:** 69 € per month + 5.99 € per user per month (5 users minimum), or 759 € per year + 65.89 € per user per year. One key runs on 2 instances (production + test). **Advanced** is available on quote. Details on [veritas-msp.com](https://veritas-msp.com/#pricing).
+**Pro pricing:** 69 € per month + 5.99 € per user per month (5 users minimum), or 759 € per year + 65.89 € per user per year. First month free. One key runs on 2 instances (production + test). **Advanced** is available on quote. Details on [veritas-msp.com](https://veritas-msp.com/#pricing).
 
 Full scope and enforcement rules: [EDITIONS.md](./EDITIONS.md).
 
