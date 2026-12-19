@@ -804,7 +804,8 @@ async function insertAlert(client, ctx, item, opts = {}) {
       ],
     );
   }
-  return { id: alertId, ...item, raisedAt, meta };
+  // The builders of integration alerts give their own `id` (queue key): the row id must win.
+  return { ...item, id: alertId, raisedAt, meta };
 }
 
 /** « Je prends » : intervention ouverte au nom du technicien, alertes rattachées. */
