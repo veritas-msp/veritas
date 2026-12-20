@@ -64,10 +64,24 @@ const PREVIEWS = {
     line: "#5a5a5a",
     accent: "#3c81f3",
   },
+  "liquidglass-light": {
+    page: "radial-gradient(at 10% 15%, #b9d4ff 0, transparent 55%), radial-gradient(at 90% 90%, #ffd3ea 0, transparent 55%), linear-gradient(160deg, #e9effa, #f5eff9)",
+    side: "rgba(255, 255, 255, 0.55)",
+    card: "rgba(255, 255, 255, 0.65)",
+    line: "rgba(60, 60, 67, 0.22)",
+    accent: "#007aff",
+  },
+  "liquidglass-dark": {
+    page: "radial-gradient(at 10% 15%, rgba(52, 96, 255, 0.55) 0, transparent 55%), radial-gradient(at 90% 90%, rgba(184, 64, 255, 0.45) 0, transparent 55%), linear-gradient(160deg, #060912, #0e0a1a)",
+    side: "rgba(22, 24, 34, 0.55)",
+    card: "rgba(40, 43, 58, 0.6)",
+    line: "rgba(255, 255, 255, 0.18)",
+    accent: "#0a84ff",
+  },
 };
 
 /*
- * Une tuile par famille de thème. Classique, Olive, Miami et Windows XP existent en clair
+ * Une tuile par famille de thème. Classique, Olive, Miami, Windows XP et Liquid Glass existent en clair
  * et en sombre (sélecteur dans la tuile) ; les thèmes palette n'ont qu'une apparence.
  */
 const FAMILIES = [
@@ -75,6 +89,7 @@ const FAMILIES = [
   { skin: "olive", copyKey: "olive", dual: true },
   { skin: "miami", copyKey: "miami", dual: true },
   { skin: "xp", copyKey: "xp", dual: true },
+  { skin: "liquidglass", copyKey: "liquidglass", dual: true },
   { skin: "nord", copyKey: "nord" },
   { skin: "solarized", copyKey: "solarized" },
   { skin: "matrix", copyKey: "matrix" },

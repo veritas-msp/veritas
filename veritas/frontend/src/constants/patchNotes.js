@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.79",
+    date: "2026-12-20",
+    highlights: [
+      "Nouveau thème Liquid Glass, en clair et en sombre (Mon profil › Préférences › Thème) : un fond d'écran en dégradé pastel ou de nuit, et par-dessus une barre latérale, des cartes et des panneaux en verre translucide, avec un bord lumineux, des coins très arrondis et des boutons en pilule. Police système d'Apple sur Mac et iPhone, Segoe UI ailleurs.",
+      "Les menus, listes déroulantes, infobulles et notifications passent en verre dépoli (le contenu derrière est flouté), et la page se floute derrière les fenêtres. Les tableaux et zones de saisie restent presque opaques pour garder un texte bien lisible.",
+    ],
+  },
+  {
     version: "2.1.78",
     date: "2026-12-19",
     highlights: [

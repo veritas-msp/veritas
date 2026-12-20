@@ -67,6 +67,7 @@
     // Olive is dark in both variants (see src/styles/themeVariables.js).
     root.classList.add(skin === "olive" ? "dark" : resolvedMode);
     root.setAttribute("data-mode", resolvedMode);
-    if (skin === "olive" || skin === "miami" || skin === "xp") root.setAttribute("data-skin", skin);
+    if (skin === "olive" || skin === "miami" || skin === "xp" || skin === "liquidglass")
+      root.setAttribute("data-skin", skin);
   } catch (e) {}
 })();

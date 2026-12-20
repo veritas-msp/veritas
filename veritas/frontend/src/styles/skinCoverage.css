@@ -1,5 +1,5 @@
 /*
- * Couverture Olive, Miami et Windows XP.
+ * Couverture Olive, Miami, Windows XP et Liquid Glass.
  * Le sélecteur #root / #modal-root passe devant les fonds blancs
  * écrits en dur dans les pages, sections, sous-sections, tableaux et modales.
  * Pas de box-shadow ici : --msp-shadow-panel est un contour, et l'appliquer
@@ -106,6 +106,22 @@ html[data-skin="xp"].dark
   :is(#root, #modal-root)
   :is([class*="overlay__"], [class*="Overlay__"], [class*="backdrop__"], [class*="Backdrop__"]) {
   background-color: rgba(0, 0, 0, 0.62) !important;
+}
+
+/* Liquid Glass : voile clair ou sombre et page floutée derrière (le voile couvre tout
+   l'écran, son backdrop-filter ne décale donc pas la fenêtre en position fixe). */
+html[data-skin="liquidglass"].light
+  :is(#root, #modal-root)
+  :is([class*="overlay__"], [class*="Overlay__"], [class*="backdrop__"], [class*="Backdrop__"]) {
+  background-color: rgba(236, 241, 250, 0.32) !important;
+  backdrop-filter: blur(18px) saturate(1.6) !important;
+}
+
+html[data-skin="liquidglass"].dark
+  :is(#root, #modal-root)
+  :is([class*="overlay__"], [class*="Overlay__"], [class*="backdrop__"], [class*="Backdrop__"]) {
+  background-color: rgba(4, 6, 12, 0.45) !important;
+  backdrop-filter: blur(20px) saturate(1.6) !important;
 }
 
 html[data-skinned] :is(#root, #modal-root) :is(table, thead, tbody) {

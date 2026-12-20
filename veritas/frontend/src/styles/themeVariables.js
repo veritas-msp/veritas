@@ -569,6 +569,179 @@ const XP_DARK = {
  * Les jetons et la barre latérale en sont générés (voir buildPaletteSkinCss) ; l'habillage
  * commun (fond, champs, barres de défilement, toasts…) est dans styles/paletteSkins.css.
  */
+/*
+ * Liquid Glass : panneaux translucides sur un fond d'écran en dégradé (liquidGlassTheme.css).
+ * Les surfaces sont en rgba : le fond de page reste transparent pour laisser voir le dégradé.
+ */
+const LIQUIDGLASS_FONT =
+  '-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif';
+
+const LIQUIDGLASS_LIGHT = {
+  "--bg-primary": "rgba(255, 255, 255, 0.62)",
+  "--bg-secondary": "rgba(255, 255, 255, 0.45)",
+  "--bg-tertiary": "rgba(255, 255, 255, 0.32)",
+  "--bg-sidebar": "rgba(255, 255, 255, 0.5)",
+  "--text-primary": "#1c1c1e",
+  "--text-secondary": "#3a3a40",
+  "--text-muted": "#5f6170",
+  "--text-inverted": "#ffffff",
+  "--border-primary": "rgba(60, 60, 67, 0.16)",
+  "--border-secondary": "rgba(60, 60, 67, 0.24)",
+  "--accent-primary": "#007aff",
+  "--accent-secondary": "#5856d6",
+  "--shadow-color": "rgba(31, 38, 70, 0.12)",
+  "--accent-primary-alpha": "rgba(0, 122, 255, 0.16)",
+  "--accent-primary-faded": "rgba(0, 122, 255, 0.1)",
+  "--accent-primary-rgb": "0, 122, 255",
+  "--calendar-picker-filter": "none",
+  "--msp-bg": "rgba(242, 245, 250, 0.55)",
+  "--msp-page-bg": "transparent",
+  // Couleur de la barre du navigateur (le fond de page est transparent).
+  "--msp-meta-theme-color": "#eef2f9",
+  "--msp-surface": "rgba(255, 255, 255, 0.6)",
+  "--msp-surface-2": "rgba(255, 255, 255, 0.45)",
+  "--msp-surface-3": "rgba(255, 255, 255, 0.8)",
+  "--msp-surface-muted": "rgba(255, 255, 255, 0.3)",
+  "--msp-border": "rgba(60, 60, 67, 0.16)",
+  "--msp-border-light": "rgba(60, 60, 67, 0.1)",
+  "--msp-text": "#1c1c1e",
+  "--msp-muted": "#5f6170",
+  "--msp-text-muted": "#5f6170",
+  "--msp-muted-light": "#7c7f8c",
+  "--msp-accent": "#0062cc",
+  // Accent used as a background (buttons, badges): text on it uses --msp-on-accent.
+  "--msp-accent-fill": "#007aff",
+  "--msp-accent-dark": "#0058b8",
+  "--msp-accent-soft": "rgba(0, 122, 255, 0.12)",
+  "--msp-on-accent": "#ffffff",
+  "--msp-success": "#1f7a35",
+  "--msp-success-soft": "rgba(52, 199, 89, 0.16)",
+  "--msp-warn": "#b35c00",
+  "--msp-warn-soft": "rgba(255, 149, 0, 0.16)",
+  "--msp-danger": "#d70015",
+  "--msp-danger-soft": "rgba(255, 59, 48, 0.14)",
+  "--msp-radius": "22px",
+  "--msp-radius-sm": "12px",
+  "--msp-radius-md": "18px",
+  "--msp-radius-btn": "999px",
+  "--msp-shadow": "0 10px 30px rgba(31, 38, 70, 0.1)",
+  "--msp-shadow-sm": "0 1px 2px rgba(31, 38, 70, 0.06)",
+  "--msp-shadow-lg": "0 24px 60px rgba(31, 38, 70, 0.18)",
+  "--msp-shadow-panel": "0 8px 28px rgba(31, 38, 70, 0.08)",
+  "--msp-kpi-active-bg":
+    "linear-gradient(135deg, rgba(0, 122, 255, 0.18) 0%, rgba(175, 82, 222, 0.14) 100%)",
+  "--msp-font": LIQUIDGLASS_FONT,
+  "--app-font": LIQUIDGLASS_FONT,
+  "--msp-input-s-radius": "12px",
+  "--msp-input-m-radius": "12px",
+  "--msp-input-l-radius": "14px",
+  "--msp-input-xl-radius": "14px",
+  "--portal-bg": "transparent",
+  "--portal-sidebar-bg": "rgba(255, 255, 255, 0.5)",
+  "--portal-surface": "rgba(255, 255, 255, 0.6)",
+  "--portal-surface-alt": "rgba(255, 255, 255, 0.45)",
+  "--portal-border": "rgba(60, 60, 67, 0.16)",
+  "--portal-border-light": "rgba(60, 60, 67, 0.1)",
+  "--portal-text": "#1c1c1e",
+  "--portal-text-secondary": "#3a3a40",
+  "--portal-text-muted": "#5f6170",
+  "--portal-accent": "#007aff",
+  "--portal-accent-soft": "rgba(0, 122, 255, 0.12)",
+  "--portal-accent-text": "#0062cc",
+  "--portal-hover": "rgba(255, 255, 255, 0.55)",
+  "--portal-hover-strong": "rgba(0, 122, 255, 0.14)",
+  "--portal-badge-bg": "rgba(255, 255, 255, 0.7)",
+  // Aliases used by some components.
+  "--msp-accent-hover": "#006ae6",
+  "--msp-primary": "#007aff",
+  "--msp-text-secondary": "#5f6170",
+  "--msp-border-strong": "rgba(60, 60, 67, 0.28)",
+  // Accent strong enough for text on the light surfaces.
+  "--msp-accent-strong": "#0058b8",
+};
+
+const LIQUIDGLASS_DARK = {
+  "--bg-primary": "rgba(30, 32, 44, 0.6)",
+  "--bg-secondary": "rgba(22, 24, 34, 0.5)",
+  "--bg-tertiary": "rgba(60, 64, 82, 0.5)",
+  "--bg-sidebar": "rgba(22, 24, 34, 0.5)",
+  "--text-primary": "#f5f5f7",
+  "--text-secondary": "#d1d1d6",
+  "--text-muted": "#a4a7b4",
+  "--text-inverted": "#0b0c12",
+  "--border-primary": "rgba(255, 255, 255, 0.12)",
+  "--border-secondary": "rgba(255, 255, 255, 0.2)",
+  "--accent-primary": "#0a84ff",
+  "--accent-secondary": "#5e5ce6",
+  "--shadow-color": "rgba(0, 0, 0, 0.5)",
+  "--accent-primary-alpha": "rgba(10, 132, 255, 0.22)",
+  "--accent-primary-faded": "rgba(10, 132, 255, 0.12)",
+  "--accent-primary-rgb": "10, 132, 255",
+  "--calendar-picker-filter": "invert(1)",
+  "--msp-bg": "rgba(16, 18, 28, 0.5)",
+  "--msp-page-bg": "transparent",
+  "--msp-meta-theme-color": "#0b0d16",
+  "--msp-surface": "rgba(40, 43, 58, 0.58)",
+  "--msp-surface-2": "rgba(30, 32, 46, 0.48)",
+  "--msp-surface-3": "rgba(72, 76, 98, 0.62)",
+  "--msp-surface-muted": "rgba(255, 255, 255, 0.04)",
+  "--msp-border": "rgba(255, 255, 255, 0.12)",
+  "--msp-border-light": "rgba(255, 255, 255, 0.07)",
+  "--msp-text": "#f5f5f7",
+  "--msp-muted": "#a4a7b4",
+  "--msp-text-muted": "#a4a7b4",
+  "--msp-muted-light": "#868a99",
+  "--msp-accent": "#4da3ff",
+  // Accent used as a background (buttons, badges): text on it uses --msp-on-accent.
+  "--msp-accent-fill": "#0a84ff",
+  "--msp-accent-dark": "#0a6fd6",
+  "--msp-accent-soft": "rgba(10, 132, 255, 0.2)",
+  "--msp-on-accent": "#ffffff",
+  "--msp-success": "#30d158",
+  "--msp-success-soft": "rgba(48, 209, 88, 0.18)",
+  "--msp-warn": "#ff9f0a",
+  "--msp-warn-soft": "rgba(255, 159, 10, 0.18)",
+  "--msp-danger": "#ff6961",
+  "--msp-danger-soft": "rgba(255, 69, 58, 0.18)",
+  "--msp-radius": "22px",
+  "--msp-radius-sm": "12px",
+  "--msp-radius-md": "18px",
+  "--msp-radius-btn": "999px",
+  "--msp-shadow": "0 10px 30px rgba(0, 0, 0, 0.35)",
+  "--msp-shadow-sm": "none",
+  "--msp-shadow-lg": "0 24px 60px rgba(0, 0, 0, 0.5)",
+  "--msp-shadow-panel": "0 8px 28px rgba(0, 0, 0, 0.25)",
+  "--msp-kpi-active-bg":
+    "linear-gradient(135deg, rgba(10, 132, 255, 0.28) 0%, rgba(191, 90, 242, 0.2) 100%)",
+  "--msp-font": LIQUIDGLASS_FONT,
+  "--app-font": LIQUIDGLASS_FONT,
+  "--msp-input-s-radius": "12px",
+  "--msp-input-m-radius": "12px",
+  "--msp-input-l-radius": "14px",
+  "--msp-input-xl-radius": "14px",
+  "--portal-bg": "transparent",
+  "--portal-sidebar-bg": "rgba(22, 24, 34, 0.5)",
+  "--portal-surface": "rgba(40, 43, 58, 0.58)",
+  "--portal-surface-alt": "rgba(30, 32, 46, 0.48)",
+  "--portal-border": "rgba(255, 255, 255, 0.12)",
+  "--portal-border-light": "rgba(255, 255, 255, 0.07)",
+  "--portal-text": "#f5f5f7",
+  "--portal-text-secondary": "#d1d1d6",
+  "--portal-text-muted": "#a4a7b4",
+  "--portal-accent": "#0a84ff",
+  "--portal-accent-soft": "rgba(10, 132, 255, 0.2)",
+  "--portal-accent-text": "#64a8ff",
+  "--portal-hover": "rgba(255, 255, 255, 0.08)",
+  "--portal-hover-strong": "rgba(10, 132, 255, 0.2)",
+  "--portal-badge-bg": "rgba(255, 255, 255, 0.1)",
+  // Aliases used by some components.
+  "--msp-accent-hover": "#3393ff",
+  "--msp-primary": "#0a84ff",
+  "--msp-text-secondary": "#a4a7b4",
+  "--msp-border-strong": "rgba(255, 255, 255, 0.22)",
+  "--msp-accent-strong": "#64a8ff",
+};
+
 function hexToRgb(hex) {
   const value = hex.replace("#", "");
   const full =
@@ -1056,6 +1229,10 @@ const THEME_VARIABLES = {
     light: XP_LIGHT,
     dark: XP_DARK,
   },
+  liquidglass: {
+    light: LIQUIDGLASS_LIGHT,
+    dark: LIQUIDGLASS_DARK,
+  },
   ...Object.fromEntries(
     Object.entries(PALETTE_TOKENS).map(([id, tokens]) => [id, { light: tokens, dark: tokens }]),
   ),
@@ -1069,7 +1246,14 @@ const MANAGED_KEYS = [
   ),
 ];
 
-export const SKINS = ["classic", "olive", "miami", "xp", ...Object.keys(PALETTE_SKINS)];
+export const SKINS = [
+  "classic",
+  "olive",
+  "miami",
+  "xp",
+  "liquidglass",
+  ...Object.keys(PALETTE_SKINS),
+];
 const LEGACY_SKINS = ["steam", "military"];
 
 /** Vrai pour les identifiants de skin connus, anciens noms d'Olive compris. */
@@ -1129,6 +1313,7 @@ export function applyThemeToRoot(theme, skin) {
   const metaThemeColor = document.querySelector('meta[name="theme-color"]');
   if (metaThemeColor) {
     const content =
+      palette["--msp-meta-theme-color"] ||
       palette["--msp-page-bg"] ||
       palette["--bg-primary"] ||
       (mode === "dark" ? "#02050a" : "#e8f1fa");
