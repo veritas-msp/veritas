@@ -1,13 +1,15 @@
 /*
  * Thème Liquid Glass — clair et sombre.
- * Un fond d'écran en dégradé fixe, et par-dessus des panneaux translucides
- * à bord lumineux, coins très arrondis et boutons en pilule.
+ * Un fond d'écran coloré, fixe, et par-dessus des plaques de verre presque transparentes :
+ * on voit le fond à travers les cartes, la barre latérale, les champs et les tableaux.
+ * Le verre se lit à son rebord : reflet en haut, liseré clair, ombre douce.
  * Les jetons (themeVariables.js) sont réappliqués en !important, comme Miami.
  *
- * Le flou (backdrop-filter) n'est posé que sur des éléments sans enfants en position fixe
- * à décaler : voiles plein écran, menus, infobulles et notifications. Un backdrop-filter
- * fait de l'élément le repère des enfants « position: fixed » ; sur une carte, il décalerait
- * les menus déroulants qu'elle contient. Sous les cartes, le dégradé est déjà flou.
+ * Le flou (backdrop-filter) n'est posé que sur ce qui flotte au-dessus du contenu :
+ * voiles des fenêtres, menus, infobulles, notifications, barre du haut sur mobile, et le
+ * pseudo-élément de la barre latérale. Un backdrop-filter fait de l'élément le repère des
+ * enfants « position: fixed » : sur une carte, il décalerait les menus déroulants qu'elle
+ * contient. Sous les cartes le fond d'écran est un dégradé lisse, le flou n'y changerait rien.
  */
 
 html[data-skin="liquidglass"].light {
@@ -22,58 +24,58 @@ html[data-skin="liquidglass"].dark {
 
 html[data-skin="liquidglass"].light,
 html[data-skin="liquidglass"].light * {
-  --bg-primary: rgba(255, 255, 255, 0.62) !important;
-  --bg-secondary: rgba(255, 255, 255, 0.45) !important;
-  --bg-tertiary: rgba(255, 255, 255, 0.32) !important;
-  --bg-sidebar: rgba(255, 255, 255, 0.5) !important;
+  --bg-primary: rgba(255, 255, 255, 0.4) !important;
+  --bg-secondary: rgba(255, 255, 255, 0.26) !important;
+  --bg-tertiary: rgba(255, 255, 255, 0.18) !important;
+  --bg-sidebar: rgba(255, 255, 255, 0.3) !important;
   --text-primary: #1c1c1e !important;
-  --text-secondary: #3a3a40 !important;
-  --text-muted: #5f6170 !important;
+  --text-secondary: #34353c !important;
+  --text-muted: #545766 !important;
   --text-inverted: #ffffff !important;
-  --border-primary: rgba(60, 60, 67, 0.16) !important;
-  --border-secondary: rgba(60, 60, 67, 0.24) !important;
+  --border-primary: rgba(60, 60, 67, 0.14) !important;
+  --border-secondary: rgba(60, 60, 67, 0.22) !important;
   --accent-primary: #007aff !important;
   --accent-secondary: #5856d6 !important;
-  --shadow-color: rgba(31, 38, 70, 0.12) !important;
+  --shadow-color: rgba(40, 50, 120, 0.12) !important;
   --accent-primary-alpha: rgba(0, 122, 255, 0.16) !important;
   --accent-primary-faded: rgba(0, 122, 255, 0.1) !important;
   --accent-primary-rgb: 0, 122, 255 !important;
   --calendar-picker-filter: none !important;
-  --msp-bg: rgba(242, 245, 250, 0.55) !important;
+  --msp-bg: transparent !important;
   --msp-page-bg: transparent !important;
-  --msp-surface: rgba(255, 255, 255, 0.6) !important;
-  --msp-surface-2: rgba(255, 255, 255, 0.45) !important;
-  --msp-surface-3: rgba(255, 255, 255, 0.8) !important;
-  --msp-surface-muted: rgba(255, 255, 255, 0.3) !important;
-  --msp-border: rgba(60, 60, 67, 0.16) !important;
-  --msp-border-light: rgba(60, 60, 67, 0.1) !important;
+  --msp-surface: rgba(255, 255, 255, 0.36) !important;
+  --msp-surface-2: rgba(255, 255, 255, 0.24) !important;
+  --msp-surface-3: rgba(255, 255, 255, 0.58) !important;
+  --msp-surface-muted: rgba(255, 255, 255, 0.16) !important;
+  --msp-border: rgba(60, 60, 67, 0.14) !important;
+  --msp-border-light: rgba(60, 60, 67, 0.09) !important;
   --msp-text: #1c1c1e !important;
-  --msp-muted: #5f6170 !important;
-  --msp-text-muted: #5f6170 !important;
-  --msp-muted-light: #7c7f8c !important;
+  --msp-muted: #545766 !important;
+  --msp-text-muted: #545766 !important;
+  --msp-muted-light: #717485 !important;
   --msp-accent: #0062cc !important;
   --msp-accent-fill: #007aff !important;
   --msp-accent-dark: #0058b8 !important;
-  --msp-accent-soft: rgba(0, 122, 255, 0.12) !important;
+  --msp-accent-soft: rgba(0, 122, 255, 0.13) !important;
   --msp-on-accent: #ffffff !important;
   --msp-success: #1f7a35 !important;
-  --msp-success-soft: rgba(52, 199, 89, 0.16) !important;
-  --msp-warn: #b35c00 !important;
-  --msp-warn-soft: rgba(255, 149, 0, 0.16) !important;
+  --msp-success-soft: rgba(52, 199, 89, 0.18) !important;
+  --msp-warn: #a85600 !important;
+  --msp-warn-soft: rgba(255, 149, 0, 0.18) !important;
   --msp-danger: #d70015 !important;
-  --msp-danger-soft: rgba(255, 59, 48, 0.14) !important;
+  --msp-danger-soft: rgba(255, 59, 48, 0.15) !important;
   --msp-radius: 22px !important;
   --msp-radius-sm: 12px !important;
   --msp-radius-md: 18px !important;
   --msp-radius-btn: 999px !important;
-  --msp-shadow: 0 10px 30px rgba(31, 38, 70, 0.1) !important;
-  --msp-shadow-sm: 0 1px 2px rgba(31, 38, 70, 0.06) !important;
-  --msp-shadow-lg: 0 24px 60px rgba(31, 38, 70, 0.18) !important;
-  --msp-shadow-panel: 0 8px 28px rgba(31, 38, 70, 0.08) !important;
+  --msp-shadow: 0 10px 30px rgba(40, 50, 120, 0.1) !important;
+  --msp-shadow-sm: 0 1px 2px rgba(40, 50, 120, 0.06) !important;
+  --msp-shadow-lg: 0 24px 60px rgba(40, 50, 120, 0.18) !important;
+  --msp-shadow-panel: 0 8px 32px rgba(40, 50, 120, 0.08) !important;
   --msp-kpi-active-bg: linear-gradient(
     135deg,
-    rgba(0, 122, 255, 0.18) 0%,
-    rgba(175, 82, 222, 0.14) 100%
+    rgba(0, 122, 255, 0.2) 0%,
+    rgba(175, 82, 222, 0.16) 100%
   ) !important;
   --msp-font:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI Variable Text",
@@ -86,81 +88,81 @@ html[data-skin="liquidglass"].light * {
   --msp-input-l-radius: 14px !important;
   --msp-input-xl-radius: 14px !important;
   --portal-bg: transparent !important;
-  --portal-sidebar-bg: rgba(255, 255, 255, 0.5) !important;
-  --portal-surface: rgba(255, 255, 255, 0.6) !important;
-  --portal-surface-alt: rgba(255, 255, 255, 0.45) !important;
-  --portal-border: rgba(60, 60, 67, 0.16) !important;
-  --portal-border-light: rgba(60, 60, 67, 0.1) !important;
+  --portal-sidebar-bg: rgba(255, 255, 255, 0.3) !important;
+  --portal-surface: rgba(255, 255, 255, 0.36) !important;
+  --portal-surface-alt: rgba(255, 255, 255, 0.24) !important;
+  --portal-border: rgba(60, 60, 67, 0.14) !important;
+  --portal-border-light: rgba(60, 60, 67, 0.09) !important;
   --portal-text: #1c1c1e !important;
-  --portal-text-secondary: #3a3a40 !important;
-  --portal-text-muted: #5f6170 !important;
+  --portal-text-secondary: #34353c !important;
+  --portal-text-muted: #545766 !important;
   --portal-accent: #007aff !important;
-  --portal-accent-soft: rgba(0, 122, 255, 0.12) !important;
+  --portal-accent-soft: rgba(0, 122, 255, 0.13) !important;
   --portal-accent-text: #0062cc !important;
-  --portal-hover: rgba(255, 255, 255, 0.55) !important;
-  --portal-hover-strong: rgba(0, 122, 255, 0.14) !important;
-  --portal-badge-bg: rgba(255, 255, 255, 0.7) !important;
+  --portal-hover: rgba(255, 255, 255, 0.5) !important;
+  --portal-hover-strong: rgba(0, 122, 255, 0.15) !important;
+  --portal-badge-bg: rgba(255, 255, 255, 0.6) !important;
   --msp-accent-hover: #006ae6 !important;
   --msp-primary: #007aff !important;
-  --msp-text-secondary: #5f6170 !important;
-  --msp-border-strong: rgba(60, 60, 67, 0.28) !important;
+  --msp-text-secondary: #545766 !important;
+  --msp-border-strong: rgba(60, 60, 67, 0.26) !important;
   --msp-accent-strong: #0058b8 !important;
 }
 
 html[data-skin="liquidglass"].dark,
 html[data-skin="liquidglass"].dark * {
-  --bg-primary: rgba(30, 32, 44, 0.6) !important;
-  --bg-secondary: rgba(22, 24, 34, 0.5) !important;
-  --bg-tertiary: rgba(60, 64, 82, 0.5) !important;
-  --bg-sidebar: rgba(22, 24, 34, 0.5) !important;
+  --bg-primary: rgba(255, 255, 255, 0.08) !important;
+  --bg-secondary: rgba(255, 255, 255, 0.05) !important;
+  --bg-tertiary: rgba(255, 255, 255, 0.12) !important;
+  --bg-sidebar: rgba(255, 255, 255, 0.05) !important;
   --text-primary: #f5f5f7 !important;
-  --text-secondary: #d1d1d6 !important;
-  --text-muted: #a4a7b4 !important;
+  --text-secondary: #d6d7de !important;
+  --text-muted: #a9acba !important;
   --text-inverted: #0b0c12 !important;
   --border-primary: rgba(255, 255, 255, 0.12) !important;
   --border-secondary: rgba(255, 255, 255, 0.2) !important;
   --accent-primary: #0a84ff !important;
   --accent-secondary: #5e5ce6 !important;
-  --shadow-color: rgba(0, 0, 0, 0.5) !important;
-  --accent-primary-alpha: rgba(10, 132, 255, 0.22) !important;
-  --accent-primary-faded: rgba(10, 132, 255, 0.12) !important;
+  --shadow-color: rgba(0, 0, 0, 0.45) !important;
+  --accent-primary-alpha: rgba(10, 132, 255, 0.24) !important;
+  --accent-primary-faded: rgba(10, 132, 255, 0.14) !important;
   --accent-primary-rgb: 10, 132, 255 !important;
   --calendar-picker-filter: invert(1) !important;
-  --msp-bg: rgba(16, 18, 28, 0.5) !important;
+  --msp-bg: transparent !important;
   --msp-page-bg: transparent !important;
-  --msp-surface: rgba(40, 43, 58, 0.58) !important;
-  --msp-surface-2: rgba(30, 32, 46, 0.48) !important;
-  --msp-surface-3: rgba(72, 76, 98, 0.62) !important;
-  --msp-surface-muted: rgba(255, 255, 255, 0.04) !important;
+  --msp-surface: rgba(255, 255, 255, 0.075) !important;
+  --msp-surface-2: rgba(255, 255, 255, 0.05) !important;
+  --msp-surface-3: rgba(255, 255, 255, 0.13) !important;
+  --msp-surface-muted: rgba(255, 255, 255, 0.035) !important;
   --msp-border: rgba(255, 255, 255, 0.12) !important;
   --msp-border-light: rgba(255, 255, 255, 0.07) !important;
   --msp-text: #f5f5f7 !important;
-  --msp-muted: #a4a7b4 !important;
-  --msp-text-muted: #a4a7b4 !important;
-  --msp-muted-light: #868a99 !important;
-  --msp-accent: #4da3ff !important;
+  --msp-muted: #a9acba !important;
+  --msp-text-muted: #a9acba !important;
+  --msp-muted-light: #8b8fa0 !important;
+  --msp-accent: #5aaaff !important;
   --msp-accent-fill: #0a84ff !important;
   --msp-accent-dark: #0a6fd6 !important;
-  --msp-accent-soft: rgba(10, 132, 255, 0.2) !important;
+  --msp-accent-soft: rgba(10, 132, 255, 0.22) !important;
   --msp-on-accent: #ffffff !important;
   --msp-success: #30d158 !important;
-  --msp-success-soft: rgba(48, 209, 88, 0.18) !important;
+  --msp-success-soft: rgba(48, 209, 88, 0.2) !important;
   --msp-warn: #ff9f0a !important;
-  --msp-warn-soft: rgba(255, 159, 10, 0.18) !important;
+  --msp-warn-soft: rgba(255, 159, 10, 0.2) !important;
   --msp-danger: #ff6961 !important;
-  --msp-danger-soft: rgba(255, 69, 58, 0.18) !important;
+  --msp-danger-soft: rgba(255, 69, 58, 0.2) !important;
   --msp-radius: 22px !important;
   --msp-radius-sm: 12px !important;
   --msp-radius-md: 18px !important;
   --msp-radius-btn: 999px !important;
-  --msp-shadow: 0 10px 30px rgba(0, 0, 0, 0.35) !important;
+  --msp-shadow: 0 12px 36px rgba(0, 0, 0, 0.32) !important;
   --msp-shadow-sm: none !important;
   --msp-shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.5) !important;
-  --msp-shadow-panel: 0 8px 28px rgba(0, 0, 0, 0.25) !important;
+  --msp-shadow-panel: 0 10px 32px rgba(0, 0, 0, 0.24) !important;
   --msp-kpi-active-bg: linear-gradient(
     135deg,
-    rgba(10, 132, 255, 0.28) 0%,
-    rgba(191, 90, 242, 0.2) 100%
+    rgba(10, 132, 255, 0.3) 0%,
+    rgba(191, 90, 242, 0.22) 100%
   ) !important;
   --msp-font:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI Variable Text",
@@ -173,47 +175,74 @@ html[data-skin="liquidglass"].dark * {
   --msp-input-l-radius: 14px !important;
   --msp-input-xl-radius: 14px !important;
   --portal-bg: transparent !important;
-  --portal-sidebar-bg: rgba(22, 24, 34, 0.5) !important;
-  --portal-surface: rgba(40, 43, 58, 0.58) !important;
-  --portal-surface-alt: rgba(30, 32, 46, 0.48) !important;
+  --portal-sidebar-bg: rgba(255, 255, 255, 0.05) !important;
+  --portal-surface: rgba(255, 255, 255, 0.075) !important;
+  --portal-surface-alt: rgba(255, 255, 255, 0.05) !important;
   --portal-border: rgba(255, 255, 255, 0.12) !important;
   --portal-border-light: rgba(255, 255, 255, 0.07) !important;
   --portal-text: #f5f5f7 !important;
-  --portal-text-secondary: #d1d1d6 !important;
-  --portal-text-muted: #a4a7b4 !important;
+  --portal-text-secondary: #d6d7de !important;
+  --portal-text-muted: #a9acba !important;
   --portal-accent: #0a84ff !important;
-  --portal-accent-soft: rgba(10, 132, 255, 0.2) !important;
-  --portal-accent-text: #64a8ff !important;
-  --portal-hover: rgba(255, 255, 255, 0.08) !important;
-  --portal-hover-strong: rgba(10, 132, 255, 0.2) !important;
-  --portal-badge-bg: rgba(255, 255, 255, 0.1) !important;
+  --portal-accent-soft: rgba(10, 132, 255, 0.22) !important;
+  --portal-accent-text: #6aafff !important;
+  --portal-hover: rgba(255, 255, 255, 0.09) !important;
+  --portal-hover-strong: rgba(10, 132, 255, 0.22) !important;
+  --portal-badge-bg: rgba(255, 255, 255, 0.12) !important;
   --msp-accent-hover: #3393ff !important;
   --msp-primary: #0a84ff !important;
-  --msp-text-secondary: #a4a7b4 !important;
+  --msp-text-secondary: #a9acba !important;
   --msp-border-strong: rgba(255, 255, 255, 0.22) !important;
-  --msp-accent-strong: #64a8ff !important;
+  --msp-accent-strong: #6aafff !important;
 }
 
-/* Fond d'écran : taches de couleur douces, fixes pendant le défilement. */
+/* Rebord du verre, repris par les cartes, la barre latérale, les menus et les champs. */
+html[data-skin="liquidglass"].light {
+  --lg-rim: rgba(255, 255, 255, 0.72);
+  --lg-glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 1px 0 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.3), inset 0 22px 36px -28px rgba(255, 255, 255, 0.95),
+    0 10px 34px rgba(40, 50, 120, 0.1);
+  --lg-float-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+    0 22px 50px rgba(40, 50, 120, 0.2);
+  --lg-blur: blur(26px) saturate(1.9);
+}
+
+html[data-skin="liquidglass"].dark {
+  --lg-rim: rgba(255, 255, 255, 0.14);
+  --lg-glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 1px 0 0 rgba(255, 255, 255, 0.07),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04), inset 0 22px 36px -28px rgba(255, 255, 255, 0.16),
+    0 12px 40px rgba(0, 0, 0, 0.32);
+  --lg-float-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 24px 56px rgba(0, 0, 0, 0.5);
+  --lg-blur: blur(28px) saturate(1.8);
+}
+
+/* Fond d'écran : grandes taches de couleur vives, fixes pendant le défilement. Le verre
+   n'existe que par ce qu'on voit à travers : le fond doit donc être franchement coloré. */
 html[data-skin="liquidglass"].light {
   background:
-    radial-gradient(at 8% 12%, #b9d4ff 0, transparent 42%),
-    radial-gradient(at 92% 6%, #ffd3ea 0, transparent 38%),
-    radial-gradient(at 82% 88%, #bff0e3 0, transparent 44%),
-    radial-gradient(at 14% 92%, #ded2ff 0, transparent 40%),
-    radial-gradient(at 50% 50%, #f4f7fd 0, transparent 70%),
-    linear-gradient(160deg, #e9effa 0%, #f5eff9 100%) !important;
+    radial-gradient(58% 52% at 4% 6%, rgba(84, 142, 255, 0.6) 0, transparent 72%),
+    radial-gradient(46% 48% at 98% 2%, rgba(255, 120, 190, 0.5) 0, transparent 72%),
+    radial-gradient(52% 58% at 92% 98%, rgba(48, 210, 186, 0.46) 0, transparent 72%),
+    radial-gradient(50% 56% at 2% 98%, rgba(160, 112, 255, 0.5) 0, transparent 72%),
+    radial-gradient(38% 42% at 54% 50%, rgba(255, 190, 110, 0.32) 0, transparent 72%),
+    linear-gradient(135deg, #d9e6ff 0%, #efe4ff 42%, #ffe6f0 70%, #dcf6ee 100%) !important;
   background-attachment: fixed !important;
   color: #1c1c1e;
 }
 
 html[data-skin="liquidglass"].dark {
   background:
-    radial-gradient(at 10% 12%, rgba(52, 96, 255, 0.5) 0, transparent 44%),
-    radial-gradient(at 90% 8%, rgba(184, 64, 255, 0.38) 0, transparent 40%),
-    radial-gradient(at 82% 88%, rgba(0, 196, 170, 0.3) 0, transparent 44%),
-    radial-gradient(at 14% 90%, rgba(255, 80, 150, 0.24) 0, transparent 40%),
-    linear-gradient(160deg, #060912 0%, #0e0a1a 100%) !important;
+    radial-gradient(56% 50% at 6% 8%, rgba(48, 98, 255, 0.62) 0, transparent 72%),
+    radial-gradient(46% 46% at 96% 4%, rgba(186, 64, 255, 0.5) 0, transparent 72%),
+    radial-gradient(54% 56% at 90% 96%, rgba(0, 196, 172, 0.42) 0, transparent 72%),
+    radial-gradient(48% 52% at 4% 96%, rgba(255, 64, 146, 0.38) 0, transparent 72%),
+    radial-gradient(36% 38% at 52% 50%, rgba(92, 70, 230, 0.3) 0, transparent 72%),
+    linear-gradient(160deg, #04060f 0%, #0b0920 52%, #04121a 100%) !important;
   background-attachment: fixed !important;
   color: #f5f5f7;
 }
@@ -225,104 +254,137 @@ html[data-skin="liquidglass"] .contentWrapper > * {
   background: transparent !important;
 }
 
+/* Enveloppes de page : certaines sont repeintes avec la couleur de carte (fond écrit en dur
+   dans Classique, voir skinSurfaces.generated.css), ce qui posait un voile sur tout l'écran. */
+html[data-skin="liquidglass"]:is(.light, .dark)
+  :is(#root, #modal-root)
+  :is(
+    [class*="_page__"],
+    [class*="_pageWrapper__"],
+    [class*="_mspPage__"],
+    [class*="_layout__"],
+    [class*="_Layout__"],
+    [class*="EnterpriseDetailPage_enterpriseDetailPage__"]
+  ) {
+  --msp-bg: transparent !important;
+  --msp-surface: transparent !important;
+  --msp-surface-2: transparent !important;
+}
+
 html[data-skin="liquidglass"].light ::selection {
-  background: rgba(0, 122, 255, 0.22);
+  background: rgba(0, 122, 255, 0.24);
   color: #1c1c1e;
 }
 
 html[data-skin="liquidglass"].dark ::selection {
-  background: rgba(10, 132, 255, 0.45);
+  background: rgba(10, 132, 255, 0.5);
   color: #ffffff;
 }
 
-/* Barre latérale et barre du haut : verre posé sur le fond d'écran. */
+/* Barre latérale et barre du haut : plaque de verre posée sur le fond d'écran. */
 html[data-skin="liquidglass"].light [data-sidebar-guide="sidebar-root"],
 html[data-skin="liquidglass"].light [data-portal-guide="sidebar-root"],
 html[data-skin="liquidglass"].light [data-compact-topbar] {
-  --sb-bg: rgba(255, 255, 255, 0.5) !important;
-  --sb-border: rgba(255, 255, 255, 0.7) !important;
+  --sb-bg: rgba(255, 255, 255, 0.3) !important;
+  --sb-border: rgba(255, 255, 255, 0.72) !important;
   --sb-text: #1c1c1e !important;
-  --sb-muted: #5f6170 !important;
-  --sb-muted-light: #8a8d99 !important;
-  --sb-item: #3a3a40 !important;
+  --sb-muted: #545766 !important;
+  --sb-muted-light: #7d8090 !important;
+  --sb-item: #34353c !important;
   --sb-item-hover: #1c1c1e !important;
-  --sb-hover-bg: rgba(255, 255, 255, 0.6) !important;
-  --sb-active-bg: rgba(0, 122, 255, 0.14) !important;
+  --sb-hover-bg: rgba(255, 255, 255, 0.45) !important;
+  --sb-active-bg: rgba(255, 255, 255, 0.72) !important;
   --sb-active-text: #0058b8 !important;
-  --sb-separator: rgba(60, 60, 67, 0.12) !important;
-  --sb-btn-bg: rgba(255, 255, 255, 0.65) !important;
-  --sb-btn-border: rgba(255, 255, 255, 0.85) !important;
-  --sb-glow-1: transparent !important;
-  --sb-glow-2: transparent !important;
+  --sb-separator: rgba(60, 60, 67, 0.1) !important;
+  --sb-btn-bg: rgba(255, 255, 255, 0.45) !important;
+  --sb-btn-border: rgba(255, 255, 255, 0.8) !important;
+  --sb-glow-1: rgba(255, 255, 255, 0.35) !important;
+  --sb-glow-2: rgba(255, 255, 255, 0.2) !important;
   --sb-shadow: none !important;
   --sb-upgrade-bg: linear-gradient(
     180deg,
-    rgba(0, 122, 255, 0.14),
-    rgba(175, 82, 222, 0.1)
+    rgba(0, 122, 255, 0.16),
+    rgba(175, 82, 222, 0.12)
   ) !important;
   --sb-upgrade-border: rgba(0, 122, 255, 0.3) !important;
   --sb-upgrade-color: #0058b8 !important;
-  --sb-active-btn-bg: rgba(0, 122, 255, 0.14) !important;
-  --sb-active-btn-border: rgba(0, 122, 255, 0.45) !important;
+  --sb-active-btn-bg: rgba(255, 255, 255, 0.72) !important;
+  --sb-active-btn-border: rgba(255, 255, 255, 0.95) !important;
   --sb-active-btn-color: #0058b8 !important;
-  --sb-active-btn-shadow: none !important;
+  --sb-active-btn-shadow: 0 4px 14px rgba(40, 50, 120, 0.12) !important;
   --sb-icon-accent: #007aff !important;
   --sb-mark-bg: #007aff !important;
   --sb-mark-color: #ffffff !important;
-  --sb-badge-ring: #f4f6fb !important;
-  background: rgba(255, 255, 255, 0.48) !important;
-  border-color: rgba(255, 255, 255, 0.7) !important;
+  --sb-badge-ring: rgba(255, 255, 255, 0.9) !important;
+  background: rgba(255, 255, 255, 0.28) !important;
+  border-color: rgba(255, 255, 255, 0.72) !important;
   color: #1c1c1e;
   box-shadow:
-    inset -1px 0 0 rgba(255, 255, 255, 0.6),
-    0 8px 30px rgba(31, 38, 70, 0.08) !important;
+    inset -1px 0 0 rgba(255, 255, 255, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 36px rgba(40, 50, 120, 0.1) !important;
 }
 
 html[data-skin="liquidglass"].dark [data-sidebar-guide="sidebar-root"],
 html[data-skin="liquidglass"].dark [data-portal-guide="sidebar-root"],
 html[data-skin="liquidglass"].dark [data-compact-topbar] {
-  --sb-bg: rgba(22, 24, 34, 0.5) !important;
-  --sb-border: rgba(255, 255, 255, 0.1) !important;
+  --sb-bg: rgba(255, 255, 255, 0.05) !important;
+  --sb-border: rgba(255, 255, 255, 0.12) !important;
   --sb-text: #f5f5f7 !important;
-  --sb-muted: #a4a7b4 !important;
-  --sb-muted-light: #7d8191 !important;
-  --sb-item: #c7c9d1 !important;
+  --sb-muted: #a9acba !important;
+  --sb-muted-light: #858a9b !important;
+  --sb-item: #cfd1d9 !important;
   --sb-item-hover: #ffffff !important;
   --sb-hover-bg: rgba(255, 255, 255, 0.08) !important;
-  --sb-active-bg: rgba(10, 132, 255, 0.22) !important;
-  --sb-active-text: #7ab8ff !important;
+  --sb-active-bg: rgba(255, 255, 255, 0.14) !important;
+  --sb-active-text: #ffffff !important;
   --sb-separator: rgba(255, 255, 255, 0.08) !important;
-  --sb-btn-bg: rgba(255, 255, 255, 0.08) !important;
+  --sb-btn-bg: rgba(255, 255, 255, 0.07) !important;
   --sb-btn-border: rgba(255, 255, 255, 0.14) !important;
-  --sb-glow-1: transparent !important;
-  --sb-glow-2: transparent !important;
+  --sb-glow-1: rgba(255, 255, 255, 0.06) !important;
+  --sb-glow-2: rgba(255, 255, 255, 0.03) !important;
   --sb-shadow: none !important;
   --sb-upgrade-bg: linear-gradient(
     180deg,
-    rgba(10, 132, 255, 0.22),
-    rgba(191, 90, 242, 0.14)
+    rgba(10, 132, 255, 0.24),
+    rgba(191, 90, 242, 0.16)
   ) !important;
   --sb-upgrade-border: rgba(10, 132, 255, 0.45) !important;
-  --sb-upgrade-color: #7ab8ff !important;
-  --sb-active-btn-bg: rgba(10, 132, 255, 0.22) !important;
-  --sb-active-btn-border: rgba(10, 132, 255, 0.55) !important;
-  --sb-active-btn-color: #7ab8ff !important;
+  --sb-upgrade-color: #8cc2ff !important;
+  --sb-active-btn-bg: rgba(255, 255, 255, 0.14) !important;
+  --sb-active-btn-border: rgba(255, 255, 255, 0.24) !important;
+  --sb-active-btn-color: #ffffff !important;
   --sb-active-btn-shadow: none !important;
-  --sb-icon-accent: #0a84ff !important;
+  --sb-icon-accent: #4da3ff !important;
   --sb-mark-bg: #0a84ff !important;
   --sb-mark-color: #ffffff !important;
-  --sb-badge-ring: #12141e !important;
-  background: rgba(20, 22, 32, 0.5) !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
+  --sb-badge-ring: rgba(20, 22, 36, 0.9) !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
   color: #f5f5f7;
   box-shadow:
-    inset -1px 0 0 rgba(255, 255, 255, 0.06),
-    0 8px 30px rgba(0, 0, 0, 0.3) !important;
+    inset -1px 0 0 rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 12px 40px rgba(0, 0, 0, 0.3) !important;
 }
 
-/* Cartes, panneaux, fenêtres et menus : bord lumineux en haut, ombre douce. */
-html[data-skin="liquidglass"].light
-  body
+/* Flou sous la barre latérale (le menu mobile passe au-dessus de la page) : posé sur son
+   pseudo-élément de fond, pour ne pas décaler les infobulles en position fixe qu'elle porte. */
+html[data-skin="liquidglass"] [data-sidebar-guide="sidebar-root"]::before {
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+}
+
+/* Barre du haut sur mobile : la page défile dessous, et elle n'a pas d'enfant fixe. */
+html[data-skin="liquidglass"] [data-compact-topbar] {
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+}
+
+/* Cartes, panneaux, fenêtres et menus : liseré clair, reflet en haut, ombre douce.
+   Le sélecteur #root / #modal-root passe devant la bordure de skinCoverage.css. */
+html[data-skin="liquidglass"]
+  :is(#root, #modal-root)
   :is(
     [role="dialog"],
     [role="menu"],
@@ -331,6 +393,7 @@ html[data-skin="liquidglass"].light
     [class*="card__"],
     [class*="Panel__"],
     [class*="panel__"],
+    [class*="_stackBlock__"],
     [class*="modal__"],
     [class*="Modal__"],
     [class*="drawer__"],
@@ -339,55 +402,119 @@ html[data-skin="liquidglass"].light
     [class*="Dropdown__"],
     [class*="popover__"],
     [class*="Popover__"]
-  ):not([data-sidebar-guide="sidebar-root"] *):not([data-portal-guide="sidebar-root"] *):not(
-    [data-report-export] *
-  ):not([data-report-pdf-capture] *):not([data-vex-report] *):not([class*="Badge"]):not(
-    [class*="badge"]
-  ):not([class*="Icon"]):not([class*="icon"]):not([class*="Avatar"]) {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
-    0 8px 28px rgba(31, 38, 70, 0.07);
+  ):not([data-sidebar-guide="sidebar-root"]):not([data-sidebar-guide="sidebar-root"] *):not(
+    [data-portal-guide="sidebar-root"]
+  ):not([data-portal-guide="sidebar-root"] *):not([data-report-export] *):not(
+    [data-report-pdf-capture] *
+  ):not([data-vex-report] *):not([class*="Badge"]):not([class*="badge"]):not([class*="Chip"]):not(
+    [class*="chip"]
+  ):not([class*="Pill"]):not([class*="pill"]):not([class*="Icon"]):not([class*="icon"]):not(
+    [class*="Avatar"]
+  ):not([class*="StatusDot"]) {
+  border-color: var(--lg-rim) !important;
+  box-shadow: var(--lg-glass-shadow);
+}
+
+/* Verre dans le verre : ce qui est posé dans une carte prend un voile plus léger, sinon
+   carte, zone de défilement et élément empilent leurs voiles jusqu'au blanc (ou au gris).
+   :where() garde ce sélecteur faible : les règles des menus, fenêtres et tableaux, plus
+   bas, passent devant. */
+html[data-skin="liquidglass"].light
+  :is(#root, #modal-root)
+  :where(
+    [class*="Card__"],
+    [class*="card__"],
+    [class*="Panel__"],
+    [class*="panel__"],
+    [class*="_stackBlock__"],
+    [class*="_newsPanel__"],
+    [class*="_finderLayout__"],
+    [role="dialog"]
+  )
+  * {
+  --msp-bg: rgba(255, 255, 255, 0.12) !important;
+  --msp-surface: rgba(255, 255, 255, 0.2) !important;
+  --msp-surface-2: rgba(255, 255, 255, 0.14) !important;
+  --msp-surface-muted: rgba(255, 255, 255, 0.1) !important;
+  --bg-primary: rgba(255, 255, 255, 0.22) !important;
+  --bg-secondary: rgba(255, 255, 255, 0.14) !important;
 }
 
 html[data-skin="liquidglass"].dark
-  body
-  :is(
-    [role="dialog"],
-    [role="menu"],
-    [role="listbox"],
+  :is(#root, #modal-root)
+  :where(
     [class*="Card__"],
     [class*="card__"],
     [class*="Panel__"],
     [class*="panel__"],
-    [class*="modal__"],
-    [class*="Modal__"],
-    [class*="drawer__"],
-    [class*="Drawer__"],
-    [class*="dropdown__"],
-    [class*="Dropdown__"],
-    [class*="popover__"],
-    [class*="Popover__"]
-  ):not([data-sidebar-guide="sidebar-root"] *):not([data-portal-guide="sidebar-root"] *):not(
-    [data-report-export] *
-  ):not([data-report-pdf-capture] *):not([data-vex-report] *):not([class*="Badge"]):not(
-    [class*="badge"]
-  ):not([class*="Icon"]):not([class*="icon"]):not([class*="Avatar"]) {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 10px 30px rgba(0, 0, 0, 0.3);
+    [class*="_stackBlock__"],
+    [class*="_newsPanel__"],
+    [class*="_finderLayout__"],
+    [role="dialog"]
+  )
+  * {
+  --msp-bg: rgba(255, 255, 255, 0.03) !important;
+  --msp-surface: rgba(255, 255, 255, 0.05) !important;
+  --msp-surface-2: rgba(255, 255, 255, 0.035) !important;
+  --msp-surface-muted: rgba(255, 255, 255, 0.025) !important;
+  --bg-primary: rgba(255, 255, 255, 0.05) !important;
+  --bg-secondary: rgba(255, 255, 255, 0.035) !important;
 }
 
-/* Voile des fenêtres : la page derrière est floutée. */
+/* Enveloppes qui reprennent la couleur de la carte qui les porte (zone de défilement,
+   cadre de tableau) : transparentes, la carte suffit. */
+html[data-skin="liquidglass"]:is(.light, .dark)
+  :is(#root, #modal-root)
+  :is(
+    [class*="Card__"],
+    [class*="card__"],
+    [class*="Panel__"],
+    [class*="panel__"],
+    [class*="_stackBlock__"],
+    [class*="_newsPanel__"],
+    [class*="_finderLayout__"],
+    [role="dialog"]
+  )
+  :is(
+    [class*="tableShell"],
+    [class*="tableBlock"],
+    [class*="scrollShell"],
+    [class*="scrollViewport"],
+    [class*="_newsScroll__"],
+    [class*="_dataTableWrap__"],
+    [class*="_stackBlockBody__"],
+    [class*="_panelBody__"],
+    [class*="_cardBody__"],
+    [class*="_modalBody__"],
+    [class*="_drawerBody__"],
+    [class*="inderContent__"],
+    [class*="inderMain__"],
+    [class*="_emptyStateInCard__"]
+  ) {
+  --msp-surface: transparent !important;
+  --msp-surface-2: transparent !important;
+  --fade-surface: transparent !important;
+}
+
+/* Les mêmes, rendus hors de #root (menus et listes posés directement dans <body>). */
+html[data-skin="liquidglass"]
+  body
+  :is([role="dialog"], [role="menu"], [role="listbox"]):not(#root *):not(#modal-root *) {
+  border-color: var(--lg-rim) !important;
+  box-shadow: var(--lg-float-shadow);
+}
+
+/* Voile des fenêtres : la page derrière est floutée et sa couleur avivée. */
 html[data-skin="liquidglass"].light [role="presentation"]:has([role="dialog"]) {
-  background-color: rgba(240, 244, 252, 0.3) !important;
-  backdrop-filter: blur(18px) saturate(1.6) !important;
+  background-color: rgba(236, 241, 252, 0.22) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.7) !important;
+  backdrop-filter: blur(22px) saturate(1.7) !important;
 }
 
 html[data-skin="liquidglass"].dark [role="presentation"]:has([role="dialog"]) {
-  background-color: rgba(4, 6, 12, 0.45) !important;
-  backdrop-filter: blur(20px) saturate(1.6) !important;
+  background-color: rgba(4, 6, 14, 0.4) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.6) !important;
+  backdrop-filter: blur(24px) saturate(1.6) !important;
 }
 
 html[data-skin="liquidglass"] [role="dialog"] {
@@ -395,40 +522,81 @@ html[data-skin="liquidglass"] [role="dialog"] {
 }
 
 /* Les règles communes (skinCoverage.css) peignent ces blocs avec les jetons de surface :
-   on change le jeton sur l'élément lui-même plutôt que de lutter contre leur sélecteur. */
-html[data-skin="liquidglass"].light body [role="dialog"] {
-  --msp-surface: rgba(255, 255, 255, 0.78) !important;
+   on change le jeton sur l'élément lui-même plutôt que de lutter contre leur sélecteur.
+   La fenêtre est posée sur un voile déjà flou : un verre plus dense suffit à la lire. */
+html[data-skin="liquidglass"].light :is(#root, #modal-root, body) [role="dialog"] {
+  --msp-surface: rgba(255, 255, 255, 0.58) !important;
 }
 
-html[data-skin="liquidglass"].dark body [role="dialog"] {
-  --msp-surface: rgba(34, 36, 50, 0.8) !important;
+html[data-skin="liquidglass"].dark :is(#root, #modal-root, body) [role="dialog"] {
+  --msp-surface: rgba(28, 30, 46, 0.58) !important;
 }
 
-/* Menus, listes déroulantes et infobulles : verre dépoli, lisible au-dessus du contenu.
+/* Menus, listes déroulantes et infobulles : verre dépoli au-dessus du contenu.
    Beaucoup sont rendus directement dans <body>, hors de #root : d'où « body ». */
-html[data-skin="liquidglass"].light body :is([role="menu"], [role="listbox"], [role="tooltip"]) {
-  --msp-surface: rgba(250, 251, 255, 0.84) !important;
-  backdrop-filter: blur(24px) saturate(1.8);
+html[data-skin="liquidglass"].light
+  :is(#root, #modal-root, body)
+  :is(
+    [role="menu"],
+    [role="listbox"],
+    [role="tooltip"],
+    [class*="dropdown__"],
+    [class*="Dropdown__"],
+    [class*="popover__"],
+    [class*="Popover__"]
+  ) {
+  --msp-surface: rgba(255, 255, 255, 0.62) !important;
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
 }
 
-html[data-skin="liquidglass"].dark body :is([role="menu"], [role="listbox"], [role="tooltip"]) {
-  --msp-surface: rgba(36, 38, 52, 0.84) !important;
-  backdrop-filter: blur(24px) saturate(1.8);
+html[data-skin="liquidglass"].dark
+  :is(#root, #modal-root, body)
+  :is(
+    [role="menu"],
+    [role="listbox"],
+    [role="tooltip"],
+    [class*="dropdown__"],
+    [class*="Dropdown__"],
+    [class*="popover__"],
+    [class*="Popover__"]
+  ) {
+  --msp-surface: rgba(30, 32, 48, 0.62) !important;
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
 }
 
 /* Tableaux : le corps laisse voir le verre du panneau qui les porte (sinon table, tbody
-   et cellules empilent trois voiles blancs). Le survol garde --msp-surface-3. */
-html[data-skin="liquidglass"] :is(#root, #modal-root) :is(table, thead, tbody, td) {
+   et cellules empilent trois voiles). Le survol garde --msp-surface-3. */
+html[data-skin="liquidglass"]:is(.light, .dark)
+  :is(#root, #modal-root)
+  :is(table, thead, tbody, td) {
   --msp-surface-2: transparent !important;
 }
 
-/* En-têtes de tableau souvent collants : presque opaques pour rester lisibles au défilement. */
-html[data-skin="liquidglass"].light :is(#root, #modal-root) thead th {
-  --msp-surface-2: rgba(248, 250, 254, 0.92) !important;
+/* En-têtes de tableau, souvent collants : verre dépoli, les lignes qui passent dessous
+   sont floutées. Le flou est sur un pseudo-élément : un en-tête peut porter un menu en
+   position fixe. position: relative en :where() ne remplace pas un sticky déjà posé. */
+html[data-skin="liquidglass"].light :is(#root, #modal-root) thead th:nth-child(n) {
+  --msp-surface-2: rgba(255, 255, 255, 0.4) !important;
 }
 
-html[data-skin="liquidglass"].dark :is(#root, #modal-root) thead th {
-  --msp-surface-2: rgba(30, 32, 46, 0.94) !important;
+html[data-skin="liquidglass"].dark :is(#root, #modal-root) thead th:nth-child(n) {
+  --msp-surface-2: rgba(24, 26, 42, 0.42) !important;
+}
+
+:where(html[data-skin="liquidglass"] :is(#root, #modal-root) thead th) {
+  position: relative;
+}
+
+html[data-skin="liquidglass"] :is(#root, #modal-root) thead th::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
 }
 
 /* Champs : verre clair, filet fin, halo bleu à la saisie. */
@@ -439,10 +607,13 @@ html[data-skin="liquidglass"].light
   ),
 html[data-skin="liquidglass"].light :is(#root, #modal-root) textarea,
 html[data-skin="liquidglass"].light :is(#root, #modal-root) select {
-  background-color: rgba(255, 255, 255, 0.72) !important;
+  background-color: rgba(255, 255, 255, 0.46) !important;
   color: #1c1c1e !important;
-  border-color: rgba(60, 60, 67, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.8) !important;
   border-radius: 12px !important;
+  box-shadow:
+    inset 0 1px 2px rgba(40, 50, 120, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 html[data-skin="liquidglass"].dark
@@ -452,10 +623,11 @@ html[data-skin="liquidglass"].dark
   ),
 html[data-skin="liquidglass"].dark :is(#root, #modal-root) textarea,
 html[data-skin="liquidglass"].dark :is(#root, #modal-root) select {
-  background-color: rgba(255, 255, 255, 0.07) !important;
+  background-color: rgba(255, 255, 255, 0.06) !important;
   color: #f5f5f7 !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
   border-radius: 12px !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 html[data-skin="liquidglass"].light
@@ -466,7 +638,7 @@ html[data-skin="liquidglass"].light
     [class*="_iconField__"] *
   ):not([class*="_contactInputWrap__"] *) {
   border-color: rgba(0, 122, 255, 0.6) !important;
-  box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.18) !important;
+  box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.2) !important;
   outline: none;
 }
 
@@ -478,23 +650,69 @@ html[data-skin="liquidglass"].dark
     [class*="_iconField__"] *
   ):not([class*="_contactInputWrap__"] *) {
   border-color: rgba(10, 132, 255, 0.7) !important;
-  box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.28) !important;
+  box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.3) !important;
   outline: none;
+}
+
+/* Cadres qui portent l'aspect d'un champ (recherche, loupe) : même verre que les champs. */
+html[data-skin="liquidglass"].light
+  :is(#root, #modal-root)
+  :is(
+    [class*="_searchBox__"],
+    [class*="_searchWrap__"],
+    [class*="_contactInputWrap__"],
+    [class*="_fieldShell__"],
+    [class*="_iconField__"]
+  ) {
+  background-color: rgba(255, 255, 255, 0.46) !important;
+  border-color: rgba(255, 255, 255, 0.8) !important;
+  box-shadow: inset 0 1px 2px rgba(40, 50, 120, 0.08) !important;
+}
+
+html[data-skin="liquidglass"].dark
+  :is(#root, #modal-root)
+  :is(
+    [class*="_searchBox__"],
+    [class*="_searchWrap__"],
+    [class*="_contactInputWrap__"],
+    [class*="_fieldShell__"],
+    [class*="_iconField__"]
+  ) {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25) !important;
 }
 
 html[data-skin="liquidglass"].light input::placeholder,
 html[data-skin="liquidglass"].light textarea::placeholder {
-  color: #8a8d99;
+  color: #7d8090;
 }
 
 html[data-skin="liquidglass"].dark input::placeholder,
 html[data-skin="liquidglass"].dark textarea::placeholder {
-  color: #7d8191;
+  color: #80859a;
+}
+
+/* Bouton principal : pilule bleue avec un reflet en haut, comme un verre teinté. */
+html[data-skin="liquidglass"]
+  :is(#root, #modal-root)
+  :is([class*="_primaryBtn__"], [class*="btnPrimary"]) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 6px 18px rgba(0, 122, 255, 0.28);
+}
+
+/* Texte écrit avec la couleur de surface sur un fond plein : la surface étant
+   transparente, il prend la couleur inversée du thème. */
+html[data-skin="liquidglass"]
+  :is(#root, #modal-root)
+  :is([class*="campaignDetail_stepCheckDone__"], [class*="Patches_bulkBar__"]) {
+  color: var(--text-inverted) !important;
 }
 
 /* Barres de défilement fines et translucides. */
 html[data-skin="liquidglass"].light {
-  scrollbar-color: rgba(60, 60, 67, 0.28) transparent;
+  scrollbar-color: rgba(60, 60, 67, 0.26) transparent;
 }
 
 html[data-skin="liquidglass"].dark {
@@ -503,7 +721,7 @@ html[data-skin="liquidglass"].dark {
 
 html[data-skin="liquidglass"].light::-webkit-scrollbar-thumb,
 html[data-skin="liquidglass"].light *::-webkit-scrollbar-thumb {
-  background: rgba(60, 60, 67, 0.28);
+  background: rgba(60, 60, 67, 0.26);
   border-radius: 999px;
 }
 
@@ -520,25 +738,23 @@ html[data-skin="liquidglass"] *::-webkit-scrollbar-track {
 
 /* Notifications : petites plaques de verre. */
 html[data-skin="liquidglass"].light .Toastify__toast {
-  background: rgba(255, 255, 255, 0.72) !important;
+  background: rgba(255, 255, 255, 0.55) !important;
   color: #1c1c1e !important;
   border: 1px solid rgba(255, 255, 255, 0.8);
   border-radius: 20px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 18px 40px rgba(31, 38, 70, 0.16);
-  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: var(--lg-float-shadow);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
 }
 
 html[data-skin="liquidglass"].dark .Toastify__toast {
-  background: rgba(36, 38, 52, 0.72) !important;
+  background: rgba(30, 32, 48, 0.58) !important;
   color: #f5f5f7 !important;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 20px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 18px 40px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: var(--lg-float-shadow);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
 }
 
 html[data-skin="liquidglass"] .Toastify__progress-bar {

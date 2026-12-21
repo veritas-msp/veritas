@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.82",
+    date: "2026-12-21",
+    highlights: [
+      "Thème Liquid Glass repris pour être vraiment transparent, en clair comme en sombre : un fond d'écran bien plus coloré, et des cartes, panneaux, champs et une barre latérale en verre presque transparent, à travers lequel on le voit. Le verre se lit à son rebord : liseré clair, reflet en haut et ombre douce.",
+      "Plus de voile blanc (ou gris en sombre) qui s'empile : le fond des pages est transparent, et ce qui est posé dans une carte prend un verre plus léger. Les en-têtes de tableau floutent les lignes qui défilent dessous, comme les menus, les fenêtres et la barre du haut sur mobile.",
+    ],
+  },
+  {
     version: "2.1.81",
     date: "2026-12-21",
     highlights: [
