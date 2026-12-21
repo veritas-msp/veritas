@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.81",
+    date: "2026-12-21",
+    highlights: [
+      "Fiche de prestation réagencée : le volet des tâches prend désormais la plus grande part de la largeur et la discussion se resserre au centre. Sur un grand écran, les tâches s'affichent en grille sur plusieurs colonnes (le glisser-déposer suit la grille) : une prestation d'une dizaine de tâches tient d'un coup d'œil.",
+      "Un séparateur entre la discussion et les tâches permet d'élargir ou de réduire le volet des tâches à la souris (ou aux flèches du clavier). La largeur choisie est gardée ; un double-clic revient à la répartition par défaut. Sur un petit écran, la fiche s'empile comme celle d'un ticket de support.",
+    ],
+  },
+  {
     version: "2.1.80",
     date: "2026-12-21",
     highlights: [
