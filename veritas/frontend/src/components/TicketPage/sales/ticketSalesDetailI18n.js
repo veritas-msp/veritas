@@ -273,6 +273,10 @@ const COPY = {
       expandTitle: "Afficher le panneau latéral",
       expandAria: "Afficher le panneau latéral",
     },
+    tasksPaneResizer: {
+      label: "Séparer la discussion et les tâches",
+      title: "Glisser pour élargir ou réduire les tâches · double-clic : largeur par défaut",
+    },
     report: {
       title: "Rapport des tâches",
       hint: "Téléchargez les tâches de cette demande : rapport PDF au thème des rapports (en-tête et pied de page), ou export CSV.",
@@ -644,6 +648,10 @@ const COPY = {
       expandTitle: "Show side panel",
       expandAria: "Show side panel",
     },
+    tasksPaneResizer: {
+      label: "Split between discussion and tasks",
+      title: "Drag to widen or narrow the tasks · double-click: default width",
+    },
     report: {
       title: "Task report",
       hint: "Download this request’s tasks: a PDF using the report theme (header and footer), or a CSV export.",
@@ -1010,6 +1018,11 @@ const COPY = {
       expandTitle: "Seitenbereich anzeigen",
       expandAria: "Seitenbereich anzeigen",
     },
+    tasksPaneResizer: {
+      label: "Trennlinie zwischen Diskussion und Aufgaben",
+      title:
+        "Ziehen, um die Aufgaben zu verbreitern oder zu verkleinern · Doppelklick: Standardbreite",
+    },
     report: {
       title: "Aufgabenbericht",
       hint: "Laden Sie die Aufgaben dieser Anfrage herunter: PDF im Berichtsdesign (Kopf- und Fußzeile) oder CSV.",
@@ -1373,6 +1386,11 @@ const COPY = {
       collapseAria: "Nascondi pannello laterale",
       expandTitle: "Mostra pannello laterale",
       expandAria: "Mostra pannello laterale",
+    },
+    tasksPaneResizer: {
+      label: "Separatore tra discussione e attività",
+      title:
+        "Trascina per allargare o restringere le attività · doppio clic: larghezza predefinita",
     },
     report: {
       title: "Rapporto attività",
@@ -1739,6 +1757,10 @@ const COPY = {
       collapseAria: "Ocultar panel lateral",
       expandTitle: "Mostrar panel lateral",
       expandAria: "Mostrar panel lateral",
+    },
+    tasksPaneResizer: {
+      label: "Separador entre conversación y tareas",
+      title: "Arrastra para ensanchar o estrechar las tareas · doble clic: ancho predeterminado",
     },
     report: {
       title: "Informe de tareas",

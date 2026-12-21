@@ -14,6 +14,7 @@ import {
 import {
   SortableContext,
   arrayMove,
+  rectSortingStrategy,
   sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
@@ -169,8 +170,10 @@ function SortableTaskRow({ id, canDrag, disabled, justAdded, reorderAria, childr
     id,
     disabled: !canDrag || disabled,
   });
+  // Translation seule : en grille, la stratégie « rect » mettrait les cartes de
+  // hauteurs différentes à l'échelle de leur voisine.
   const style = {
-    transform: CSS.Transform.toString(transform),
+    transform: CSS.Translate.toString(transform),
     transition,
   };
   return (
@@ -330,6 +333,20 @@ export default function SalesTasksPanel({
       coordinateGetter: sortableKeyboardCoordinates,
     }),
   );
+
+  // Dans un volet large, la liste passe en grille (requête de conteneur CSS) :
+  // le glisser-déposer change alors de stratégie pour suivre les colonnes.
+  const taskListRef = useRef(null);
+  const [taskListIsGrid, setTaskListIsGrid] = useState(false);
+  useEffect(() => {
+    const list = taskListRef.current;
+    if (!list || typeof ResizeObserver === "undefined") return undefined;
+    const sync = () => setTaskListIsGrid(window.getComputedStyle(list).display === "grid");
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, []);
 
   const taskIds = useMemo(
     () => (Array.isArray(tasks) ? tasks.map((task) => String(task.id)).filter(Boolean) : []),
@@ -1972,8 +1989,11 @@ export default function SalesTasksPanel({
       ) : null}
 
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-        <SortableContext items={visibleIds} strategy={verticalListSortingStrategy}>
-          <ul className={styles.taskChatList}>
+        <SortableContext
+          items={visibleIds}
+          strategy={taskListIsGrid ? rectSortingStrategy : verticalListSortingStrategy}
+        >
+          <ul ref={taskListRef} className={styles.taskChatList}>
             {tasks.length === 0 ? <li className={styles.taskChatEmpty}>{copy.empty}</li> : null}
             {tasks.length > 0 && visibleTasks.length === 0 ? (
               <li className={styles.taskChatEmpty}>{listCopy.emptyFiltered}</li>

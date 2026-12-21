@@ -55,6 +55,7 @@ import {
 } from "../ticketEquipmentUtils";
 import TicketChatPanel from "../detail/TicketChatPanel";
 import SalesTasksPanel from "./SalesTasksPanel";
+import SalesPaneResizer, { readStoredTasksPaneWidth, tasksPaneTrack } from "./SalesPaneResizer";
 import { getSalesTasksListCopy } from "./salesTasksListI18n";
 import TicketTagSuggestField from "../detail/TicketTagSuggestField";
 import SalesCreditDebitModal from "./SalesCreditDebitModal";
@@ -505,6 +506,11 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
   const [tagAddOpen, setTagAddOpen] = useState(false);
   const [tagBusy, setTagBusy] = useState(false);
   const [rightPaneView, setRightPaneView] = useState("context");
+  // Largeur du volet des tâches choisie au séparateur (null = répartition par défaut).
+  const [tasksPaneWidth, setTasksPaneWidth] = useState(readStoredTasksPaneWidth);
+  const layoutRef = useRef(null);
+  const centerPaneRef = useRef(null);
+  const rightPaneRef = useRef(null);
   // null = automatique : la demande est dépliée tant que la discussion est vide.
   const [requestOpen, setRequestOpen] = useState(null);
   const [refreshingHistory, setRefreshingHistory] = useState(false);
@@ -2500,8 +2506,16 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
         </header>
 
         <div className={td.workspace}>
-          <div className={`${td.layout} ${styles.layout}`.trim()}>
-            <aside className={`${td.leftPane} ${heroStyles.rightSidebarContent}`}>
+          <div
+            ref={layoutRef}
+            className={`${td.layout} ${styles.layout}`.trim()}
+            style={
+              tasksPaneWidth ? { "--sales-tasks-track": tasksPaneTrack(tasksPaneWidth) } : undefined
+            }
+          >
+            <aside
+              className={`${td.leftPane} ${heroStyles.rightSidebarContent} ${styles.leftPane}`}
+            >
               <RightPaneStaticSection
                 title={detailCopy.leftPane.properties}
                 titleId="ticket-sales-properties-label"
@@ -3233,7 +3247,7 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
               </RightPaneStaticSection>
             </aside>
 
-            <section className={`${td.centerPane} ${styles.centerPane}`.trim()}>
+            <section ref={centerPaneRef} className={`${td.centerPane} ${styles.centerPane}`.trim()}>
               <div className={styles.centerStack}>
                 <div
                   className={`${styles.requestCard} ${requestExpanded ? styles.requestCardOpen : ""}`.trim()}
@@ -3401,11 +3415,21 @@ export default function TicketSalesDetailPage({ onNavigate, ticketData }) {
               </div>
             </section>
 
+            <SalesPaneResizer
+              layoutRef={layoutRef}
+              centerRef={centerPaneRef}
+              rightRef={rightPaneRef}
+              width={tasksPaneWidth}
+              onChange={setTasksPaneWidth}
+              copy={copy.tasksPaneResizer}
+            />
+
             <aside
+              ref={rightPaneRef}
               className={`${td.rightPane} ${heroStyles.rightSidebarContent} ${styles.rightPane}`.trim()}
             >
               <DetailActionBar
-                className={`${heroStyles.sidebarSection} ${td.rightPaneActionBar}`}
+                className={`${heroStyles.sidebarSection} ${td.rightPaneActionBar} ${styles.paneActionBar}`}
                 ariaLabel={detailCopy.actionBar?.menuAria || "Actions"}
                 actions={[
                   {

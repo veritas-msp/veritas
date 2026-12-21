@@ -4,18 +4,91 @@
   min-height: 100%;
 }
 
-.layout {
-  /* Propriétés | Demande + discussion | Tâches */
-  grid-template-columns: minmax(230px, 280px) minmax(0, 1fr) minmax(300px, 380px) !important;
+/* Propriétés | Demande + discussion | Tâches.
+   Les tâches sont le cœur d'une prestation : leur volet prend la plus grande part
+   de la largeur, la discussion garde de quoi répondre (500 px : barre d'outils et
+   boutons d'envoi sur une ligne). Les minima cèdent en pourcentage quand le menu
+   latéral déplié réduit la page (~960 px à 1201 px de large).
+   Le séparateur fixe une largeur choisie (--sales-tasks-track, posé par la page).
+   Sous 1200 px, la disposition empilée de la fiche ticket s'applique telle quelle. */
+@media (min-width: 1201px) {
+  .layout {
+    grid-template-columns:
+      minmax(min(220px, 21%), 280px)
+      minmax(min(500px, 48%), 1fr)
+      var(--sales-tasks-track, minmax(min(340px, 28%), 1.5fr)) !important;
+    grid-template-areas: "left center right";
+  }
+}
+
+.leftPane {
+  grid-area: left;
 }
 
 .centerPane {
+  grid-area: center;
   padding: 0.7rem 0.7rem 0.8rem;
   overflow: hidden;
 }
 
 .rightPane {
+  grid-area: right;
   overflow-y: auto;
+}
+
+/* Séparateur discussion | tâches : occupe l'écart entre les deux volets. */
+.paneResizer {
+  grid-area: right;
+  justify-self: start;
+  align-self: stretch;
+  position: relative;
+  z-index: 3;
+  width: 0.7rem;
+  margin-left: -0.7rem;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.paneResizer::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: var(--msp-border, #d6dfeb);
+  transform: translate(-50%, -50%);
+  transition:
+    height var(--msp-duration-fast, 160ms) var(--msp-ease, ease),
+    background var(--msp-duration-fast, 160ms) var(--msp-ease, ease);
+}
+
+.paneResizer:hover::before,
+.paneResizer:focus-visible::before,
+.paneResizerActive::before {
+  height: 4.5rem;
+  background: var(--msp-accent, #2b5fab);
+}
+
+/* Pendant le glissé : le curseur reste celui du séparateur, pas de sélection de texte. */
+.layout:has(.paneResizerActive),
+.layout:has(.paneResizerActive) * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+
+@media (max-width: 1200px) {
+  .paneResizer {
+    display: none;
+  }
+}
+
+/* Volet large : les onglets Tâches / Historique / Plus restent groupés à gauche. */
+.paneActionBar > div {
+  grid-template-columns: repeat(var(--action-count, 4), minmax(0, 6.5rem));
+  justify-content: start;
 }
 
 /* Demande (formulaire) : carte repliable au-dessus de la discussion. */
@@ -226,6 +299,25 @@
 .tasksInSide .taskChatList {
   max-height: none;
   overflow: visible;
+}
+
+/* Volet élargi : les cartes passent en grille, lues de gauche à droite puis
+   ligne par ligne (le glisser-déposer suit, cf. SalesTasksPanel). */
+@container (min-width: 600px) {
+  .tasksInSide .taskChatList {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 0.6rem 0.75rem;
+    align-items: stretch;
+  }
+
+  .tasksInSide .taskChatEmpty {
+    grid-column: 1 / -1;
+  }
+
+  .tasksInSide .taskGlpiRow > article {
+    align-self: stretch;
+  }
 }
 
 .tasksInSide .tasksInChatHead {
@@ -1572,19 +1664,6 @@
   flex-shrink: 0;
 }
 
-@media (max-width: 1280px) {
-  .layout {
-    grid-template-columns: minmax(190px, 220px) minmax(0, 1fr) minmax(260px, 290px) !important;
-  }
-}
-
-@media (max-width: 1024px) {
-  .layout {
-    grid-template-columns: 1fr !important;
-    overflow-y: auto;
-  }
-}
-
 :global(html.dark) .control,
 :global(html.dark) .composerInput,
 :global(html.dark) .valueField,
@@ -1839,7 +1918,8 @@
 
 .taskStatsGrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* Deux colonnes dans un volet étroit, une seule ligne de six dans un volet large. */
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   gap: 0.45rem;
   margin-bottom: 0.85rem;
 }
