@@ -207,6 +207,11 @@ html[data-skin="liquidglass"].light {
     inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.35),
     0 22px 50px rgba(40, 50, 120, 0.2);
   --lg-blur: blur(26px) saturate(1.9);
+  --lg-lens-sheen:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.9), inset -1px -1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 22px 30px -24px rgba(255, 255, 255, 0.85),
+    inset 0 -14px 24px -20px rgba(255, 255, 255, 0.45);
+  --lg-veil-lens: rgba(226, 232, 248, 0.34);
 }
 
 html[data-skin="liquidglass"].dark {
@@ -219,6 +224,11 @@ html[data-skin="liquidglass"].dark {
     inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.06),
     0 24px 56px rgba(0, 0, 0, 0.5);
   --lg-blur: blur(28px) saturate(1.8);
+  --lg-lens-sheen:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.34), inset -1px -1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 22px 30px -24px rgba(255, 255, 255, 0.16),
+    inset 0 -14px 24px -20px rgba(255, 255, 255, 0.08);
+  --lg-veil-lens: rgba(3, 5, 12, 0.5);
 }
 
 /* Fond d'écran : grandes taches de couleur vives, fixes pendant le défilement. Le verre
@@ -382,7 +392,9 @@ html[data-skin="liquidglass"] [data-compact-topbar] {
 }
 
 /* Cartes, panneaux, fenêtres et menus : liseré clair, reflet en haut, ombre douce.
-   Le sélecteur #root / #modal-root passe devant la bordure de skinCoverage.css. */
+   Le sélecteur #root / #modal-root passe devant la bordure de skinCoverage.css.
+   Les blocs posés à plat dans une carte (panneaux « bare », sections des réglages) n'ont
+   ni fond ni marge : un liseré les dessinerait comme des cartes sans marge intérieure. */
 html[data-skin="liquidglass"]
   :is(#root, #modal-root)
   :is(
@@ -410,7 +422,7 @@ html[data-skin="liquidglass"]
     [class*="chip"]
   ):not([class*="Pill"]):not([class*="pill"]):not([class*="Icon"]):not([class*="icon"]):not(
     [class*="Avatar"]
-  ):not([class*="StatusDot"]) {
+  ):not([class*="StatusDot"]):not([class*="panelBare"]):not([class*="settingsGrid"] > *) {
   border-color: var(--lg-rim) !important;
   box-shadow: var(--lg-glass-shadow);
 }
@@ -564,6 +576,87 @@ html[data-skin="liquidglass"].dark
   --msp-surface: rgba(30, 32, 48, 0.62) !important;
   -webkit-backdrop-filter: var(--lg-blur);
   backdrop-filter: var(--lg-blur);
+}
+
+/* Effet loupe (liquidGlassLens.js, navigateurs Chromium) : chaque surface flottante reçoit
+   un filtre SVG (--lg-lens) : bord bombé qui grossit le décor avec une frange de couleur,
+   centre dépoli. Le flou est dans le filtre lui-même. */
+html[data-skin="liquidglass"][data-lg-lens]:is(.light, .dark)
+  :is(#root, #modal-root, body)
+  [data-lg-glass="direct"][data-lg-glass] {
+  -webkit-backdrop-filter: var(--lg-lens) saturate(1.7) brightness(1.04) !important;
+  backdrop-filter: var(--lg-lens) saturate(1.7) brightness(1.04) !important;
+}
+
+/* Menus et listes posés à plat (pas flottants) : sans flou propre. */
+html[data-skin="liquidglass"][data-lg-lens]:is(.light, .dark)
+  :is(#root, #modal-root, body)
+  [data-lg-flat][data-lg-flat] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Avec la loupe, le verre est plus clair : la page déformée au bord doit se voir. */
+html[data-skin="liquidglass"][data-lg-lens].light :is(#root, #modal-root, body) [role="dialog"] {
+  --msp-surface: rgba(255, 255, 255, 0.42) !important;
+}
+
+html[data-skin="liquidglass"][data-lg-lens].dark :is(#root, #modal-root, body) [role="dialog"] {
+  --msp-surface: rgba(26, 28, 44, 0.5) !important;
+}
+
+html[data-skin="liquidglass"][data-lg-lens].light
+  :is(#root, #modal-root, body)
+  [data-lg-glass="direct"][data-lg-glass]:not(.Toastify__toast) {
+  --msp-surface: rgba(255, 255, 255, 0.5) !important;
+}
+
+html[data-skin="liquidglass"][data-lg-lens].dark
+  :is(#root, #modal-root, body)
+  [data-lg-glass="direct"][data-lg-glass]:not(.Toastify__toast) {
+  --msp-surface: rgba(30, 32, 48, 0.55) !important;
+}
+
+/* Fenêtres : la loupe et la teinte passent sur un pseudo-élément placé sous le contenu
+   (isolation: isolate le garde dans la fenêtre). Le liseré reste sur la fenêtre, le reflet
+   passe sur le pseudo-élément, qui couvrirait les ombres intérieures de la fenêtre. */
+html[data-skin="liquidglass"][data-lg-lens]:is(.light, .dark)
+  :is(#root, #modal-root, body)
+  :is([data-lg-glass="before"], [data-lg-glass="after"])[data-lg-glass] {
+  isolation: isolate;
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+:where(
+  html[data-skin="liquidglass"][data-lg-lens] :is([data-lg-glass="before"], [data-lg-glass="after"])
+) {
+  position: relative;
+}
+
+html[data-skin="liquidglass"][data-lg-lens] [data-lg-glass="before"]::before,
+html[data-skin="liquidglass"][data-lg-lens] [data-lg-glass="after"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--lg-tint, var(--msp-surface));
+  box-shadow: var(--lg-lens-sheen);
+  -webkit-backdrop-filter: var(--lg-lens) saturate(1.7) brightness(1.04);
+  backdrop-filter: var(--lg-lens) saturate(1.7) brightness(1.04);
+}
+
+/* Voile derrière une fenêtre : teinte seule. Flouté, il enfermerait la loupe de la fenêtre
+   (elle ne verrait plus que lui) ; la page reste nette et la loupe la déforme au bord. */
+html[data-skin="liquidglass"][data-lg-lens]:is(.light, .dark)
+  :is(#root, #modal-root, body)
+  [data-lg-veil][data-lg-veil] {
+  background-color: var(--lg-veil-lens) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 
 /* Tableaux : le corps laisse voir le verre du panneau qui les porte (sinon table, tbody
@@ -755,6 +848,22 @@ html[data-skin="liquidglass"].dark .Toastify__toast {
   box-shadow: var(--lg-float-shadow);
   -webkit-backdrop-filter: var(--lg-blur);
   backdrop-filter: var(--lg-blur);
+}
+
+html[data-skin="liquidglass"] .Toastify__toast {
+  --toastify-toast-bd-radius: 20px;
+}
+
+/* Les notifications empilées laissent déborder leur contenu (overflow: visible) : posée au
+   ras du bas, la barre de progression dépassait des coins arrondis. Fine pilule à
+   l'intérieur du verre. */
+html[data-skin="liquidglass"] .Toastify__progress-bar--wrp {
+  left: 18px;
+  right: 18px;
+  bottom: 6px;
+  width: auto;
+  height: 3px;
+  border-radius: 3px;
 }
 
 html[data-skin="liquidglass"] .Toastify__progress-bar {

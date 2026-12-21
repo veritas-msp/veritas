@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.83",
+    date: "2026-12-21",
+    highlights: [
+      "Thème Liquid Glass : les fenêtres, menus, listes déroulantes et notifications ont maintenant l'effet loupe du verre d'iOS. Leur bord bombé grossit et courbe ce qui est derrière, avec une légère frange de couleur, et le centre reste dépoli ; derrière une fenêtre, la page n'est plus floutée mais simplement teintée. Effet rendu par Chrome et Edge ; les autres navigateurs gardent le verre flouté.",
+      "Corrections du thème Liquid Glass : les blocs posés à plat dans une carte (Préférences, Compte) ne sont plus dessinés comme des cartes sans marge, et la barre de progression des notifications reste à l'intérieur du verre au lieu de dépasser des coins arrondis.",
+    ],
+  },
+  {
     version: "2.1.82",
     date: "2026-12-21",
     highlights: [
