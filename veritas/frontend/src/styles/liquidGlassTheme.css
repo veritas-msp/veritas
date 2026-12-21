@@ -238,27 +238,36 @@ html[data-skin="liquidglass"].dark {
 /* Fond d'écran : grandes taches de couleur vives, fixes pendant le défilement. Le verre
    n'existe que par ce qu'on voit à travers : le fond doit donc être franchement coloré. */
 html[data-skin="liquidglass"].light {
-  background:
+  --lg-wallpaper:
     radial-gradient(58% 52% at 4% 6%, rgba(84, 142, 255, 0.6) 0, transparent 72%),
     radial-gradient(46% 48% at 98% 2%, rgba(255, 120, 190, 0.5) 0, transparent 72%),
     radial-gradient(52% 58% at 92% 98%, rgba(48, 210, 186, 0.46) 0, transparent 72%),
     radial-gradient(50% 56% at 2% 98%, rgba(160, 112, 255, 0.5) 0, transparent 72%),
     radial-gradient(38% 42% at 54% 50%, rgba(255, 190, 110, 0.32) 0, transparent 72%),
-    linear-gradient(135deg, #d9e6ff 0%, #efe4ff 42%, #ffe6f0 70%, #dcf6ee 100%) !important;
+    linear-gradient(135deg, #d9e6ff 0%, #efe4ff 42%, #ffe6f0 70%, #dcf6ee 100%);
+  background: var(--lg-wallpaper) !important;
   background-attachment: fixed !important;
   color: #1c1c1e;
 }
 
 html[data-skin="liquidglass"].dark {
-  background:
+  --lg-wallpaper:
     radial-gradient(56% 50% at 6% 8%, rgba(48, 98, 255, 0.62) 0, transparent 72%),
     radial-gradient(46% 46% at 96% 4%, rgba(186, 64, 255, 0.5) 0, transparent 72%),
     radial-gradient(54% 56% at 90% 96%, rgba(0, 196, 172, 0.42) 0, transparent 72%),
     radial-gradient(48% 52% at 4% 96%, rgba(255, 64, 146, 0.38) 0, transparent 72%),
     radial-gradient(36% 38% at 52% 50%, rgba(92, 70, 230, 0.3) 0, transparent 72%),
-    linear-gradient(160deg, #04060f 0%, #0b0920 52%, #04121a 100%) !important;
+    linear-gradient(160deg, #04060f 0%, #0b0920 52%, #04121a 100%);
+  background: var(--lg-wallpaper) !important;
   background-attachment: fixed !important;
   color: #f5f5f7;
+}
+
+/* Mode TV du centre de supervision : couche plein écran peinte avec --msp-bg, transparent
+   ici. Sans fond, la page se voyait au travers et, en plein écran, le navigateur posait du
+   noir derrière un texte sombre. Elle reprend le fond d'écran du thème. */
+html[data-skin="liquidglass"]:is(.light, .dark) [class*="SupervisionTvView_tv__"] {
+  background: var(--lg-wallpaper) !important;
 }
 
 html[data-skin="liquidglass"] body,
@@ -666,30 +675,44 @@ html[data-skin="liquidglass"][data-lg-lens]:is(.light, .dark)
   backdrop-filter: none !important;
 }
 
-/* Tableaux : le corps laisse voir le verre du panneau qui les porte (sinon table, tbody
-   et cellules empilent trois voiles). Le survol garde --msp-surface-3. */
+/* Tableaux (et ceux du mode TV, rendu hors de #root) : le corps laisse voir le verre du
+   panneau qui les porte (sinon table, tbody et cellules empilent trois voiles). Le survol
+   garde --msp-surface-3. */
 html[data-skin="liquidglass"]:is(.light, .dark)
-  :is(#root, #modal-root)
+  :is(#root, #modal-root, [class*="SupervisionTvView_tv__"])
   :is(table, thead, tbody, td) {
   --msp-surface-2: transparent !important;
 }
 
 /* En-têtes de tableau, souvent collants : verre dépoli, les lignes qui passent dessous
-   sont floutées. Le flou est sur un pseudo-élément : un en-tête peut porter un menu en
-   position fixe. position: relative en :where() ne remplace pas un sticky déjà posé. */
-html[data-skin="liquidglass"].light :is(#root, #modal-root) thead th:nth-child(n) {
-  --msp-surface-2: rgba(255, 255, 255, 0.4) !important;
+   sont floutées. Teinte légère, proche de celle des lignes : plus marquée, l'en-tête
+   faisait une bande blanche (ou sombre) en travers du verre. Le flou est sur un
+   pseudo-élément : un en-tête peut porter un menu en position fixe. position: relative en
+   :where() ne remplace pas un sticky déjà posé. */
+html[data-skin="liquidglass"].light
+  :is(#root, #modal-root, [class*="SupervisionTvView_tv__"])
+  thead
+  th:nth-child(n) {
+  --msp-surface-2: rgba(255, 255, 255, 0.14) !important;
 }
 
-html[data-skin="liquidglass"].dark :is(#root, #modal-root) thead th:nth-child(n) {
-  --msp-surface-2: rgba(24, 26, 42, 0.42) !important;
+html[data-skin="liquidglass"].dark
+  :is(#root, #modal-root, [class*="SupervisionTvView_tv__"])
+  thead
+  th:nth-child(n) {
+  --msp-surface-2: rgba(255, 255, 255, 0.035) !important;
 }
 
-:where(html[data-skin="liquidglass"] :is(#root, #modal-root) thead th) {
+:where(
+  html[data-skin="liquidglass"] :is(#root, #modal-root, [class*="SupervisionTvView_tv__"]) thead th
+) {
   position: relative;
 }
 
-html[data-skin="liquidglass"] :is(#root, #modal-root) thead th::before {
+html[data-skin="liquidglass"]
+  :is(#root, #modal-root, [class*="SupervisionTvView_tv__"])
+  thead
+  th::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -701,11 +724,15 @@ html[data-skin="liquidglass"] :is(#root, #modal-root) thead th::before {
 
 /* Colonne de droite des fiches (associations, contacts, courriels) : cartes en gris plein
    (--sidebar-mail-card-bg) dans les autres thèmes, en verre ici. */
-html[data-skin="liquidglass"].light :is(#root, #modal-root) [class*="rightSidebarContent"] {
+html[data-skin="liquidglass"].light
+  :is(#root, #modal-root, [class*="SupervisionTvView_tv__"])
+  [class*="rightSidebarContent"] {
   --sidebar-mail-card-bg: rgba(255, 255, 255, 0.44);
 }
 
-html[data-skin="liquidglass"].dark :is(#root, #modal-root) [class*="rightSidebarContent"] {
+html[data-skin="liquidglass"].dark
+  :is(#root, #modal-root, [class*="SupervisionTvView_tv__"])
+  [class*="rightSidebarContent"] {
   --sidebar-mail-card-bg: rgba(255, 255, 255, 0.07);
 }
 
@@ -714,7 +741,7 @@ html[data-skin="liquidglass"].dark :is(#root, #modal-root) [class*="rightSidebar
    à côté de la colonne de navigation). La colonne de navigation reste du même verre que le
    contenu, séparée par son filet. */
 html[data-skin="liquidglass"]:is(.light, .dark)
-  :is(#root, #modal-root)
+  :is(#root, #modal-root, [class*="SupervisionTvView_tv__"])
   [data-lg-fill][data-lg-fill] {
   background-color: transparent !important;
   border-color: transparent !important;
@@ -722,7 +749,7 @@ html[data-skin="liquidglass"]:is(.light, .dark)
 }
 
 html[data-skin="liquidglass"]:is(.light, .dark)
-  :is(#root, #modal-root)
+  :is(#root, #modal-root, [class*="SupervisionTvView_tv__"])
   [class*="_finderLayout__"]
   [class*="inderSidebar__"] {
   background-color: transparent !important;
@@ -739,8 +766,12 @@ html[data-skin="liquidglass"] [data-lg-settled][data-lg-settled] {
    d'actions… Transparents, ils laissaient lire ce qui défile dessous. Un pseudo-élément
    placé sous leur contenu les teinte et floute ce qui passe derrière (un élément collant
    forme toujours un contexte d'empilement : z-index: -1 reste sous son contenu). */
-html[data-skin="liquidglass"] :is(#root, #modal-root) [data-lg-sticky="before"]::before,
-html[data-skin="liquidglass"] :is(#root, #modal-root) [data-lg-sticky="after"]::after {
+html[data-skin="liquidglass"]
+  :is(#root, #modal-root, [class*="SupervisionTvView_tv__"])
+  [data-lg-sticky="before"]::before,
+html[data-skin="liquidglass"]
+  :is(#root, #modal-root, [class*="SupervisionTvView_tv__"])
+  [data-lg-sticky="after"]::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -753,7 +784,9 @@ html[data-skin="liquidglass"] :is(#root, #modal-root) [data-lg-sticky="after"]::
 }
 
 /* Les deux pseudo-éléments déjà pris : teinte presque opaque, sans flou. */
-html[data-skin="liquidglass"] :is(#root, #modal-root) [data-lg-sticky="tint"][data-lg-sticky] {
+html[data-skin="liquidglass"]
+  :is(#root, #modal-root, [class*="SupervisionTvView_tv__"])
+  [data-lg-sticky="tint"][data-lg-sticky] {
   background-color: var(--lg-sticky-solid) !important;
 }
 

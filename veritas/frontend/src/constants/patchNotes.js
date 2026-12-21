@@ -5,6 +5,14 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.85",
+    date: "2026-12-21",
+    highlights: [
+      "Mode TV du centre de supervision en Liquid Glass : il reprend le fond d'écran coloré du thème. Il était transparent : la page se voyait au travers et, en plein écran, le texte sombre se retrouvait sur fond noir, presque illisible. L'en-tête de son tableau floute aussi les lignes qui défilent dessous.",
+      "En-têtes de tableau plus discrets en Liquid Glass (centre de supervision et partout ailleurs) : un voile léger au lieu d'une bande blanche, ou sombre, en travers du verre. Ils floutent toujours les lignes qui passent dessous.",
+    ],
+  },
+  {
     version: "2.1.84",
     date: "2026-12-21",
     highlights: [
