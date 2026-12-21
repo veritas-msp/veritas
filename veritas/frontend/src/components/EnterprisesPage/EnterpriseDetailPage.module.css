@@ -7266,8 +7266,9 @@ button.sidebarOptionIcon:hover {
   min-height: 28px !important;
 }
 
+/* Au-dessus des autres en-têtes collants (z-index 12) : ils passent dessous au défilement. */
 .equipmentSection [class*="equipmentTableEmbedded"] th[class*="embeddedColActions"] {
-  z-index: 3;
+  z-index: 24;
   background: color-mix(in srgb, var(--msp-surface-2) 92%, #fff);
 }
 

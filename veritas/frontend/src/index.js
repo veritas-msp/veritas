@@ -6,12 +6,16 @@ import AppErrorBoundary from "./components/Misc/ErrorBoundary/AppErrorBoundary";
 import { installGlobalErrorReporting } from "./utils/errorReporting";
 import { installDateInputYearLimit } from "./utils/dateInputValue";
 import { installLiquidGlassLens } from "./styles/liquidGlassLens";
+import { installLiquidGlassLayers } from "./styles/liquidGlassLayers";
 
 installGlobalErrorReporting();
 // Date fields: the year stops at 4 digits and the cursor moves on to the next part.
 installDateInputYearLimit();
 // Liquid Glass theme: lens effect on dialogs, menus and toasts (Chromium only).
 installLiquidGlassLens();
+// Liquid Glass theme: frosted glass under sticky headers, tabs and columns; no extra veil
+// on panels that fill a record's content area.
+installLiquidGlassLayers();
 
 // Pages load on demand. After a deployment or a rebuild, a tab still running the previous
 // build may request a page file that no longer exists: the page being opened would stay

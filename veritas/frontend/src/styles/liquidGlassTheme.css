@@ -212,6 +212,8 @@ html[data-skin="liquidglass"].light {
     inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 22px 30px -24px rgba(255, 255, 255, 0.85),
     inset 0 -14px 24px -20px rgba(255, 255, 255, 0.45);
   --lg-veil-lens: rgba(226, 232, 248, 0.34);
+  --lg-sticky-tint: rgba(255, 255, 255, 0.6);
+  --lg-sticky-solid: rgba(246, 246, 252, 0.95);
 }
 
 html[data-skin="liquidglass"].dark {
@@ -229,6 +231,8 @@ html[data-skin="liquidglass"].dark {
     inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 22px 30px -24px rgba(255, 255, 255, 0.16),
     inset 0 -14px 24px -20px rgba(255, 255, 255, 0.08);
   --lg-veil-lens: rgba(3, 5, 12, 0.5);
+  --lg-sticky-tint: rgba(22, 24, 38, 0.66);
+  --lg-sticky-solid: rgba(24, 26, 40, 0.96);
 }
 
 /* Fond d'écran : grandes taches de couleur vives, fixes pendant le défilement. Le verre
@@ -393,7 +397,8 @@ html[data-skin="liquidglass"] [data-compact-topbar] {
 
 /* Cartes, panneaux, fenêtres et menus : liseré clair, reflet en haut, ombre douce.
    Le sélecteur #root / #modal-root passe devant la bordure de skinCoverage.css.
-   Les blocs posés à plat dans une carte (panneaux « bare », sections des réglages) n'ont
+   Les blocs posés à plat dans une carte (panneaux « bare », sections des réglages, liste
+   des sous-sections d'une fiche : Familles, Supervision…) n'ont
    ni fond ni marge : un liseré les dessinerait comme des cartes sans marge intérieure. */
 html[data-skin="liquidglass"]
   :is(#root, #modal-root)
@@ -422,7 +427,9 @@ html[data-skin="liquidglass"]
     [class*="chip"]
   ):not([class*="Pill"]):not([class*="pill"]):not([class*="Icon"]):not([class*="icon"]):not(
     [class*="Avatar"]
-  ):not([class*="StatusDot"]):not([class*="panelBare"]):not([class*="settingsGrid"] > *) {
+  ):not([class*="StatusDot"]):not([class*="panelBare"]):not([class*="settingsGrid"] > *):not(
+    [class*="finderSecPanel"]
+  ) {
   border-color: var(--lg-rim) !important;
   box-shadow: var(--lg-glass-shadow);
 }
@@ -690,6 +697,64 @@ html[data-skin="liquidglass"] :is(#root, #modal-root) thead th::before {
   pointer-events: none;
   -webkit-backdrop-filter: blur(16px) saturate(1.6);
   backdrop-filter: blur(16px) saturate(1.6);
+}
+
+/* Colonne de droite des fiches (associations, contacts, courriels) : cartes en gris plein
+   (--sidebar-mail-card-bg) dans les autres thèmes, en verre ici. */
+html[data-skin="liquidglass"].light :is(#root, #modal-root) [class*="rightSidebarContent"] {
+  --sidebar-mail-card-bg: rgba(255, 255, 255, 0.44);
+}
+
+html[data-skin="liquidglass"].dark :is(#root, #modal-root) [class*="rightSidebarContent"] {
+  --sidebar-mail-card-bg: rgba(255, 255, 255, 0.07);
+}
+
+/* Calques qui remplissent la zone de contenu d'une fiche (liquidGlassLayers.js) : ni voile
+   ni liseré, la carte seule fait le verre (sinon un grand rectangle plus blanc, au bord net,
+   à côté de la colonne de navigation). La colonne de navigation reste du même verre que le
+   contenu, séparée par son filet. */
+html[data-skin="liquidglass"]:is(.light, .dark)
+  :is(#root, #modal-root)
+  [data-lg-fill][data-lg-fill] {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-skin="liquidglass"]:is(.light, .dark)
+  :is(#root, #modal-root)
+  [class*="_finderLayout__"]
+  [class*="inderSidebar__"] {
+  background-color: transparent !important;
+}
+
+/* Animations d'apparition terminées (liquidGlassLayers.js) : leur état final n'est plus
+   maintenu. Maintenu, il fait de l'élément une limite pour le flou : les listes et menus
+   posés dedans ne floutaient plus ce qui est derrière eux. */
+html[data-skin="liquidglass"] [data-lg-settled][data-lg-settled] {
+  animation-fill-mode: backwards !important;
+}
+
+/* Éléments collants (liquidGlassLayers.js) : barres d'onglets, en-têtes de volet, colonnes
+   d'actions… Transparents, ils laissaient lire ce qui défile dessous. Un pseudo-élément
+   placé sous leur contenu les teinte et floute ce qui passe derrière (un élément collant
+   forme toujours un contexte d'empilement : z-index: -1 reste sous son contenu). */
+html[data-skin="liquidglass"] :is(#root, #modal-root) [data-lg-sticky="before"]::before,
+html[data-skin="liquidglass"] :is(#root, #modal-root) [data-lg-sticky="after"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--lg-sticky-tint);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+}
+
+/* Les deux pseudo-éléments déjà pris : teinte presque opaque, sans flou. */
+html[data-skin="liquidglass"] :is(#root, #modal-root) [data-lg-sticky="tint"][data-lg-sticky] {
+  background-color: var(--lg-sticky-solid) !important;
 }
 
 /* Champs : verre clair, filet fin, halo bleu à la saisie. */

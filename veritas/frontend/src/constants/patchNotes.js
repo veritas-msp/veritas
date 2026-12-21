@@ -5,6 +5,15 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.84",
+    date: "2026-12-21",
+    highlights: [
+      "Thème Liquid Glass : ce qui reste fixé pendant le défilement (en-tête du volet des tâches d'une prestation, colonne Actions des tableaux, barres d'onglets) est désormais en verre dépoli. On n'y lit plus ce qui passe dessous, seulement sa couleur floutée.",
+      "Fiches entreprise et matériel en Liquid Glass : plus de grand rectangle plus blanc au bord net dans la zone de contenu, la navigation et le contenu partagent le même verre. Les sous-sections (Familles, Supervision…) ne sont plus encadrées comme des cartes vides, et les tuiles de la colonne de droite (Supervision, Agent RMM…) passent du gris plein au verre.",
+      "Les listes déroulantes ouvertes dans une fenêtre (choix de l'entreprise dans « Nouveau projet »…) floutent de nouveau ce qui est derrière elles : le formulaire ne se lit plus à travers. L'en-tête de la colonne Actions des tableaux de la fiche entreprise ne passe plus sous les autres en-têtes au défilement horizontal.",
+    ],
+  },
+  {
     version: "2.1.83",
     date: "2026-12-21",
     highlights: [
