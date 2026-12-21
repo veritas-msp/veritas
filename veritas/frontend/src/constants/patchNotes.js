@@ -5,6 +5,16 @@
  */
 export const PATCH_NOTES = [
   {
+    version: "2.1.80",
+    date: "2026-12-21",
+    highlights: [
+      "Fiche projet allégée : quatre onglets au lieu de six. Le temps et le budget passent dans une colonne à côté du plan d'action, l'onglet Tickets disparaît (la colonne de droite liste tous les tickets liés, avec « Lier un ticket » pour en rattacher un de l'entreprise et un bouton pour en détacher un), et l'onglet Documents ne garde que le coffre du projet.",
+      "Nouveau fil du projet, à la place de Communication : l'équipe y poste des informations comme dans un chat, liées à une tâche du plan d'action ou non (Ctrl + Entrée pour publier). Les échanges consignés et les e-mails au client sont dans le même fil, jour par jour, avec des filtres par type et par tâche ; « Écrire au client » et « Consigner un échange » s'ouvrent en fenêtre. Les anciennes notes internes de chaque projet deviennent la première information de son fil.",
+      "Le bouton « Rapport » ouvre une fenêtre : inclure ou non le temps et le budget, puis télécharger le PDF ou le publier dans le coffre (visible ou non sur le portail client).",
+      "Chaque projet peut avoir une icône, une couleur et une catégorie libre (Modifier › Apparence). Dans la liste des projets, chaque ligne affiche son icône et sa couleur, et l'on peut filtrer par couleur ou par catégorie et regrouper par catégorie, couleur, entreprise ou statut (groupes repliables).",
+    ],
+  },
+  {
     version: "2.1.79",
     date: "2026-12-20",
     highlights: [

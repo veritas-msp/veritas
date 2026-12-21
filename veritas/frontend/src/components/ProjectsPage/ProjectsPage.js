@@ -7,6 +7,7 @@ import { useVeritasEdition } from "../../hooks/useVeritasEdition";
 import { useAuthContext } from "../../contexts/AuthContext";
 import { usePermissions } from "../../contexts/PermissionsContext";
 import { createTrackedAbortController } from "../../utils/pageLoadAbort";
+import { usePersistedUiState } from "../../utils/persistedUiState";
 import PageSkeleton from "../Misc/Skeleton/PageSkeleton";
 import ProFeaturePromoModal from "../Misc/ProFeature/ProFeaturePromoModal";
 import { UiKitCrmListToolbar, UiKitEmptyState } from "../UiKit";
@@ -35,6 +36,21 @@ import {
   isProjectClosed,
   isProjectOverdue,
 } from "./projectUtils";
+import {
+  collectProjectCategories,
+  filterProjectsByAppearance,
+  NO_CATEGORY,
+  PROJECT_COLOR_KEYS,
+  PROJECT_GROUP_MODES,
+  projectCategory,
+  projectColorKey,
+} from "./projectAppearance";
+
+const UI_SCOPE = "projects-list";
+const isColorFilter = (value) =>
+  value === "" || value === "none" || PROJECT_COLOR_KEYS.includes(value);
+const isGroupMode = (value) => PROJECT_GROUP_MODES.includes(value);
+const isString = (value) => typeof value === "string";
 
 export function buildProjectKpis(projects, copy) {
   const open = projects.filter((project) => !isProjectClosed(project));
@@ -105,6 +121,28 @@ export default function ProjectsPage({ onNavigate, pageParams }) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [mineOnly, setMineOnly] = useState(false);
+  const uiUserId = currentUser?.id ? String(currentUser.id) : "";
+  const [colorFilter, setColorFilter] = usePersistedUiState(
+    UI_SCOPE,
+    uiUserId,
+    "color",
+    "",
+    isColorFilter,
+  );
+  const [categoryFilter, setCategoryFilter] = usePersistedUiState(
+    UI_SCOPE,
+    uiUserId,
+    "category",
+    "",
+    isString,
+  );
+  const [groupBy, setGroupBy] = usePersistedUiState(
+    UI_SCOPE,
+    uiUserId,
+    "groupBy",
+    "none",
+    isGroupMode,
+  );
   const [formOpen, setFormOpen] = useState(false);
   const [promoOpen, setPromoOpen] = useState(false);
   const controllerRef = useRef(null);
@@ -156,13 +194,29 @@ export default function ProjectsPage({ onNavigate, pageParams }) {
   }, [isCommunity, load, pageParams?.refresh]);
 
   const currentUserId = currentUser?.id ? String(currentUser.id) : "";
-  const scopedProjects = useMemo(
-    () =>
+  const categories = useMemo(() => collectProjectCategories(projects, locale), [projects, locale]);
+  const usedColors = useMemo(() => {
+    const used = new Set(projects.map(projectColorKey).filter(Boolean));
+    return PROJECT_COLOR_KEYS.filter((color) => used.has(color));
+  }, [projects]);
+  const hasUncolored = projects.some((project) => !projectColorKey(project));
+  const hasUncategorized = projects.some((project) => !projectCategory(project));
+
+  // A stored category that no project carries any more is dropped.
+  const activeCategory =
+    categoryFilter === NO_CATEGORY ||
+    categories.some((entry) => entry.name.toLowerCase() === categoryFilter.toLowerCase())
+      ? categoryFilter
+      : "";
+  const activeColor = colorFilter === "none" || usedColors.includes(colorFilter) ? colorFilter : "";
+
+  const scopedProjects = useMemo(() => {
+    const mine =
       mineOnly && currentUserId
         ? projects.filter((project) => String(project.referent_id || "") === currentUserId)
-        : projects,
-    [projects, mineOnly, currentUserId],
-  );
+        : projects;
+    return filterProjectsByAppearance(mine, { color: activeColor, category: activeCategory });
+  }, [projects, mineOnly, currentUserId, activeColor, activeCategory]);
 
   const statusCounts = useMemo(() => {
     const counts = Object.fromEntries(PROJECT_STATUS_ORDER.map((status) => [status, 0]));
@@ -177,7 +231,7 @@ export default function ProjectsPage({ onNavigate, pageParams }) {
     return scopedProjects.filter((project) => {
       if (statusFilter !== "all" && project.status !== statusFilter) return false;
       if (!query) return true;
-      return [project.name, getProjectClientLabel(project), project.referent_name]
+      return [project.name, getProjectClientLabel(project), project.referent_name, project.category]
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(query));
     });
@@ -279,6 +333,75 @@ export default function ProjectsPage({ onNavigate, pageParams }) {
                                   </button>
                                 );
                               }),
+                              usedColors.length ? (
+                                <div
+                                  key="colors"
+                                  className={styles.colorFilter}
+                                  role="group"
+                                  aria-label={t.colorFilterAria}
+                                >
+                                  {usedColors.map((color) => {
+                                    const active = activeColor === color;
+                                    return (
+                                      <button
+                                        key={color}
+                                        type="button"
+                                        aria-pressed={active}
+                                        className={`${styles.colorFilterSwatch} ${styles[`projectTone_${color}`]} ${active ? styles.colorFilterSwatchOn : ""}`.trim()}
+                                        title={copy.colors[color]}
+                                        aria-label={copy.colors[color]}
+                                        onClick={() => setColorFilter(active ? "" : color)}
+                                      />
+                                    );
+                                  })}
+                                  {hasUncolored ? (
+                                    <button
+                                      type="button"
+                                      aria-pressed={activeColor === "none"}
+                                      className={`${styles.colorFilterSwatch} ${styles.colorFilterSwatchNone} ${activeColor === "none" ? styles.colorFilterSwatchOn : ""}`.trim()}
+                                      title={t.colorNone}
+                                      aria-label={t.colorNone}
+                                      onClick={() =>
+                                        setColorFilter(activeColor === "none" ? "" : "none")
+                                      }
+                                    />
+                                  ) : null}
+                                </div>
+                              ) : null,
+                              categories.length ? (
+                                <select
+                                  key="category"
+                                  className={`${styles.listSelect} ${activeCategory ? styles.listSelectOn : ""}`.trim()}
+                                  value={activeCategory}
+                                  aria-label={t.category}
+                                  onChange={(event) => setCategoryFilter(event.target.value)}
+                                >
+                                  <option value="">{t.categoryAll}</option>
+                                  {categories.map((entry) => (
+                                    <option key={entry.name} value={entry.name}>
+                                      {entry.name} ({entry.count})
+                                    </option>
+                                  ))}
+                                  {hasUncategorized ? (
+                                    <option value={NO_CATEGORY}>{t.categoryNone}</option>
+                                  ) : null}
+                                </select>
+                              ) : null,
+                              <label key="group" className={styles.groupSelectWrap}>
+                                <Icon icon="mdi:format-list-group" aria-hidden />
+                                <select
+                                  className={`${styles.listSelect} ${groupBy !== "none" ? styles.listSelectOn : ""}`.trim()}
+                                  value={groupBy}
+                                  aria-label={t.groupBy}
+                                  onChange={(event) => setGroupBy(event.target.value)}
+                                >
+                                  {PROJECT_GROUP_MODES.map((mode) => (
+                                    <option key={mode} value={mode}>
+                                      {t.groupModes[mode]}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>,
                             ].filter(Boolean)}
                             createAction={
                               canEdit
@@ -314,7 +437,8 @@ export default function ProjectsPage({ onNavigate, pageParams }) {
                               copy={copy}
                               locale={locale}
                               onOpen={openProject}
-                              resetKey={`${search}|${statusFilter}|${mineOnly}`}
+                              groupBy={groupBy}
+                              resetKey={`${search}|${statusFilter}|${mineOnly}|${activeColor}|${activeCategory}`}
                             />
                           )}
                         </div>

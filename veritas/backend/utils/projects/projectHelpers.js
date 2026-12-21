@@ -235,6 +235,29 @@ export function parseLoggedCommunicationPayload(body = {}, { now = new Date() } 
   return { values, errors };
 }
 
+/**
+ * Validate a piece of information posted in the project feed (kind « note »): a message,
+ * optionally tied to a task of the action plan. Returns { values, errors }.
+ */
+export function parseProjectNotePayload(body = {}) {
+  const src = body && typeof body === "object" ? body : {};
+  const errors = [];
+  const values = {};
+  const message = String(src.message ?? src.notes ?? "")
+    .trim()
+    .slice(0, 20000);
+  if (!message) errors.push("message");
+  else values.message = message;
+  if (src.step_id === undefined || src.step_id === null || src.step_id === "") {
+    values.step_id = null;
+  } else if (isUuid(src.step_id)) {
+    values.step_id = String(src.step_id);
+  } else {
+    errors.push("step_id");
+  }
+  return { values, errors };
+}
+
 /** Vault folder names are limited to 160 characters and must not be blank. */
 export function projectFolderName(name, projectId) {
   const clean = String(name || "")
@@ -249,6 +272,31 @@ export function projectFolderName(name, projectId) {
  * Validate a create/update payload. Returns { values, errors }: values only holds the
  * keys that were provided (for partial updates), already normalized.
  */
+/** Colour keys a project can carry; the interface maps each one to a light and a dark shade. */
+export const PROJECT_COLORS = [
+  "blue",
+  "teal",
+  "green",
+  "lime",
+  "amber",
+  "orange",
+  "red",
+  "pink",
+  "purple",
+  "slate",
+];
+const PROJECT_ICON_PATTERN = /^mdi:[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** A free category label: trimmed, inner spaces collapsed, at most 80 characters ("" → null). */
+export function normalizeProjectCategory(value) {
+  const text = String(value ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 80)
+    .trim();
+  return text || null;
+}
+
 export function parseProjectPayload(body = {}, { partial = false } = {}) {
   const values = {};
   const errors = [];
@@ -303,6 +351,21 @@ export function parseProjectPayload(body = {}, { partial = false } = {}) {
   }
   if (src.management !== undefined) {
     values.management = normalizeProjectManagement(src.management);
+  }
+  if (src.icon !== undefined) {
+    const icon = String(src.icon ?? "").trim();
+    if (!icon) values.icon = null;
+    else if (icon.length <= 60 && PROJECT_ICON_PATTERN.test(icon)) values.icon = icon;
+    else errors.push("icon");
+  }
+  if (src.color !== undefined) {
+    const color = String(src.color ?? "").trim();
+    if (!color) values.color = null;
+    else if (PROJECT_COLORS.includes(color)) values.color = color;
+    else errors.push("color");
+  }
+  if (src.category !== undefined) {
+    values.category = normalizeProjectCategory(src.category);
   }
   return { values, errors };
 }

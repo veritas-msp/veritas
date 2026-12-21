@@ -1,21 +1,16 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import {
-  deleteProjectCommunication,
-  getProjectCommunications,
   logProjectCommunication,
   sendProjectCommunication,
   updateProjectCommunication,
 } from "../../api/projects";
 import { fetchContacts } from "../../api/clients/clients";
-import { useAppFormatters } from "../../hooks/useAppGeneralSettings";
-import { sanitizeHtml } from "../../utils/sanitizeHtml";
-import ConfirmModal from "../Misc/ConfirmModal/ConfirmModal";
-import enterpriseStyles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
+import { CloseIcon } from "../Misc/Icons/AppIcons";
 import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./Projects.module.css";
-import { formatProjects } from "./projectsI18n";
 import { contactDisplayName } from "./projectUtils";
 
 /** Exchanges that can be logged by hand, in the order they are offered. */
@@ -27,7 +22,7 @@ const LOGGED_CHANNELS = [
   { id: "message", icon: "mdi:message-text-outline" },
   { id: "other", icon: "mdi:dots-horizontal-circle-outline" },
 ];
-const CHANNEL_ICONS = Object.fromEntries(LOGGED_CHANNELS.map((c) => [c.id, c.icon]));
+export const CHANNEL_ICONS = Object.fromEntries(LOGGED_CHANNELS.map((c) => [c.id, c.icon]));
 /** A meeting or a video call has no "who called whom". */
 const DIRECTIONAL_CHANNELS = new Set(["phone", "email", "message", "other"]);
 
@@ -57,10 +52,6 @@ function appendName(value, name) {
   return [...list, name].join(", ");
 }
 
-function asList(value) {
-  return Array.isArray(value) ? value : [];
-}
-
 /** Date → value of a datetime-local input, in the agent's local time. */
 function toLocalInputValue(value) {
   const date = value instanceof Date ? value : new Date(value);
@@ -72,7 +63,7 @@ function toLocalInputValue(value) {
 }
 
 /** The server keeps the notes as escaped HTML with <br>: back to what the agent typed. */
-function htmlToPlainText(html) {
+export function htmlToPlainText(html) {
   const withBreaks = String(html || "").replace(/<br\s*\/?>/gi, "\n");
   if (typeof DOMParser === "undefined") return withBreaks;
   return new DOMParser().parseFromString(withBreaks, "text/html").documentElement.textContent || "";
@@ -91,15 +82,23 @@ function emptyLog() {
 }
 
 /**
- * Project communication: write to the client from Veritas, or log an exchange that happened
- * elsewhere (call, meeting, e-mail sent from another mailbox…), both kept in one history.
+ * Popup of the project feed: write to the client from Veritas (`mode` « email »), or log an
+ * exchange that happened elsewhere (`mode` « log » : call, meeting, e-mail sent from another
+ * mailbox…). `editing` reopens a logged exchange. `onSaved` refreshes the feed.
  */
-export default function ProjectCommunicationPanel({ project, steps = [], copy, canEdit }) {
-  const { formatDateTime } = useAppFormatters();
+export default function ProjectCommunicationModal({
+  open,
+  mode: initialMode = "email",
+  editing = null,
+  project,
+  steps = [],
+  copy,
+  canEdit,
+  onClose,
+  onSaved,
+}) {
   const t = copy.detail.communication;
-  const [mode, setMode] = useState("email");
-  const [messages, setMessages] = useState([]);
-  const [loadingMessages, setLoadingMessages] = useState(true);
+  const [mode, setMode] = useState(initialMode);
   const [contacts, setContacts] = useState([]);
   const [to, setTo] = useState("");
   const [cc, setCc] = useState("");
@@ -110,28 +109,48 @@ export default function ProjectCommunicationPanel({ project, steps = [], copy, c
   const [log, setLog] = useState(emptyLog);
   const [editingId, setEditingId] = useState(null);
   const [savingLog, setSavingLog] = useState(false);
-  const [pendingDelete, setPendingDelete] = useState(null);
-  const [deleting, setDeleting] = useState(false);
-  const logFormRef = useRef(null);
+  const busy = sending || savingLog;
+  const savedStepIdsRef = useRef(new Set());
+  savedStepIdsRef.current = new Set(
+    steps
+      .filter((step) => step?.id && !String(step.id).startsWith("tmp_"))
+      .map((s) => String(s.id)),
+  );
 
-  const loadMessages = useCallback(async () => {
-    if (!project?.id) return;
-    try {
-      setMessages(await getProjectCommunications(project.id));
-    } catch {
-      setMessages([]);
-    } finally {
-      setLoadingMessages(false);
+  // Each opening starts from a blank form, or from the exchange being edited.
+  useEffect(() => {
+    if (!open) return;
+    setMode(editing ? "log" : initialMode);
+    setEditingId(editing?.id || null);
+    if (editing) {
+      setLog({
+        channel: CHANNEL_ICONS[editing.channel] ? editing.channel : "other",
+        direction: editing.direction || "",
+        occurredAt: toLocalInputValue(editing.sent_at),
+        participants: editing.participants || "",
+        stepId:
+          editing.step_id && savedStepIdsRef.current.has(String(editing.step_id))
+            ? String(editing.step_id)
+            : "",
+        subject: editing.subject || "",
+        notes: htmlToPlainText(editing.body_html),
+      });
+    } else {
+      setLog(emptyLog());
     }
-  }, [project?.id]);
+  }, [open, editing, initialMode]);
 
   useEffect(() => {
-    setLoadingMessages(true);
-    void loadMessages();
-  }, [loadMessages]);
+    if (!open) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape" && !busy) onClose?.();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, busy, onClose]);
 
   useEffect(() => {
-    if (!project?.client_id) return undefined;
+    if (!open || !project?.client_id) return undefined;
     const controller = new AbortController();
     fetchContacts(project.client_id, { signal: controller.signal })
       .then((data) => {
@@ -144,7 +163,7 @@ export default function ProjectCommunicationPanel({ project, steps = [], copy, c
       })
       .catch(() => {});
     return () => controller.abort();
-  }, [project?.client_id]);
+  }, [open, project?.client_id]);
 
   const emailContacts = useMemo(
     () => contacts.filter((contact) => String(contact?.email || "").includes("@")),
@@ -159,23 +178,8 @@ export default function ProjectCommunicationPanel({ project, steps = [], copy, c
     () => steps.filter((step) => step?.id && !String(step.id).startsWith("tmp_")),
     [steps],
   );
-  const stepNames = useMemo(
-    () => new Map(savedSteps.map((step) => [String(step.id), step.name])),
-    [savedSteps],
-  );
 
   const patchLog = (patch) => setLog((current) => ({ ...current, ...patch }));
-
-  const resetLog = () => {
-    setLog(emptyLog());
-    setEditingId(null);
-  };
-
-  const switchMode = (next) => {
-    if (next === mode) return;
-    if (next === "email") resetLog();
-    setMode(next);
-  };
 
   const handleSend = async (event) => {
     event?.preventDefault?.();
@@ -198,12 +202,15 @@ export default function ProjectCommunicationPanel({ project, steps = [], copy, c
       setSubject("");
       setMessage("");
       setStepId("");
+      onSaved?.();
+      onClose?.();
     } catch (error) {
       if (error?.code === "EMAIL_SEND_FAILED") toast.error(t.failed);
       else toast.error(error?.message || t.failed);
+      // A failed send is still written to the feed, with its error.
+      onSaved?.();
     } finally {
       setSending(false);
-      void loadMessages();
     }
   };
 
@@ -241,43 +248,14 @@ export default function ProjectCommunicationPanel({ project, steps = [], copy, c
         await logProjectCommunication(project.id, payload);
         toast.success(t.logSaved);
       }
-      resetLog();
+      setLog(emptyLog());
+      setEditingId(null);
+      onSaved?.();
+      onClose?.();
     } catch {
       toast.error(t.logFailed);
     } finally {
       setSavingLog(false);
-      void loadMessages();
-    }
-  };
-
-  const startEdit = (item) => {
-    setMode("log");
-    setEditingId(item.id);
-    setLog({
-      channel: CHANNEL_ICONS[item.channel] ? item.channel : "other",
-      direction: item.direction || "",
-      occurredAt: toLocalInputValue(item.sent_at),
-      participants: item.participants || "",
-      stepId: item.step_id && stepNames.has(String(item.step_id)) ? String(item.step_id) : "",
-      subject: item.subject || "",
-      notes: htmlToPlainText(item.body_html),
-    });
-    requestAnimationFrame(() => logFormRef.current?.scrollTo?.({ top: 0, behavior: "smooth" }));
-  };
-
-  const confirmDelete = async () => {
-    if (!pendingDelete || deleting) return;
-    setDeleting(true);
-    try {
-      await deleteProjectCommunication(project.id, pendingDelete.id);
-      toast.success(t.deleted);
-      if (editingId === pendingDelete.id) resetLog();
-      setPendingDelete(null);
-    } catch {
-      toast.error(t.deleteFailed);
-    } finally {
-      setDeleting(false);
-      void loadMessages();
     }
   };
 
@@ -305,7 +283,8 @@ export default function ProjectCommunicationPanel({ project, steps = [], copy, c
 
   const renderEmailForm = () => (
     <form
-      className={`${enterpriseStyles.panelBody} ${styles.fillPanelBody} ${styles.commForm}`.trim()}
+      className={`${formStyles.content} ${styles.commForm}`.trim()}
+      id="project-comm-email-form"
       onSubmit={handleSend}
     >
       <div className={formStyles.field}>
@@ -387,14 +366,6 @@ export default function ProjectCommunicationPanel({ project, steps = [], copy, c
           disabled={!canEdit || sending}
         />
       </div>
-      {canEdit ? (
-        <div className={styles.notesActions}>
-          <button type="submit" className={styles.primaryBtn} disabled={sending}>
-            <Icon icon={sending ? "mdi:loading" : "mdi:send-outline"} aria-hidden />
-            {sending ? t.sending : t.send}
-          </button>
-        </div>
-      ) : null}
     </form>
   );
 
@@ -440,8 +411,8 @@ export default function ProjectCommunicationPanel({ project, steps = [], copy, c
     );
     return (
       <form
-        ref={logFormRef}
-        className={`${enterpriseStyles.panelBody} ${styles.fillPanelBody} ${styles.commForm}`.trim()}
+        className={`${formStyles.content} ${styles.commForm}`.trim()}
+        id="project-comm-log-form"
         onSubmit={handleLogSave}
       >
         <div className={formStyles.field}>
@@ -557,216 +528,106 @@ export default function ProjectCommunicationPanel({ project, steps = [], copy, c
             disabled={disabled}
           />
         </div>
-        {canEdit ? (
-          <div className={`${styles.notesActions} ${styles.commActions}`.trim()}>
-            {editingId ? (
-              <button
-                type="button"
-                className={styles.secondaryBtn}
-                onClick={resetLog}
-                disabled={savingLog}
-              >
-                {t.cancelEdit}
-              </button>
-            ) : null}
-            <button type="submit" className={styles.primaryBtn} disabled={savingLog}>
-              <Icon
-                icon={
-                  savingLog ? "mdi:loading" : editingId ? "mdi:content-save-outline" : "mdi:plus"
-                }
-                aria-hidden
-              />
-              {savingLog ? t.saving : editingId ? t.save : t.logSave}
-            </button>
-          </div>
-        ) : null}
       </form>
     );
   };
 
-  const renderHistoryItem = (item) => {
-    const logged = item.kind === "logged";
-    const failed = !logged && item.status === "failed";
-    const toList = asList(item.to_emails);
-    const ccList = asList(item.cc_emails);
-    const stepName = item.step_id ? stepNames.get(String(item.step_id)) : "";
-    const channelLabel = logged ? t.channels[item.channel] || t.channels.other : "";
-    const directionLabel = logged && item.direction ? t.directionsShort[item.direction] : "";
-    const details = [];
-    if (logged) {
-      if (item.participants) {
-        details.push(
-          <span key="with">{formatProjects(t.withLabel, { names: item.participants })}</span>,
-        );
-      }
-    } else {
-      details.push(<span key="to">{formatProjects(t.recipients, { to: toList.join(", ") })}</span>);
-      if (ccList.length) {
-        details.push(<span key="cc">{formatProjects(t.ccLabel, { cc: ccList.join(", ") })}</span>);
-      }
-    }
-    if (stepName) {
-      details.push(<span key="step">{formatProjects(t.stepLabel, { name: stepName })}</span>);
-    }
-    const editing = editingId === item.id;
-    return (
-      <li
-        key={item.id}
-        className={`${styles.messageItem} ${logged ? styles.messageItemLogged : ""} ${
-          editing ? styles.messageItemEditing : ""
-        }`.trim()}
-      >
-        <span
-          className={`${styles.messageIcon} ${failed ? styles.messageIconFailed : ""}`.trim()}
-          aria-hidden
-        >
-          <Icon
-            icon={
-              logged
-                ? CHANNEL_ICONS[item.channel] || CHANNEL_ICONS.other
-                : "mdi:email-arrow-right-outline"
-            }
-          />
-        </span>
-        <div className={styles.messageMain}>
-          <div className={styles.messageHead}>
-            <strong className={styles.messageSubject}>{item.subject}</strong>
-            {logged ? (
-              <span className={`${styles.messageStatus} ${styles.messageStatusLogged}`}>
-                <Icon icon="mdi:pencil-outline" aria-hidden />
-                {t.statusLogged}
-              </span>
-            ) : (
-              <span
-                className={`${styles.messageStatus} ${failed ? styles.messageStatusFailed : ""}`.trim()}
-                title={failed ? item.error || "" : undefined}
-              >
-                <Icon
-                  icon={failed ? "mdi:alert-circle-outline" : "mdi:check-circle-outline"}
-                  aria-hidden
-                />
-                {failed ? t.statusFailed : t.statusSent}
-              </span>
-            )}
-          </div>
-          <div className={styles.messageMeta}>
-            {logged ? (
-              <span className={styles.messageChannel}>
-                {directionLabel ? `${channelLabel} · ${directionLabel}` : channelLabel}
-              </span>
-            ) : null}
-            <span>{formatDateTime(item.sent_at) || ""}</span>
-            {item.sent_by_name ? (
-              <span>{formatProjects(t.sentBy, { name: item.sent_by_name })}</span>
-            ) : null}
-            {logged && item.updated_at ? <span>({t.edited})</span> : null}
-          </div>
-          {details.length ? <div className={styles.messageMeta}>{details}</div> : null}
-          {/* body_html is escaped plain text from the server; sanitized again here. */}
-          {item.body_html ? (
-            <div
-              className={styles.messageBody}
-              dangerouslySetInnerHTML={{ __html: sanitizeHtml(item.body_html) }}
-            />
-          ) : null}
-          {logged && canEdit ? (
-            <div className={styles.messageActions}>
-              <button
-                type="button"
-                className={styles.messageActionBtn}
-                onClick={() => startEdit(item)}
-                disabled={editing}
-              >
-                <Icon icon="mdi:pencil-outline" aria-hidden />
-                {t.editEntry}
-              </button>
-              <button
-                type="button"
-                className={`${styles.messageActionBtn} ${styles.messageActionDanger}`}
-                onClick={() => setPendingDelete(item)}
-              >
-                <Icon icon="mdi:trash-can-outline" aria-hidden />
-                {t.deleteEntry}
-              </button>
-            </div>
-          ) : null}
-        </div>
-      </li>
-    );
-  };
+  if (!open) return null;
 
   const isLogMode = mode === "log";
   const formTitle = isLogMode ? (editingId ? t.editTitle : t.logTitle) : t.title;
+  const formId = isLogMode ? "project-comm-log-form" : "project-comm-email-form";
+  const submitLabel = isLogMode
+    ? savingLog
+      ? t.saving
+      : editingId
+        ? t.save
+        : t.logSave
+    : sending
+      ? t.sending
+      : t.send;
 
-  return (
-    <div className={styles.commGrid}>
-      <section className={`${enterpriseStyles.panel} ${styles.fillPanel}`.trim()}>
-        <div className={enterpriseStyles.panelHeader}>
-          <div className={`${enterpriseStyles.panelHeaderMain} ${styles.commHeaderMain}`.trim()}>
-            <h2 className={enterpriseStyles.panelTitle}>
-              <Icon
-                icon={isLogMode ? "mdi:notebook-edit-outline" : "mdi:email-edit-outline"}
-                className={enterpriseStyles.panelTitleIcon}
-                aria-hidden
-              />
-              {formTitle}
-            </h2>
-            <p className={styles.sectionHint}>{isLogMode ? t.logHint : t.hint}</p>
+  return createPortal(
+    <div
+      className={formStyles.overlay}
+      role="presentation"
+      onClick={(event) => {
+        if (event.target === event.currentTarget && !busy) onClose?.();
+      }}
+    >
+      <div
+        className={`${formStyles.shell} ${formStyles.shellMedium} ${styles.commModalShell}`.trim()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="project-comm-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className={formStyles.accentBar} aria-hidden />
+        <header className={formStyles.header}>
+          <div className={formStyles.headerMain}>
+            <div className={formStyles.headerIconWrap} aria-hidden>
+              <Icon icon={isLogMode ? "mdi:notebook-edit-outline" : "mdi:email-edit-outline"} />
+            </div>
+            <div className={formStyles.headerText}>
+              <p className={formStyles.eyebrow}>{project?.name || ""}</p>
+              <h2 className={formStyles.title} id="project-comm-title">
+                {formTitle}
+              </h2>
+              <p className={formStyles.subtitle}>{isLogMode ? t.logHint : t.hint}</p>
+            </div>
           </div>
-          <div className={styles.commModeSwitch} role="tablist" aria-label={t.modeAria}>
-            {[
-              { id: "email", icon: "mdi:send-outline", label: t.modeEmail },
-              { id: "log", icon: "mdi:notebook-edit-outline", label: t.modeLog },
-            ].map((option) => {
-              const selected = mode === option.id;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  className={`${styles.commModeBtn} ${selected ? styles.commModeBtnOn : ""}`.trim()}
-                  onClick={() => switchMode(option.id)}
-                >
-                  <Icon icon={option.icon} aria-hidden />
-                  {option.label}
-                </button>
-              );
-            })}
+          <button
+            type="button"
+            className={formStyles.closeBtn}
+            onClick={onClose}
+            disabled={busy}
+            aria-label={t.cancelEdit}
+          >
+            <CloseIcon />
+          </button>
+        </header>
+        {editingId ? null : (
+          <div className={styles.commModalSwitch}>
+            <div className={styles.commModeSwitch} role="tablist" aria-label={t.modeAria}>
+              {[
+                { id: "email", icon: "mdi:send-outline", label: t.modeEmail },
+                { id: "log", icon: "mdi:notebook-edit-outline", label: t.modeLog },
+              ].map((option) => {
+                const selected = mode === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    className={`${styles.commModeBtn} ${selected ? styles.commModeBtnOn : ""}`.trim()}
+                    onClick={() => setMode(option.id)}
+                    disabled={busy}
+                  >
+                    <Icon icon={option.icon} aria-hidden />
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
         {isLogMode ? renderLogForm() : renderEmailForm()}
-      </section>
-
-      <section className={`${enterpriseStyles.panel} ${styles.fillPanel}`.trim()}>
-        <div className={enterpriseStyles.panelHeader}>
-          <h2 className={enterpriseStyles.panelTitle}>
-            <Icon icon="mdi:history" className={enterpriseStyles.panelTitleIcon} aria-hidden />
-            {t.historyTitle}
-          </h2>
-        </div>
-        <div
-          className={`${enterpriseStyles.panelBody} ${styles.fillPanelBody} ${styles.scrollBody}`.trim()}
-        >
-          {loadingMessages ? null : messages.length === 0 ? (
-            <p className={styles.emptyText}>{t.historyEmpty}</p>
-          ) : (
-            <ul className={styles.messageList}>{messages.map(renderHistoryItem)}</ul>
-          )}
-        </div>
-      </section>
-
-      <ConfirmModal
-        open={Boolean(pendingDelete)}
-        title={t.deleteTitle}
-        message={formatProjects(t.deleteConfirm, { subject: pendingDelete?.subject || "" })}
-        confirmLabel={t.deleteEntry}
-        variant="danger"
-        icon="mdi:trash-can-outline"
-        loading={deleting}
-        onClose={() => setPendingDelete(null)}
-        onConfirm={confirmDelete}
-      />
-    </div>
+        <footer className={formStyles.footer}>
+          <span className={formStyles.footerHint} />
+          <div className={formStyles.footerActions}>
+            <button type="button" className={formStyles.ghostBtn} onClick={onClose} disabled={busy}>
+              {t.cancelEdit}
+            </button>
+            {canEdit ? (
+              <button type="submit" form={formId} className={formStyles.primaryBtn} disabled={busy}>
+                {submitLabel}
+              </button>
+            ) : null}
+          </div>
+        </footer>
+      </div>
+    </div>,
+    document.getElementById("modal-root") || document.body,
   );
 }

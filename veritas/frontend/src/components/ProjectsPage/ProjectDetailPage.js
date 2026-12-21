@@ -5,6 +5,7 @@ import {
   createProjectStep,
   deleteProject,
   deleteProjectStep,
+  detachTicketFromProject,
   downloadProjectReport,
   getProject,
   getProjectSteps,
@@ -31,14 +32,15 @@ import campaignStyles from "./ProjectDetailLayout.module.css";
 import enterpriseStyles from "../EnterprisesPage/EnterpriseDetailPage.module.css";
 import ticketStyles from "../TicketPage/detail/TicketDetailPage.module.css";
 import ticketFs from "../TicketPage/create/TicketCreatePage.module.css";
-import ProjectCommunicationPanel from "./ProjectCommunicationPanel";
+import ProjectFeedPanel from "./ProjectFeedPanel";
 import ProjectFormModal from "./ProjectFormModal";
-import ProjectReportPublishModal from "./ProjectReportPublishModal";
-import ProjectTicketsPanel from "./ProjectTicketsPanel";
+import ProjectLinkTicketModal from "./ProjectLinkTicketModal";
+import ProjectReportModal from "./ProjectReportModal";
 import ProjectTimePanel from "./ProjectTimePanel";
 import styles from "./Projects.module.css";
 import { formatProjects, getProjectsCopy, PROJECT_STATUS_ORDER } from "./projectsI18n";
 import { invalidateProjectsPageCache } from "./projectsPageCache";
+import { projectCategory, projectIcon, projectToneClass } from "./projectAppearance";
 import {
   clampProgress,
   daysUntil,
@@ -48,13 +50,11 @@ import {
   userDisplayName,
 } from "./projectUtils";
 
-const SECTION_IDS = ["overview", "plan", "communication", "time", "tickets", "documents"];
+const SECTION_IDS = ["overview", "plan", "feed", "documents"];
 const SECTION_ICONS = {
   overview: "mdi:view-dashboard-outline",
   plan: "mdi:format-list-checks",
-  communication: "mdi:email-outline",
-  time: "mdi:timer-outline",
-  tickets: "mdi:ticket-outline",
+  feed: "mdi:forum-outline",
   documents: "mdi:folder-eye-outline",
 };
 
@@ -85,7 +85,6 @@ export default function ProjectDetailPage({ onNavigate, projectData }) {
   const [notFound, setNotFound] = useState(false);
   const [steps, setSteps] = useState([]);
   const [tickets, setTickets] = useState([]);
-  const [ticketsLoading, setTicketsLoading] = useState(true);
   const [users, setUsers] = useState([]);
   const [activeSection, setActiveSection] = useState("overview");
   const [mainContentEnter, setMainContentEnter] = useState(true);
@@ -95,7 +94,10 @@ export default function ProjectDetailPage({ onNavigate, projectData }) {
   const [savingField, setSavingField] = useState(false);
   const [includeTime, setIncludeTime] = useState(false);
   const [downloading, setDownloading] = useState(false);
-  const [publishOpen, setPublishOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [linkOpen, setLinkOpen] = useState(false);
+  const [pendingDetach, setPendingDetach] = useState(null);
+  const [detaching, setDetaching] = useState(false);
   const [publishVisible, setPublishVisible] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [promoOpen, setPromoOpen] = useState(false);
@@ -152,8 +154,6 @@ export default function ProjectDetailPage({ onNavigate, projectData }) {
       setTickets(await getProjectTickets(projectId));
     } catch {
       setTickets([]);
-    } finally {
-      setTicketsLoading(false);
     }
   }, [projectId]);
 
@@ -242,7 +242,7 @@ export default function ProjectDetailPage({ onNavigate, projectData }) {
         visibleToClient: publishVisible,
         includeTime,
       });
-      setPublishOpen(false);
+      setReportOpen(false);
       toast.success(
         result?.visibleToClient ? t.toasts.publishedPortal : t.toasts.publishedInternal,
       );
@@ -252,6 +252,31 @@ export default function ProjectDetailPage({ onNavigate, projectData }) {
     } finally {
       setPublishing(false);
     }
+  };
+
+  const handleTicketsChange = (next) => {
+    if (Array.isArray(next)) setTickets(next);
+    else void loadTickets();
+    void loadProject({ soft: true });
+  };
+
+  const confirmDetach = async () => {
+    if (!pendingDetach || detaching || !project?.id) return;
+    setDetaching(true);
+    try {
+      handleTicketsChange(await detachTicketFromProject(project.id, pendingDetach.id));
+      toast.success(t.tickets.detached);
+      setPendingDetach(null);
+    } catch (error) {
+      toast.error(error?.message || t.tickets.detachError);
+    } finally {
+      setDetaching(false);
+    }
+  };
+
+  const openReport = () => {
+    setPublishVisible(false);
+    setReportOpen(true);
   };
 
   const handleDelete = async () => {
@@ -372,8 +397,8 @@ export default function ProjectDetailPage({ onNavigate, projectData }) {
     id,
     icon: SECTION_ICONS[id],
     label: t.sections[id],
-    badge: id === "tickets" && tickets.length ? tickets.length : null,
   }));
+  const linkedTicketIds = new Set(tickets.map((ticket) => String(ticket.id)));
 
   const openSourceTicket = () => {
     if (!project.source_ticket_id || !onNavigate) return;
@@ -388,103 +413,37 @@ export default function ProjectDetailPage({ onNavigate, projectData }) {
     switch (activeSection) {
       case "plan":
         return (
-          <section
-            className={`${enterpriseStyles.panel} ${campaignStyles.sectionPanel} ${campaignStyles.sectionPanelFill}`.trim()}
-          >
-            <div
-              className={`${enterpriseStyles.panelBody} ${campaignStyles.sectionPanelBodyFill}`.trim()}
+          <div className={styles.planLayout}>
+            <section
+              className={`${enterpriseStyles.panel} ${campaignStyles.sectionPanel} ${campaignStyles.sectionPanelFill}`.trim()}
             >
-              <ActionPlanSteps
-                api={stepsApi}
-                copy={t}
-                confirmDeleteMessage={t.deleteStepConfirm}
-                onStepsChange={setSteps}
-                onMutated={() => loadProject({ soft: true })}
-                fill
-                canEdit={canEdit}
-              />
-            </div>
-          </section>
+              <div
+                className={`${enterpriseStyles.panelBody} ${campaignStyles.sectionPanelBodyFill}`.trim()}
+              >
+                <ActionPlanSteps
+                  api={stepsApi}
+                  copy={t}
+                  confirmDeleteMessage={t.deleteStepConfirm}
+                  onStepsChange={setSteps}
+                  onMutated={() => loadProject({ soft: true })}
+                  fill
+                  canEdit={canEdit}
+                />
+              </div>
+            </section>
+            <ProjectTimePanel
+              project={project}
+              copy={copy}
+              canEdit={canEdit}
+              onProjectChange={applyProject}
+            />
+          </div>
         );
-      case "communication":
-        return (
-          <ProjectCommunicationPanel
-            project={project}
-            steps={steps}
-            copy={copy}
-            canEdit={canEdit}
-          />
-        );
-      case "time":
-        return (
-          <ProjectTimePanel
-            project={project}
-            copy={copy}
-            canEdit={canEdit}
-            onProjectChange={applyProject}
-          />
-        );
-      case "tickets":
-        return (
-          <ProjectTicketsPanel
-            project={project}
-            tickets={tickets}
-            loading={ticketsLoading}
-            copy={copy}
-            canEdit={canEdit}
-            onNavigate={onNavigate}
-            onTicketsChange={(next) => {
-              setTickets(next);
-              void loadProject({ soft: true });
-            }}
-          />
-        );
+      case "feed":
+        return <ProjectFeedPanel project={project} steps={steps} copy={copy} canEdit={canEdit} />;
       case "documents":
         return (
           <div className={styles.documentsStack}>
-            <section className={`${enterpriseStyles.panel} ${styles.reportCard}`.trim()}>
-              <div className={styles.reportCardMain}>
-                <span className={styles.reportIcon} aria-hidden>
-                  <Icon icon="mdi:file-pdf-box" />
-                </span>
-                <div>
-                  <h2 className={styles.reportTitle}>{t.documents.reportTitle}</h2>
-                  <p className={styles.sectionHint}>{t.documents.reportHint}</p>
-                </div>
-              </div>
-              <div className={styles.reportActions}>
-                <label className={styles.checkRow}>
-                  <input
-                    type="checkbox"
-                    checked={includeTime}
-                    onChange={(event) => setIncludeTime(event.target.checked)}
-                  />
-                  <span>{t.documents.includeTime}</span>
-                </label>
-                <button
-                  type="button"
-                  className={styles.secondaryBtn}
-                  onClick={handleDownload}
-                  disabled={downloading}
-                >
-                  <Icon icon={downloading ? "mdi:loading" : "mdi:download"} aria-hidden />
-                  {t.actions.download}
-                </button>
-                {canPublish ? (
-                  <button
-                    type="button"
-                    className={styles.primaryBtn}
-                    onClick={() => {
-                      setPublishVisible(false);
-                      setPublishOpen(true);
-                    }}
-                  >
-                    <Icon icon="mdi:folder-upload-outline" aria-hidden />
-                    {t.actions.publish}
-                  </button>
-                ) : null}
-              </div>
-            </section>
             <section
               className={`${enterpriseStyles.panel} ${campaignStyles.sectionPanel} ${campaignStyles.sectionPanelFill}`.trim()}
             >
@@ -679,8 +638,11 @@ export default function ProjectDetailPage({ onNavigate, projectData }) {
             <div className={enterpriseStyles.heroCover} aria-hidden />
             <div className={enterpriseStyles.heroIdentityRow}>
               <div className={enterpriseStyles.heroMain}>
-                <span className={enterpriseStyles.heroBrandIcon} aria-hidden>
-                  <Icon icon="mdi:briefcase-variant-outline" width={18} height={18} />
+                <span
+                  className={`${enterpriseStyles.heroBrandIcon} ${projectToneClass(styles, project) ? `${styles.heroProjectIcon} ${projectToneClass(styles, project)}` : ""}`.trim()}
+                  aria-hidden
+                >
+                  <Icon icon={projectIcon(project)} width={18} height={18} />
                 </span>
                 <div className={enterpriseStyles.heroText}>
                   <h1 className={enterpriseStyles.heroTitle}>
@@ -699,6 +661,14 @@ export default function ProjectDetailPage({ onNavigate, projectData }) {
                 </div>
               </div>
               <div className={enterpriseStyles.heroMeta}>
+                {projectCategory(project) ? (
+                  <span
+                    className={`${enterpriseStyles.heroMetaItem} ${styles.heroCategory} ${projectToneClass(styles, project)}`.trim()}
+                  >
+                    <Icon icon="mdi:tag-outline" aria-hidden />
+                    {projectCategory(project)}
+                  </span>
+                ) : null}
                 {clientLabel ? (
                   <button
                     type="button"
@@ -932,7 +902,6 @@ export default function ProjectDetailPage({ onNavigate, projectData }) {
                       aria-hidden
                     />
                     <span className={enterpriseStyles.heroTabLabel}>{item.label}</span>
-                    {item.badge ? <span className={styles.tabBadge}>{item.badge}</span> : null}
                   </button>
                 );
               })}
@@ -964,22 +933,11 @@ export default function ProjectDetailPage({ onNavigate, projectData }) {
                   },
                   {
                     key: "report",
-                    icon: "mdi:file-download-outline",
+                    animId: "export",
+                    icon: "mdi:file-document-outline",
                     label: actionBarCopy.report || "Rapport",
                     title: actionBarCopy.reportTitle || t.actions.download,
-                    onClick: handleDownload,
-                    loading: downloading,
-                  },
-                  canPublish && {
-                    key: "publish",
-                    animId: "export",
-                    icon: "mdi:folder-upload-outline",
-                    label: actionBarCopy.publish || "Publier",
-                    title: actionBarCopy.publishTitle || t.actions.publish,
-                    onClick: () => {
-                      setPublishVisible(false);
-                      setPublishOpen(true);
-                    },
+                    onClick: openReport,
                   },
                 ]}
                 more={{
@@ -1004,33 +962,70 @@ export default function ProjectDetailPage({ onNavigate, projectData }) {
                   },
                 ]}
               />
-              <section className={enterpriseStyles.sidebarSection}>
-                <div className={enterpriseStyles.sidebarInfoHeader}>
+              <section
+                className={`${enterpriseStyles.sidebarSection} ${styles.asideTicketsSection}`.trim()}
+              >
+                <div
+                  className={`${enterpriseStyles.sidebarInfoHeader} ${styles.asideTicketsHeader}`.trim()}
+                >
                   <span className={enterpriseStyles.sidebarInfoTitle}>
                     {t.overview.linkedTickets}
+                    {tickets.length ? (
+                      <span className={styles.tabBadge}>{tickets.length}</span>
+                    ) : null}
                   </span>
+                  {canEdit ? (
+                    <button
+                      type="button"
+                      className={styles.asideLinkBtn}
+                      onClick={() => setLinkOpen(true)}
+                    >
+                      <Icon icon="mdi:link-variant-plus" aria-hidden />
+                      {t.tickets.link}
+                    </button>
+                  ) : null}
                 </div>
                 <div className={`${enterpriseStyles.sidebarBody} ${styles.asideTickets}`.trim()}>
                   {tickets.length === 0 ? (
                     <span className={styles.emptyText}>{t.tickets.empty}</span>
                   ) : (
-                    tickets.slice(0, 6).map((ticket) => (
-                      <button
-                        key={ticket.id}
-                        type="button"
-                        className={styles.asideTicketBtn}
-                        onClick={() =>
-                          onNavigate?.("TicketDetail", {
-                            ticketId: ticket.id,
-                            ticketNumber: ticket.ticket_number,
-                            title: ticket.title,
-                          })
-                        }
-                      >
-                        <span className={styles.asideTicketNumber}>#{ticket.ticket_number}</span>
-                        <span className={styles.asideTicketTitle}>{ticket.title}</span>
-                        <TicketStatusChip status={ticket.status} copy={copy} />
-                      </button>
+                    tickets.map((ticket) => (
+                      <div key={ticket.id} className={styles.asideTicketRow}>
+                        <button
+                          type="button"
+                          className={styles.asideTicketBtn}
+                          title={t.tickets.open}
+                          onClick={() =>
+                            onNavigate?.("TicketDetail", {
+                              ticketId: ticket.id,
+                              ticketNumber: ticket.ticket_number,
+                              title: ticket.title,
+                            })
+                          }
+                        >
+                          <span className={styles.asideTicketNumber}>#{ticket.ticket_number}</span>
+                          <span className={styles.asideTicketTitle}>{ticket.title}</span>
+                          {ticket.role === "source" ? (
+                            <Icon
+                              icon="mdi:source-branch"
+                              className={styles.asideTicketSource}
+                              aria-label={t.tickets.roleSource}
+                            />
+                          ) : null}
+                          <TicketStatusChip status={ticket.status} copy={copy} />
+                        </button>
+                        {canEdit ? (
+                          <button
+                            type="button"
+                            className={styles.asideTicketDetach}
+                            onClick={() => setPendingDetach(ticket)}
+                            title={t.tickets.detach}
+                            aria-label={t.tickets.detach}
+                          >
+                            <Icon icon="mdi:link-variant-off" aria-hidden />
+                          </button>
+                        ) : null}
+                      </div>
                     ))
                   )}
                 </div>
@@ -1046,17 +1041,40 @@ export default function ProjectDetailPage({ onNavigate, projectData }) {
         project={project}
         onSaved={applyProject}
       />
-      <ProjectReportPublishModal
-        open={publishOpen}
+      <ProjectReportModal
+        open={reportOpen}
         copy={copy}
         project={project}
+        canPublish={canPublish}
         visibleToClient={publishVisible}
         onVisibleToClientChange={setPublishVisible}
         includeTime={includeTime}
         onIncludeTimeChange={setIncludeTime}
+        downloading={downloading}
         publishing={publishing}
-        onClose={() => setPublishOpen(false)}
-        onConfirm={handlePublish}
+        onDownload={handleDownload}
+        onPublish={handlePublish}
+        onClose={() => setReportOpen(false)}
+      />
+      <ProjectLinkTicketModal
+        open={linkOpen}
+        project={project}
+        linkedIds={linkedTicketIds}
+        copy={copy}
+        onClose={() => setLinkOpen(false)}
+        onLinked={handleTicketsChange}
+      />
+      <ConfirmModal
+        open={Boolean(pendingDetach)}
+        title={t.tickets.detach}
+        message={t.tickets.detachConfirm}
+        confirmLabel={t.tickets.detach}
+        icon="mdi:link-variant-off"
+        loading={detaching}
+        onClose={() => {
+          if (!detaching) setPendingDetach(null);
+        }}
+        onConfirm={confirmDetach}
       />
       <ConfirmModal
         open={deleteOpen}

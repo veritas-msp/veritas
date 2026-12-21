@@ -24,6 +24,7 @@ import {
   parseProjectPayload,
   parseStepOrders,
   parseLoggedCommunicationPayload,
+  parseProjectNotePayload,
   parseStepPayload,
   plainTextToHtml,
 } from "../../utils/projects/projectHelpers.js";
@@ -109,6 +110,23 @@ async function resolveUserLabel(userId) {
 // Projects
 // ---------------------------------------------------------------------------
 
+/** Categories already in use, most used first: suggestions for the project form and filters. */
+router.get(
+  "/categories",
+  canView,
+  handle(async (_req, res) => {
+    const { rows } = await pool.query(
+      `SELECT MIN(category) AS category, COUNT(*)::int AS count
+         FROM v_b_clients_c_project
+        WHERE category IS NOT NULL AND btrim(category) <> ''
+        GROUP BY lower(category)
+        ORDER BY COUNT(*) DESC, lower(MIN(category))
+        LIMIT 200`,
+    );
+    res.json(rows.map((row) => ({ name: row.category, count: row.count })));
+  }),
+);
+
 router.get(
   "/by-ticket/:ticketId",
   canView,
@@ -187,6 +205,9 @@ router.post(
         "budget_hours",
         "budget_amount",
         "visible_to_client",
+        "icon",
+        "color",
+        "category",
       ]) {
         if (values[key] !== undefined) {
           columns.push(key);
@@ -628,18 +649,54 @@ async function readLoggedCommunication(req, projectId) {
   return values;
 }
 
-async function getLoggedMessageOr404(projectId, messageId) {
+/** Exchanges logged by hand and notes of the feed can be changed; sent e-mails cannot. */
+const EDITABLE_MESSAGE_KINDS = new Set(["logged", "note"]);
+
+async function getEditableMessageOr404(projectId, messageId) {
   if (!isUuid(messageId)) throw new ProjectError(404, "Message not found.", "MESSAGE_NOT_FOUND");
   const { rows } = await pool.query(
     `SELECT id, kind FROM v_b_clients_c_project_messages WHERE id = $1 AND project_id = $2`,
     [messageId, projectId],
   );
   if (!rows[0]) throw new ProjectError(404, "Message not found.", "MESSAGE_NOT_FOUND");
-  if (rows[0].kind !== "logged") {
+  if (!EDITABLE_MESSAGE_KINDS.has(rows[0].kind)) {
     throw new ProjectError(409, "Sent e-mails cannot be changed.", "MESSAGE_NOT_EDITABLE");
   }
   return rows[0];
 }
+
+/** A piece of information posted in the project feed, optionally tied to a task. */
+async function readProjectNote(req, projectId) {
+  const { values, errors } = parseProjectNotePayload(req.body);
+  if (errors.length) throw validationError(errors);
+  if (values.step_id) await getStepOr404(projectId, values.step_id);
+  return values;
+}
+
+router.post(
+  "/:id/communications/notes",
+  canEdit,
+  handle(async (req, res) => {
+    const projectId = requireProjectId(req);
+    await getProjectOr404(projectId);
+    const values = await readProjectNote(req, projectId);
+    const userId = isUuid(req.user?.id) ? req.user.id : null;
+    const { rows } = await pool.query(
+      `INSERT INTO v_b_clients_c_project_messages
+         (project_id, step_id, kind, subject, body_html, status, sent_by, sent_by_name)
+       VALUES ($1, $2, 'note', '', $3, 'note', $4, $5)
+       RETURNING *`,
+      [
+        projectId,
+        values.step_id,
+        plainTextToHtml(values.message),
+        userId,
+        await resolveUserLabel(userId),
+      ],
+    );
+    res.status(201).json(rows[0]);
+  }),
+);
 
 router.post(
   "/:id/communications/logged",
@@ -678,7 +735,18 @@ router.put(
   handle(async (req, res) => {
     const projectId = requireProjectId(req);
     await getProjectOr404(projectId);
-    await getLoggedMessageOr404(projectId, req.params.messageId);
+    const existing = await getEditableMessageOr404(projectId, req.params.messageId);
+    if (existing.kind === "note") {
+      const note = await readProjectNote(req, projectId);
+      const { rows: updated } = await pool.query(
+        `UPDATE v_b_clients_c_project_messages
+            SET step_id = $3, body_html = $4, updated_at = NOW()
+          WHERE id = $1 AND project_id = $2
+          RETURNING *`,
+        [req.params.messageId, projectId, note.step_id, plainTextToHtml(note.message)],
+      );
+      return res.json(updated[0]);
+    }
     const values = await readLoggedCommunication(req, projectId);
     const { rows } = await pool.query(
       `UPDATE v_b_clients_c_project_messages
@@ -708,7 +776,7 @@ router.delete(
   handle(async (req, res) => {
     const projectId = requireProjectId(req);
     await getProjectOr404(projectId);
-    await getLoggedMessageOr404(projectId, req.params.messageId);
+    await getEditableMessageOr404(projectId, req.params.messageId);
     await pool.query(
       `DELETE FROM v_b_clients_c_project_messages WHERE id = $1 AND project_id = $2`,
       [req.params.messageId, projectId],

@@ -4,8 +4,8 @@ import { ensureClientFileFoldersSchema } from "./ensureClientFileFoldersSchema.j
 
 let ensured = false;
 
-// Mirrors schema/patches/20261214_projects.sql and 20261217_project_logged_communications.sql
-// (idempotent).
+// Mirrors schema/patches/20261214_projects.sql, 20261217_project_logged_communications.sql and
+// 20261221_project_feed_and_labels.sql (idempotent).
 const STATEMENTS = [
   `CREATE EXTENSION IF NOT EXISTS pgcrypto`,
   `CREATE TABLE IF NOT EXISTS v_b_clients_c_project (
@@ -80,6 +80,36 @@ const STATEMENTS = [
     ADD COLUMN IF NOT EXISTS direction VARCHAR(10),
     ADD COLUMN IF NOT EXISTS participants TEXT NOT NULL DEFAULT '',
     ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ`,
+  // 20261221 : icône, couleur et catégorie libre pour distinguer et regrouper les projets.
+  `ALTER TABLE v_b_clients_c_project
+    ADD COLUMN IF NOT EXISTS icon VARCHAR(60),
+    ADD COLUMN IF NOT EXISTS color VARCHAR(20),
+    ADD COLUMN IF NOT EXISTS category VARCHAR(80)`,
+  `CREATE INDEX IF NOT EXISTS idx_v_b_clients_c_project_category
+    ON v_b_clients_c_project (lower(category))
+    WHERE category IS NOT NULL`,
+  // 20261221 : le bloc-notes « Notes internes » devient la première information du fil du projet.
+  `WITH legacy AS (
+    SELECT id, management->>'notes' AS notes, COALESCE(updated_at, created_at, NOW()) AS noted_at
+      FROM v_b_clients_c_project
+     WHERE btrim(COALESCE(management->>'notes', ''), E' \\t\\r\\n') <> ''
+       FOR UPDATE
+  ), cleared AS (
+    UPDATE v_b_clients_c_project p
+       SET management = p.management - 'notes'
+      FROM legacy
+     WHERE p.id = legacy.id
+    RETURNING p.id
+  )
+  INSERT INTO v_b_clients_c_project_messages
+    (project_id, kind, channel, subject, body_html, status, sent_at)
+  SELECT legacy.id, 'note', 'notepad', '',
+         replace(replace(replace(replace(replace(replace(replace(
+           btrim(legacy.notes, E' \\t\\r\\n'), E'\\r\\n', E'\\n'),
+           '&', '&amp;'), '<', '&lt;'), '>', '&gt;'),
+           '"', '&quot;'), '''', '&#39;'), E'\\n', '<br>'),
+         'note', legacy.noted_at
+    FROM legacy JOIN cleared ON cleared.id = legacy.id`,
 ];
 
 const PROJECT_TABLES = [

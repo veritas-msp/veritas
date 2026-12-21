@@ -403,7 +403,7 @@ export async function listProjectMessages(projectId, db = pool) {
        FROM v_b_clients_c_project_messages
       WHERE project_id = $1
       ORDER BY sent_at DESC
-      LIMIT 200`,
+      LIMIT 500`,
     [projectId],
   );
   return rows;

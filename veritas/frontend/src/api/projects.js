@@ -148,6 +148,20 @@ export function logProjectCommunication(projectId, payload) {
   });
 }
 
+/** Categories already given to projects, most used first: [{ name, count }]. */
+export async function getProjectCategories(options = {}) {
+  const data = await request("/categories", { signal: options.signal });
+  return Array.isArray(data) ? data : [];
+}
+
+/** A piece of information posted in the project feed, optionally tied to a task. */
+export function postProjectNote(projectId, payload) {
+  return request(`/${encodeURIComponent(projectId)}/communications/notes`, {
+    method: "POST",
+    body: payload,
+  });
+}
+
 export function updateProjectCommunication(projectId, messageId, payload) {
   return request(
     `/${encodeURIComponent(projectId)}/communications/${encodeURIComponent(messageId)}`,

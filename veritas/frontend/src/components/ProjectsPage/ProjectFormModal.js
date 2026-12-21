@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
-import { createProject, updateProject } from "../../api/projects";
+import { createProject, getProjectCategories, updateProject } from "../../api/projects";
 import { fetchClientsList } from "../../api/clients/clients";
 import { fetchUsers } from "../../api/platform/users";
 import { useAppLocale } from "../../hooks/useAppGeneralSettings";
@@ -17,9 +17,16 @@ import formStyles from "../EnterprisesPage/EnterpriseFormModal.module.css";
 import styles from "./Projects.module.css";
 import { formatProjects, getProjectsCopy, PROJECT_STATUS_ORDER } from "./projectsI18n";
 import { userDisplayName } from "./projectUtils";
+import {
+  DEFAULT_PROJECT_ICON,
+  PROJECT_COLOR_KEYS,
+  PROJECT_ICONS,
+  projectToneClass,
+} from "./projectAppearance";
 
 const FORM_SECTIONS = [
   { id: "general", icon: "mdi:briefcase-variant-outline" },
+  { id: "appearance", icon: "mdi:palette-outline" },
   { id: "planning", icon: "mdi:calendar-range" },
   { id: "budget", icon: "mdi:cash-clock" },
   { id: "portal", icon: "mdi:account-eye-outline" },
@@ -43,6 +50,9 @@ function buildForm(project, initialValues) {
     budget_hours: source.budget_hours != null ? String(source.budget_hours) : "",
     budget_amount: source.budget_amount != null ? String(source.budget_amount) : "",
     visible_to_client: source.visible_to_client !== false,
+    icon: source.icon || "",
+    color: source.color || "",
+    category: source.category || "",
     default_steps: true,
   };
 }
@@ -68,6 +78,7 @@ export default function ProjectFormModal({
   const [form, setForm] = useState(() => buildForm(project, initialValues));
   const [clients, setClients] = useState(() => (Array.isArray(clientsProp) ? clientsProp : []));
   const [users, setUsers] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [clientSearch, setClientSearch] = useState("");
   const [clientDropdownOpen, setClientDropdownOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -110,6 +121,15 @@ export default function ProjectFormModal({
         const list = Array.isArray(data) ? data : Array.isArray(data?.users) ? data.users : [];
         setUsers(list.filter((user) => user?.id));
       })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const controller = new AbortController();
+    getProjectCategories({ signal: controller.signal })
+      .then(setCategories)
       .catch(() => {});
     return () => controller.abort();
   }, [open]);
@@ -178,6 +198,9 @@ export default function ProjectFormModal({
       budget_hours: form.budget_hours.trim() === "" ? null : form.budget_hours.trim(),
       budget_amount: form.budget_amount.trim() === "" ? null : form.budget_amount.trim(),
       visible_to_client: form.visible_to_client,
+      icon: form.icon || null,
+      color: form.color || null,
+      category: form.category.trim() || null,
     };
     setSaving(true);
     try {
@@ -209,6 +232,7 @@ export default function ProjectFormModal({
 
   const sectionDone = {
     general: Boolean(form.client_id && form.name.trim()),
+    appearance: Boolean(form.icon || form.color || form.category.trim()),
     planning: Boolean(form.referent_id || form.start_date || form.end_date),
     budget: Boolean(form.budget_hours.trim() || form.budget_amount.trim()),
     portal: false,
@@ -348,6 +372,144 @@ export default function ProjectFormModal({
             placeholder={t.descriptionPlaceholder}
             onChange={(event) => patch({ description: event.target.value })}
           />
+        </div>
+      </div>
+    );
+  } else if (activeSection === "appearance") {
+    const previewProject = { icon: form.icon, color: form.color };
+    const categoryQuery = form.category.trim().toLowerCase();
+    const suggestions = categories
+      .filter((entry) => entry?.name && entry.name.toLowerCase() !== categoryQuery)
+      .slice(0, 12);
+    sectionContent = (
+      <div className={formStyles.fieldStack}>
+        <div className={styles.appearancePreview}>
+          <span className={styles.blockLabel}>{t.preview}</span>
+          <span className={styles.appearancePreviewRow}>
+            <span
+              className={`${styles.projectIconTile} ${projectToneClass(styles, previewProject)}`.trim()}
+              aria-hidden
+            >
+              <Icon icon={form.icon || DEFAULT_PROJECT_ICON} />
+            </span>
+            <strong className={styles.appearancePreviewName}>
+              {form.name.trim() || t.namePlaceholder}
+            </strong>
+            {form.category.trim() ? (
+              <span
+                className={`${styles.categoryChip} ${projectToneClass(styles, previewProject)}`.trim()}
+              >
+                {form.category.trim()}
+              </span>
+            ) : null}
+          </span>
+        </div>
+
+        <div className={formStyles.field}>
+          <span className={formStyles.label} id={fieldId("icon-label")}>
+            {t.icon}
+          </span>
+          <div
+            className={styles.iconPicker}
+            role="radiogroup"
+            aria-labelledby={fieldId("icon-label")}
+          >
+            {PROJECT_ICONS.map((icon) => {
+              const selected = (form.icon || DEFAULT_PROJECT_ICON) === icon;
+              return (
+                <button
+                  key={icon}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  aria-label={icon.replace("mdi:", "")}
+                  title={icon.replace("mdi:", "")}
+                  className={`${styles.iconOption} ${selected ? styles.iconOptionOn : ""} ${
+                    selected ? projectToneClass(styles, previewProject) : ""
+                  }`.trim()}
+                  onClick={() => patch({ icon: icon === DEFAULT_PROJECT_ICON ? "" : icon })}
+                >
+                  <Icon icon={icon} />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className={formStyles.field}>
+          <span className={formStyles.label} id={fieldId("color-label")}>
+            {t.color}
+          </span>
+          <div
+            className={styles.colorPicker}
+            role="radiogroup"
+            aria-labelledby={fieldId("color-label")}
+          >
+            <button
+              type="button"
+              role="radio"
+              aria-checked={!form.color}
+              className={`${styles.colorOption} ${styles.colorOptionNone} ${!form.color ? styles.colorOptionOn : ""}`.trim()}
+              onClick={() => patch({ color: "" })}
+              title={t.colorNone}
+              aria-label={t.colorNone}
+            >
+              <Icon icon="mdi:cancel" aria-hidden />
+            </button>
+            {PROJECT_COLOR_KEYS.map((color) => {
+              const selected = form.color === color;
+              return (
+                <button
+                  key={color}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  className={`${styles.colorOption} ${styles[`projectTone_${color}`]} ${selected ? styles.colorOptionOn : ""}`.trim()}
+                  onClick={() => patch({ color })}
+                  title={copy.colors[color]}
+                  aria-label={copy.colors[color]}
+                >
+                  {selected ? <Icon icon="mdi:check" aria-hidden /> : null}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className={formStyles.field}>
+          <label className={formStyles.label} htmlFor={fieldId("category")}>
+            {t.category}
+          </label>
+          <input
+            id={fieldId("category")}
+            className={formStyles.input}
+            value={form.category}
+            maxLength={80}
+            list={fieldId("category-list")}
+            placeholder={t.categoryPlaceholder}
+            onChange={(event) => patch({ category: event.target.value })}
+          />
+          <datalist id={fieldId("category-list")}>
+            {categories.map((entry) => (
+              <option key={entry.name} value={entry.name} />
+            ))}
+          </datalist>
+          <span className={styles.fieldHint}>{t.categoryHint}</span>
+          {suggestions.length ? (
+            <div className={styles.contactChips} aria-label={t.categorySuggestions}>
+              {suggestions.map((entry) => (
+                <button
+                  key={entry.name}
+                  type="button"
+                  className={styles.contactChip}
+                  onClick={() => patch({ category: entry.name })}
+                >
+                  <Icon icon="mdi:tag-outline" aria-hidden />
+                  {entry.name}
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
       </div>
     );

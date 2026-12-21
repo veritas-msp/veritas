@@ -10,6 +10,8 @@ import {
   normalizeProjectStatus,
   parseProjectId,
   parseLoggedCommunicationPayload,
+  normalizeProjectCategory,
+  parseProjectNotePayload,
   parseProjectPayload,
   parseStepOrders,
   parseStepPayload,
@@ -255,5 +257,58 @@ describe("projets : échanges consignés hors Veritas", () => {
         { now },
       ).errors,
     ).toEqual(["occurred_at", "step_id"]);
+  });
+});
+
+describe("projets : informations du fil", () => {
+  it("garde le message nettoyé et la tâche facultative", () => {
+    expect(
+      parseProjectNotePayload({ message: "  Matériel livré lundi  ", step_id: UUID_A }),
+    ).toEqual({
+      values: { message: "Matériel livré lundi", step_id: UUID_A },
+      errors: [],
+    });
+    expect(
+      parseProjectNotePayload({ message: "Sans tâche", step_id: "" }).values.step_id,
+    ).toBeNull();
+  });
+
+  it("refuse un message vide ou une tâche invalide, tronque un message trop long", () => {
+    expect(parseProjectNotePayload({ message: "   ", step_id: "x" }).errors).toEqual([
+      "message",
+      "step_id",
+    ]);
+    expect(parseProjectNotePayload({ message: null }).errors).toEqual(["message"]);
+    expect(parseProjectNotePayload({ message: "a".repeat(25000) }).values.message).toHaveLength(
+      20000,
+    );
+  });
+});
+
+describe("projets : icône, couleur et catégorie", () => {
+  it("accepte une icône mdi, une couleur connue et une catégorie libre", () => {
+    expect(
+      parseProjectPayload(
+        { icon: "mdi:server-network", color: "teal", category: "  Infra   réseau " },
+        { partial: true },
+      ),
+    ).toEqual({
+      values: { icon: "mdi:server-network", color: "teal", category: "Infra réseau" },
+      errors: [],
+    });
+  });
+
+  it("vide les champs laissés blancs et refuse les valeurs inconnues", () => {
+    expect(
+      parseProjectPayload({ icon: "", color: null, category: "   " }, { partial: true }).values,
+    ).toEqual({ icon: null, color: null, category: null });
+    expect(
+      parseProjectPayload({ icon: "<img src=x>", color: "#ff0000" }, { partial: true }).errors,
+    ).toEqual(["icon", "color"]);
+  });
+
+  it("limite la catégorie à 80 caractères", () => {
+    expect(normalizeProjectCategory("x".repeat(120))).toHaveLength(80);
+    expect(normalizeProjectCategory(undefined)).toBeNull();
   });
 });
